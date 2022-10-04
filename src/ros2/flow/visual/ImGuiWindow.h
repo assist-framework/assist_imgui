@@ -12,7 +12,7 @@ public:
 
     virtual bool init() override;
 
-    virtual void imgui_frame() = 0;
+    virtual void imgui_frame();
 
 };
 
