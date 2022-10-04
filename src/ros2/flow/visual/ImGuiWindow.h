@@ -8,9 +8,9 @@ namespace ros2::flow::visual {
 class ImGuiMainWindow : public MainWindow {
 public:
 
-    void draw() override;
+    virtual void draw() override;
 
-    bool init() override;
+    virtual bool init() override;
 
     virtual void imgui_frame() = 0;
 
