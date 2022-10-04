@@ -1,5 +1,8 @@
 #include <ros2/flow/helper/PluginRepository.h>
 #include <imgui.h>
+#include <memory>
+#include <string.h>
+#include <iostream>
 
 namespace ros2::flow::visual {
 
