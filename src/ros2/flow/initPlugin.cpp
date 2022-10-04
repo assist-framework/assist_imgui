@@ -10,8 +10,8 @@ namespace ros2::flow::visual {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    glfwMakeContextCurrent(MainWindow::get_gl_main_context());
-    ImGui::CreateContext();
+//    glfwMakeContextCurrent(MainWindow::get_gl_main_context());
+//    ImGui::CreateContext();
 }
 
 }

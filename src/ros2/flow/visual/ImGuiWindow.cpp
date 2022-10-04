@@ -13,9 +13,24 @@
 
 namespace ros2::flow::visual {
 
-//static ImFontAtlas* shared_font_atlas = NULL;
+static ImFontAtlas* s_shared_font_atlas = NULL;
+
+ImGuiMainWindow::ImGuiMainWindow() {
+    if (s_shared_font_atlas==NULL) {
+        s_shared_font_atlas = new ImFontAtlas();
+    }
+
+    m_imguicontext = ImGui::CreateContext(s_shared_font_atlas);
+    ImGui::SetCurrentContext(m_imguicontext);
+}
+
+ImGuiMainWindow::~ImGuiMainWindow() {
+    ImGui::DestroyContext(m_imguicontext);
+}
 
 void ImGuiMainWindow::draw() {
+    ImGui::SetCurrentContext(m_imguicontext);
+
     ImGui_ImplGlfw_NewFrame();
     ImGui_ImplOpenGL3_NewFrame();
 
