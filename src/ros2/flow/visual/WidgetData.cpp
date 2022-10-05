@@ -1,0 +1,9 @@
+#include <ros2/flow/visual/WidgetData.h>
+#include <ros2/flow/visual/WidgetFactory.h>
+
+namespace ros2::flow::visual {
+
+int defaultWidgets = WidgetFactory::RegisterClass()
+.add<Params<std::string>, StringDataWidget >();
+
+}
