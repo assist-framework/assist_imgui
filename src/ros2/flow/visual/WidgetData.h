@@ -38,7 +38,7 @@ public:
     GenericDataWidget(BaseData * p) : m_data(p) {}
 
     void draw() {
-        ImGui::Text("Value : %s", m_data->getValueString().c_str());
+        ImGui::Text("%s", m_data->getValueString().c_str());
 
 //        if (ImGui::InputText("Input", InputBuf, IM_ARRAYSIZE(InputBuf), input_text_flags, &TextEditCallbackStub, (void*)this))
 //        {
