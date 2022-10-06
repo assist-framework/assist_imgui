@@ -35,10 +35,10 @@ public:
 class GenericDataWidget : public WidgetData {
 public:
 
-    GenericDataWidget(BaseParameter * p) : m_parameter(p) {}
+    GenericDataWidget(BaseData * p) : m_data(p) {}
 
     void draw() {
-        ImGui::Text("Value : %s", m_parameter->getValueString().c_str());
+        ImGui::Text("Value : %s", m_data->getValueString().c_str());
 
 //        if (ImGui::InputText("Input", InputBuf, IM_ARRAYSIZE(InputBuf), input_text_flags, &TextEditCallbackStub, (void*)this))
 //        {
@@ -52,14 +52,14 @@ public:
     }
 
 private:
-    BaseParameter * m_parameter;
+    BaseData * m_data;
 };
 
 
 class StringDataWidget : public WidgetData {
 public:
 
-    StringDataWidget(Params<std::string> * p) : m_parameter(p) {}
+    StringDataWidget(Params<std::string> * p) : m_data(p) {}
 
 //    static int TextEditCallbackStub(ImGuiInputTextCallbackData* data)
 //    {
@@ -74,7 +74,7 @@ public:
 
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
         if (ImGui::InputText("", buf, IM_ARRAYSIZE(buf), input_text_flags)) {
-            m_parameter->setValue(std::string(buf));
+            m_data->setValueString(buf);
         }
 
 //        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_EscapeClearsAll | ImGuiInputTextFlags_CallbackCompletion | ImGuiInputTextFlags_CallbackHistory;
@@ -95,7 +95,7 @@ public:
 
 private:
     char buf[256];
-    Params<std::string> * m_parameter;
+    Data<std::string> * m_data;
 };
 
 }

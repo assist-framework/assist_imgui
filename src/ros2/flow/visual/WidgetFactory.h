@@ -23,20 +23,20 @@ public:
     public:
         typedef std::shared_ptr<BaseCreator> SPtr;
 
-        virtual bool canCreate(BaseParameter *) = 0;
+        virtual bool canCreate(BaseData *) = 0;
 
-        virtual std::shared_ptr<WidgetData> create(BaseParameter * ) = 0;
+        virtual std::shared_ptr<WidgetData> create(BaseData * ) = 0;
     };
 
     template<class DATA,class WIDGET>
     class Creator : public BaseCreator {
     public:
-        bool canCreate(BaseParameter * d) override {
+        bool canCreate(BaseData * d) override {
             return dynamic_cast<DATA*>(d)!=NULL;
         }
 
-        std::shared_ptr<WidgetData> create(BaseParameter * d) override {
-            return std::shared_ptr<WidgetData>(new WIDGET((DATA*) d));
+        std::shared_ptr<WidgetData> create(BaseData * d) override {
+            return std::shared_ptr<WidgetData>(new WIDGET(reinterpret_cast<DATA*>(d)));
         }
     };
 
@@ -51,7 +51,7 @@ public:
         operator int() { return 0; }
     };
 
-    std::shared_ptr<WidgetData> create(BaseParameter * d) {
+    std::shared_ptr<WidgetData> create(BaseData * d) {
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
             if (getFactory()->m_creators[i]->canCreate(d))
                 return getFactory()->m_creators[i]->create(d);
