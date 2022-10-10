@@ -9,7 +9,7 @@
 #include <set>
 #include <memory>
 #include <imgui.h>
-#include <ros2/flow/Node.h>
+#include <ros2/flow/model/BaseNode.h>
 
 namespace ros2::flow::visual {
 
@@ -59,7 +59,7 @@ private:
 class StringDataWidget : public WidgetData {
 public:
 
-    StringDataWidget(Params<std::string> * p) : m_data(p) {}
+    StringDataWidget(Data<std::string> * p) : m_data(p) {}
 
 //    static int TextEditCallbackStub(ImGuiInputTextCallbackData* data)
 //    {
