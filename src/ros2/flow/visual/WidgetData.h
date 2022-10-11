@@ -59,7 +59,7 @@ private:
 class StringDataWidget : public WidgetData {
 public:
 
-    StringDataWidget(Data<std::string> * p) : m_data(p) {}
+    StringDataWidget(BaseTData<std::string> * p) : m_data(p) {}
 
 //    static int TextEditCallbackStub(ImGuiInputTextCallbackData* data)
 //    {
@@ -95,7 +95,7 @@ public:
 
 private:
     char buf[256];
-    Data<std::string> * m_data;
+    BaseTData<std::string> * m_data;
 };
 
 }
