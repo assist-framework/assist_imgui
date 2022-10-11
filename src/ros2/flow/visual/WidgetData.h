@@ -72,6 +72,7 @@ public:
     void draw() {
 //        ImGui::Text("Value (string) : %s", m_parameter->getValue().c_str());
 
+        strcpy(buf,m_data->getValueString().c_str());
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
         if (ImGui::InputText("", buf, IM_ARRAYSIZE(buf), input_text_flags)) {
             m_data->setValueString(buf);
