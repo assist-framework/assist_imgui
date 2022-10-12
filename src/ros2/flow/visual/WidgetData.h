@@ -35,7 +35,7 @@ public:
 class GenericDataWidget : public WidgetData {
 public:
 
-    GenericDataWidget(BaseData * p) : m_data(p) {}
+    GenericDataWidget(BaseDataContainer * p) : m_data(p) {}
 
     void draw() {
         ImGui::Text("%s", m_data->getValueString().c_str());
@@ -52,14 +52,14 @@ public:
     }
 
 private:
-    BaseData * m_data;
+    BaseDataContainer * m_data;
 };
 
 
 class StringDataWidget : public WidgetData {
 public:
 
-    StringDataWidget(BaseTData<std::string> * p) : m_data(p) {}
+    StringDataWidget(BaseTDataContainer<std::string> * p) : m_data(p) {}
 
 //    static int TextEditCallbackStub(ImGuiInputTextCallbackData* data)
 //    {
@@ -96,7 +96,7 @@ public:
 
 private:
     char buf[256];
-    BaseTData<std::string> * m_data;
+    BaseTDataContainer<std::string> * m_data;
 };
 
 }

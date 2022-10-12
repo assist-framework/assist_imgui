@@ -36,15 +36,6 @@ void ImGuiMainWindow::draw() {
 
     ImGui::NewFrame();
 
-    imgui_frame();
-
-    ImGui::EndFrame(); // <-- Added
-
-    ImGui::Render();
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-}
-
-void ImGuiMainWindow::imgui_frame() {
     ImGuiIO& io = ImGui::GetIO();
 
     ImGui::SetNextWindowPos(ImVec2(0, 0));
@@ -54,8 +45,14 @@ void ImGuiMainWindow::imgui_frame() {
         ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoSavedSettings |
         ImGuiWindowFlags_NoBringToFrontOnFocus);
 
+        imgui_frame();
 
-    ImGui::Text("FPS: %.2f (%.2gms)", io.Framerate, io.Framerate ? 1000.0f / io.Framerate : 0.0f);
+    ImGui::End();
+
+    ImGui::EndFrame(); // <-- Added
+
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
 bool ImGuiMainWindow::init() {
