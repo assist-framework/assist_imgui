@@ -15,7 +15,8 @@ namespace ros2::flow::visual {
 
 static ImFontAtlas* s_shared_font_atlas = NULL;
 
-ImGuiMainWindow::ImGuiMainWindow() {
+ImGuiMainWindow::ImGuiMainWindow(WindowFrame * f)
+: m_frame(f) {
     if (s_shared_font_atlas==NULL) {
         s_shared_font_atlas = new ImFontAtlas();
     }
@@ -26,6 +27,7 @@ ImGuiMainWindow::ImGuiMainWindow() {
 
 ImGuiMainWindow::~ImGuiMainWindow() {
     ImGui::DestroyContext(m_imguicontext);
+    delete m_frame;
 }
 
 void ImGuiMainWindow::draw() {
@@ -36,16 +38,17 @@ void ImGuiMainWindow::draw() {
 
     ImGui::NewFrame();
 
-    ImGuiIO& io = ImGui::GetIO();
+//    ImGuiIO& io = ImGui::GetIO();
+//    io.MouseDrawCursor = false;
 
     ImGui::SetNextWindowPos(ImVec2(0, 0));
-    ImGui::SetNextWindowSize(io.DisplaySize);
+    ImGui::SetNextWindowSize(m_imguicontext->IO.DisplaySize);
     ImGui::Begin("Content", nullptr,
         ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
         ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoSavedSettings |
         ImGuiWindowFlags_NoBringToFrontOnFocus);
 
-        imgui_frame();
+        m_frame->imgui_frame(this);
 
     ImGui::End();
 
@@ -56,6 +59,8 @@ void ImGuiMainWindow::draw() {
 }
 
 bool ImGuiMainWindow::init() {
+    ImGui::SetCurrentContext(m_imguicontext);
+
     // Setup ImGui binding
     if ( !ImGui_ImplGlfw_InitForOpenGL(m_window, true)) {
         std::cerr << "cannot ImGui_ImplGlfw_InitForOpenGL" << std::endl;
@@ -69,7 +74,7 @@ bool ImGuiMainWindow::init() {
     }
 
     ImGuiIO& io = ImGui::GetIO();
-    io.MouseDrawCursor = true;
+    io.MouseDrawCursor = false;
 
     return true;
 }
