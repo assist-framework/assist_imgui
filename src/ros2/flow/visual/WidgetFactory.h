@@ -9,8 +9,9 @@
 #include <set>
 #include <memory>
 #include <imgui.h>
-#include <ros2/flow/model/BaseNode.h>
+#include <ros2/flow/model/Base.h>
 #include <ros2/flow/visual/WidgetData.h>
+#include <ros2/flow/model/Params.h>
 
 namespace ros2::flow::visual {
 
