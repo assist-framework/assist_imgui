@@ -74,7 +74,7 @@ public:
 
         strcpy(buf,m_data->getValueString().c_str());
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-        if (ImGui::InputText("", buf, IM_ARRAYSIZE(buf), input_text_flags)) {
+        if (ImGui::InputText(" ", buf, IM_ARRAYSIZE(buf), input_text_flags)) {
             m_data->setValueString(buf);
         }
 
