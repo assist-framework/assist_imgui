@@ -55,11 +55,11 @@ private:
     BaseDataContainer * m_data;
 };
 
-
+template<class T>
 class StringDataWidget : public WidgetData {
 public:
 
-    StringDataWidget(BaseTDataContainer<std::string> * p) : m_data(p) {}
+    StringDataWidget(BaseTDataContainer<T> * p) : m_data(p) {}
 
 //    static int TextEditCallbackStub(ImGuiInputTextCallbackData* data)
 //    {
@@ -96,7 +96,9 @@ public:
 
 private:
     char buf[256]; // WARNING Overflow
-    BaseTDataContainer<std::string> * m_data;
+    BaseTDataContainer<T> * m_data;
 };
+
+
 
 }
