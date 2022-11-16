@@ -15,7 +15,7 @@ namespace ros2::flow::visual {
 
 class WidgetData : public flow::InternalDataContainer::InternalData {
 public:
-    virtual void draw() = 0;
+    virtual void draw(float, float) = 0;
 };
 
 //template<class DATA, class WIDGET>
@@ -37,7 +37,7 @@ public:
 
     GenericDataWidget(BaseDataContainer * p) : m_data(p) {}
 
-    void draw() {
+    void draw(float, float) override {
         ImGui::Text("%s", m_data->getValueString().c_str());
 
 //        if (ImGui::InputText("Input", InputBuf, IM_ARRAYSIZE(InputBuf), input_text_flags, &TextEditCallbackStub, (void*)this))
@@ -69,7 +69,7 @@ public:
 //        return 0;
 //    }
 
-    void draw() {
+    void draw(float, float) override {
 //        ImGui::Text("Value (string) : %s", m_parameter->getValue().c_str());
 
         strcpy(buf,m_data->getValueString().c_str());
@@ -95,7 +95,7 @@ public:
     }
 
 private:
-    char buf[256];
+    char buf[256]; // WARNING Overflow
     BaseTDataContainer<std::string> * m_data;
 };
 
