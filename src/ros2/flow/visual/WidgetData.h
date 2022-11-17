@@ -37,9 +37,14 @@ public:
 
     GenericDataWidget(BaseDataContainer * p) : m_data(p) {}
 
-    void draw(float, float) override {
-        ImGui::Text("%s", m_data->getValueString().c_str());
-
+    void draw(float width, float height) override {
+		strcpy(buf,m_data->getValueString().c_str());
+		ImGui::PushItemWidth(width);
+		ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
+		if (ImGui::InputText(" ", buf, IM_ARRAYSIZE(buf), input_text_flags)) {
+			m_data->setValueString(buf);
+		}
+		ImGui::PopItemWidth();
 //        if (ImGui::InputText("Input", InputBuf, IM_ARRAYSIZE(InputBuf), input_text_flags, &TextEditCallbackStub, (void*)this))
 //        {
 //            char* s = InputBuf;
@@ -52,7 +57,9 @@ public:
     }
 
 private:
-    BaseDataContainer * m_data;
+	char buf[256]; // WARNING Overflow
+
+	BaseDataContainer * m_data;
 };
 
 template<class T>
