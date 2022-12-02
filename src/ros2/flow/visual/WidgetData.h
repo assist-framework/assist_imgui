@@ -16,6 +16,8 @@ namespace ros2::flow::visual {
 class WidgetData : public flow::InternalDataContainer::InternalData {
 public:
     virtual void draw(float, float) = 0;
+
+    std::string getInternalDataName() { return "WidgetData"; }
 };
 
 //template<class DATA, class WIDGET>
