@@ -38,6 +38,7 @@ public:
 
         WidgetData * create(BaseDataContainer * d) override {
             return new WIDGET(reinterpret_cast<DATA*>(d));
+//            return new WIDGET(dynamic_cast<DATA*>(d));
         }
     };
 
