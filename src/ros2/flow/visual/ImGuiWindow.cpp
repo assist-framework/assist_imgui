@@ -48,7 +48,7 @@ void ImGuiMainWindow::draw() {
         ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoSavedSettings |
         ImGuiWindowFlags_NoBringToFrontOnFocus);
 
-        m_frame->imgui_frame(this);
+	m_frame->imgui_frame(this);
 
     ImGui::End();
 
@@ -56,6 +56,7 @@ void ImGuiMainWindow::draw() {
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
 }
 
 bool ImGuiMainWindow::init() {

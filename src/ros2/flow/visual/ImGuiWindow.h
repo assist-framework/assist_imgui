@@ -31,5 +31,15 @@ private:
     WindowFrame * m_frame;
 };
 
+
+class GuiInternalData : public InternalDataWithParams
+{
+public:
+	GuiInternalData() = default;
+	virtual ~GuiInternalData() = default;
+
+	virtual void draw(Context*) = 0;
+};
+
 }
 
