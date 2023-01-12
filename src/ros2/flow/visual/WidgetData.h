@@ -10,6 +10,8 @@
 #include <memory>
 #include <imgui.h>
 #include <ros2/flow/model/Base.h>
+#include <ros2/flow/type/FileName.h>
+#include <ros2/flow/type/DataListOption.h>
 
 namespace ros2::flow::visual {
 
@@ -110,6 +112,57 @@ private:
     BaseTDataContainer<T> * m_data;
 };
 
+template<class T>
+class DataListOptionWidget : public WidgetData {
+public:
 
+	DataListOptionWidget(BaseTDataContainer<ListOption<T>> * p) : m_data(p) {}
+
+//    static int TextEditCallbackStub(ImGuiInputTextCallbackData* data)
+//    {
+//        std::cout << "CALLBACK" << std::endl;
+////        ExampleAppConsole* console = (ExampleAppConsole*)data->UserData;
+////        return console->TextEditCallback(data);
+//        return 0;
+//    }
+
+	void draw(float, float) override {
+
+		static ImGuiComboFlags flags = 0;
+
+		// Create the dropdown list
+		// Using the generic BeginCombo() API, you have full control over how to display the combo contents.
+		// (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
+		// stored in the object itself, etc.)
+		unsigned item_current_idx = 0; // Here we store our selection data as an index.
+		bool hasSelected = false;
+		const char* combo_preview_value = m_data->getValue().getVector()->operator[](m_data->getValue().getSelectedIndex()).c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
+		if (ImGui::BeginCombo(" ", combo_preview_value, flags))
+		{
+			for (unsigned n = 0; n < m_data->getValue().getVector()->size(); n++)
+			{
+				const bool is_selected = (item_current_idx == n);
+				if (ImGui::Selectable(m_data->getValue().getVector()->operator[](n).c_str(), is_selected))
+				{
+					item_current_idx = n;
+					hasSelected = true;
+				}
+
+				// Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+				if (is_selected)
+					ImGui::SetItemDefaultFocus();
+			}
+			ImGui::EndCombo();
+		}
+		if(hasSelected && (m_data->getValue().getSelectedIndex() != item_current_idx))
+		{
+			m_data->beginEdit().setSelectedIndex(item_current_idx);
+			m_data->endEdit();
+		}
+	}
+
+private:
+	BaseTDataContainer<ListOption<T>> * m_data;
+};
 
 }

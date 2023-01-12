@@ -3,6 +3,7 @@
 @PACKAGE_GUARD@
 @PACKAGE_INIT@
 
+add_compile_definitions( IMGUI_DEFINE_MATH_OPERATORS )
 
 find_package(ros2_flow REQUIRED)
 find_package(ros2_glfw REQUIRED)

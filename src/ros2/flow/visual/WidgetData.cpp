@@ -8,6 +8,7 @@ int defaultWidgets = WidgetFactory::RegisterClass()
 .add<Params<double>, StringDataWidget<double> >()
 .add<Params<int>, StringDataWidget<int> >()
 .add<Params<unsigned>, StringDataWidget<unsigned> >()
+.add<Params<ListOption<std::string>>, DataListOptionWidget<std::string> >()
 ;
 
 }

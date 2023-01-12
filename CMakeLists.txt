@@ -3,6 +3,8 @@ project(ros2_imgui)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
+add_compile_definitions( IMGUI_DEFINE_MATH_OPERATORS )
+
 
 include_directories(src/)
 
@@ -17,6 +19,8 @@ file(GLOB_RECURSE SOURCE_FILES
 
 include_directories(imgui/)
 include_directories(imgui/backends/)
+
+
 
 list(APPEND IMGUI_HEADER_FILES
     imgui/imgui_internal.h
@@ -103,12 +107,12 @@ find_package(Freetype REQUIRED)
 include_directories(${FREETYPE_INCLUDE_DIRS})
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${IMGUI_SOURCE_FILES} ${IMGUI_HEADER_FILES})
-           
-target_link_libraries(${PROJECT_NAME} 
-                      ros2_flow
-                      ros2_glfw
-                      freetype
-                      )
 
-                      
+target_link_libraries(${PROJECT_NAME}
+        ros2_flow
+        ros2_glfw
+        freetype
+        )
+
+
 create_package()
