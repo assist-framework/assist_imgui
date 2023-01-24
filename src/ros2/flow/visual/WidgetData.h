@@ -39,18 +39,33 @@ public:
 class GenericDataWidget : public WidgetData {
 public:
 
-    GenericDataWidget(BaseDataContainer * p) : m_data(p) {}
+    GenericDataWidget(BaseDataContainer * p) : m_data(p), buf(NULL) {}
 
     void draw(float width, float height) override {
+
+		int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
+		if(!buf) delete buf;
+		buf = new char[inputSize];
 		strcpy(buf,m_data->getValueString().c_str());
+
+
+
+		float originalPosy = ImGui::GetCursorPosY();
+		if(height>0)
+			ImGui::SetCursorPosY(originalPosy + (height - ImGui::GetFontSize())/2 - 3);
+
 		ImGui::PushItemWidth(width);
 		ImGui::PushID(this);
 		ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-		if (ImGui::InputText(" ", buf, IM_ARRAYSIZE(buf), input_text_flags)) {
+		if (ImGui::InputText(" ", buf, inputSize, input_text_flags)) {
 			m_data->setValueString(buf);
 		}
 		ImGui::PopID();
 		ImGui::PopItemWidth();
+
+		if(height>0)
+			ImGui::SetCursorPosY(originalPosy);
+
 //        if (ImGui::InputText("Input", InputBuf, IM_ARRAYSIZE(InputBuf), input_text_flags, &TextEditCallbackStub, (void*)this))
 //        {
 //            char* s = InputBuf;
@@ -63,7 +78,7 @@ public:
     }
 
 private:
-	char buf[256]; // WARNING Overflow
+	char * buf; // WARNING Overflow
 
 	BaseDataContainer * m_data;
 };
@@ -85,9 +100,13 @@ public:
     void draw(float, float) override {
 //        ImGui::Text("Value (string) : %s", m_parameter->getValue().c_str());
 
-        strcpy(buf,m_data->getValueString().c_str());
-        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-        if (ImGui::InputText(" ", buf, IM_ARRAYSIZE(buf), input_text_flags)) {
+		int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
+		if(!buf) delete buf;
+		buf = new char[inputSize];
+		strcpy(buf,m_data->getValueString().c_str());
+
+		ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
+        if (ImGui::InputText(" ", buf, inputSize, input_text_flags)) {
             m_data->setValueString(buf);
         }
 
@@ -108,7 +127,7 @@ public:
     }
 
 private:
-    char buf[256]; // WARNING Overflow
+    char * buf; // WARNING Overflow
     BaseTDataContainer<T> * m_data;
 };
 
@@ -163,6 +182,42 @@ public:
 
 private:
 	BaseTDataContainer<ListOption<T>> * m_data;
+};
+
+
+class BooleanDataWidget : public WidgetData {
+public:
+
+	BooleanDataWidget(BaseDataContainer * p)
+	{
+		m_data = dynamic_cast<BaseTDataContainer<bool> *>(p);
+	};
+
+	void draw(float width, float height) override {
+
+		float originalPosX = ImGui::GetCursorPosX();
+		float originalPosy = ImGui::GetCursorPosY();
+		ImGui::SetCursorPosX(originalPosX + (width - ImGui::GetFrameHeight())/2);
+		if(height>0)
+			ImGui::SetCursorPosY(originalPosy + (height - ImGui::GetFrameHeight())/2);
+
+		ImGui::PushID(this);
+		if(!m_data) return;
+		m_imBool = m_data->getValue();
+		if (ImGui::Checkbox(" ",&m_imBool)) {
+			m_data->setValue(m_imBool);
+		}
+		ImGui::PopID();
+		ImGui::SetCursorPosX(originalPosX);
+		if(height>0)
+			ImGui::SetCursorPosY(originalPosy);
+
+
+	}
+
+private:
+	bool m_imBool;
+	BaseTDataContainer<bool> * m_data;
 };
 
 }
