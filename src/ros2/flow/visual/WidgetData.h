@@ -12,6 +12,7 @@
 #include <ros2/flow/model/Base.h>
 #include <ros2/flow/type/FileName.h>
 #include <ros2/flow/type/DataListOption.h>
+#include <ros2/flow/type/RangeData.h>
 
 namespace ros2::flow::visual {
 
@@ -21,20 +22,6 @@ public:
 
     std::string getInternalDataName() { return "WidgetData"; }
 };
-
-//template<class DATA, class WIDGET>
-//class GenericDataWidget : public WidgetData {
-//public:
-
-//    GenericDataWidget(DATA * p) : m_parameter(p) {}
-
-//    void draw() {
-//        WIDGET::draw(m_parameter);
-//    }
-
-//private:
-//    DATA * m_parameter;
-//};
 
 class GenericDataWidget : public WidgetData {
 public:
@@ -65,16 +52,6 @@ public:
 
 		if(height>0)
 			ImGui::SetCursorPosY(originalPosy);
-
-//        if (ImGui::InputText("Input", InputBuf, IM_ARRAYSIZE(InputBuf), input_text_flags, &TextEditCallbackStub, (void*)this))
-//        {
-//            char* s = InputBuf;
-//            Strtrim(s);
-//            if (s[0])
-//                ExecCommand(s);
-//            strcpy(s, "");
-//            reclaim_focus = true;
-//        }
     }
 
 private:
@@ -89,17 +66,8 @@ public:
 
     StringDataWidget(BaseTDataContainer<T> * p) : m_data(p) {}
 
-//    static int TextEditCallbackStub(ImGuiInputTextCallbackData* data)
-//    {
-//        std::cout << "CALLBACK" << std::endl;
-////        ExampleAppConsole* console = (ExampleAppConsole*)data->UserData;
-////        return console->TextEditCallback(data);
-//        return 0;
-//    }
-
-    void draw(float, float) override {
-//        ImGui::Text("Value (string) : %s", m_parameter->getValue().c_str());
-
+    void draw(float, float) override
+	{
 		int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
 		if(!buf) delete buf;
 		buf = new char[inputSize];
@@ -109,21 +77,6 @@ public:
         if (ImGui::InputText(" ", buf, inputSize, input_text_flags)) {
             m_data->setValueString(buf);
         }
-
-//        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_EscapeClearsAll | ImGuiInputTextFlags_CallbackCompletion | ImGuiInputTextFlags_CallbackHistory;
-//        if (ImGui::InputText("Input", buf, IM_ARRAYSIZE(buf), input_text_flags, &TextEditCallbackStub, (void*)this)) {
-//            std::cout << "HOHO" << std::endl;
-//        }
-//            ;
-//)
-//        {
-//            char* s = InputBuf;
-//            Strtrim(s);
-//            if (s[0])
-//                ExecCommand(s);
-//            strcpy(s, "");
-//            reclaim_focus = true;
-//        }
     }
 
 private:
@@ -136,14 +89,6 @@ class DataListOptionWidget : public WidgetData {
 public:
 
 	DataListOptionWidget(BaseTDataContainer<ListOption<T>> * p) : m_data(p) {}
-
-//    static int TextEditCallbackStub(ImGuiInputTextCallbackData* data)
-//    {
-//        std::cout << "CALLBACK" << std::endl;
-////        ExampleAppConsole* console = (ExampleAppConsole*)data->UserData;
-////        return console->TextEditCallback(data);
-//        return 0;
-//    }
 
 	void draw(float, float) override {
 
@@ -218,6 +163,47 @@ public:
 private:
 	bool m_imBool;
 	BaseTDataContainer<bool> * m_data;
+};
+
+template <int C, class T>
+class RangeDataWidget : public WidgetData {
+public:
+
+	RangeDataWidget(BaseDataContainer * p)
+	{
+		m_data = dynamic_cast<BaseTDataContainer< TRange<C,T> > *>(p);
+	};
+
+	void draw(float width, float height) override
+	{
+
+		ImGui::PushItemWidth(width);
+		for(unsigned i=0; i<C; ++i)
+		{
+			m_internalValues[i] = m_data->getValue()[i];
+			if constexpr (std::is_same_v<T,float>)
+				ImGui::SliderFloat(" ",&m_internalValues[i],m_data->getValue().min(),m_data->getValue().max());
+			else if constexpr (std::is_same_v<T,int>)
+				ImGui::SliderInt(" ",&m_internalValues[i],m_data->getValue().min(),m_data->getValue().max());
+		}
+		ImGui::PopItemWidth();
+
+		bool modified = false;
+		for(unsigned i=0; i<C; ++i)
+		{
+			if(abs(m_internalValues[i] - m_data->getValue()[i])>std::numeric_limits<T>::epsilon())
+			{
+				m_data->beginEdit().setVal(i,m_internalValues[i]);
+				modified = true;
+			}
+		}
+		if(modified)
+			m_data->endEdit();
+	}
+
+private:
+	BaseTDataContainer< TRange<C,T> > * m_data;
+	fixed_array<T, C> m_internalValues;
 };
 
 }
