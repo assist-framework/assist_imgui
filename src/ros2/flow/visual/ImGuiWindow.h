@@ -18,7 +18,7 @@ public:
 
         virtual void imgui_frame(ImGuiMainWindow *) = 0;
 
-		bool testCtrl_plus_Key(ImGuiKey imKey)
+		static bool testCtrl_plus_Key(ImGuiKey imKey)
 		{
 			static int s_state = 0;
 			if( s_state == 0 )
