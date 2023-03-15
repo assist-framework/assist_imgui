@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include <ros2/flow/visual/MainWindow.h>
 #include <imgui.h>
 
@@ -41,6 +42,37 @@ public:
 			}
 			return false;
 		}
+
+		inline static bool comboSelection(const std::vector<std::string> & input, unsigned & preview, std::string comboText)
+		{
+
+			// Create the dropdown list
+			// Using the generic BeginCombo() API, you have full control over how to display the combo contents.
+			// (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
+			// stored in the object itself, etc.)
+			unsigned item_current_idx = preview; // Here we store our selection data as an index.
+			bool hasSelected = false;
+			const char* combo_preview_value = input[preview].c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
+			if (ImGui::BeginCombo(comboText.c_str(), combo_preview_value, 0))
+			{
+				for (unsigned n = 0; n < input.size(); n++)
+				{
+					const bool is_selected = (item_current_idx == n);
+					if (ImGui::Selectable(input[n].c_str(), is_selected))
+					{
+						item_current_idx = n;
+						hasSelected = true;
+					}
+
+					// Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+					if (is_selected)
+						ImGui::SetItemDefaultFocus();
+				}
+				ImGui::EndCombo();
+			}
+			preview = item_current_idx;
+			return hasSelected;
+		}
     };
 
     ImGuiMainWindow(WindowFrame * f);
@@ -55,6 +87,8 @@ private:
     ImGuiContext* m_imguicontext;
     WindowFrame * m_frame;
 };
+
+
 
 
 class GuiInternalData : public InternalDataWithParams
