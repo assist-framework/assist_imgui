@@ -9,14 +9,14 @@
 #include <set>
 #include <memory>
 #include <imgui.h>
-#include <ros2/flow/model/Base.h>
-#include <ros2/flow/type/FileName.h>
-#include <ros2/flow/type/DataListOption.h>
-#include <ros2/flow/type/RangeData.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/type/FileName.h>
+#include <assist/core/type/DataListOption.h>
+#include <assist/core/type/RangeData.h>
 
-namespace ros2::flow::visual {
+namespace assist::core::visual {
 
-class WidgetData : public flow::InternalDataContainer::InternalData {
+class WidgetData : public core::InternalDataContainer::InternalData {
 public:
     virtual void draw(float, float) = 0;
 

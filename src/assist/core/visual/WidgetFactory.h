@@ -9,11 +9,11 @@
 #include <set>
 #include <memory>
 #include <imgui.h>
-#include <ros2/flow/model/Base.h>
-#include <ros2/flow/visual/WidgetData.h>
-#include <ros2/flow/model/Params.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/visual/WidgetData.h>
+#include <assist/core/model/Params.h>
 
-namespace ros2::flow::visual {
+namespace assist::core::visual {
 
 class WidgetFactory {
 public:

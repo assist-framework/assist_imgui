@@ -1,6 +1,6 @@
 #include <GL/glew.h>
 
-#include <ros2/flow/visual/ImGuiWindow.h>
+#include <assist/core/visual/ImGuiWindow.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
@@ -11,7 +11,7 @@
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include <imgui_internal.h>
 
-namespace ros2::flow::visual {
+namespace assist::core::visual {
 
 static ImFontAtlas* s_shared_font_atlas = NULL;
 

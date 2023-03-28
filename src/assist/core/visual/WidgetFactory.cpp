@@ -1,6 +1,6 @@
-#include <ros2/flow/visual/WidgetFactory.h>
+#include <assist/core/visual/WidgetFactory.h>
 
-namespace ros2::flow::visual {
+namespace assist::core::visual {
 
 static WidgetFactory * s_factory = NULL;
 

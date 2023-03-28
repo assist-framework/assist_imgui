@@ -1,8 +1,8 @@
-#include <ros2/flow/visual/WidgetData.h>
-#include <ros2/flow/visual/WidgetFactory.h>
-#include <ros2/flow/model/DataNode.h>
+#include <assist/core/visual/WidgetData.h>
+#include <assist/core/visual/WidgetFactory.h>
+#include <assist/core/model/DataNode.h>
 
-namespace ros2::flow::visual {
+namespace assist::core::visual {
 
 int defaultWidgets = WidgetFactory::RegisterClass()
 .add<Params<std::string>, StringDataWidget<std::string> >()

@@ -2,12 +2,12 @@
 
 #include <memory>
 #include <string>
-#include <ros2/flow/visual/MainWindow.h>
+#include <assist/core/visual/MainWindow.h>
 #include <imgui.h>
 
 class ImGuiContext;
 
-namespace ros2::flow::visual {
+namespace assist::core::visual {
 
 class ImGuiMainWindow : public MainWindow {
 public:
