@@ -29,13 +29,10 @@ public:
     GenericDataWidget(BaseDataContainer * p) : m_data(p), buf(NULL) {}
 
     void draw(float width, float height) override {
-
 		int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
 		if(!buf) delete buf;
 		buf = new char[inputSize];
-		strcpy(buf,m_data->getValueString().c_str());
-
-
+        strncpy(buf,m_data->getValueString().c_str(),500);
 
 		float originalPosy = ImGui::GetCursorPosY();
 		if(height>0)
@@ -55,9 +52,8 @@ public:
     }
 
 private:
+    BaseDataContainer * m_data;
 	char * buf; // WARNING Overflow
-
-	BaseDataContainer * m_data;
 };
 
 template<class T>
@@ -172,11 +168,9 @@ public:
 	RangeDataWidget(BaseDataContainer * p)
 	{
 		m_data = dynamic_cast<BaseTDataContainer< TRange<C,T> > *>(p);
-	};
+    }
 
-	void draw(float width, float height) override
-	{
-
+    void draw(float width, float /*height*/) override {
 		ImGui::PushItemWidth(width);
 		for(unsigned i=0; i<C; ++i)
 		{
