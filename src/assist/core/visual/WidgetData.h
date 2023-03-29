@@ -14,7 +14,7 @@
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/type/RangeData.h>
 
-namespace assist::core::visual {
+namespace assist::visual {
 
 class WidgetData : public core::InternalDataContainer::InternalData {
 public:
@@ -26,7 +26,7 @@ public:
 class GenericDataWidget : public WidgetData {
 public:
 
-    GenericDataWidget(BaseDataContainer * p) : m_data(p), buf(NULL) {}
+    GenericDataWidget(core::BaseDataContainer * p) : m_data(p), buf(NULL) {}
 
     void draw(float width, float height) override {
 		int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
@@ -52,7 +52,7 @@ public:
     }
 
 private:
-    BaseDataContainer * m_data;
+	core::BaseDataContainer * m_data;
 	char * buf; // WARNING Overflow
 };
 
@@ -60,7 +60,7 @@ template<class T>
 class StringDataWidget : public WidgetData {
 public:
 
-    StringDataWidget(BaseTDataContainer<T> * p) : m_data(p) {}
+    StringDataWidget(core::BaseTDataContainer<T> * p) : m_data(p) {}
 
     void draw(float, float) override
 	{
@@ -77,14 +77,14 @@ public:
 
 private:
     char * buf; // WARNING Overflow
-    BaseTDataContainer<T> * m_data;
+	core::BaseTDataContainer<T> * m_data;
 };
 
 template<class T>
 class DataListOptionWidget : public WidgetData {
 public:
 
-	DataListOptionWidget(BaseTDataContainer<ListOption<T>> * p) : m_data(p) {}
+	DataListOptionWidget(core::BaseTDataContainer<core::ListOption<T>> * p) : m_data(p) {}
 
 	void draw(float, float) override {
 
@@ -122,16 +122,16 @@ public:
 	}
 
 private:
-	BaseTDataContainer<ListOption<T>> * m_data;
+	core::BaseTDataContainer<core::ListOption<T>> * m_data;
 };
 
 
 class BooleanDataWidget : public WidgetData {
 public:
 
-	BooleanDataWidget(BaseDataContainer * p)
+	BooleanDataWidget(core::BaseDataContainer * p)
 	{
-		m_data = dynamic_cast<BaseTDataContainer<bool> *>(p);
+		m_data = dynamic_cast<core::BaseTDataContainer<bool> *>(p);
 	};
 
 	void draw(float width, float height) override {
@@ -158,16 +158,16 @@ public:
 
 private:
 	bool m_imBool;
-	BaseTDataContainer<bool> * m_data;
+	core::BaseTDataContainer<bool> * m_data;
 };
 
 template <int C, class T>
 class RangeDataWidget : public WidgetData {
 public:
 
-	RangeDataWidget(BaseDataContainer * p)
+	RangeDataWidget(core::BaseDataContainer * p)
 	{
-		m_data = dynamic_cast<BaseTDataContainer< TRange<C,T> > *>(p);
+		m_data = dynamic_cast<core::BaseTDataContainer< core::TRange<C,T> > *>(p);
     }
 
     void draw(float width, float /*height*/) override {
@@ -196,7 +196,7 @@ public:
 	}
 
 private:
-	BaseTDataContainer< TRange<C,T> > * m_data;
+	core::BaseTDataContainer< core::TRange<C,T> > * m_data;
 	fixed_array<T, C> m_internalValues;
 };
 

@@ -1,6 +1,6 @@
 #include <assist/core/visual/WidgetFactory.h>
 
-namespace assist::core::visual {
+namespace assist::visual {
 
 static WidgetFactory * s_factory = NULL;
 

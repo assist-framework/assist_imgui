@@ -7,9 +7,9 @@
 
 class ImGuiContext;
 
-namespace assist::core::visual {
+namespace assist::visual {
 
-class ImGuiMainWindow : public MainWindow {
+class ImGuiMainWindow : public visual::MainWindow {
 public:
 
     class WindowFrame {
@@ -91,13 +91,13 @@ private:
 
 
 
-class GuiInternalData : public InternalDataWithParams
+class GuiInternalData : public core::InternalDataWithParams
 {
 public:
 	GuiInternalData() = default;
 	virtual ~GuiInternalData() = default;
 
-	virtual void draw(Context*) = 0;
+	virtual void draw(core::Context*) = 0;
 };
 
 }

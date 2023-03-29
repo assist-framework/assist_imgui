@@ -11,7 +11,7 @@
 //#define IMGUI_DEFINE_MATH_OPERATORS
 #include <imgui_internal.h>
 
-namespace assist::core::visual {
+namespace assist::visual {
 
 static ImFontAtlas* s_shared_font_atlas = NULL;
 

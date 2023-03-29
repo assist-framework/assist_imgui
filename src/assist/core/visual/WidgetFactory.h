@@ -13,7 +13,7 @@
 #include <assist/core/visual/WidgetData.h>
 #include <assist/core/model/Params.h>
 
-namespace assist::core::visual {
+namespace assist::visual {
 
 class WidgetFactory {
 public:
@@ -24,19 +24,19 @@ public:
     public:
         typedef std::shared_ptr<BaseCreator> SPtr;
 
-        virtual bool canCreate(BaseDataContainer *) = 0;
+        virtual bool canCreate(core::BaseDataContainer *) = 0;
 
-        virtual WidgetData * create(BaseDataContainer * ) = 0;
+        virtual WidgetData * create(core::BaseDataContainer * ) = 0;
     };
 
     template<class DATA,class WIDGET>
     class Creator : public BaseCreator {
     public:
-        bool canCreate(BaseDataContainer * d) override {
+        bool canCreate(core::BaseDataContainer * d) override {
             return dynamic_cast<DATA*>(d)!=NULL;
         }
 
-        WidgetData * create(BaseDataContainer * d) override {
+        WidgetData * create(core::BaseDataContainer * d) override {
             return new WIDGET(reinterpret_cast<DATA*>(d));
 //            return new WIDGET(dynamic_cast<DATA*>(d));
         }
@@ -53,7 +53,7 @@ public:
         operator int() { return 0; }
     };
 
-    WidgetData * create(BaseDataContainer * d) {
+    WidgetData * create(core::BaseDataContainer * d) {
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
             if (getFactory()->m_creators[i]->canCreate(d))
                 return getFactory()->m_creators[i]->create(d);
