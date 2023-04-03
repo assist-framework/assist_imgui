@@ -1,0 +1,104 @@
+#pragma once
+
+#include <assist/core/helper/NameDecoder.h>
+#include <assist/core/visual/Utils.h>
+#include <assist/core/visual/widget/WidgetData.h>
+#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/core/visual/widget/WidgetFactory.h>
+
+
+namespace assist::visual
+{
+using namespace visual;
+
+
+class BaseMainGUI : public core::InternalDataWithParams
+{
+	public:
+	core::Params<std::vector < std::string>> d_drawnItems;
+	typedef std::shared_ptr<BaseMainGUI> SPtr;
+
+
+	BaseMainGUI()
+			: d_drawnItems(initParams(&d_drawnItems, "drawnItems", "List of current item to draw"))
+	{}
+
+	virtual ~BaseMainGUI() = default;
+
+	virtual bool draw(FlowView * fw) = 0;
+
+	void drawInternal(FlowView * fw)
+	{
+
+
+		ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable);
+
+		auto & main_gui_items = getDrawnObjects();
+
+		std::list<BaseCustomGUI* > objectToDelete;
+
+		for (auto it = main_gui_items.begin(); it != main_gui_items.end(); ++it )
+		{
+			if(it->second)
+			{
+				if(ImGui::BeginTabItem((it->first->getName()).c_str(),&(it->second)))
+				{
+					it->first->draw(fw);
+					ImGui::EndTabItem();
+				}
+			}
+			else
+				objectToDelete.push_back(it->first);
+		}
+
+		ImGui::EndTabBar();
+
+
+
+		for (auto it = objectToDelete.begin(); it != objectToDelete.end(); ++it )
+		{
+			delDrawnGUI(*it);
+		}
+
+	}
+
+	void drawGUI(BaseCustomGUI *item)
+	{
+
+		auto it = m_drawnObject.find(item);
+		if (it == m_drawnObject.cend()) m_drawnObject.insert(std::make_pair(item, true)); //No else cause if it xistst the pointers are equal
+		if (std::find(d_drawnItems.getValue().cbegin(), d_drawnItems.getValue().cend(), item->getName()) == d_drawnItems.getValue().cend())
+		{
+			d_drawnItems.beginEdit().push_back(item->getName());
+		}
+	}
+
+	void delDrawnGUI(BaseCustomGUI *item)
+	{
+		auto itt = m_drawnObject.find(item);
+		if (itt != m_drawnObject.cend()) m_drawnObject.erase(itt);
+		else return;
+
+		auto &dataDrawn = d_drawnItems.beginEdit();
+		//If not returned then the object is in the potential list
+		std::vector<std::string>::const_iterator it_data = std::find(dataDrawn.cbegin(), dataDrawn.cend(),
+																	 item->getName());
+		if (it_data != d_drawnItems.getValue().end())
+		{
+			dataDrawn.erase(it_data);
+		}
+
+	}
+
+
+	std::unordered_map<BaseCustomGUI *, bool> &getDrawnObjects()
+	{
+		return m_drawnObject;
+	}
+
+private:
+	std::unordered_map<BaseCustomGUI *, bool> m_drawnObject;
+
+};
+
+}

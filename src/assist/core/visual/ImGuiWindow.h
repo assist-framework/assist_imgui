@@ -89,16 +89,5 @@ private:
 };
 
 
-
-
-class GuiInternalData : public core::InternalDataWithParams
-{
-public:
-	GuiInternalData() = default;
-	virtual ~GuiInternalData() = default;
-
-	virtual void draw(core::Context*) = 0;
-};
-
 }
 

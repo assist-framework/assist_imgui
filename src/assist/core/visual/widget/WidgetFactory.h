@@ -10,7 +10,7 @@
 #include <memory>
 #include <imgui.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/visual/WidgetData.h>
+#include <assist/core/visual/widget/WidgetData.h>
 #include <assist/core/model/Params.h>
 
 namespace assist::visual {
