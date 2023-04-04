@@ -36,13 +36,8 @@ public:
 	{
 		m_w = 800;
         m_rightPaneWidth = m_w*0.75;
-//        m_leftPaneWidth_2 = w*0.5;
-//        m_rightPaneWidth_2 = w*0.25;
-
-//        m_steps = 0;
-
-
     }
+
 
 
 

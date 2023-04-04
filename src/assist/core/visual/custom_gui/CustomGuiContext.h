@@ -95,10 +95,6 @@ public:
 		currXmlElem.InsertEndChild(internalDataXml);
 	}
 
-private:
-
-	CustomGuiContext() = default;
-
 
 	void delGUI(BaseCustomGUI* gui)
 	{
@@ -109,6 +105,10 @@ private:
 			delete gui;
 		}
 	}
+private:
+
+	CustomGuiContext() = default;
+
 
 	std::set<BaseCustomGUI* > m_guiItems;
 	core::InternalDataContainer m_internalDatas;

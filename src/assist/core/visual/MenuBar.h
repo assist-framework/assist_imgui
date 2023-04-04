@@ -259,38 +259,70 @@ public:
 				ImGui::EndMenu();
 			}
 
-			CustomPluginMethodsContainer * CPMC = fw->getContext()->internalData().get_or_create<CustomPluginMethodsContainer>();
-			if ( CPMC && CPMC->getCustomPluginMethods().size())
+			if (ImGui::BeginMenu("GUI Tabs"))
 			{
-				if (ImGui::BeginMenu("Plugins methods"))
+
+				auto fact = CustomGUIFactory::getEntries();
+				for (auto obj : CustomGuiContext::getGUIContext()->getGuiItems())
 				{
-					for (auto it = CPMC->getCustomPluginMethods().cbegin(); it != CPMC->getCustomPluginMethods().cend(); it++)
+					if(ImGui::BeginMenu(obj->getName().c_str()))
 					{
-						if (ImGui::MenuItem((*it).first.c_str()))
+						if(ImGui::BeginMenu("Draw to"))
 						{
-							(*it).second(fw->getContext());
+							for(auto GUI : fw->getGuiItems())
+							{
+								if(ImGui::MenuItem(GUI->getName().c_str()))
+								{
+									GUI->drawGUI(obj);
+								}
+							}
+							ImGui::EndMenu();
 						}
+						if(ImGui::MenuItem("Parameters"))
+						{
+							fw->addPopUp(new PopUp(std::bind([obj](){ obj->parametrize(); return true; }), std::string(obj->getName()) + std::string(" parametrize")));
+						}
+						if(ImGui::MenuItem("Delete"))
+						{
+							for(auto GUI : fw->getGuiItems())
+								GUI->delDrawnGUI(obj);
+							core::helper::Scheduler::executeAsync([obj](){CustomGuiContext::getGUIContext()->delGUI(obj);});
+						}
+
+						ImGui::EndMenu();
 					}
-					ImGui::EndMenu();
-
 				}
+				ImGui::Separator();
+				if(ImGui::MenuItem("Add new..."))
+				{
+					fw->addPopUp(new PopUp(std::bind([](){
+						auto fact = CustomGUIFactory::getEntries();
+						for (auto entry : fact)
+						{
+							//TODO : simply salve the selected into a temporary value and propose to parametrize it before sending it.
+							if (ImGui::MenuItem(entry.first.c_str()))
+							{
+								BaseCustomGUI *  guiItem;
+								guiItem = CustomGUIFactory::getFactory()->createCustomGUI(entry.first);
+								if(!guiItem)
+								{
+									std::cerr<<"UNABLE TO CREATE CUSTOM VIEW WITH TYPE "<<entry.first<<std::endl;
+								}
+								else if(!CustomGuiContext::getGUIContext()->setGUI(guiItem))
+								{
+									guiItem = CustomGuiContext::getGUIContext()->getGui(guiItem->getName());
+									if(!guiItem)
+										std::cerr<<"UNABLE TO ADD CUSTOM VIEW TO CONTEXT"<<std::endl;
+								}
+								return false;
+							}
+						}
+						return true;
+					}), std::string("Create new tab")));
+				}
+
+				ImGui::EndMenu();
 			}
-
-
-
-			if (ImGui::BeginMenu("Left pane"))
-			{
-				drawMainGuiMenu<LeftPane>();
-			}
-
-
-
-			if (ImGui::BeginMenu("Main view"))
-			{
-				drawMainGuiMenu<MainView>();
-			}
-
-
 			ImGui::EndMainMenuBar();
         }
 
@@ -312,52 +344,6 @@ public:
 
     }
 
-	template<class GUI>
-	static inline void drawMainGuiMenu()
-	{
-		GUI * mainGUI = core::Context::getRootContext()->internalData().get_or_create<GUI>();
-		if(!mainGUI)
-		{
-			std::cout<<"ERROR main gui "<<core::helper::NameDecoder::decodeClassName(typeid(GUI))<<" doesn't exists in the context"<<std::endl;
-			return;
-		}
-		auto fact = CustomGUIFactory::getEntries();
-		for (auto obj : CustomGuiContext::getGUIContext()->getGuiItems())
-		{
-			if(ImGui::MenuItem(obj->getName().c_str()))
-			{
-				mainGUI->drawGUI(obj);
-			}
-		}
-		ImGui::Spacing();
-		ImGui::Separator();
-		ImGui::Spacing();
-		for (auto entry : fact)
-		{
-			if (ImGui::MenuItem(entry.first.c_str()))
-			{
-				BaseCustomGUI *  guiItem;
-				guiItem = CustomGUIFactory::getFactory()->createCustomGUI(entry.first);
-				if(!guiItem)
-				{
-					std::cerr<<"UNABLE TO CREATE CUSTOM VIEW WITH TYPE "<<entry.first<<std::endl;
-				}
-				else if(CustomGuiContext::getGUIContext()->setGUI(guiItem))
-				{
-					mainGUI->drawGUI(guiItem);
-				}
-				else
-				{
-					guiItem = CustomGuiContext::getGUIContext()->getGui(guiItem->getName());
-					if(guiItem)
-						mainGUI->drawGUI(guiItem);
-					else
-						std::cerr<<"UNABLE TO ADD CUSTOM VIEW TO CONTEXT"<<std::endl;
-				}
-			}
-		}
-		ImGui::EndMenu();
-	}
 
     void showInternalData(FlowView * fw) {
         if (!ImGui::Begin("Internal Data", &m_showInternalData)) {

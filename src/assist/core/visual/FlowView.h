@@ -39,6 +39,10 @@ public:
 
 	core::Context * getContext() { return m_context; }
 
+	void addPopUp(PopUp* popup) { m_popups.push_back(std::shared_ptr<PopUp>(popup)); }
+
+	std::vector<BaseMainGUI* >& getGuiItems() { return m_guiItem; }
+
 //    const std::vector<ed::NodeId> & selectedNodes() { return m_selectedNodes; }
 
 
@@ -48,6 +52,7 @@ private:
 	core::Context * m_context;
 	GuiItem* m_menubar;
 	std::vector<BaseMainGUI* > m_guiItem;
+	std::vector<std::shared_ptr<PopUp> > m_popups;
 
 };
 

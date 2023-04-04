@@ -1,6 +1,7 @@
 #include <assist/core/visual/FlowView.h>
 //#include <assist/core/visual/custom_gui/NodeView.h>
 #include <assist/core/visual/custom_gui/MainGUI/LeftPane.h>
+//#include <assist/core/visual/custom_gui/MainGUI/RightPane.h>
 #include <assist/core/visual/custom_gui/MainGUI/MainView.h>
 #include <assist/core/visual/custom_gui/CustomGUI/ContextInspector.h>
 #include <assist/core/visual/MenuBar.h>
@@ -32,12 +33,15 @@ void FlowView::initVisu()
 {
 	getContext()->internalData().get_or_create<LeftPane>();
 	getContext()->internalData().get_or_create<MainView>();
+//	getContext()->internalData().get_or_create<RightPane>();
 
 	m_guiItem.push_back(getContext()->internalData().get<LeftPane>());
 	m_guiItem.push_back(getContext()->internalData().get<MainView>()); //The order matters !
+//	m_guiItem.push_back(getContext()->internalData().get<RightPane>()); //The order matters !
 
 	m_guiItem[0]->init();
 	m_guiItem[1]->init();
+//	m_guiItem[2]->init();
 }
 
 void FlowView::reinitVisu()
@@ -47,15 +51,20 @@ void FlowView::reinitVisu()
 
 	getContext()->internalData().clear<LeftPane>();
 	getContext()->internalData().clear<MainView>();
+//	getContext()->internalData().clear<RightPane>();
+
 
 	//INFO : no need to delete them because it is registered as shared pointers in the internalDataContainer,
 	// so clearing it will destroy it
 
 	m_guiItem[0] = getContext()->internalData().get_or_create<LeftPane>();
 	m_guiItem[1] = getContext()->internalData().get_or_create<MainView>();
+//	m_guiItem[2] = getContext()->internalData().get_or_create<RightPane>();
 
 	m_guiItem[0]->init();
 	m_guiItem[1]->init();
+	m_guiItem[2]->init();
+
 
 }
 
@@ -210,6 +219,18 @@ void FlowView::imgui_frame(ImGuiMainWindow *)
 		ImGui::Text("Nothing to draw, select an item in the `Left pane` or `Main view` menu.");
 
 	}
+
+	std::vector<std::shared_ptr<PopUp>> drawnPopUps;
+	drawnPopUps.reserve(m_popups.size());
+	for(auto popupItem : m_popups)
+	{
+		if(!popupItem->closed())
+		{
+			drawnPopUps.push_back(popupItem);
+			popupItem->draw();
+		}
+	}
+	m_popups = drawnPopUps;
 
 	core::helper::AdvancedTimer::stepEnd("Frame draw");
 

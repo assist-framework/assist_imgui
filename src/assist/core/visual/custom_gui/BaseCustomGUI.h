@@ -29,48 +29,40 @@ public :
 
 	void parametrize()
 	{
-		if (ImGui::TreeNode("Parameters"))
+		for (auto it = getParams().cbegin(); it != getParams().cend(); it++)
 		{
-			for (auto it = getParams().cbegin(); it != getParams().cend(); it++)
+			auto params = *it;
+
+			if (ImGui::TreeNode(params->getName().c_str()))
 			{
-				auto params = *it;
+				auto data = params->internalData().get<visual::WidgetData>();
 
-				if (ImGui::TreeNode(params->getName().c_str()))
+				if (data == NULL)
 				{
-					auto data = params->internalData().get<visual::WidgetData>();
-
-					if (data == NULL)
-					{
-						auto new_data = WidgetFactory::getFactory()->create(params);
-						params->internalData().set<WidgetData>(new_data);
-						data = new_data;
-					}
-
-					data->draw(ImGui::GetWindowContentRegionWidth(), -1);
-
-					ImGui::TreePop();
+					auto new_data = WidgetFactory::getFactory()->create(params);
+					params->internalData().set<WidgetData>(new_data);
+					data = new_data;
 				}
+
+				data->draw(ImGui::GetWindowContentRegionWidth(), -1);
+
+				ImGui::TreePop();
 			}
+		}
 			if(getParams().empty())
 				ImGui::TextWrapped("No parameter available");
 			ImGui::TreePop();
-		}
+
 	}
 
-	//Not final because this layout is not mandatory but is set by default
 	virtual void draw(FlowView * fw)
 	{
 		ImGui::BeginChild(getName().c_str(), ImVec2(0, 0),true );
 		drawCustom(fw);
-		ImGui::Spacing();
-		ImGui::Separator();
-		ImGui::Spacing();
-		parametrize();
 		ImGui::EndChild();
 	};
 
 
-	//Overleoad is not required because some CustomGUI (GLViewer for instance) will overload draw(FlowView) instead.
 	virtual void drawCustom(FlowView * fw=NULL ) {};
 
 private:
