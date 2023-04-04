@@ -299,7 +299,7 @@ public:
     }
 
 	template<class GUI>
-	static void drawMainGuiMenu()
+	static inline void drawMainGuiMenu()
 	{
 		GUI * mainGUI = CustomGuiContext::getGUIContext()->internalData().get<GUI>();
 		auto fact = CustomGUIFactory::getEntries();

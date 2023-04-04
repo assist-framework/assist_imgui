@@ -21,12 +21,12 @@ FlowView::FlowView(core::Context * fc)
 
 //
 	CustomGuiContext::getGUIContext()->internalData().set<MenuBar>(new MenuBar());
-	CustomGuiContext::getGUIContext()->internalData().set<MainView>(new LeftPane());
-	CustomGuiContext::getGUIContext()->internalData().set<LeftPane>(new MainView());
+	CustomGuiContext::getGUIContext()->internalData().set<LeftPane>(new LeftPane());
+	CustomGuiContext::getGUIContext()->internalData().set<MainView>(new MainView());
 
 	m_menubar = CustomGuiContext::getGUIContext()->internalData().get<MenuBar>();
-	m_guiItem.push_back(CustomGuiContext::getGUIContext()->internalData().get<MainView>()); //The order matters !
 	m_guiItem.push_back(CustomGuiContext::getGUIContext()->internalData().get<LeftPane>());
+	m_guiItem.push_back(CustomGuiContext::getGUIContext()->internalData().get<MainView>()); //The order matters !
 
 
 

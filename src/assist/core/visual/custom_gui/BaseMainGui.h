@@ -91,7 +91,7 @@ class BaseMainGUI : public core::InternalDataWithParams
 	}
 
 
-	std::unordered_map<BaseCustomGUI *, bool> &getDrawnObjects()
+	std::unordered_map<BaseCustomGUI *, bool> & getDrawnObjects()
 	{
 		return m_drawnObject;
 	}
