@@ -17,11 +17,14 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 {
 	public:
 	core::Params<std::vector < std::string>> d_drawnItems;
+	core::Params<std::string> d_selected;
 	typedef std::shared_ptr<BaseMainGUI> SPtr;
 
 
 	BaseMainGUI()
-			: d_drawnItems(initParams(&d_drawnItems, "drawnItems", "List of current item to draw"))
+	: d_drawnItems(initParams(&d_drawnItems, "drawnItems", "List of current item to draw"))
+	, d_selected(initParams(&d_selected, "selected", "The selected tab"))
+//	, m_firstDraw(true)
 	{ }
 
 	virtual ~BaseMainGUI() = default;
@@ -52,8 +55,16 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 		{
 			if(it->second)
 			{
+//				ImGuiTabItemFlags_ flag = ImGuiTabItemFlags_::ImGuiTabItemFlags_None;
+//				if(m_firstDraw && (d_selected.getValue() == it->first->getName()))
+//				{
+//					flag = ImGuiTabItemFlags_::ImGuiTabItemFlags_SetSelected;
+//				}
+
+//				if(ImGui::BeginTabItem((it->first->getName()).c_str(),&(it->second)),flag) --> bug with current version of imgui, draws nothing even when flag = 0
 				if(ImGui::BeginTabItem((it->first->getName()).c_str(),&(it->second)))
 				{
+//					d_selected.setValue(it->first->getName());
 					it->first->draw(fw);
 					ImGui::EndTabItem();
 				}
@@ -70,6 +81,7 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 		{
 			delDrawnGUI(*it);
 		}
+//		m_firstDraw = false;
 
 	}
 
@@ -81,6 +93,16 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 		{
 			d_drawnItems.beginEdit().push_back(item->getName());
 		}
+		item->d_name.addCallback([this](){this->nameChanged();});
+		d_drawnItems.endEdit();
+	}
+
+	void nameChanged()
+	{
+		d_drawnItems.beginEdit().resize(m_drawnObject.size());
+		for(auto drawObj : m_drawnObject)
+			d_drawnItems.beginEdit().push_back(drawObj.first->getName());
+		d_drawnItems.endEdit();
 	}
 
 	void delDrawnGUI(BaseCustomGUI *item)
@@ -88,6 +110,9 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 		auto itt = m_drawnObject.find(item);
 		if (itt != m_drawnObject.cend()) m_drawnObject.erase(itt);
 		else return;
+
+//		if(itt->first->getName() == d_selected.getValue())
+//			d_selected.setValue("");
 
 		auto &dataDrawn = d_drawnItems.beginEdit();
 		//If not returned then the object is in the potential list
@@ -108,7 +133,7 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 
 private:
 	std::unordered_map<BaseCustomGUI *, bool> m_drawnObject;
-
+//	bool m_firstDraw;
 
 };
 

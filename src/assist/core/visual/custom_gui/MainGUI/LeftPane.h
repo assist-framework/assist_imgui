@@ -22,7 +22,7 @@
 #include <assist/core/visual/Utils.h>
 #include <assist/core/visual/custom_gui/BaseMainGui.h>
 #include <assist/core/visual/custom_gui/CustomGuiContext.h>
-#include <assist/core/visual/MainView.h>
+#include <assist/core/visual/custom_gui/MainGUI/MainView.h>
 
 namespace assist::visual {
 

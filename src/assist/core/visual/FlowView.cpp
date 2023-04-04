@@ -1,8 +1,8 @@
 #include <assist/core/visual/FlowView.h>
 //#include <assist/core/visual/custom_gui/NodeView.h>
-#include <assist/core/visual/LeftPane.h>
-#include <assist/core/visual/MainView.h>
-#include <assist/core/visual/ContextInspector.h>
+#include <assist/core/visual/custom_gui/MainGUI/LeftPane.h>
+#include <assist/core/visual/custom_gui/MainGUI/MainView.h>
+#include <assist/core/visual/custom_gui/CustomGUI/ContextInspector.h>
 #include <assist/core/visual/MenuBar.h>
 //#include <assist/core/visual/drawing/DataNodeGui.h>
 #include <assist/core/visual/custom_gui/CustomGuiContext.h>
