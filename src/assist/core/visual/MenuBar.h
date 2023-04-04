@@ -243,6 +243,19 @@ public:
 					ImGui::MenuItem((*it).c_str());
 				}
 
+                std::set<std::string> auto_loaded;
+                core::helper::PluginRepository::getAutoLoadedPlugins(auto_loaded);
+                if (! auto_loaded.empty()) {
+                    if (ImGui::BeginMenu("autoload")) {
+                        for (auto it = auto_loaded.cbegin(); it != auto_loaded.cend(); it++)
+                        {
+                            ImGui::MenuItem((*it).c_str());
+                        }
+
+                        ImGui::EndMenu();
+                    }
+                }
+
 				ImGui::EndMenu();
 			}
 
