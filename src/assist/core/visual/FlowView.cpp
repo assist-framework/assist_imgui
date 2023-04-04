@@ -209,7 +209,14 @@ void FlowView::save(const std::string & filename) {
 }
 
 void FlowView::load(const std::string & filename) {
-	core::helper::XmlLoader::loadXML(filename , getContext());
+	if(core::helper::XmlLoader::loadXML(filename , getContext()))
+	{
+		if(!core::helper::XmlLoader::loadView(filename + ".view", getContext()))
+			std::cout<<"ERROR: unable to load view file "<<filename<<".view"<<std::endl;
+
+	}
+	else
+		std::cout<<"ERROR: unable to load xml file "<<filename<<std::endl;
 }
 
 
