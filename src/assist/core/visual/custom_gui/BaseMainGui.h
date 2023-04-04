@@ -4,6 +4,7 @@
 #include <assist/core/visual/Utils.h>
 #include <assist/core/visual/widget/WidgetData.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/core/visual/custom_gui/CustomGuiContext.h>
 #include <assist/core/visual/widget/WidgetFactory.h>
 
 
@@ -12,7 +13,7 @@ namespace assist::visual
 using namespace visual;
 
 
-class BaseMainGUI : public core::InternalDataWithParams
+class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 {
 	public:
 	core::Params<std::vector < std::string>> d_drawnItems;
@@ -21,11 +22,21 @@ class BaseMainGUI : public core::InternalDataWithParams
 
 	BaseMainGUI()
 			: d_drawnItems(initParams(&d_drawnItems, "drawnItems", "List of current item to draw"))
-	{}
+	{ }
 
 	virtual ~BaseMainGUI() = default;
 
 	virtual bool draw(FlowView * fw) = 0;
+
+	virtual void init()
+	{
+		for(std::string item : d_drawnItems.getValue())
+		{
+			BaseCustomGUI* gui = core::utils::getObjectFromName(item,CustomGuiContext::getGUIContext()->getGuiItems());
+			if(gui)
+				drawGUI(gui);
+		}
+	}
 
 	void drawInternal(FlowView * fw)
 	{
@@ -64,9 +75,8 @@ class BaseMainGUI : public core::InternalDataWithParams
 
 	void drawGUI(BaseCustomGUI *item)
 	{
-
 		auto it = m_drawnObject.find(item);
-		if (it == m_drawnObject.cend()) m_drawnObject.insert(std::make_pair(item, true)); //No else cause if it xistst the pointers are equal
+		if (it == m_drawnObject.cend()) m_drawnObject.insert(std::make_pair(item, true)); //No else cause if it exists the pointers are equal
 		if (std::find(d_drawnItems.getValue().cbegin(), d_drawnItems.getValue().cend(), item->getName()) == d_drawnItems.getValue().cend())
 		{
 			d_drawnItems.beginEdit().push_back(item->getName());
@@ -98,6 +108,7 @@ class BaseMainGUI : public core::InternalDataWithParams
 
 private:
 	std::unordered_map<BaseCustomGUI *, bool> m_drawnObject;
+
 
 };
 

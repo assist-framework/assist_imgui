@@ -196,8 +196,8 @@ public:
 			{
 				for (auto it = node->internalData().cbegin(); it != node->internalData().cend(); it++)
 				{
-					InternalDataWithParams *IDWP;
-                    if ((IDWP = dynamic_cast<InternalDataWithParams *>(it->second.get())))
+					core::InternalDataContainer::InternalDataWithParams *IDWP;
+                    if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams *>(it->second.get())))
 					{
 						if (ImGui::TreeNode(it->second->getName().c_str()))
 						{

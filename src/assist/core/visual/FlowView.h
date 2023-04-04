@@ -33,6 +33,10 @@ public:
 
     void load(const std::string & filename);
 
+	void initVisu();
+
+	void reinitVisu();
+
 	core::Context * getContext() { return m_context; }
 
 //    const std::vector<ed::NodeId> & selectedNodes() { return m_selectedNodes; }
@@ -43,7 +47,7 @@ private:
 
 	core::Context * m_context;
 	GuiItem* m_menubar;
-	std::vector<BaseMainGUI*> m_guiItem;
+	std::vector<BaseMainGUI* > m_guiItem;
 
 };
 

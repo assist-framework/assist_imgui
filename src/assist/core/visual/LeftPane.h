@@ -40,7 +40,10 @@ public:
 //        m_rightPaneWidth_2 = w*0.25;
 
 //        m_steps = 0;
+
+
     }
+
 
 
     bool Splitter(bool split_vertically, float thickness, float* size1, float* size2, float min_size1, float min_size2, float splitter_long_axis_size = -1.0f)
@@ -64,12 +67,10 @@ public:
 			ImGui::SetCursorPos(ImVec2(0,0));
 			return false;
 		}
-		auto *mainView = CustomGuiContext::getGUIContext()->internalData().get<MainView>();
+		auto *mainView = fw->getContext()->internalData().get<MainView>();
 //		{
 		if(mainView && mainView->getDrawnObjects().size() )
 		{
-			std::cout<<"ADD SPLITTER"<<std::endl;
-			std::cout<<"getDrawnObjects().size() : "<< getDrawnObjects().size()<<std::endl;
 			Splitter(true, 4.0f, &(d_width.beginEdit()), &m_rightPaneWidth, 50.0f, 50.0f);
 			ImGui::BeginChild("Selection", ImVec2(d_width.getValue(), 0), true);
 		}

@@ -2,10 +2,11 @@
 //#include <assist/core/visual/custom_gui/NodeView.h>
 #include <assist/core/visual/LeftPane.h>
 #include <assist/core/visual/MainView.h>
-//#include <assist/core/visual/ContextInspector.h>
+#include <assist/core/visual/ContextInspector.h>
 #include <assist/core/visual/MenuBar.h>
 //#include <assist/core/visual/drawing/DataNodeGui.h>
 #include <assist/core/visual/custom_gui/CustomGuiContext.h>
+#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/helper/NameDecoder.h>
 
 
@@ -19,30 +20,42 @@ FlowView::FlowView(core::Context * fc)
 : m_context(fc)
 {
 
-//
-	CustomGuiContext::getGUIContext()->internalData().set<MenuBar>(new MenuBar());
-	CustomGuiContext::getGUIContext()->internalData().set<LeftPane>(new LeftPane());
-	CustomGuiContext::getGUIContext()->internalData().set<MainView>(new MainView());
-
-	m_menubar = CustomGuiContext::getGUIContext()->internalData().get<MenuBar>();
-	m_guiItem.push_back(CustomGuiContext::getGUIContext()->internalData().get<LeftPane>());
-	m_guiItem.push_back(CustomGuiContext::getGUIContext()->internalData().get<MainView>()); //The order matters !
-
-
-
-//	core::Context::getRootContext()->internalData().get_or_create<assist::visual::LeftPaneViewDrawingContainer>()->addPotentialObject(m_ContextInspector.get(),std::string("Context"));
-//
-//	if(getContext()->empty())
-//	{
-//		core::Context::getRootContext()->internalData().get_or_create<assist::visual::MainViewDrawingContainer>()->drawPotentialObject(m_NodeView.get());
-//		core::Context::getRootContext()->internalData().get_or_create<assist::visual::LeftPaneViewDrawingContainer>()->drawPotentialObject(m_ContextInspector.get());
-//	}
-
-
-
+	m_menubar = new MenuBar();
+	initVisu();
 }
 
 FlowView::~FlowView() {
+
+}
+
+void FlowView::initVisu()
+{
+	getContext()->internalData().get_or_create<LeftPane>();
+	getContext()->internalData().get_or_create<MainView>();
+
+	m_guiItem.push_back(getContext()->internalData().get<LeftPane>());
+	m_guiItem.push_back(getContext()->internalData().get<MainView>()); //The order matters !
+
+	m_guiItem[0]->init();
+	m_guiItem[1]->init();
+}
+
+void FlowView::reinitVisu()
+{
+//	delete m_guiItem[0];
+//	delete m_guiItem[1];
+
+	getContext()->internalData().clear<LeftPane>();
+	getContext()->internalData().clear<MainView>();
+
+	//INFO : no need to delete them because it is registered as shared pointers in the internalDataContainer,
+	// so clearing it will destroy it
+
+	m_guiItem[0] = getContext()->internalData().get_or_create<LeftPane>();
+	m_guiItem[1] = getContext()->internalData().get_or_create<MainView>();
+
+	m_guiItem[0]->init();
+	m_guiItem[1]->init();
 
 }
 
@@ -51,9 +64,9 @@ void FlowView::testKeys()
 	//Save
 	if(testCtrl_plus_Key(ImGuiKey_S))
 	{
-		if (core::helper::XmlLoader::saveXML(assist::core::helper::FileRepository::getScenePath(),getContext())) {
+//		if (core::helper::XmlLoader::saveXML(assist::core::helper::FileRepository::getScenePath(),getContext())) {
 			save(assist::core::helper::FileRepository::getScenePath());
-		}
+//		}
 	}
 
 	//Ctrl+D
@@ -209,14 +222,22 @@ void FlowView::save(const std::string & filename) {
 }
 
 void FlowView::load(const std::string & filename) {
-	if(core::helper::XmlLoader::loadXML(filename , getContext()))
+	std::cout << "Loading file " << filename<<" ..."<<std::endl;
+	if(core::helper::XmlLoader::loadXML(filename,getContext()));
 	{
-		if(!core::helper::XmlLoader::loadView(filename + ".view", getContext()))
-			std::cout<<"ERROR: unable to load view file "<<filename<<".view"<<std::endl;
+		std::cout << " -> File : " << filename<<" loaded !"<<std::endl;
+		if (std::filesystem::exists(filename + std::string(".view")))
+		{
+			std::cout << " -> Trying view file ...";
 
+			if(core::helper::XmlLoader::loadView(filename + std::string(".view"),
+												 getContext()))
+			{
+				std::cout << " -> View file loaded !" << std::endl;
+				reinitVisu();
+			}
+		}
 	}
-	else
-		std::cout<<"ERROR: unable to load xml file "<<filename<<std::endl;
 }
 
 

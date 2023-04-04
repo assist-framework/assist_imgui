@@ -31,7 +31,7 @@ typedef typename std::function<void(core::Context *)> CustomContextPluginMethods
 
 
 
-class GuiItem : public core::InternalDataWithParams {
+class GuiItem : public core::InternalDataContainer::InternalDataWithParams {
 public:
 
 	virtual void draw(FlowView *) = 0;
@@ -76,7 +76,7 @@ private:
 };
 
 
-class BaseViewDrawingContainer : public core::InternalDataWithParams
+class BaseViewDrawingContainer : public core::InternalDataContainer::InternalDataWithParams
 {
 public:
 	core::Params<std::vector < std::string>> d_drawnItems;

@@ -30,7 +30,7 @@ public:
 
 		virtual BaseCustomGUI* createCustomGUI() const override
 		{
-			BaseCustomGUI * gui =  new GUI();
+			BaseCustomGUI * gui =  dynamic_cast<BaseCustomGUI*>(new GUI());
 			if(gui->d_name.getValue().empty()) gui->d_name.setValue(gui->getClassName() + std::to_string((size_t) gui));
 			return gui;
 		}

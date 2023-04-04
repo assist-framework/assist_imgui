@@ -123,7 +123,8 @@ public:
 
     void doSave(std::string scene, FlowView * fw) {
         if (core::helper::XmlLoader::saveXML(scene,fw->getContext())) {
-            fw->save(scene);
+			core::helper::XmlLoader::saveView(scene + std::string(".view"),fw->getContext());
+//            fw->save(scene);
         }
     }
 
@@ -150,8 +151,7 @@ public:
 
 		if(m_openFileDialog.HasSelected())
 		{
-			std::cout << "Loading file : " << m_openFileDialog.GetSelected().string() << " ..."<< std::endl;
-			core::helper::XmlLoader::loadXML(m_openFileDialog.GetSelected().string(),fw->getContext());
+			fw->load(m_openFileDialog.GetSelected().string());
 			m_openFileDialog.ClearSelected();
 			m_openFileDialog.Close();
 
@@ -271,6 +271,7 @@ public:
 			}
 
 
+
 			if (ImGui::BeginMenu("Main view"))
 			{
 				drawMainGuiMenu<MainView>();
@@ -301,7 +302,12 @@ public:
 	template<class GUI>
 	static inline void drawMainGuiMenu()
 	{
-		GUI * mainGUI = CustomGuiContext::getGUIContext()->internalData().get<GUI>();
+		GUI * mainGUI = core::Context::getRootContext()->internalData().get_or_create<GUI>();
+		if(!mainGUI)
+		{
+			std::cout<<"ERROR main gui "<<core::helper::NameDecoder::decodeClassName(typeid(GUI))<<" doesn't exists in the context"<<std::endl;
+			return;
+		}
 		auto fact = CustomGUIFactory::getEntries();
 		for (auto obj : CustomGuiContext::getGUIContext()->getGuiItems())
 		{
@@ -319,7 +325,11 @@ public:
 			{
 				BaseCustomGUI *  guiItem;
 				guiItem = CustomGUIFactory::getFactory()->createCustomGUI(entry.first);
-				if(CustomGuiContext::getGUIContext()->setGUI(guiItem))
+				if(!guiItem)
+				{
+					std::cerr<<"UNABLE TO CREATE CUSTOM VIEW WITH TYPE "<<entry.first<<std::endl;
+				}
+				else if(CustomGuiContext::getGUIContext()->setGUI(guiItem))
 				{
 					mainGUI->drawGUI(guiItem);
 				}
@@ -347,8 +357,8 @@ public:
 		{
 			for (auto it=fw->getContext()->internalData().cbegin();it!=fw->getContext()->internalData().cend();it++)
 			{
-				InternalDataWithParams* IDWP;
-                if((IDWP = dynamic_cast<InternalDataWithParams*>(it->second.get())))
+				core::InternalDataContainer::InternalDataWithParams* IDWP;
+                if((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())))
                 {
 					if (ImGui::TreeNode(it->second->getName().c_str()))
 					{
@@ -392,8 +402,8 @@ public:
 			{
 				for (auto it=node->internalData().cbegin();it!=node->internalData().cend();it++)
 				{
-					InternalDataWithParams* IDWP;
-                    if ((IDWP = dynamic_cast<InternalDataWithParams*>(it->second.get())))
+					core::InternalDataContainer::InternalDataWithParams* IDWP;
+                    if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())))
 					{
 						if (ImGui::TreeNode(it->second->getName().c_str()))
 						{
