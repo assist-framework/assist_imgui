@@ -214,12 +214,6 @@ public:
 				{
 					m_showStats = true;
 					assist::core::helper::AdvancedTimer::activate();
-
-//                    assist::core::helper::Scheduler::executeAsync([=]() {
-//                        assist::visual::StateFrame * stat = new assist::visual::StateFrame();
-//                        auto window_stat = assist::visual::MainWindow::create<assist::visual::ImGuiMainWindow>("Window Stat", false, 0, stat);
-//                        if (window_stat==NULL) std::cerr << "Cannot create stat window" << std::endl;
-//                    });
 				}
 
 				if (ImGui::MenuItem("Show Internal Data"))
@@ -278,11 +272,29 @@ public:
 									GUI->drawGUI(obj);
 								}
 							}
+                            if(ImGui::MenuItem("Pop up"))
+                            {
+                                fw->addPopUp(new PopUp(std::bind([obj,fw](){
+                                if(CustomGuiContext::getGUIContext()->getGuiItems().find(obj) != CustomGuiContext::getGUIContext()->getGuiItems().cend())
+                                {
+                                    obj->drawCustom(fw);
+                                    return true;
+                                }
+                                else
+                                    return false; }), std::string(obj->getName()) + std::string(" pop up")));
+                            }
 							ImGui::EndMenu();
 						}
 						if(ImGui::MenuItem("Parameters"))
 						{
-							fw->addPopUp(new PopUp(std::bind([obj](){ obj->parametrize(); return true; }), std::string(obj->getName()) + std::string(" parametrize")));
+							fw->addPopUp(new PopUp(std::bind([obj](){
+                                if(CustomGuiContext::getGUIContext()->getGuiItems().find(obj) != CustomGuiContext::getGUIContext()->getGuiItems().cend())
+                                {
+                                    obj->parametrize();
+                                    return true;
+                                }
+                                else
+                                    return false;}), std::string(obj->getName()) + std::string(" parametrize")));
 						}
 						if(ImGui::MenuItem("Delete"))
 						{
@@ -324,7 +336,7 @@ public:
 
 
         if(m_GUIObjectCreation)
-            showGUIObjectCreation();
+            showGUIObjectCreation(fw);
 
         if (m_showInternalData)
             showInternalData(fw);
@@ -335,10 +347,11 @@ public:
     }
 
 
-    void showGUIObjectCreation()
+    void showGUIObjectCreation(FlowView* fw)
     {
         static bool showOnLeftPane = false;
         static bool showOnMainView = false;
+        static bool showPopUp = false;
         static unsigned selected = 0;
 
 
@@ -367,6 +380,8 @@ public:
             ImGui::SameLine();
             ImGui::Checkbox("Main view",&showOnMainView);
             ImGui::SameLine();
+            ImGui::Checkbox("Pop up",&showPopUp);
+            ImGui::SameLine();
 
             if(ImGui::Button("Add to context"))
             {
@@ -375,6 +390,18 @@ public:
                     core::Context::getRootContext()->internalData().get<LeftPane>()->drawGUI(m_newObject);
                 if(showOnMainView)
                     core::Context::getRootContext()->internalData().get<MainView>()->drawGUI(m_newObject);
+                if(showPopUp)
+                {
+                    BaseCustomGUI* createdObj = m_newObject;
+                    fw->addPopUp(new PopUp(std::bind([createdObj,fw](){
+                        if(CustomGuiContext::getGUIContext()->getGuiItems().find(createdObj) != CustomGuiContext::getGUIContext()->getGuiItems().cend())
+                        {
+                            createdObj->drawCustom(fw);
+                            return true;
+                        }
+                        else
+                            return false;}), std::string(createdObj->getName()) + std::string(" pop up")));
+                }
                 m_GUIObjectCreation = false;
             }
         }
