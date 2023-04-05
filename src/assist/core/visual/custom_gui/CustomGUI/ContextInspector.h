@@ -23,10 +23,9 @@ class ContextInspector : public BaseCustomGUI {
 public:
 
     ContextInspector() {
-		m_w = 800;
     }
 
-    void draw_node_menu(core::BaseNode * gui, bool isSelected) {
+    void draw_node_menu(FlowView* fw, core::BaseNode * gui, bool isSelected) {
         ImGui::PushID(gui);
 
         if (ImGui::Selectable(gui->getName().c_str(), &isSelected))
@@ -34,18 +33,18 @@ public:
 			if (ImGui::GetIO().KeyCtrl)
 			{
 				if (isSelected)
-					m_manuallySelectedNodes[gui] = true;
+                    fw->getSelectedNodes()[gui] = true;
 				else
-					m_manuallySelectedNodes[gui] = false;
+                    fw->getSelectedNodes()[gui] = false;
 			}
 			else
 			{
-				bool oldValue = m_manuallySelectedNodes[gui];
-				for(auto & it : m_manuallySelectedNodes)
+				bool oldValue = fw->getSelectedNodes()[gui];
+				for(auto & it : fw->getSelectedNodes())
 				{
 					it.second = false;
 				}
-				m_manuallySelectedNodes[gui] = !oldValue;
+                fw->getSelectedNodes()[gui] = !oldValue;
 			}
         }
 
@@ -79,13 +78,13 @@ public:
 
 				bool isSelected = false;
 
-				auto it2 = m_manuallySelectedNodes.find(tn);
-				if(it2!=m_manuallySelectedNodes.end())
+				auto it2 = fw->getSelectedNodes().find(tn);
+				if(it2!=fw->getSelectedNodes().end())
 					isSelected = it2->second ;
 
 				atLeastOneSelected |= isSelected;
 
-				draw_node_menu(tn, isSelected);
+				draw_node_menu(fw,tn, isSelected);
 			}
 			ImGui::TreePop();
 		}
@@ -102,13 +101,13 @@ public:
 
 				bool isSelected = false;
 
-				auto it2 = m_manuallySelectedNodes.find(bn);
-				if(it2!=m_manuallySelectedNodes.end())
+				auto it2 = fw->getSelectedNodes().find(bn);
+				if(it2!=fw->getSelectedNodes().end())
 					isSelected = it2->second ;
 
 				atLeastOneSelected |= isSelected;
 
-				draw_node_menu(bn,isSelected);
+				draw_node_menu(fw,bn,isSelected);
 			}
 
 			ImGui::TreePop();
@@ -119,7 +118,7 @@ public:
 		if(!atLeastOneSelected)
 		{
 
-			for(auto & obj : m_manuallySelectedNodes)
+			for(auto & obj : fw->getSelectedNodes())
 				atLeastOneSelected |= obj.second;
 
 		}
@@ -130,7 +129,7 @@ public:
 //        ImGui::EndChild();
     }
 
-    void showSelection(FlowView * /*fw*/, float paneWidth) {
+    void showSelection(FlowView * fw, float paneWidth) {
         ImGui::Separator();
         ImGui::GetWindowDrawList()->AddRectFilled(
             ImGui::GetCursorScreenPos(),
@@ -142,7 +141,7 @@ public:
 		float max_x = ImGui::GetWindowPos().x + paneWidth - 20.0 ;
 
 
-		for (auto it = m_manuallySelectedNodes.begin(); it != m_manuallySelectedNodes.end(); ++it)
+		for (auto it = fw->getSelectedNodes().begin(); it != fw->getSelectedNodes().end(); ++it)
 		{
 			if(it->second)
 			{
@@ -239,8 +238,8 @@ public:
 
 private:
 
-	float m_w;
-	std::unordered_map<core::BaseNode *, bool> m_manuallySelectedNodes; //No need for shared pointed because if there is no nodeEditor, the item cannot be deleted;
+//	float m_w;
+//	std::unordered_map<core::BaseNode *, bool> m_manuallySelectedNodes; //No need for shared pointed because if there is no nodeEditor, the item cannot be deleted;
 };
 
 }

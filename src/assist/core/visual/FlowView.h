@@ -43,7 +43,8 @@ public:
 
 	std::vector<BaseMainGUI* >& getGuiItems() { return m_guiItem; }
 
-//    const std::vector<ed::NodeId> & selectedNodes() { return m_selectedNodes; }
+    std::map<core::BaseNode *, bool> & getSelectedNodes() { return m_selectedNodes; }
+    void setSelectedNodes(std::map<core::BaseNode *, bool>& nodes) { m_selectedNodes = nodes; }
 
 
 private:
@@ -53,6 +54,10 @@ private:
 	GuiItem* m_menubar;
 	std::vector<BaseMainGUI* > m_guiItem;
 	std::vector<std::shared_ptr<PopUp> > m_popups;
+
+    std::map<core::BaseNode *, bool> m_selectedNodes;
+//    std::unordered_map<core::BaseNode *, bool> m_copiedNodes;
+
 
 };
 

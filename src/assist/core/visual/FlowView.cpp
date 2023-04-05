@@ -194,16 +194,7 @@ void FlowView::imgui_frame(ImGuiMainWindow *)
 {
 	core::helper::AdvancedTimer::stepBegin("Frame draw");
 
-
-	//Needs to be after the node editor context for Ctrl+V
-	testKeys();
-
-//	m_selectedNodes.resize(ed::GetSelectedObjectCount());
-//
-//    int nodeCount = ed::GetSelectedNodes(m_selectedNodes.data(), static_cast<int>(m_selectedNodes.size()));
-//
-//    m_selectedNodes.resize(nodeCount);
-
+    testKeys();
 
 	m_menubar->draw(this);
 	bool smthHasBeenDrawn = false;
@@ -231,6 +222,31 @@ void FlowView::imgui_frame(ImGuiMainWindow *)
 		}
 	}
 	m_popups = drawnPopUps;
+
+    if(m_selectedNodes.size() != (core::Context::getRootContext()->getData().size() + core::Context::getRootContext()->getTasks().size()))
+    {
+        std::cout<<"Selected node update"<<std::endl;
+        std::map<core::BaseNode *, bool> m_nodes;
+//        m_nodes.reserve((core::Context::getRootContext()->getData().size() + core::Context::getRootContext()->getTasks().size()));
+        for(auto data : core::Context::getRootContext()->getData())
+        {
+            std::map<core::BaseNode *, bool>::iterator it = m_selectedNodes.find(data) ;
+            if(it != m_selectedNodes.end())
+                m_nodes[data] = it->second;
+            else
+                m_nodes[data]= false;
+        }
+        for(auto task : core::Context::getRootContext()->getTasks())
+        {
+            std::map<core::BaseNode *, bool>::iterator it = m_selectedNodes.find(task) ;
+            if(it != m_selectedNodes.end())
+                m_nodes[task] = it->second;
+            else
+                m_nodes[task]= false;
+        }
+        m_selectedNodes = m_nodes;
+
+    }
 
 	core::helper::AdvancedTimer::stepEnd("Frame draw");
 
