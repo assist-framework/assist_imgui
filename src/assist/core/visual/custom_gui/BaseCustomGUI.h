@@ -54,15 +54,15 @@ public :
 
 	}
 
-	virtual void draw(FlowView * fw)
+	virtual void drawInternal(FlowView * fw) final
 	{
 		ImGui::BeginChild(getName().c_str(), ImVec2(0, 0),true );
-		drawCustom(fw);
+        draw(fw);
 		ImGui::EndChild();
 	};
 
 
-    virtual void drawCustom(FlowView * /*fw*/=NULL ) {};
+    virtual void draw(FlowView * /*fw*/=NULL ) {};
 
 private:
 };

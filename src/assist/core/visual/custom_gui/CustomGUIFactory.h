@@ -86,7 +86,7 @@ public:
 		auto it = getFactory()->m_classEntry.find(cam_type);
 		if (it == getFactory()->m_classEntry.end())
 		{
-			std::cerr << "Cannot create camera of type " << cam_type << " is not registered in the camera factory !!! "
+			std::cerr << "Cannot create GUI of type " << cam_type << " is not registered in the GUI factory !!! "
 					  << std::endl;
 			return NULL;
 		}

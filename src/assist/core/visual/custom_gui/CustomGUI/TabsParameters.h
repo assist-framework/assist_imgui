@@ -40,7 +40,7 @@ public:
     }
 
 
-    virtual void drawCustom(FlowView * fw) override
+    virtual void draw(FlowView * fw) override
 	{
 
 

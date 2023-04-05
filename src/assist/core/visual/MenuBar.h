@@ -277,7 +277,7 @@ public:
                                 fw->addPopUp(new PopUp(std::bind([obj,fw](){
                                 if(CustomGuiContext::getGUIContext()->getGuiItems().find(obj) != CustomGuiContext::getGUIContext()->getGuiItems().cend())
                                 {
-                                    obj->drawCustom(fw);
+                                    obj->draw(fw);
                                     return true;
                                 }
                                 else
@@ -396,7 +396,7 @@ public:
                     fw->addPopUp(new PopUp(std::bind([createdObj,fw](){
                         if(CustomGuiContext::getGUIContext()->getGuiItems().find(createdObj) != CustomGuiContext::getGUIContext()->getGuiItems().cend())
                         {
-                            createdObj->drawCustom(fw);
+                            createdObj->draw(fw);
                             return true;
                         }
                         else
