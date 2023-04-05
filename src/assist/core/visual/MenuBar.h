@@ -295,30 +295,15 @@ public:
 				ImGui::Separator();
 				if(ImGui::MenuItem("Add new..."))
 				{
-					fw->addPopUp(new PopUp(std::bind([](){
-						auto fact = CustomGUIFactory::getEntries();
-						for (auto entry : fact)
-						{
-							//TODO : simply salve the selected into a temporary value and propose to parametrize it before sending it.
-							if (ImGui::MenuItem(entry.first.c_str()))
-							{
-								BaseCustomGUI *  guiItem;
-								guiItem = CustomGUIFactory::getFactory()->createCustomGUI(entry.first);
-								if(!guiItem)
-								{
-									std::cerr<<"UNABLE TO CREATE CUSTOM VIEW WITH TYPE "<<entry.first<<std::endl;
-								}
-								else if(!CustomGuiContext::getGUIContext()->setGUI(guiItem))
-								{
-									guiItem = CustomGuiContext::getGUIContext()->getGui(guiItem->getName());
-									if(!guiItem)
-										std::cerr<<"UNABLE TO ADD CUSTOM VIEW TO CONTEXT"<<std::endl;
-								}
-								return false;
-							}
-						}
-						return true;
-					}), std::string("Create new tab")));
+                    unsigned id = 0;
+                    m_GUIEntries.resize(CustomGUIFactory::getEntries().size());
+                    for( auto el : CustomGUIFactory::getEntries() )
+                    {
+                        m_GUIEntries[id] = el.first;
+                        ++id;
+                    }
+                    m_newObject = NULL;
+                    m_GUIObjectCreation = true;
 				}
 
 				ImGui::EndMenu();
@@ -336,6 +321,9 @@ public:
 //		else fw->getContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>()->stopScheduler();
 
 
+        if(m_GUIObjectCreation)
+            showGUIObjectCreation();
+
         if (m_showInternalData)
             showInternalData(fw);
 
@@ -344,6 +332,52 @@ public:
 
     }
 
+
+    void showGUIObjectCreation()
+    {
+        static bool showOnLeftPane = false;
+        static bool showOnMainView = false;
+        static unsigned selected = 0;
+
+
+        if (!ImGui::Begin("GUI object creation", &m_GUIObjectCreation))
+        {
+            ImGui::End();
+            return;
+        }
+
+
+        if(assist::visual::ImGuiMainWindow::WindowFrame::comboSelection(m_GUIEntries,selected,"Select GUI"))
+        {
+            m_newObject = CustomGUIFactory::getFactory()->createCustomGUI(m_GUIEntries[selected]);
+        }
+        if(m_newObject)
+        {
+            ImGui::Spacing();
+            ImGui::Separator();
+            ImGui::Spacing();
+            ImGui::TextWrapped("Parametrize the object :");
+            m_newObject->parametrize();
+            ImGui::Spacing();
+            ImGui::Separator();
+            ImGui::Spacing();
+            ImGui::Checkbox("Left pane",&showOnLeftPane);
+            ImGui::SameLine();
+            ImGui::Checkbox("Main view",&showOnMainView);
+            ImGui::SameLine();
+
+            if(ImGui::Button("Add to context"))
+            {
+                CustomGuiContext::getGUIContext()->setGUI(m_newObject);
+                if(showOnLeftPane)
+                    core::Context::getRootContext()->internalData().get<LeftPane>()->drawGUI(m_newObject);
+                if(showOnMainView)
+                    core::Context::getRootContext()->internalData().get<MainView>()->drawGUI(m_newObject);
+                m_GUIObjectCreation = false;
+            }
+        }
+        ImGui::End();
+    }
 
     void showInternalData(FlowView * fw) {
         if (!ImGui::Begin("Internal Data", &m_showInternalData)) {
@@ -528,11 +562,16 @@ private:
     bool m_showStyleEditor;
     bool m_showStats;
     bool m_showInternalData;
+    bool m_GUIObjectCreation;
+
+    std::vector<std::string > m_GUIEntries;
 
     // create a file browser instance
     ImGui::FileBrowser m_openFileDialog;
     ImGui::FileBrowser m_pluginFileDialog;
     ImGui::FileBrowser m_saveAsFileDialog;
+
+    BaseCustomGUI * m_newObject;
 };
 
 }

@@ -51,7 +51,6 @@ public :
 		}
 			if(getParams().empty())
 				ImGui::TextWrapped("No parameter available");
-			ImGui::TreePop();
 
 	}
 
