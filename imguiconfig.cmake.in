@@ -1,8 +1,0 @@
-# CMake package configuration file for the plugin
-
-@PACKAGE_GUARD@
-@PACKAGE_INIT@
-
-add_compile_definitions( IMGUI_DEFINE_MATH_OPERATORS )
-
-find_package(Freetype REQUIRED)

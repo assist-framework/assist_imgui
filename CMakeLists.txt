@@ -16,8 +16,7 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-include(imgui.cmake)
-
+find_package(imgui REQUIRED)
 find_package(assist_core REQUIRED)
 find_package(assist_glfw REQUIRED)
 
