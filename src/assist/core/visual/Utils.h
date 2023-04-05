@@ -39,6 +39,7 @@ class PopUp
 {
 public:
 	PopUp(std::function<bool()> drawFunc, std::string name) : m_drawFunction(drawFunc), m_name(name), m_draw(true) {}
+	~PopUp() = default;
 
 	void draw()
 	{
@@ -51,7 +52,7 @@ public:
 		ImGui::End();
 	}
 
-	bool closed() { return !m_draw; }
+	bool closed() const { return !m_draw; }
 
 private:
 	std::function<bool()> m_drawFunction;

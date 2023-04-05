@@ -63,7 +63,7 @@ void FlowView::reinitVisu()
 
 	m_guiItem[0]->init();
 	m_guiItem[1]->init();
-	m_guiItem[2]->init();
+//	m_guiItem[2]->init();
 
 
 }
