@@ -56,7 +56,6 @@ private:
 	std::vector<std::shared_ptr<PopUp> > m_popups;
 
     std::map<core::BaseNode *, bool> m_selectedNodes;
-//    std::unordered_map<core::BaseNode *, bool> m_copiedNodes;
 
 
 };

@@ -64,6 +64,10 @@ public :
 
     virtual void draw(FlowView * /*fw*/=NULL ) {};
 
+    virtual void nodesDuplicated(FlowView* fw,
+                                 std::unordered_map<core::TaskNode*,core::TaskNode*> taskParentChildMap,
+                                 std::unordered_map<core::BaseDataNode*,core::BaseDataNode*> dataParentChildMap) {}
+
 private:
 };
 

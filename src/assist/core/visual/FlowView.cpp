@@ -79,115 +79,92 @@ void FlowView::testKeys()
 	}
 
 	//Ctrl+D
-//	if(testCtrl_plus_Key(ImGuiKey_D))
-//	{
+	if(testCtrl_plus_Key(ImGuiKey_D))
+	{
 
-//		m_copiedNodes = selectedNodes();
-//		ImVec2 topLeft(std::numeric_limits<float>::max(),std::numeric_limits<float>::max());
-//		ImVec2 bottomRight(-std::numeric_limits<float>::max(),-std::numeric_limits<float>::max());
-//		for(ed::NodeId & edId : m_copiedNodes)
-//		{
-//			BaseNodeGui* nodeGui = edId.AsPointer<BaseNodeGui>()->getNode()->internalData().get<BaseNodeGui>();
-//			ImVec2 NodePose = ImVec2(nodeGui->getPosition().x(),nodeGui->getPosition().y());
-//			ImVec2 NodeSize = ed::GetNodeSize(nodeGui->getId());
-//			if(nodeGui)
-//			{
-//				if(NodePose.x<topLeft.x)
-//					topLeft.x = NodePose.x;
-//				if(NodePose.y<topLeft.y)
-//					topLeft.y = NodePose.y;
-//
-//				if((NodePose+NodeSize).x>bottomRight.x)
-//					bottomRight.x = (NodePose+NodeSize).x;
-//				if((NodePose+NodeSize).y>bottomRight.y)
-//					bottomRight.y = (NodePose+NodeSize).y;
-//			}
-//
-//		}
-//
-//
-//		ImVec2 copiedTopLeft = ImVec2(bottomRight.x,topLeft.y /*+ 0.2*(bottomRight.y-topLeft.y)*/);
-//		std::vector<ed::NodeId> copiedID;
-//		copiedID.reserve(m_copiedNodes.size());
-//
-//		std::unordered_map<const core::TaskNode*,core::TaskNode*> taskParentChildMap;
-//		std::unordered_map<const core::BaseDataNode*,core::BaseDataNode*> dataParentChildMap;
-//
-//		//Node creation
-//		for(ed::NodeId & edId : m_copiedNodes)
-//		{
-//			core::BaseNode* copiedNode = edId.AsPointer<BaseNodeGui>()->getNode()->duplicateToContext();
-//
-//			BaseNodeGui* origNodeGui = edId.AsPointer<BaseNodeGui>()->getNode()->internalData().get<BaseNodeGui>();
-//			if(origNodeGui)
-//			{
-//				core::TaskNode *copiedTaskNode;
-//				core::BaseDataNode *copiedDataNode;
-//                if ((copiedTaskNode = dynamic_cast<core::TaskNode *>(copiedNode))) {
-//					taskParentChildMap[dynamic_cast<core::TaskNode *>(origNodeGui->getNode())] = copiedTaskNode;
-//					copiedTaskNode->internalData().set<BaseNodeGui>(new NodeTaskGui(copiedTaskNode));
-//                } else if ((copiedDataNode = dynamic_cast<core::BaseDataNode *>(copiedNode))) {
-//					dataParentChildMap[dynamic_cast<core::BaseDataNode *>(origNodeGui->getNode())] = copiedDataNode;
-//					copiedDataNode->internalData().set<BaseNodeGui>(new DataNodeGui(copiedDataNode));
-//				}
-//
-//				copiedNode->internalData().get<BaseNodeGui>()->setPosition(ImVec2(origNodeGui->getPosition().x(),origNodeGui->getPosition().y())-topLeft + copiedTopLeft);
-//
-//				copiedID.push_back(copiedNode->internalData().get<BaseNodeGui>()->getId());
-//
-//			}
-//		}
-//
-//		//link creation
-//		for(std::pair<const core::TaskNode*,core::TaskNode*> currPC : taskParentChildMap)
-//		{
-//			for(auto & link : currPC.first->getInputLinks())
-//			{
-//				core::BaseDataNode* linkedData = dynamic_cast<core::BaseDataNode*>(link->getLinked());
-//				if(linkedData && (dataParentChildMap.find(linkedData) != dataParentChildMap.end()))
-//					core::utils::getObjectFromName(link->getName(),currPC.second->getInputLinks())->connect(dataParentChildMap[linkedData]);
-//
-//				core::BaseDataLinkInOut* linkedInout = dynamic_cast<core::BaseDataLinkInOut*>(link->getLinked());
-//				if(linkedInout && (taskParentChildMap.find(linkedInout->getOwner()) != taskParentChildMap.end()))
-//				{
-//					core::utils::getObjectFromName(link->getName(),currPC.second->getInputLinks())->connect(core::utils::getObjectFromName(linkedInout->getName(),taskParentChildMap[linkedInout->getOwner()]->getInOutputLinks()));
-//				}
-//
-//			}
-//			for(auto & link : currPC.first->getOutputLinks())
-//			{
-//				core::BaseDataNode* linkedData = dynamic_cast<core::BaseDataNode*>(link->getLinked());
-//				if(linkedData && (dataParentChildMap.find(linkedData) != dataParentChildMap.end()))
-//					core::utils::getObjectFromName(link->getName(),currPC.second->getOutputLinks())->connect(dataParentChildMap[linkedData]);
-//			}
-//			for(auto & link : currPC.first->getInOutputLinks())
-//			{
-//				core::BaseDataNode* linkedData = dynamic_cast<core::BaseDataNode*>(link->getLinked());
-//				if(linkedData && (dataParentChildMap.find(linkedData) != dataParentChildMap.end()))
-//				{
-//					core::utils::getObjectFromName(link->getName(),currPC.second->getInOutputLinks())->connect(dataParentChildMap[linkedData]);
-//					continue;
-//				}
-//
-//				core::BaseDataLinkInOut* linkedInout = dynamic_cast<core::BaseDataLinkInOut*>(link->getLinked());
-//				if(linkedInout && (taskParentChildMap.find(linkedInout->getOwner()) != taskParentChildMap.end()))
-//				{
-//					core::utils::getObjectFromName(link->getName(),currPC.second->getInOutputLinks())->connect(core::utils::getObjectFromName(linkedInout->getName(),taskParentChildMap[linkedInout->getOwner()]->getInOutputLinks()));
-//				}
-//			}
-//		}
-//
-//		core::helper::Scheduler::executeAsync( //To let Node-Editor draw it to instanciate it
-//				[copiedID]()
-//				{
-//					ed::ClearSelection();
-//					for ( auto id : copiedID)
-//						ed::SelectNode(id, true); //Better UI gestion
-//				}
-//		);
-////			 m_selectedNodes = copiedID;
-//		m_copiedNodes = copiedID; // To always shift new copy if multiple past is done
-//	}
+//		auto & copiedNodes = getSelectedNodes();
+
+		std::unordered_map<core::TaskNode*,core::TaskNode*> taskParentChildMap;
+		std::unordered_map<core::BaseDataNode*,core::BaseDataNode*> dataParentChildMap;
+
+
+        //Node creation
+		for(auto node: m_selectedNodes)
+		{
+            if(!node.second) continue;
+            
+			core::BaseNode* copiedNode = node.first->duplicateToContext();
+
+
+            core::TaskNode *copiedTaskNode;
+            core::BaseDataNode *copiedDataNode;
+            if ((copiedTaskNode = dynamic_cast<core::TaskNode *>(copiedNode))) {
+                taskParentChildMap[dynamic_cast<core::TaskNode *>(node.first)] = copiedTaskNode;
+            } else if ((copiedDataNode = dynamic_cast<core::BaseDataNode *>(copiedNode))) {
+                dataParentChildMap[dynamic_cast<core::BaseDataNode *>(node.first)] = copiedDataNode;
+            }
+		}
+
+		//link creation
+		for(std::pair<const core::TaskNode*,core::TaskNode*> currPC : taskParentChildMap)
+		{
+			for(auto & link : currPC.first->getInputLinks())
+			{
+				core::BaseDataNode* linkedData = dynamic_cast<core::BaseDataNode*>(link->getLinked());
+				if(linkedData && (dataParentChildMap.find(linkedData) != dataParentChildMap.end()))
+					core::utils::getObjectFromName(link->getName(),currPC.second->getInputLinks())->connect(dataParentChildMap[linkedData]);
+
+				core::BaseDataLinkInOut* linkedInout = dynamic_cast<core::BaseDataLinkInOut*>(link->getLinked());
+				if(linkedInout && (taskParentChildMap.find(linkedInout->getOwner()) != taskParentChildMap.end()))
+				{
+					core::utils::getObjectFromName(link->getName(),currPC.second->getInputLinks())->connect(core::utils::getObjectFromName(linkedInout->getName(),taskParentChildMap[linkedInout->getOwner()]->getInOutputLinks()));
+				}
+
+			}
+			for(auto & link : currPC.first->getOutputLinks())
+			{
+				core::BaseDataNode* linkedData = dynamic_cast<core::BaseDataNode*>(link->getLinked());
+				if(linkedData && (dataParentChildMap.find(linkedData) != dataParentChildMap.end()))
+					core::utils::getObjectFromName(link->getName(),currPC.second->getOutputLinks())->connect(dataParentChildMap[linkedData]);
+			}
+			for(auto & link : currPC.first->getInOutputLinks())
+			{
+				core::BaseDataNode* linkedData = dynamic_cast<core::BaseDataNode*>(link->getLinked());
+				if(linkedData && (dataParentChildMap.find(linkedData) != dataParentChildMap.end()))
+				{
+					core::utils::getObjectFromName(link->getName(),currPC.second->getInOutputLinks())->connect(dataParentChildMap[linkedData]);
+					continue;
+				}
+
+				core::BaseDataLinkInOut* linkedInout = dynamic_cast<core::BaseDataLinkInOut*>(link->getLinked());
+				if(linkedInout && (taskParentChildMap.find(linkedInout->getOwner()) != taskParentChildMap.end()))
+				{
+					core::utils::getObjectFromName(link->getName(),currPC.second->getInOutputLinks())->connect(core::utils::getObjectFromName(linkedInout->getName(),taskParentChildMap[linkedInout->getOwner()]->getInOutputLinks()));
+				}
+			}
+		}
+        for( auto GUI : CustomGuiContext::getGUIContext()->getGuiItems())
+            GUI->nodesDuplicated(this,taskParentChildMap,dataParentChildMap);
+
+
+        core::helper::Scheduler::executeAsync([this,taskParentChildMap,dataParentChildMap]() //Let Node editor draw them once before selecting them
+        {
+            //Select newly created nodes
+            for(auto node : taskParentChildMap)
+            {
+                m_selectedNodes[dynamic_cast<core::BaseNode*>(node.first)] = false;
+                m_selectedNodes[dynamic_cast<core::BaseNode*>(node.second)] = true;
+            }
+            for(auto node : dataParentChildMap)
+            {
+                m_selectedNodes[dynamic_cast<core::BaseNode*>(node.first)] = false;
+                m_selectedNodes[dynamic_cast<core::BaseNode*>(node.second)] = true;
+            }
+        });
+	}
+
+
+
 }
 
 void FlowView::imgui_frame(ImGuiMainWindow *)
@@ -223,9 +200,10 @@ void FlowView::imgui_frame(ImGuiMainWindow *)
 	}
 	m_popups = drawnPopUps;
 
+
+    //This section goal is to avoid memory leak when deleting a node. This is only executed when a node is added or deleted 
     if(m_selectedNodes.size() != (core::Context::getRootContext()->getData().size() + core::Context::getRootContext()->getTasks().size()))
     {
-        std::cout<<"Selected node update"<<std::endl;
         std::map<core::BaseNode *, bool> m_nodes;
 //        m_nodes.reserve((core::Context::getRootContext()->getData().size() + core::Context::getRootContext()->getTasks().size()));
         for(auto data : core::Context::getRootContext()->getData())
