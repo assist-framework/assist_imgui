@@ -34,6 +34,8 @@ public:
         m_showInternalData = false;
         m_showStyleEditor = false;
         m_showStats = false;
+        m_GUIObjectCreation = false;
+        m_newObject = NULL;
 		m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
 		m_pluginFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
 		m_saveAsFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
