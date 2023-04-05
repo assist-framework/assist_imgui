@@ -214,9 +214,9 @@ void FlowView::imgui_frame(ImGuiMainWindow *)
 	{
 		auto availableContentSize = ImGui::GetContentRegionAvail();
 
-		auto padSize = ImGui::CalcTextSize("Nothing to draw, select an item in the `Left pane` or `Main view` menu.");
+		auto padSize = ImGui::CalcTextSize("Nothing to draw, create an item in the `GUI Tabs` menu.");
 		ImGui::SetCursorPos(availableContentSize/2 - padSize/2);
-		ImGui::Text("Nothing to draw, select an item in the `Left pane` or `Main view` menu.");
+		ImGui::Text("Nothing to draw, create an item in the `GUI Tabs` menu.");
 
 	}
 
