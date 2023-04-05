@@ -63,7 +63,7 @@ public :
 	};
 
 
-	virtual void drawCustom(FlowView * fw=NULL ) {};
+    virtual void drawCustom(FlowView * /*fw*/=NULL ) {};
 
 private:
 };

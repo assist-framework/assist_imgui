@@ -130,7 +130,7 @@ public:
 //        ImGui::EndChild();
     }
 
-    void showSelection(FlowView * fw, float paneWidth) {
+    void showSelection(FlowView * /*fw*/, float paneWidth) {
         ImGui::Separator();
         ImGui::GetWindowDrawList()->AddRectFilled(
             ImGui::GetCursorScreenPos(),

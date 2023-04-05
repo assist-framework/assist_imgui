@@ -52,7 +52,7 @@ public:
             ImColor(ImGui::GetStyle().Colors[ImGuiCol_HeaderActive]), ImGui::GetTextLineHeight() * 0.25f);
 
 
-		bool atLeastOneSelected = false;
+//		bool atLeastOneSelected = false;
 //		ImGui::SameLine();
 //		std::cout<<(ed::GetNodeCount() ? "Node editor has been loaded" : "Node editor has not been loaded" )<<std::endl;
 
@@ -77,7 +77,7 @@ public:
 //        ImGui::EndChild();
     }
 
-    void showSelection(FlowView * fw, float paneWidth) {
+    void showSelection(FlowView * /*fw*/, float paneWidth) {
         ImGui::GetWindowDrawList()->AddRectFilled(
             ImGui::GetCursorScreenPos(),
             ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),

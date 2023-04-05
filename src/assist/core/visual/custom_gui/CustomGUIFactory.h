@@ -68,7 +68,7 @@ public:
 	public:
 
 		template<class GUI>
-		static RegisterClass add(std::string typeName)
+        static RegisterClass add(std::string /*typeName*/)
 		{
 			std::string className = core::helper::NameDecoder::decodeClassName(typeid(GUI));
 			std::string classNamespace = core::helper::NameDecoder::decodeNamespaceName(typeid(GUI));

@@ -39,7 +39,7 @@ public:
 		m_saveAsFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
     }
 
-    void ShowStyleEditor(FlowView * fw) {
+    void ShowStyleEditor(FlowView * /*fw*/) {
 //        if (!ImGui::Begin("Style", &m_showStyleEditor))
 //        {
 //            ImGui::End();
@@ -100,7 +100,7 @@ public:
 //        ImGui::End();
     }
 
-    inline void doOpen(FlowView * fw) {
+    inline void doOpen(FlowView * /*fw*/) {
 		m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
 		m_openFileDialog.SetTitle("Open assist file");
 		m_openFileDialog.SetTypeFilters({ ".flow" });
@@ -128,7 +128,7 @@ public:
         }
     }
 
-    void doSaveAs(FlowView * fw) {
+    void doSaveAs(FlowView * /*fw*/) {
 		m_saveAsFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
 //		fileDialog.
 		m_saveAsFileDialog.SetTitle("Save assist file");
