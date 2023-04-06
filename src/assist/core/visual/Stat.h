@@ -48,7 +48,7 @@ public:
 					maxDepth = buffer.str();
 				ImGui::TableNextColumn();
 				ImGui::TableSetColumnIndex(0);
-				ImGui::Text(buffer.str().c_str());
+                ImGui::Text("%s",buffer.str().c_str());
 				ImGui::TableSetColumnIndex(1);
 
 				ImGui::Text("%d", it->second->m_call);

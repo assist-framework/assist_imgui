@@ -238,7 +238,7 @@ void FlowView::save(const std::string & filename) {
 
 void FlowView::load(const std::string & filename) {
 	std::cout << "Loading file " << filename<<" ..."<<std::endl;
-	if(core::helper::XmlLoader::loadXML(filename,getContext()));
+    if(core::helper::XmlLoader::loadXML(filename,getContext()))
 	{
 		std::cout << " -> File : " << filename<<" loaded !"<<std::endl;
 		if (std::filesystem::exists(filename + std::string(".view")))
