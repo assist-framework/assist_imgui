@@ -1,11 +1,7 @@
 #include <assist/core/visual/FlowView.h>
-//#include <assist/core/visual/custom_gui/NodeView.h>
 #include <assist/core/visual/custom_gui/MainGUI/LeftPane.h>
-//#include <assist/core/visual/custom_gui/MainGUI/RightPane.h>
 #include <assist/core/visual/custom_gui/MainGUI/MainView.h>
-#include <assist/core/visual/custom_gui/CustomGUI/ContextInspector.h>
 #include <assist/core/visual/MenuBar.h>
-//#include <assist/core/visual/drawing/DataNodeGui.h>
 #include <assist/core/visual/custom_gui/CustomGuiContext.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/helper/NameDecoder.h>
@@ -46,9 +42,6 @@ void FlowView::initVisu()
 
 void FlowView::reinitVisu()
 {
-//	delete m_guiItem[0];
-//	delete m_guiItem[1];
-
 	getContext()->internalData().clear<LeftPane>();
 	getContext()->internalData().clear<MainView>();
 //	getContext()->internalData().clear<RightPane>();
@@ -73,17 +66,12 @@ void FlowView::testKeys()
 	//Save
 	if(testCtrl_plus_Key(ImGuiKey_S))
 	{
-//		if (core::helper::XmlLoader::saveXML(assist::core::helper::FileRepository::getScenePath(),getContext())) {
-			save(assist::core::helper::FileRepository::getScenePath());
-//		}
+        save(assist::core::helper::FileRepository::getScenePath());
 	}
 
 	//Ctrl+D
 	if(testCtrl_plus_Key(ImGuiKey_D))
 	{
-
-//		auto & copiedNodes = getSelectedNodes();
-
 		std::unordered_map<core::TaskNode*,core::TaskNode*> taskParentChildMap;
 		std::unordered_map<core::BaseDataNode*,core::BaseDataNode*> dataParentChildMap;
 

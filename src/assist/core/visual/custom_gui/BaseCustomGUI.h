@@ -27,7 +27,7 @@ public :
 	virtual std::string getName() const override final { return d_name.getValue(); }
 	virtual std::string getClassName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 
-	void parametrize()
+	virtual void parametrize()
 	{
 		for (auto it = getParams().cbegin(); it != getParams().cend(); it++)
 		{
