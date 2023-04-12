@@ -7,7 +7,7 @@
 #include <list>
 
 #include <assist/core/Context.h>
-#include <assist/core/model/Links.h>
+#include <assist/core/model/links/DataLinks.h>
 //#include <external_imgui-node-editor.h>
 //#include <assist/core/visual/drawing/PinGui.h>
 //#include <imgui_node_editor.h>

@@ -7,7 +7,7 @@
 #include <list>
 
 #include <assist/core/Context.h>
-#include <assist/core/model/Links.h>
+#include <assist/core/model/links/DataLinks.h>
 #include <assist/core/visual/ImGuiWindow.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/visual/Utils.h>
