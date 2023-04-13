@@ -24,7 +24,7 @@ public :
 
 	virtual ~BaseCustomGUI() = default;
 
-	virtual std::string getName() const override final { return d_name.getValue(); }
+    virtual const std::string & getName() const override final { return d_name.getValue(); }
 	virtual std::string getClassName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 
 	virtual void parametrize()

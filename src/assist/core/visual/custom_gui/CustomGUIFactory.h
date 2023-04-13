@@ -82,7 +82,7 @@ public:
 	};
 
 	static BaseCustomGUI* createCustomGUI(std::string cam_type)
-	{
+    {
 		auto it = getFactory()->m_classEntry.find(cam_type);
 		if (it == getFactory()->m_classEntry.end())
 		{
