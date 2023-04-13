@@ -1,6 +1,7 @@
 #include <assist/core/visual/FlowView.h>
 #include <assist/core/visual/custom_gui/MainGUI/LeftPane.h>
 #include <assist/core/visual/custom_gui/MainGUI/MainView.h>
+#include <assist/core/visual/custom_gui/MainGUI/PopUpContainer.h>
 #include <assist/core/visual/MenuBar.h>
 #include <assist/core/visual/custom_gui/CustomGuiContext.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
@@ -29,22 +30,22 @@ void FlowView::initVisu()
 {
 	getContext()->internalData().get_or_create<LeftPane>();
 	getContext()->internalData().get_or_create<MainView>();
-//	getContext()->internalData().get_or_create<RightPane>();
+	getContext()->internalData().get_or_create<PopUp>();
 
 	m_guiItem.push_back(getContext()->internalData().get<LeftPane>());
 	m_guiItem.push_back(getContext()->internalData().get<MainView>()); //The order matters !
-//	m_guiItem.push_back(getContext()->internalData().get<RightPane>()); //The order matters !
+	m_guiItem.push_back(getContext()->internalData().get<PopUp>()); //The order matters !
 
 	m_guiItem[0]->init();
 	m_guiItem[1]->init();
-//	m_guiItem[2]->init();
+	m_guiItem[2]->init();
 }
 
 void FlowView::reinitVisu()
 {
 	getContext()->internalData().clear<LeftPane>();
 	getContext()->internalData().clear<MainView>();
-//	getContext()->internalData().clear<RightPane>();
+	getContext()->internalData().clear<PopUp>();
 
 
 	//INFO : no need to delete them because it is registered as shared pointers in the internalDataContainer,
@@ -52,11 +53,11 @@ void FlowView::reinitVisu()
 
 	m_guiItem[0] = getContext()->internalData().get_or_create<LeftPane>();
 	m_guiItem[1] = getContext()->internalData().get_or_create<MainView>();
-//	m_guiItem[2] = getContext()->internalData().get_or_create<RightPane>();
+	m_guiItem[2] = getContext()->internalData().get_or_create<PopUp>();
 
 	m_guiItem[0]->init();
 	m_guiItem[1]->init();
-//	m_guiItem[2]->init();
+	m_guiItem[2]->init();
 
 
 }
@@ -182,7 +183,7 @@ void FlowView::imgui_frame(ImGuiMainWindow *)
 
 	}
 
-	std::vector<std::shared_ptr<PopUp>> drawnPopUps;
+	std::vector<std::shared_ptr<TemporaryPopUp>> drawnPopUps;
 	drawnPopUps.reserve(m_popups.size());
 	for(auto popupItem : m_popups)
 	{

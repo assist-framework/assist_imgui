@@ -272,22 +272,11 @@ public:
 									GUI->drawGUI(obj);
 								}
 							}
-                            if(ImGui::MenuItem("Pop up"))
-                            {
-                                fw->addPopUp(new PopUp(std::bind([obj,fw](){
-                                if(CustomGuiContext::getGUIContext()->getGuiItems().find(obj) != CustomGuiContext::getGUIContext()->getGuiItems().cend())
-                                {
-                                    obj->draw(fw);
-                                    return true;
-                                }
-                                else
-                                    return false; }), std::string(obj->getName()) + std::string(" pop up")));
-                            }
 							ImGui::EndMenu();
 						}
 						if(ImGui::MenuItem("Parameters"))
 						{
-							fw->addPopUp(new PopUp(std::bind([obj](){
+							fw->addPopUp(new TemporaryPopUp(std::bind([obj](){
                                 if(CustomGuiContext::getGUIContext()->getGuiItems().find(obj) != CustomGuiContext::getGUIContext()->getGuiItems().cend())
                                 {
                                     obj->parametrize();
@@ -393,7 +382,7 @@ public:
                 if(showPopUp)
                 {
                     BaseCustomGUI* createdObj = m_newObject;
-                    fw->addPopUp(new PopUp(std::bind([createdObj,fw](){
+                    fw->addPopUp(new TemporaryPopUp(std::bind([createdObj,fw](){
                         if(CustomGuiContext::getGUIContext()->getGuiItems().find(createdObj) != CustomGuiContext::getGUIContext()->getGuiItems().cend())
                         {
                             createdObj->draw(fw);

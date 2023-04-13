@@ -35,11 +35,11 @@ public:
 };
 
 
-class PopUp
+class TemporaryPopUp
 {
 public:
-	PopUp(std::function<bool()> drawFunc, std::string name) : m_drawFunction(drawFunc), m_name(name), m_draw(true) {}
-	~PopUp() = default;
+	TemporaryPopUp(std::function<bool()> drawFunc, std::string name) : m_drawFunction(drawFunc), m_name(name), m_draw(true) {}
+	~TemporaryPopUp() = default;
 
 	void draw()
 	{
