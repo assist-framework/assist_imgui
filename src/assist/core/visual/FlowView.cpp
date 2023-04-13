@@ -72,7 +72,7 @@ void FlowView::testKeys()
 	//Ctrl+D
 	if(testCtrl_plus_Key(ImGuiKey_D))
 	{
-		std::unordered_map<core::TaskNode*,core::TaskNode*> taskParentChildMap;
+        std::unordered_map<core::TaskNode*,core::TaskNode*> taskParentChildMap;
 		std::unordered_map<core::BaseDataNode*,core::BaseDataNode*> dataParentChildMap;
 
 
@@ -94,7 +94,7 @@ void FlowView::testKeys()
 		}
 
 		//link creation
-		for(std::pair<const core::TaskNode*,core::TaskNode*> currPC : taskParentChildMap)
+        for(std::pair<const core::TaskNode*,core::TaskNode*> currPC : taskParentChildMap)
 		{
 			for(auto & link : currPC.first->getInputLinks())
 			{
@@ -103,10 +103,12 @@ void FlowView::testKeys()
 					core::utils::getObjectFromName(link->getName(),currPC.second->getInputLinks())->connect(dataParentChildMap[linkedData]);
 
 				core::BaseDataLinkInOut* linkedInout = dynamic_cast<core::BaseDataLinkInOut*>(link->getLinked());
-				if(linkedInout && (taskParentChildMap.find(linkedInout->getOwner()) != taskParentChildMap.end()))
-				{
-					core::utils::getObjectFromName(link->getName(),currPC.second->getInputLinks())->connect(core::utils::getObjectFromName(linkedInout->getName(),taskParentChildMap[linkedInout->getOwner()]->getInOutputLinks()));
-				}
+                if(! linkedInout) continue;
+                core::TaskNode* tn = dynamic_cast<core::TaskNode*>(linkedInout->getOwner());
+                if (! tn) continue;
+
+                if (taskParentChildMap.find(tn) != taskParentChildMap.end())
+                    core::utils::getObjectFromName(link->getName(),currPC.second->getInputLinks())->connect(core::utils::getObjectFromName(linkedInout->getName(),taskParentChildMap[tn]->getInOutputLinks()));
 
 			}
 			for(auto & link : currPC.first->getOutputLinks())
@@ -115,6 +117,7 @@ void FlowView::testKeys()
 				if(linkedData && (dataParentChildMap.find(linkedData) != dataParentChildMap.end()))
 					core::utils::getObjectFromName(link->getName(),currPC.second->getOutputLinks())->connect(dataParentChildMap[linkedData]);
 			}
+
 			for(auto & link : currPC.first->getInOutputLinks())
 			{
 				core::BaseDataNode* linkedData = dynamic_cast<core::BaseDataNode*>(link->getLinked());
@@ -125,10 +128,13 @@ void FlowView::testKeys()
 				}
 
 				core::BaseDataLinkInOut* linkedInout = dynamic_cast<core::BaseDataLinkInOut*>(link->getLinked());
-				if(linkedInout && (taskParentChildMap.find(linkedInout->getOwner()) != taskParentChildMap.end()))
-				{
-					core::utils::getObjectFromName(link->getName(),currPC.second->getInOutputLinks())->connect(core::utils::getObjectFromName(linkedInout->getName(),taskParentChildMap[linkedInout->getOwner()]->getInOutputLinks()));
-				}
+                if(! linkedInout) continue;
+                core::TaskNode* tn = dynamic_cast<core::TaskNode*>(link->getOwner());
+                if (! tn) continue;
+
+                if(taskParentChildMap.find(tn) != taskParentChildMap.end()) {
+                    core::utils::getObjectFromName(link->getName(),currPC.second->getInOutputLinks())->connect(core::utils::getObjectFromName(linkedInout->getName(),taskParentChildMap[tn]->getInOutputLinks()));
+                }
 			}
 		}
         for( auto GUI : CustomGuiContext::getGUIContext()->getGuiItems())
