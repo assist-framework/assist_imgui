@@ -366,7 +366,7 @@ public:
             ImGui::Spacing();
             ImGui::Separator();
             ImGui::Spacing();
-			
+
             ImGui::Checkbox("Left pane",&showOnLeftPane);
             ImGui::SameLine();
             ImGui::Checkbox("Main view",&showOnMainView);

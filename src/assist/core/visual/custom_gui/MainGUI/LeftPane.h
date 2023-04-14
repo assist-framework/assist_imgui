@@ -23,6 +23,7 @@
 #include <assist/core/visual/custom_gui/BaseMainGui.h>
 #include <assist/core/visual/custom_gui/CustomGuiContext.h>
 #include <assist/core/visual/custom_gui/MainGUI/MainView.h>
+#include <assist/core/visual/custom_gui/MainGUI/RightPane.h>
 
 namespace assist::visual {
 
@@ -62,8 +63,9 @@ public:
 			return false;
 		}
 		auto *mainView = fw->getContext()->internalData().get<MainView>();
+		auto *rightPane = fw->getContext()->internalData().get<RightPane>();
 //		{
-		if(mainView && mainView->getDrawnObjects().size() )
+		if((mainView && mainView->getDrawnObjects().size()) || (rightPane && rightPane->getDrawnObjects().size() ))
 		{
 			m_rightPaneWidth = ImGui::GetWindowWidth()-100-d_width.getValue();
 			Splitter(true, 4.0f, &(d_width.beginEdit()), &m_rightPaneWidth, 200.0f, 100.0f);
@@ -77,7 +79,7 @@ public:
 
 		ImGui::EndChild();
 
-		if(mainView && mainView->getDrawnObjects().size())
+		if((mainView && mainView->getDrawnObjects().size()) || (rightPane && rightPane->getDrawnObjects().size() ))
 			ImGui::SetCursorPos(ImVec2(d_width.getValue()+12.0f,0));
 
 		return true;
