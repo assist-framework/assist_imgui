@@ -55,16 +55,10 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 		{
 			if(it->second)
 			{
-//				ImGuiTabItemFlags_ flag = ImGuiTabItemFlags_::ImGuiTabItemFlags_None;
-//				if(m_firstDraw && (d_selected.getValue() == it->first->getName()))
-//				{
-//					flag = ImGuiTabItemFlags_::ImGuiTabItemFlags_SetSelected;
-//				}
 
-//				if(ImGui::BeginTabItem((it->first->getName()).c_str(),&(it->second)),flag) --> bug with current version of imgui, draws nothing even when flag = 0
+
 				if(ImGui::BeginTabItem((it->first->getName()).c_str(),&(it->second)))
 				{
-//					d_selected.setValue(it->first->getName());
 					it->first->draw(fw);
 					ImGui::EndTabItem();
 				}

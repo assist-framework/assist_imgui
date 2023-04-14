@@ -1,5 +1,6 @@
 #include <assist/core/visual/FlowView.h>
 #include <assist/core/visual/custom_gui/MainGUI/LeftPane.h>
+#include <assist/core/visual/custom_gui/MainGUI/RightPane.h>
 #include <assist/core/visual/custom_gui/MainGUI/MainView.h>
 #include <assist/core/visual/custom_gui/MainGUI/PopUpContainer.h>
 #include <assist/core/visual/MenuBar.h>
@@ -30,21 +31,25 @@ void FlowView::initVisu()
 {
 	getContext()->internalData().get_or_create<LeftPane>();
 	getContext()->internalData().get_or_create<MainView>();
+	getContext()->internalData().get_or_create<RightPane>();
 	getContext()->internalData().get_or_create<PopUp>();
 
 	m_guiItem.push_back(getContext()->internalData().get<LeftPane>());
 	m_guiItem.push_back(getContext()->internalData().get<MainView>()); //The order matters !
+	m_guiItem.push_back(getContext()->internalData().get<RightPane>()); //The order matters !
 	m_guiItem.push_back(getContext()->internalData().get<PopUp>()); //The order matters !
 
 	m_guiItem[0]->init();
 	m_guiItem[1]->init();
 	m_guiItem[2]->init();
+	m_guiItem[3]->init();
 }
 
 void FlowView::reinitVisu()
 {
 	getContext()->internalData().clear<LeftPane>();
 	getContext()->internalData().clear<MainView>();
+	getContext()->internalData().clear<RightPane>();
 	getContext()->internalData().clear<PopUp>();
 
 
@@ -53,11 +58,13 @@ void FlowView::reinitVisu()
 
 	m_guiItem[0] = getContext()->internalData().get_or_create<LeftPane>();
 	m_guiItem[1] = getContext()->internalData().get_or_create<MainView>();
-	m_guiItem[2] = getContext()->internalData().get_or_create<PopUp>();
+	m_guiItem[2] = getContext()->internalData().get_or_create<RightPane>();
+	m_guiItem[3] = getContext()->internalData().get_or_create<PopUp>();
 
 	m_guiItem[0]->init();
 	m_guiItem[1]->init();
 	m_guiItem[2]->init();
+	m_guiItem[3]->init();
 
 
 }

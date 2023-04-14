@@ -50,7 +50,7 @@ public:
 private:
 
 
-	core::Context * m_context;
+	core::Context * m_context ;
 	GuiItem* m_menubar;
 	std::vector<BaseMainGUI* > m_guiItem;
 	std::vector<std::shared_ptr<TemporaryPopUp> > m_popups;

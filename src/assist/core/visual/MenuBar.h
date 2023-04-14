@@ -340,6 +340,7 @@ public:
     {
         static bool showOnLeftPane = false;
         static bool showOnMainView = false;
+        static bool showOnRightPane = false;
         static bool showPopUp = false;
         static unsigned selected = 0;
 
@@ -365,9 +366,12 @@ public:
             ImGui::Spacing();
             ImGui::Separator();
             ImGui::Spacing();
+			
             ImGui::Checkbox("Left pane",&showOnLeftPane);
             ImGui::SameLine();
             ImGui::Checkbox("Main view",&showOnMainView);
+            ImGui::SameLine();
+            ImGui::Checkbox("Right pane",&showOnRightPane);
             ImGui::SameLine();
             ImGui::Checkbox("Pop up",&showPopUp);
             ImGui::SameLine();
@@ -379,19 +383,12 @@ public:
                     core::Context::getRootContext()->internalData().get<LeftPane>()->drawGUI(m_newObject);
                 if(showOnMainView)
                     core::Context::getRootContext()->internalData().get<MainView>()->drawGUI(m_newObject);
+                if(showOnRightPane)
+                    core::Context::getRootContext()->internalData().get<RightPane>()->drawGUI(m_newObject);
                 if(showPopUp)
-                {
-                    BaseCustomGUI* createdObj = m_newObject;
-                    fw->addPopUp(new TemporaryPopUp(std::bind([createdObj,fw](){
-                        if(CustomGuiContext::getGUIContext()->getGuiItems().find(createdObj) != CustomGuiContext::getGUIContext()->getGuiItems().cend())
-                        {
-                            createdObj->draw(fw);
-                            return true;
-                        }
-                        else
-                            return false;}), std::string(createdObj->getName()) + std::string(" pop up")));
-                }
-                m_GUIObjectCreation = false;
+					core::Context::getRootContext()->internalData().get<PopUp>()->drawGUI(m_newObject);
+
+				m_GUIObjectCreation = false;
             }
         }
         ImGui::End();

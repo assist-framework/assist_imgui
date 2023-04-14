@@ -34,8 +34,7 @@ public:
     LeftPane()
 	: d_width(initParams(&d_width,200.0f,"width","width"))
 	{
-		m_w = 800;
-        m_rightPaneWidth = m_w*0.75;
+
     }
 
 
@@ -66,7 +65,8 @@ public:
 //		{
 		if(mainView && mainView->getDrawnObjects().size() )
 		{
-			Splitter(true, 4.0f, &(d_width.beginEdit()), &m_rightPaneWidth, 50.0f, 50.0f);
+			m_rightPaneWidth = ImGui::GetWindowWidth()-100-d_width.getValue();
+			Splitter(true, 4.0f, &(d_width.beginEdit()), &m_rightPaneWidth, 200.0f, 100.0f);
 			ImGui::BeginChild("Selection", ImVec2(d_width.getValue(), 0), true);
 		}
 		else
