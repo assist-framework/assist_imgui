@@ -137,6 +137,19 @@ void FlowView::testKeys()
                     core::utils::getObjectFromName(link->getName(),currPC.second->getInOutputLinks())->connect(core::utils::getObjectFromName(linkedInout->getName(),taskParentChildMap[tn]->getInOutputLinks()));
                 }
 			}
+
+			for(auto & link : currPC.first->getSignaIn())
+			{
+				const std::set<core::BaseSignal*> linkedData = link->getLinked();
+				for(auto linkedSignal : linkedData)
+				{
+					auto destOwner = taskParentChildMap.find(dynamic_cast<core::TaskNode*>(linkedSignal->getOwner()));
+					if( destOwner != taskParentChildMap.end())
+						core::utils::getObjectFromName(link->getName(),currPC.second->getSignaIn())->connect(core::utils::getObjectFromName(linkedSignal->getName(),destOwner->second->getSignalOut()));
+
+				}
+
+			}
 		}
         for( auto GUI : CustomGuiContext::getGUIContext()->getGuiItems())
             GUI->nodesDuplicated(this,taskParentChildMap,dataParentChildMap);
