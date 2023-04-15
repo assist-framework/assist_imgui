@@ -336,7 +336,7 @@ public:
     }
 
 
-    void showGUIObjectCreation(FlowView* fw)
+    void showGUIObjectCreation(FlowView* )
     {
         static bool showOnLeftPane = false;
         static bool showOnMainView = false;
