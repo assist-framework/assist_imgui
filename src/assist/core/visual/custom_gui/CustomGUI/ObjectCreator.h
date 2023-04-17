@@ -11,6 +11,7 @@
 
 #include <assist/core/visual/FlowView.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/core/visual/custom_gui/CustomGUI/Utils.h>
 #include <assist/core/visual/widget/WidgetFactory.h>
 #include <assist/core/helper/BackTrace.h>
 #include <assist/core/helper/AdvancedTimer.h>
@@ -157,7 +158,7 @@ public:
 			}
 
 			ImGui::Indent();
-			parametrize(m_newObject);
+			visual::parametrize(m_newObject);
 			ImGui::Unindent();
 			ImGui::Spacing();
 
@@ -223,32 +224,6 @@ public:
 	}
 
 
-	void parametrize(core::ParametricObject* po)
-	{
-		for (auto it = po->getParams().cbegin(); it != po->getParams().cend(); it++)
-		{
-			auto params = *it;
-
-			if (ImGui::TreeNode(params->getName().c_str()))
-			{
-				auto data = params->internalData().get<visual::WidgetData>();
-
-				if (data == NULL)
-				{
-					auto new_data = WidgetFactory::getFactory()->create(params);
-					params->internalData().set<WidgetData>(new_data);
-					data = new_data;
-				}
-
-				data->draw(ImGui::GetWindowContentRegionWidth(), -1);
-
-				ImGui::TreePop();
-			}
-		}
-		if(po->getParams().empty())
-			ImGui::TextWrapped("No parameter available");
-
-	}
 
 
 private:

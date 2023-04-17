@@ -12,6 +12,8 @@
 
 #include <assist/core/visual/FlowView.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/core/visual/custom_gui/CustomGUI/Utils.h>
+
 #include <assist/core/visual/widget/WidgetFactory.h>
 #include <assist/core/helper/BackTrace.h>
 #include <assist/core/helper/AdvancedTimer.h>
@@ -28,9 +30,25 @@ public:
     void draw_node_menu(FlowView* fw, core::BaseNode * gui, bool isSelected) {
         ImGui::PushID(gui);
 
-        if (ImGui::Selectable(gui->getName().c_str(), &isSelected))
+        if (ImGui::Selectable(gui->getName().c_str(), &isSelected,ImGuiSelectableFlags_AllowDoubleClick))
         {
-			if (ImGui::GetIO().KeyCtrl)
+			if(ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+			{
+				fw->addPopUp(std::bind([gui](){
+					if(core::Context::getRootContext()->isObjectInContext(gui))
+					{
+						visual::parametrize(gui);
+						return true;
+					}
+					else
+						return false;}),gui->getName() + std::string(" parametrization"));
+				for(auto & it : fw->getSelectedNodes())
+				{
+					it.second = false;
+				}
+				fw->getSelectedNodes()[gui] = true;
+			}
+			else if (ImGui::GetIO().KeyCtrl)
 			{
 				if (isSelected)
                     fw->getSelectedNodes()[gui] = true;

@@ -41,6 +41,8 @@ public:
 
 	void addPopUp(TemporaryPopUp* popup) { m_popups.push_back(std::shared_ptr<TemporaryPopUp>(popup)); }
 
+	void addPopUp(std::function<bool()> func, std::string name) { m_popups.push_back(std::shared_ptr<TemporaryPopUp>(new TemporaryPopUp(func,name))); }
+
 	std::vector<BaseMainGUI* >& getGuiItems() { return m_guiItem; }
 
     std::map<core::BaseNode *, bool> & getSelectedNodes() { return m_selectedNodes; }
