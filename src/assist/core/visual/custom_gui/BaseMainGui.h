@@ -17,13 +17,13 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 {
 	public:
 	core::Params<std::vector < std::string>> d_drawnItems;
-	core::Params<std::string> d_selected;
+//	core::Params<std::string> d_selected;
 	typedef std::shared_ptr<BaseMainGUI> SPtr;
 
 
 	BaseMainGUI()
 	: d_drawnItems(initParams(&d_drawnItems, "drawnItems", "List of current item to draw"))
-	, d_selected(initParams(&d_selected, "selected", "The selected tab"))
+//	, d_selected(initParams(&d_selected, "selected", "The selected tab"))
 //	, m_firstDraw(true)
 	{ }
 

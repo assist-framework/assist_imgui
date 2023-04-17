@@ -68,6 +68,8 @@ public :
                                  std::unordered_map<core::TaskNode*,core::TaskNode*> /*taskParentChildMap*/,
                                  std::unordered_map<core::BaseDataNode*,core::BaseDataNode*> /*dataParentChildMap*/) {}
 
+	virtual void newObjectCreated(FlowView* /*fw*/, core::BaseNode* /*node*/) {}
+
 private:
 };
 
