@@ -18,6 +18,7 @@ int defaultWidgets = WidgetFactory::RegisterClass()
 .add<core::Params<core::TRange<1,float>>, RangeDataWidget<1,float> >()
 .add<core::Params<core::TRange<2,float>>, RangeDataWidget<2,float> >()
 .add<core::Params<core::TRange<3,float>>, RangeDataWidget<3,float> >()
+.add<core::Params<core::Filename>, FilenameWidget>()
 ;
 
 }

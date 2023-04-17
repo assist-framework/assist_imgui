@@ -14,6 +14,9 @@
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/type/RangeData.h>
 
+#include <assist/core/visual/lib/imfilebrowser.h>
+
+
 namespace assist::visual {
 
 class WidgetData : public core::InternalDataContainer::InternalData {
@@ -78,6 +81,57 @@ public:
 private:
     char * buf; // WARNING Overflow
 	core::BaseTDataContainer<T> * m_data;
+};
+
+
+class FilenameWidget : public WidgetData {
+public:
+
+	FilenameWidget(core::BaseTDataContainer<core::Filename> * p) : m_data(p) {}
+
+	void draw(float, float) override
+	{
+		int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
+		if(!buf) delete buf;
+		buf = new char[inputSize];
+		strcpy(buf,m_data->getValueString().c_str());
+
+		ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
+		if (ImGui::InputText(" ", buf, inputSize, input_text_flags)) {
+			m_data->setValueString(buf);
+		}
+		ImGui::SameLine();
+		if(ImGui::Button("Open"))
+		{
+			m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
+			m_openFileDialog.SetTitle("Open file");
+			if(!m_openFileDialog.IsOpened())
+				m_openFileDialog.Open();
+
+
+		}
+
+		m_openFileDialog.Display();
+
+		if(m_openFileDialog.HasSelected())
+		{
+			std::string temp = m_openFileDialog.GetSelected().string();
+			m_openFileDialog.ClearSelected();
+			m_openFileDialog.Close();
+
+			m_data->setValue(temp);
+
+		}
+
+
+
+	}
+
+private:
+	char * buf; // WARNING Overflow
+	core::BaseTDataContainer<core::Filename> * m_data;
+	ImGui::FileBrowser m_openFileDialog;
+
 };
 
 template<class T>
