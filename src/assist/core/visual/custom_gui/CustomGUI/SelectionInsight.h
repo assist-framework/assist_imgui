@@ -95,45 +95,52 @@ public:
 				}
 			}
 
-			if (ImGui::TreeNode("Parametric internal data"))
-			{
-				for (auto it = node->internalData().cbegin(); it != node->internalData().cend(); it++)
-				{
-					core::InternalDataContainer::InternalDataWithParams *IDWP;
-					if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams *>(it->second.get())))
-					{
-						if (ImGui::TreeNode(it->second->getName().c_str()))
-						{
-							for (auto it = IDWP->getParams().cbegin();
-								 it != IDWP->getParams().cend(); it++)
-							{
-								auto params = *it;
+            if(node->internalData().size())
+            {
+                if (ImGui::TreeNode("Internal data"))
+                {
+                    for (auto it = node->internalData().cbegin(); it != node->internalData().cend(); it++)
+                    {
+                        core::InternalDataContainer::InternalDataWithParams *IDWP;
+                        if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams *>(it->second.get())))
+                        {
+                            if (ImGui::TreeNode(it->second->getName().c_str()))
+                            {
+                                for (auto it = IDWP->getParams().cbegin();
+                                     it != IDWP->getParams().cend(); it++)
+                                {
+                                    auto params = *it;
 
-								if (ImGui::TreeNode(params->getName().c_str()))
-								{
-									auto data = params->internalData().get<WidgetData>();
+                                    if (ImGui::TreeNode(params->getName().c_str()))
+                                    {
+                                        auto data = params->internalData().get<WidgetData>();
 
-									if (data == NULL)
-									{
-										auto new_data = WidgetFactory::getFactory()->create(params);
-										params->internalData().set<WidgetData>(new_data);
-										data = new_data;
-									}
+                                        if (data == NULL)
+                                        {
+                                            auto new_data = WidgetFactory::getFactory()->create(params);
+                                            params->internalData().set<WidgetData>(new_data);
+                                            data = new_data;
+                                        }
 
-									data->draw(-1, -1);
+                                        data->draw(-1, -1);
 
-									ImGui::TreePop();
-								}
-							}
-							ImGui::TreePop();
+                                        ImGui::TreePop();
+                                    }
+                                }
+                                ImGui::TreePop();
 
-						}
+                            }
 
-					}
-				}
-				ImGui::TreePop();
-			}
+                        }
+                        else
+                        {
+                            ImGui::MenuItem(it->second.get()->getName().c_str());
+                        }
+                    }
+                    ImGui::TreePop();
 
+                }
+            }
 			ImGui::TreePop();
 		}
 	}
