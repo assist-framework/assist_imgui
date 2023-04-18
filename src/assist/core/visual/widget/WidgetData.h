@@ -103,7 +103,8 @@ public:
 		ImGui::SameLine();
 		if(ImGui::Button("Open"))
 		{
-			m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
+            const std::string open_dir = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
+            m_openFileDialog.SetPwd(open_dir.c_str());
 			m_openFileDialog.SetTitle("Open file");
 			if(!m_openFileDialog.IsOpened())
 				m_openFileDialog.Open();
