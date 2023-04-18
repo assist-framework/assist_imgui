@@ -74,6 +74,7 @@ public:
 								core::ClassEntry entry = it3->second;
 								if (ImGui::MenuItem(entry._templateName.c_str()))
 								{
+                                    if(m_newObject) delete m_newObject;
 									m_newObject = core::ObjectFactory::getInstance()->createObject(entry);
 								}
 							}
@@ -114,6 +115,7 @@ public:
 								core::ClassEntry entry = it3->second;
 								if (ImGui::MenuItem(entry._classname.c_str()))
 								{
+                                    if(m_newObject) delete m_newObject;
 									m_newObject = core::ObjectFactory::getInstance()->createObject(entry);
 								}
 							}
@@ -213,23 +215,23 @@ public:
 	}
 
 
-	std::string toLower(const std::string & str) {
-		std::locale loc;
-		std::string res = str;
-
-		for (unsigned i=0;i<str.size();i++)
-			res[i] = std::tolower(str[i],loc);
-
-		return res;
-	}
-
-
+//	std::string toLower(const std::string & str) {
+//		std::locale loc;
+//		std::string res = str;
+//
+//		for (unsigned i=0;i<str.size();i++)
+//			res[i] = std::tolower(str[i],loc);
+//
+//		return res;
+//	}
+//
+//
 
 
 private:
 
 
-	char buffer[128];
+//	char buffer[128];
 	core::BaseNode * m_newObject;
 
 
