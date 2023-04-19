@@ -333,22 +333,22 @@ public:
                     ImGui::PushItemWidth(98);
                     if(std::is_same_v<double,T>)
 					{
-						if (ImGui::InputDouble("##v", (double *) &(m_data->beginEdit()[i][j])))
+						if (ImGui::InputDouble("##v", (double *) &(m_data->beginEdit()[i][j]),0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue))
 							m_data->endEdit();
 					}
 					else if(std::is_same_v<float,T>)
 					{
-						if(ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i][j])))
+						if(ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i][j]),0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue))
 							m_data->endEdit();
 					}
                     else if(std::is_same_v<int,T> )
 					{
-						if(ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i][j]),0))
+						if(ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i][j]),0,0,ImGuiInputTextFlags_EnterReturnsTrue))
 							m_data->endEdit();
 					}
 					else if(std::is_same_v<unsigned,T> )
 					{
-						if(ImGui::InputScalar("##v", ImGuiDataType_U32, &(m_data->beginEdit()[i][j]), NULL, NULL, "%u"))
+						if(ImGui::InputScalar("##v", ImGuiDataType_U32, &(m_data->beginEdit()[i][j]), NULL, NULL, "%u",ImGuiInputTextFlags_EnterReturnsTrue))
 							m_data->endEdit();
 					}
 
@@ -500,22 +500,22 @@ public:
 				ImGui::PushItemWidth(98);
 				if(std::is_same_v<double,T>)
 				{
-					if (ImGui::InputDouble("##v", (double *) &(m_data->beginEdit()[i])))
+					if (ImGui::InputDouble("##v", (double *) &(m_data->beginEdit()[i]),0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue))
 						m_data->endEdit();
 				}
 				else if(std::is_same_v<float,T>)
 				{
-					if(ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i])))
+					if(ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i]),0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue))
 						m_data->endEdit();
 				}
 				else if(std::is_same_v<int,T> )
 				{
-					if(ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i]),0))
+					if(ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i]),0,0,ImGuiInputTextFlags_EnterReturnsTrue))
 						m_data->endEdit();
 				}
 				else if(std::is_same_v<unsigned,T> )
 				{
-					if(ImGui::InputScalar("##v", ImGuiDataType_U32, &(m_data->beginEdit()[i]), NULL, NULL, "%u"))
+					if(ImGui::InputScalar("##v", ImGuiDataType_U32, &(m_data->beginEdit()[i]), NULL, NULL, "%u",ImGuiInputTextFlags_EnterReturnsTrue))
 						m_data->endEdit();
 				}
 
