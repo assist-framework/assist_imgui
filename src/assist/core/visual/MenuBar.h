@@ -18,7 +18,6 @@
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/helper/Scheduler.h>
-#include <assist/core/visual/Stat.h>
 #include <assist/core/visual/lib/imfilebrowser.h>
 #include <assist/core/visual/custom_gui/CustomGUIFactory.h>
 #include <assist/core/visual/custom_gui/CustomGuiContext.h>
@@ -33,7 +32,6 @@ public:
     MenuBar() {
         m_showInternalData = false;
         m_showStyleEditor = false;
-        m_showStats = false;
         m_GUIObjectCreation = false;
         m_newObject = NULL;
 		m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
@@ -198,32 +196,6 @@ public:
 				ImGui::EndMenu();
 			}
 
-			if (ImGui::BeginMenu("View"))
-			{
-				if (ImGui::MenuItem("Zoom to Content"))
-				{
-//					ed::NavigateToContent();
-				}
-
-				if (ImGui::MenuItem("Edit Style"))
-				{
-					m_showStyleEditor = true;
-				}
-
-				if (ImGui::MenuItem("Show Stats"))
-				{
-					m_showStats = true;
-					assist::core::helper::AdvancedTimer::activate();
-				}
-
-				if (ImGui::MenuItem("Show Internal Data"))
-				{
-					m_showInternalData = true;
-				}
-
-				ImGui::EndMenu();
-			}
-
 
 			if (ImGui::BeginMenu("Plugins"))
 			{
@@ -314,21 +286,10 @@ public:
 			ImGui::EndMainMenuBar();
         }
 
-        if (m_showStyleEditor)
-            ShowStyleEditor(fw);
-
-        if (m_showStats) showStats(fw);
-		//No need to deactivate it, when the structure has been constructed once, the cost of computing time is very low.
-		//If this is used, the -s param never works in blueprint : you need to have the showStat window open to view it.
-		//If you don't want a print after you activated it, just toggle the printlog button
-//		else fw->getContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>()->stopScheduler();
 
 
         if(m_GUIObjectCreation)
             showGUIObjectCreation(fw);
-
-        if (m_showInternalData)
-            showInternalData(fw);
 
         ImGui::SetCursorPosY(20);
 //        ImGui::Text("FPS: %.2f (%.2gms)", io.Framerate, io.Framerate ? 1000.0f / io.Framerate : 0.0f);
@@ -503,79 +464,8 @@ public:
         ImGui::End();
     }
 
-    void showStats(FlowView * fw) {
-        if (!ImGui::Begin("Stats", &m_showStats))
-        {
-            ImGui::End();
-            return;
-        }
-
-		assist::core::helper::TimerScheduler* timeS = fw->getContext()->internalData().get_or_create<assist::core::helper::TimerScheduler>();
-		timeS->startScheduler();
-
-		if(ImGui::Checkbox("Print Log",&(timeS->d_printLog.beginEdit())))
-			timeS->d_printLog.endEdit();
-		ImGui::SameLine();
-		if(ImGui::InputInt("Time integration (ms)",&(timeS->d_ellapsed.beginEdit())))
-			timeS->d_ellapsed.endEdit();
-
-        ImGui::BeginTable(" ",7,ImGuiTableFlags_Resizable|ImGuiTableFlags_BordersInnerV|ImGuiTableFlags_BordersOuterV);
-        ImGui::TableHeadersRow();
-
-		ImGui::TableSetColumnIndex(0);
-        ImGui::Text("Level");
-		ImGui::TableSetColumnIndex(1);
-		ImGui::Text("Nb call");
-		ImGui::TableSetColumnIndex(2);
-		ImGui::Text("Time (ms)");
-		ImGui::TableSetColumnIndex(3);
-		ImGui::Text("Chain time (ms)");
-		ImGui::TableSetColumnIndex(4);
-		ImGui::Text("Time (/call)");
-		ImGui::TableSetColumnIndex(5);
-		ImGui::Text("Percent (total)");
-		ImGui::TableSetColumnIndex(6);
-		ImGui::Text("Name");
-
-
-		const auto & stat = assist::core::helper::AdvancedTimer::getLast();
-		double elapsed = 0;
-		std::string maxDepth("");
-		StateFrame::print(&stat, 0 ,stat.m_ellTotal/1000.0,elapsed,maxDepth);
-
-		ImGui::TableSetColumnWidth(0,std::max(ImGui::CalcTextSize(maxDepth.c_str()).x,ImGui::CalcTextSize("Level").x));
-		ImGui::TableSetColumnWidth(1,ImGui::CalcTextSize("Nb call").x);
-		ImGui::TableSetColumnWidth(2,ImGui::CalcTextSize("Time (ms)").x);
-		ImGui::TableSetColumnWidth(3,ImGui::CalcTextSize("Chain time (ms)").x);
-		ImGui::TableSetColumnWidth(4,ImGui::CalcTextSize("Time (/call)").x);
-		ImGui::TableSetColumnWidth(5,ImGui::CalcTextSize("Percent (total)").x);
-
-
-		ImGui::EndTable();
-		ImGui::Separator();
-
-		ImGui::BeginTable("TOTALS",4,ImGuiTableFlags_Resizable|ImGuiTableFlags_SizingStretchProp);
-		ImGui::TableHeadersRow();
-
-		ImGui::TableSetColumnIndex(0);
-		ImGui::Text("TOTAL TIME : %.2f",stat.m_ellTotal/1000.0);
-		ImGui::TableSetColumnIndex(1);
-		ImGui::Text("IDLE TIME : %.2f",stat.m_ellTotal/1000.0 - elapsed);
-		ImGui::TableSetColumnIndex(2);
-
-		ImGui::Text("PERCENT IDLE : %.2f",(1-elapsed/(stat.m_ellTotal/1000.0))*100);
-
-		ImGui::TableSetColumnIndex(3);
-		ImGuiIO& io = ImGui::GetIO();
-        ImGui::Text("FPS %f ",io.Framerate);
-		ImGui::EndTable();
-
-        ImGui::End();
-    }
-
 private:
     bool m_showStyleEditor;
-    bool m_showStats;
     bool m_showInternalData;
     bool m_GUIObjectCreation;
 

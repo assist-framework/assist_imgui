@@ -61,87 +61,74 @@ public:
 		if (ImGui::TreeNode(node->getName().c_str())) {
 //            ImGui::Text(node->getNode()->getName().c_str());
 
-			if (core::BaseDataContainer * dn = dynamic_cast<core::BaseDataContainer*>(node)) {
-				if (ImGui::TreeNode("Value")) {
-
-					auto data = dn->internalData().get<WidgetData>();
-					if (data) data->draw(max_x-ImGui::GetCursorScreenPos().x,-1);
-					else {
-						auto new_data = WidgetFactory::getFactory()->create(dn);
-						dn->internalData().set<WidgetData>(new_data);
-						new_data->draw(max_x-ImGui::GetCursorScreenPos().x,-1);
-					}
-
-					ImGui::TreePop();
-				}
-//                    ImGui::Separator();
-			}
-
-			for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-				auto params = *it;
-
-				if (ImGui::TreeNode(params->getName().c_str())) {
-					auto data = params->internalData().get<WidgetData>();
-
-					if (data == NULL) {
-						auto new_data = WidgetFactory::getFactory()->create(params);
-						params->internalData().set<WidgetData>(new_data);
-						data = new_data;
-					}
-
-					data->draw(max_x-ImGui::GetCursorScreenPos().x,-1);
-
+			if (core::BaseDataContainer * dn = dynamic_cast<core::BaseDataContainer*>(node))
+			{
+				if (ImGui::TreeNode("Value"))
+				{
+					drawValue(dn, max_x);
 					ImGui::TreePop();
 				}
 			}
 
-            if(node->internalData().size())
-            {
-                if (ImGui::TreeNode("Internal data"))
-                {
-                    for (auto it = node->internalData().cbegin(); it != node->internalData().cend(); it++)
-                    {
-                        core::InternalDataContainer::InternalDataWithParams *IDWP;
-                        if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams *>(it->second.get())))
-                        {
-                            if (ImGui::TreeNode(it->second->getName().c_str()))
-                            {
-                                for (auto it = IDWP->getParams().cbegin();
-                                     it != IDWP->getParams().cend(); it++)
-                                {
-                                    auto params = *it;
+			drawParamsList(node->getParams(),max_x);
 
-                                    if (ImGui::TreeNode(params->getName().c_str()))
-                                    {
-                                        auto data = params->internalData().get<WidgetData>();
 
-                                        if (data == NULL)
-                                        {
-                                            auto new_data = WidgetFactory::getFactory()->create(params);
-                                            params->internalData().set<WidgetData>(new_data);
-                                            data = new_data;
-                                        }
+			if (core::TaskNode * tn = dynamic_cast<core::TaskNode*>(node))
+			{
+				auto outData = tn->getOutputData();
 
-                                        data->draw(-1, -1);
+				if(ImGui::TreeNode("Data out"))
+				{
+					for (auto dataOut: outData)
+					{
+						if (ImGui::TreeNode(dataOut->getName().c_str()))
+						{
+							drawValue(dataOut, max_x);
+							ImGui::TreePop();
+						}
 
-                                        ImGui::TreePop();
-                                    }
-                                }
-                                ImGui::TreePop();
+					}
+					ImGui::TreePop();
+				}
+			}
 
-                            }
 
-                        }
-                        else
-                        {
-                            ImGui::MenuItem(it->second.get()->getName().c_str());
-                        }
-                    }
-                    ImGui::TreePop();
-
-                }
-            }
 			ImGui::TreePop();
+		}
+	}
+
+	void drawValue(core::BaseDataContainer * dn, float max_x)
+	{
+
+		auto data = dn->internalData().get<WidgetData>();
+		if (data) data->draw(max_x-ImGui::GetCursorScreenPos().x,-1);
+		else {
+			auto new_data = WidgetFactory::getFactory()->create(dn);
+			dn->internalData().set<WidgetData>(new_data);
+			new_data->draw(max_x-ImGui::GetCursorScreenPos().x,-1);
+		}
+
+
+	}
+
+	void drawParamsList(std::set<core::BaseParameter*> params, float max_x)
+	{
+		for (auto it=params.cbegin();it!=params.cend();it++) {
+			auto params = *it;
+
+			if (ImGui::TreeNode(params->getName().c_str())) {
+				auto data = params->internalData().get<WidgetData>();
+
+				if (data == NULL) {
+					auto new_data = WidgetFactory::getFactory()->create(params);
+					params->internalData().set<WidgetData>(new_data);
+					data = new_data;
+				}
+
+				data->draw(max_x-ImGui::GetCursorScreenPos().x,-1);
+
+				ImGui::TreePop();
+			}
 		}
 	}
 };
