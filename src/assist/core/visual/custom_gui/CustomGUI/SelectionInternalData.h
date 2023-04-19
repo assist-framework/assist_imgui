@@ -107,6 +107,8 @@ public:
 									ImGui::TreePop();
 								}
 							}
+							ImGui::TreePop();
+
 						}
 					}
 					ImGui::TreePop();
