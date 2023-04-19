@@ -249,22 +249,23 @@ public:
         if (height < 0) //Draw real widget
         {
             ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
-                                                    C * (ImGui::GetTextLineHeightWithSpacing() * 2)));
-            ImGui::BeginTable("vector", m_data->getValue().size(),
+													ImGui::GetContentRegionAvail().y));
+            ImGui::BeginTable("vector", C,
                               ImGuiTableFlags_SizingFixedSame | ImGuiTableFlags_NoClip | ImGuiTableFlags_ScrollX |
                               ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuterH |
                               ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_BordersOuterV,
                               ImVec2(ImGui::GetContentRegionAvail().x,
-                                     C * (ImGui::GetTextLineHeightWithSpacing() * 2)));
+									 ImGui::GetContentRegionAvail().y));
 //            ImGui::TableHeadersRow();
 
             ImGui::TableNextRow();
 
-            for (unsigned j = 0; j < C; ++j)
-            {
-                for (unsigned i = 0; i < m_data->getValue().size(); ++i)
-                {
-                    ImGui::TableSetColumnIndex(i);
+
+		for (unsigned i = 0; i < m_data->getValue().size(); ++i)
+		{
+			for (unsigned j = 0; j < C; ++j)
+			{
+                    ImGui::TableSetColumnIndex(j);
 //                    ImGui::TableSetColumnWidth(i, 100);
 
                     ImGui::PushID(&(m_data->beginEdit()[i][j]));
@@ -273,13 +274,15 @@ public:
                         ImGui::InputDouble("##v", (double*) &(m_data->beginEdit()[i][j]));
                     else if(std::is_same_v<float,T>)
                         ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i][j]));
-                    else if(std::is_same_v<int,T>)
+                    else if(std::is_same_v<int,T> )
                         ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i][j]),0);
+					else if(std::is_same_v<unsigned,T> )
+						ImGui::InputScalar("##v",ImGuiDataType_U32,&(m_data->beginEdit()[i][j]), NULL, NULL, "%u");
 
                     ImGui::PopItemWidth();
                     ImGui::PopID();
                 }
-                if (j != (C - 1))
+                if (i != (m_data->getValue().size() - 1))
                 {
                     ImGui::TableNextRow();
                 }
@@ -363,6 +366,8 @@ public:
 					ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i]));
 				else if(std::is_same_v<int,T>)
 					ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i]),0);
+				else if(std::is_same_v<unsigned,T> )
+					ImGui::InputScalar("##v",ImGuiDataType_U32,&(m_data->beginEdit()[i]), NULL, NULL, "%u");
 
 				ImGui::PopItemWidth();
 				ImGui::PopID();
