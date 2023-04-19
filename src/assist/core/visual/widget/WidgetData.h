@@ -284,8 +284,8 @@ public:
                 }
             }
             ImGui::EndTable();
-        }
-        ImGui::EndChild();
+			ImGui::EndChild();
+		}
 
     }
 
