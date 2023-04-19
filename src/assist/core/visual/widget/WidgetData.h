@@ -264,7 +264,7 @@ public:
                 for (unsigned i = 0; i < m_data->getValue().size(); ++i)
                 {
                     ImGui::TableSetColumnIndex(i);
-                    ImGui::TableSetColumnWidth(i, 100);
+//                    ImGui::TableSetColumnWidth(i, 100);
 
                     ImGui::PushID(&(m_data->beginEdit()[i][j]));
                     ImGui::PushItemWidth(98);
