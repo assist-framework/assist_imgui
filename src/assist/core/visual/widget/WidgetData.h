@@ -25,8 +25,6 @@ namespace assist::visual {
 class WidgetData : public core::InternalDataContainer::InternalData {
 public:
     virtual void draw(float, float) = 0;
-
-    std::string getInternalDataName() { return "WidgetData"; }
 };
 
 class GenericDataWidget : public WidgetData {
@@ -65,7 +63,8 @@ private:
 class FilenameWidget : public WidgetData {
 public:
 
-	FilenameWidget(core::BaseTDataContainer<core::Filename> * p) : m_data(p) {}
+	FilenameWidget(core::BaseTDataContainer<core::Filename> * p) :  buf(NULL), m_data(p)
+	{}
 
 	void draw(float, float) override
 	{
@@ -165,6 +164,7 @@ public:
 	BooleanDataWidget(core::BaseDataContainer * p)
 	{
 		m_data = dynamic_cast<core::BaseTDataContainer<bool> *>(p);
+		m_imBool = m_data->getValue();
 	};
 
 	void draw(float width, float height) override {
@@ -279,6 +279,7 @@ public:
 				temp.resize(m_nbElem);
 				m_insertId = std::min(m_insertId,(unsigned) m_data->beginEdit().size());
 				m_data->beginEdit().insert(std::next(m_data->beginEdit().begin(),m_insertId),temp.begin(),temp.end());
+				m_data->endEdit();
 			}
 
 			ImGui::Text("Delete elems from");
@@ -304,6 +305,7 @@ public:
 				m_delIdMax = std::min(m_delIdMax,(unsigned) m_data->beginEdit().size() );
 				m_delIdMax = std::max(m_delIdMax,m_delIdMin);
 				m_data->beginEdit().erase(std::next(m_data->beginEdit().begin(),m_delIdMin),std::next(m_data->beginEdit().begin(),m_delIdMax));
+				m_data->endEdit();
 			}
 
 
@@ -320,23 +322,35 @@ public:
             ImGui::TableNextRow();
 
 
-		for (unsigned i = 0; i < m_data->getValue().size(); ++i)
-		{
-			for (unsigned j = 0; j < C; ++j)
+			for (int i = 0; i < m_data->getValue().size(); ++i)
 			{
+				for (int j = 0; j < C; ++j)
+				{
                     ImGui::TableSetColumnIndex(j);
 //                    ImGui::TableSetColumnWidth(i, 100);
 
                     ImGui::PushID(&(m_data->beginEdit()[i][j]));
                     ImGui::PushItemWidth(98);
                     if(std::is_same_v<double,T>)
-                        ImGui::InputDouble("##v", (double*) &(m_data->beginEdit()[i][j]));
-                    else if(std::is_same_v<float,T>)
-                        ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i][j]));
+					{
+						if (ImGui::InputDouble("##v", (double *) &(m_data->beginEdit()[i][j])))
+							m_data->endEdit();
+					}
+					else if(std::is_same_v<float,T>)
+					{
+						if(ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i][j])))
+							m_data->endEdit();
+					}
                     else if(std::is_same_v<int,T> )
-                        ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i][j]),0);
+					{
+						if(ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i][j]),0))
+							m_data->endEdit();
+					}
 					else if(std::is_same_v<unsigned,T> )
-						ImGui::InputScalar("##v",ImGuiDataType_U32,&(m_data->beginEdit()[i][j]), NULL, NULL, "%u");
+					{
+						if(ImGui::InputScalar("##v", ImGuiDataType_U32, &(m_data->beginEdit()[i][j]), NULL, NULL, "%u"))
+							m_data->endEdit();
+					}
 
                     ImGui::PopItemWidth();
                     ImGui::PopID();
@@ -432,6 +446,7 @@ public:
 				temp.resize(m_nbElem);
 				m_insertId = std::min(m_insertId,(unsigned) m_data->beginEdit().size());
 				m_data->beginEdit().insert(std::next(m_data->beginEdit().begin(),m_insertId),temp.begin(),temp.end());
+				m_data->endEdit();
 			}
 
 			ImGui::Text("Delete elems from");
@@ -457,6 +472,8 @@ public:
 				m_delIdMax = std::min(m_delIdMax,(unsigned) m_data->beginEdit().size() );
 				m_delIdMax = std::max(m_delIdMax,m_delIdMin);
 				m_data->beginEdit().erase(std::next(m_data->beginEdit().begin(),m_delIdMin),std::next(m_data->beginEdit().begin(),m_delIdMax));
+				m_data->endEdit();
+
 			}
 
 
@@ -474,7 +491,7 @@ public:
             ImGui::TableNextRow();
 
 
-			for (unsigned i = 0; i < m_data->getValue().size(); ++i)
+			for (int i = 0; i < m_data->getValue().size(); ++i)
 			{
 				ImGui::TableSetColumnIndex(i);
 //                    ImGui::TableSetColumnWidth(i, 100);
@@ -482,13 +499,25 @@ public:
 				ImGui::PushID(&(m_data->beginEdit()[i]));
 				ImGui::PushItemWidth(98);
 				if(std::is_same_v<double,T>)
-					ImGui::InputDouble("##v", (double*) &(m_data->beginEdit()[i]));
+				{
+					if (ImGui::InputDouble("##v", (double *) &(m_data->beginEdit()[i])))
+						m_data->endEdit();
+				}
 				else if(std::is_same_v<float,T>)
-					ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i]));
-				else if(std::is_same_v<int,T>)
-					ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i]),0);
+				{
+					if(ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i])))
+						m_data->endEdit();
+				}
+				else if(std::is_same_v<int,T> )
+				{
+					if(ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i]),0))
+						m_data->endEdit();
+				}
 				else if(std::is_same_v<unsigned,T> )
-					ImGui::InputScalar("##v",ImGuiDataType_U32,&(m_data->beginEdit()[i]), NULL, NULL, "%u");
+				{
+					if(ImGui::InputScalar("##v", ImGuiDataType_U32, &(m_data->beginEdit()[i]), NULL, NULL, "%u"))
+						m_data->endEdit();
+				}
 
 				ImGui::PopItemWidth();
 				ImGui::PopID();
