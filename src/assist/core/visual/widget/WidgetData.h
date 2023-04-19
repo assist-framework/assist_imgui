@@ -239,6 +239,10 @@ public:
 
     VectorVecDataWidget(core::BaseDataContainer * p)
     : buf(NULL)
+	, m_nbElem(0)
+	, m_insertId(0)
+	, m_delIdMax(0)
+	, m_delIdMin(0)
 	{
 		m_data = dynamic_cast<core::BaseTDataContainer< std::vector<core::Vec<C,T> > > *>(p);
     }
@@ -250,7 +254,62 @@ public:
         {
             ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
 													ImGui::GetContentRegionAvail().y));
-            ImGui::BeginTable("vector", C,
+
+
+			ImGui::Text("Input");
+			ImGui::SameLine();
+			ImGui::PushItemWidth(90);
+			ImGui::PushID(&m_nbElem);
+			ImGui::InputScalar("elems",ImGuiDataType_U32,&m_nbElem, NULL, NULL, "%u");
+			ImGui::PopID();
+			ImGui::SameLine();
+			ImGui::PopItemWidth();
+			ImGui::Text("in position");
+			ImGui::SameLine();
+			ImGui::PushItemWidth(90);
+			ImGui::PushID(&m_insertId);
+			ImGui::InputScalar("id",ImGuiDataType_U32,&m_insertId, NULL, NULL, "%u");
+			ImGui::PopID();
+			ImGui::PopItemWidth();
+
+			ImGui::SameLine();
+			if(ImGui::Button("ADD"))
+			{
+				std::vector<core::Vec<C,T> > temp;
+				temp.resize(m_nbElem);
+				m_insertId = std::min(m_insertId,(unsigned) m_data->beginEdit().size());
+				m_data->beginEdit().insert(std::next(m_data->beginEdit().begin(),m_insertId),temp.begin(),temp.end());
+			}
+
+			ImGui::Text("Delete elems from");
+			ImGui::SameLine();
+			ImGui::PushItemWidth(90);
+			ImGui::PushID(&m_delIdMin);
+			ImGui::InputScalar("id min",ImGuiDataType_U32,&m_delIdMin, NULL, NULL, "%u");
+			ImGui::PopID();
+			ImGui::SameLine();
+			ImGui::PopItemWidth();
+			ImGui::Text("to");
+			ImGui::SameLine();
+			ImGui::PushItemWidth(90);
+			ImGui::PushID(&m_delIdMax);
+			ImGui::InputScalar("id max (not included)",ImGuiDataType_U32,&m_delIdMax, NULL, NULL, "%u");
+			ImGui::PopID();
+			ImGui::PopItemWidth();
+
+			ImGui::SameLine();
+			if(ImGui::Button("DEL") && m_data->beginEdit().size())
+			{
+				m_delIdMin = std::max(m_delIdMin,(unsigned) 0);
+				m_delIdMax = std::min(m_delIdMax,(unsigned) m_data->beginEdit().size() );
+				m_delIdMax = std::max(m_delIdMax,m_delIdMin);
+				m_data->beginEdit().erase(std::next(m_data->beginEdit().begin(),m_delIdMin),std::next(m_data->beginEdit().begin(),m_delIdMax));
+			}
+
+
+
+
+			ImGui::BeginTable("vector", C,
                               ImGuiTableFlags_SizingFixedSame | ImGuiTableFlags_NoClip | ImGuiTableFlags_ScrollX |
                               ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuterH |
                               ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_BordersOuterV,
@@ -320,7 +379,10 @@ public:
 private:
 	core::BaseTDataContainer< std::vector<core::Vec<C,T> > > * m_data;
     char * buf; // WARNING Overflow
-
+	unsigned m_nbElem;
+	unsigned m_insertId;
+	unsigned m_delIdMin;
+	unsigned m_delIdMax;
 
 };
 
@@ -331,6 +393,10 @@ public:
 
 	VectorDataWidget(core::BaseDataContainer * p)
     : buf(NULL)
+	, m_nbElem(0)
+	, m_insertId(0)
+	, m_delIdMax(0)
+	, m_delIdMin(0)
 	{
 		m_data = dynamic_cast<core::BaseTDataContainer< std::vector<T> > *>(p);
     }
@@ -342,6 +408,61 @@ public:
         {
             ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
                                                     (ImGui::GetTextLineHeightWithSpacing() * 2)));
+
+			ImGui::Text("Input");
+			ImGui::SameLine();
+			ImGui::PushItemWidth(90);
+			ImGui::PushID(&m_nbElem);
+			ImGui::InputScalar("elems",ImGuiDataType_U32,&m_nbElem, NULL, NULL, "%u");
+			ImGui::PopID();
+			ImGui::SameLine();
+			ImGui::PopItemWidth();
+			ImGui::Text("in position");
+			ImGui::SameLine();
+			ImGui::PushItemWidth(90);
+			ImGui::PushID(&m_insertId);
+			ImGui::InputScalar("id",ImGuiDataType_U32,&m_insertId, NULL, NULL, "%u");
+			ImGui::PopID();
+			ImGui::PopItemWidth();
+
+			ImGui::SameLine();
+			if(ImGui::Button("ADD"))
+			{
+				std::vector<T > temp;
+				temp.resize(m_nbElem);
+				m_insertId = std::min(m_insertId,(unsigned) m_data->beginEdit().size());
+				m_data->beginEdit().insert(std::next(m_data->beginEdit().begin(),m_insertId),temp.begin(),temp.end());
+			}
+
+			ImGui::Text("Delete elems from");
+			ImGui::SameLine();
+			ImGui::PushItemWidth(90);
+			ImGui::PushID(&m_delIdMin);
+			ImGui::InputScalar("id min",ImGuiDataType_U32,&m_delIdMin, NULL, NULL, "%u");
+			ImGui::PopID();
+			ImGui::SameLine();
+			ImGui::PopItemWidth();
+			ImGui::Text("to");
+			ImGui::SameLine();
+			ImGui::PushItemWidth(90);
+			ImGui::PushID(&m_delIdMax);
+			ImGui::InputScalar("id max (not included)",ImGuiDataType_U32,&m_delIdMax, NULL, NULL, "%u");
+			ImGui::PopID();
+			ImGui::PopItemWidth();
+
+			ImGui::SameLine();
+			if(ImGui::Button("DEL") && m_data->beginEdit().size())
+			{
+				m_delIdMin = std::max(m_delIdMin,(unsigned) 0);
+				m_delIdMax = std::min(m_delIdMax,(unsigned) m_data->beginEdit().size() );
+				m_delIdMax = std::max(m_delIdMax,m_delIdMin);
+				m_data->beginEdit().erase(std::next(m_data->beginEdit().begin(),m_delIdMin),std::next(m_data->beginEdit().begin(),m_delIdMax));
+			}
+
+
+
+
+
             ImGui::BeginTable("vector", m_data->getValue().size(),
                               ImGuiTableFlags_SizingFixedSame | ImGuiTableFlags_NoClip | ImGuiTableFlags_ScrollX |
                               ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuterH |
@@ -407,6 +528,10 @@ public:
 private:
 	core::BaseTDataContainer< std::vector<T> > * m_data;
     char * buf; // WARNING Overflow
+	unsigned m_nbElem;
+	unsigned m_insertId;
+	unsigned m_delIdMin;
+	unsigned m_delIdMax;
 
 
 };
