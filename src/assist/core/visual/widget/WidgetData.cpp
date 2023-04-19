@@ -26,6 +26,9 @@ int defaultWidgets = WidgetFactory::RegisterClass()
 .add<core::DataNode<std::vector<Vec2i>>,VectorVecDataWidget<2,int>>()
 .add<core::DataNode<std::vector<Vec3i>>,VectorVecDataWidget<3,int>>()
 .add<core::DataNode<std::vector<Vec4i>>,VectorVecDataWidget<4,int>>()
+.add<core::DataNode<std::vector<float>>,VectorDataWidget<float>>()
+.add<core::DataNode<std::vector<double>>,VectorDataWidget<double>>()
+.add<core::DataNode<std::vector<int>>,VectorDataWidget<int>>()
 ;
 
 

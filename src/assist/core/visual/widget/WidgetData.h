@@ -13,6 +13,7 @@
 #include <assist/core/model/Base.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/type/Vec.h>
+#include <assist/core/type/vector.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/type/RangeData.h>
 
@@ -286,14 +287,121 @@ public:
             ImGui::EndTable();
 			ImGui::EndChild();
 		}
+		else
+		{
+			int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
+			if(!buf) delete buf;
+			buf = new char[inputSize];
+			strncpy(buf,m_data->getValueString().c_str(),500);
+
+			float originalPosy = ImGui::GetCursorPosY();
+			if(height>0)
+				ImGui::SetCursorPosY(originalPosy + (height - ImGui::GetFontSize())/2 - 3);
+
+			ImGui::PushItemWidth(width);
+			ImGui::PushID(this);
+			ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
+			if (ImGui::InputText(" ", buf, inputSize, input_text_flags)) {
+				m_data->setValueString(buf);
+			}
+			ImGui::PopID();
+			ImGui::PopItemWidth();
+
+			if(height>0)
+				ImGui::SetCursorPosY(originalPosy);
+		}
 
     }
 
 
-        private:
+private:
 	core::BaseTDataContainer< std::vector<core::Vec<C,T> > > * m_data;
     char * buf; // WARNING Overflow
-    char *** m_vecBuf; // WARNING Overflow
+
+
+};
+
+template <class T>
+class VectorDataWidget : public WidgetData
+{
+public:
+
+	VectorDataWidget(core::BaseDataContainer * p)
+    : buf(NULL)
+	{
+		m_data = dynamic_cast<core::BaseTDataContainer< std::vector<T> > *>(p);
+    }
+
+    void draw(float width, float height) override
+    {
+
+        if (height < 0) //Draw real widget
+        {
+            ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
+                                                    (ImGui::GetTextLineHeightWithSpacing() * 2)));
+            ImGui::BeginTable("vector", m_data->getValue().size(),
+                              ImGuiTableFlags_SizingFixedSame | ImGuiTableFlags_NoClip | ImGuiTableFlags_ScrollX |
+                              ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuterH |
+                              ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_BordersOuterV,
+                              ImVec2(ImGui::GetContentRegionAvail().x,
+                                     (ImGui::GetTextLineHeightWithSpacing() * 2)));
+//            ImGui::TableHeadersRow();
+
+            ImGui::TableNextRow();
+
+
+			for (unsigned i = 0; i < m_data->getValue().size(); ++i)
+			{
+				ImGui::TableSetColumnIndex(i);
+//                    ImGui::TableSetColumnWidth(i, 100);
+
+				ImGui::PushID(&(m_data->beginEdit()[i]));
+				ImGui::PushItemWidth(98);
+				if(std::is_same_v<double,T>)
+					ImGui::InputDouble("##v", (double*) &(m_data->beginEdit()[i]));
+				else if(std::is_same_v<float,T>)
+					ImGui::InputFloat("##v", (float*)  &(m_data->beginEdit()[i]));
+				else if(std::is_same_v<int,T>)
+					ImGui::InputInt("##v", (int*) &(m_data->beginEdit()[i]),0);
+
+				ImGui::PopItemWidth();
+				ImGui::PopID();
+			}
+
+
+            ImGui::EndTable();
+			ImGui::EndChild();
+		}
+		else
+		{
+			int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
+			if(!buf) delete buf;
+			buf = new char[inputSize];
+			strncpy(buf,m_data->getValueString().c_str(),500);
+
+			float originalPosy = ImGui::GetCursorPosY();
+			if(height>0)
+				ImGui::SetCursorPosY(originalPosy + (height - ImGui::GetFontSize())/2 - 3);
+
+			ImGui::PushItemWidth(width);
+			ImGui::PushID(this);
+			ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
+			if (ImGui::InputText(" ", buf, inputSize, input_text_flags)) {
+				m_data->setValueString(buf);
+			}
+			ImGui::PopID();
+			ImGui::PopItemWidth();
+
+			if(height>0)
+				ImGui::SetCursorPosY(originalPosy);
+		}
+
+    }
+
+
+private:
+	core::BaseTDataContainer< std::vector<T> > * m_data;
+    char * buf; // WARNING Overflow
 
 
 };
