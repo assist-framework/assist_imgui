@@ -420,7 +420,7 @@ public:
         if (height < 0) //Draw real widget
         {
             ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
-                                                    (ImGui::GetTextLineHeightWithSpacing() * 2)));
+													ImGui::GetContentRegionAvail().y));
 
 			ImGui::Text("Input");
 			ImGui::SameLine();
@@ -479,20 +479,20 @@ public:
 
 
 
-            ImGui::BeginTable("vector", m_data->getValue().size(),
+            ImGui::BeginTable("vector", 1,
                               ImGuiTableFlags_SizingFixedSame | ImGuiTableFlags_NoClip | ImGuiTableFlags_ScrollX |
                               ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuterH |
                               ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_BordersOuterV,
                               ImVec2(ImGui::GetContentRegionAvail().x,
-                                     (ImGui::GetTextLineHeightWithSpacing() * 2)));
+									 ImGui::GetContentRegionAvail().y));
 //            ImGui::TableHeadersRow();
 
             ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
 
 
             for (unsigned i = 0; i < m_data->getValue().size(); ++i)
 			{
-				ImGui::TableSetColumnIndex(i);
 //                    ImGui::TableSetColumnWidth(i, 100);
 
 				ImGui::PushID(&(m_data->beginEdit()[i]));
@@ -520,6 +520,8 @@ public:
 
 				ImGui::PopItemWidth();
 				ImGui::PopID();
+				ImGui::TableNextRow();
+
 			}
 
 
