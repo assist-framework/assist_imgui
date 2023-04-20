@@ -76,19 +76,21 @@ public:
 			if (core::TaskNode * tn = dynamic_cast<core::TaskNode*>(node))
 			{
 				auto outData = tn->getOutputData();
-
-				if(ImGui::TreeNode("Data out"))
+				if(outData.size())
 				{
-					for (auto dataOut: outData)
+					if (ImGui::TreeNode("Data out"))
 					{
-						if (ImGui::TreeNode(dataOut->getName().c_str()))
+						for (auto dataOut: outData)
 						{
-							drawValue(dataOut, max_x);
-							ImGui::TreePop();
-						}
+							if (ImGui::TreeNode(dataOut->getName().c_str()))
+							{
+								drawValue(dataOut, max_x);
+								ImGui::TreePop();
+							}
 
+						}
+						ImGui::TreePop();
 					}
-					ImGui::TreePop();
 				}
 			}
 
