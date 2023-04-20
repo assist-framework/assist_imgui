@@ -8,7 +8,7 @@
 #include <map>
 #include <set>
 #include <memory>
-#include <imgui.h>
+#include <assist/core/visual/imgui.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/visual/widget/WidgetData.h>
 #include <assist/core/model/links/Params.h>

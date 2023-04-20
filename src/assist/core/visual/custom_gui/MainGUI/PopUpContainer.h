@@ -16,8 +16,7 @@
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/visual/Utils.h>
-#include <imgui.h>
-#include <imgui_internal.h>
+#include <assist/core/visual/imgui.h>
 
 #include <assist/core/visual/Utils.h>
 #include <assist/core/visual/custom_gui/BaseMainGui.h>

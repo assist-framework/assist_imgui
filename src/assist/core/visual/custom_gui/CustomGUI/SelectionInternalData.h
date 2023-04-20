@@ -120,7 +120,7 @@ public:
 
 	}
 
-	void drawInternalDatas(core::InternalDataContainer & idc, float /*paneWidth*/,float max_x) {
+    void drawInternalDatas(core::InternalDataContainer & idc, float /*paneWidth*/,float /*max_x*/) {
 
 			for (auto it = idc.cbegin(); it != idc.cend(); it++)
 			{

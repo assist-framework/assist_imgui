@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 
 add_compile_options(-Wall -Wextra -Wpedantic)
-add_compile_definitions( IMGUI_DEFINE_MATH_OPERATORS )
+#add_compile_definitions(IMGUI_DEFINE_MATH_OPERATORS )
 
 include_directories(src/)
 

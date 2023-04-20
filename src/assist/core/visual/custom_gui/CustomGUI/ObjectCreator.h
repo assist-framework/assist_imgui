@@ -183,7 +183,7 @@ public:
 
 
 
-	std::map<std::string,std::map<std::string,std::map<std::string,assist::core::ClassEntry> > > getFactoryMap(const std::string & buffer) {
+    std::map<std::string,std::map<std::string,std::map<std::string,assist::core::ClassEntry> > > getFactoryMap(const std::string & /*buffer*/) {
 //		std::string filter = toLower(buffer);
 
 		auto & entries = core::ObjectFactory::getInstance()->getEntries();

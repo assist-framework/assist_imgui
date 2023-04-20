@@ -8,8 +8,7 @@
 #include <map>
 #include <set>
 #include <memory>
-#include <imgui.h>
-#include <imgui_internal.h>
+#include <assist/core/visual/imgui.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/type/Vec.h>
@@ -322,7 +321,7 @@ public:
             ImGui::TableNextRow();
 
 
-			for (int i = 0; i < m_data->getValue().size(); ++i)
+            for (unsigned i = 0; i < m_data->getValue().size(); ++i)
 			{
 				for (int j = 0; j < C; ++j)
 				{
@@ -391,12 +390,12 @@ public:
 
 
 private:
-	core::BaseTDataContainer< std::vector<core::Vec<C,T> > > * m_data;
     char * buf; // WARNING Overflow
 	unsigned m_nbElem;
 	unsigned m_insertId;
+    unsigned m_delIdMax;
 	unsigned m_delIdMin;
-	unsigned m_delIdMax;
+    core::BaseTDataContainer< std::vector<core::Vec<C,T> > > * m_data;
 
 };
 
@@ -491,7 +490,7 @@ public:
             ImGui::TableNextRow();
 
 
-			for (int i = 0; i < m_data->getValue().size(); ++i)
+            for (unsigned i = 0; i < m_data->getValue().size(); ++i)
 			{
 				ImGui::TableSetColumnIndex(i);
 //                    ImGui::TableSetColumnWidth(i, 100);
@@ -555,12 +554,12 @@ public:
 
 
 private:
-	core::BaseTDataContainer< std::vector<T> > * m_data;
     char * buf; // WARNING Overflow
 	unsigned m_nbElem;
 	unsigned m_insertId;
+    unsigned m_delIdMax;
 	unsigned m_delIdMin;
-	unsigned m_delIdMax;
+    core::BaseTDataContainer< std::vector<T> > * m_data;
 
 
 };

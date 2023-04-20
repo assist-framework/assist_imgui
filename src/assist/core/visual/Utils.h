@@ -8,19 +8,10 @@
 
 #include <assist/core/Context.h>
 #include <assist/core/model/links/DataLinks.h>
-//#include <external_imgui-node-editor.h>
-//#include <assist/core/visual/drawing/PinGui.h>
-//#include <imgui_node_editor.h>
 #include <assist/core/visual/ImGuiWindow.h>
 #include <assist/core/type/vector.h>
-//#include <imgui_node_editor.h>
-//#include <imgui_node_editor_internal.h>
-//#include "imgui_extra_math.h"
-//#include "imgui_extra_math.inl"
 
-
-namespace assist::visual
-{
+namespace assist::visual {
 
 
 //namespace ed = ax::NodeEditor;

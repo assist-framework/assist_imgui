@@ -8,8 +8,7 @@ namespace assist::visual
 	static inline void parametrize(core::ParametricObject* po)
 	{
         core::BaseDataContainer* dataNode;
-        if(dataNode = dynamic_cast<core::BaseDataContainer*>(po))
-        {
+        if ((dataNode = dynamic_cast<core::BaseDataContainer*>(po))) {
             if (ImGui::TreeNode("Value")) {
 
                 auto data = dataNode->internalData().get<WidgetData>();
