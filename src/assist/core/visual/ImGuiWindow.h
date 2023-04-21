@@ -2,7 +2,7 @@
 
 #include <memory>
 #include <string>
-#include <assist/core/visual/MainWindow.h>
+#include <assist/visual/MainWindow.h>
 #include <assist/core/visual/imgui.h>
 
 class ImGuiContext;
