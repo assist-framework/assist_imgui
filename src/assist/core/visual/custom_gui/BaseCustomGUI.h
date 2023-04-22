@@ -54,15 +54,14 @@ public :
 
 	}
 
-	virtual void drawInternal(FlowView * fw) final
-	{
+    virtual void drawInternal(FlowView * fw) final {
 		ImGui::BeginChild(getName().c_str(), ImVec2(0, 0),true );
         draw(fw);
 		ImGui::EndChild();
-	};
+    }
 
 
-    virtual void draw(FlowView * /*fw*/=NULL ) {};
+    virtual void draw(FlowView * /*fw*/=NULL ) {}
 
     virtual void nodesDuplicated(FlowView* /*fw*/,
                                  std::unordered_map<core::TaskNode*,core::TaskNode*> /*taskParentChildMap*/,
