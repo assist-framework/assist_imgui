@@ -75,6 +75,42 @@ public:
 		}
     };
 
+    void mouse_button_callback(int button, int action, int /*mods*/) override {
+        ImGui::SetCurrentContext(m_imguicontext);
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddMouseButtonEvent(button,action);
+    }
+
+    void cursor_position_callback(double xpos, double ypos) override {
+        ImGui::SetCurrentContext(m_imguicontext);
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddMousePosEvent(xpos,ypos);
+    }
+
+    void scroll_callback(double xoffset, double yoffset) override {
+        ImGui::SetCurrentContext(m_imguicontext);
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddMouseWheelEvent(xoffset,yoffset);
+    }
+
+    void cursor_enter_callback(int entered) override {
+        ImGui::SetCurrentContext(m_imguicontext);
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddFocusEvent(entered);
+    }
+
+    void key_callback(int key, int /*scancode*/, int action, int /*mods*/) override {
+        ImGui::SetCurrentContext(m_imguicontext);
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddKeyEvent((ImGuiKey) key,action);
+    }
+
+    void character_callback(unsigned int codepoint) override {
+        ImGui::SetCurrentContext(m_imguicontext);
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddInputCharacter(codepoint);
+    }
+
     ImGuiMainWindow(WindowFrame * f);
 
     virtual ~ImGuiMainWindow();
@@ -82,6 +118,8 @@ public:
     virtual void draw() override;
 
     virtual bool init() override;
+
+    static ImFontAtlas * getGlobalFont();
 
 private:
     ImGuiContext* m_imguicontext;

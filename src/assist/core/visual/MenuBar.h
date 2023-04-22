@@ -21,6 +21,8 @@
 #include <assist/core/visual/lib/imfilebrowser.h>
 #include <assist/core/visual/custom_gui/CustomGUIFactory.h>
 #include <assist/core/visual/custom_gui/CustomGuiContext.h>
+#include <assist/core/visual/ImExternalWindow.h>
+#include <assist/core/helper/Scheduler.h>
 
 namespace assist::visual {
 
@@ -244,6 +246,14 @@ public:
 									GUI->drawGUI(obj);
 								}
 							}
+
+                            if(ImGui::MenuItem("External...")) {
+                                assist::core::helper::Scheduler::executeAsync([=] {
+                                    auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImExternalMainWindow>("External", false, 25, fw, obj);
+                                    if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
+                                });
+                            }
+
 							ImGui::EndMenu();
 						}
 						if(ImGui::MenuItem("Parameters"))

@@ -5,15 +5,15 @@
 
 namespace assist::visual {
 
-static ImFontAtlas* s_shared_font_atlas = NULL;
+static ImFontAtlas s_shared_font_atlas;
+
+ImFontAtlas * ImGuiMainWindow::getGlobalFont() {
+    return &s_shared_font_atlas;
+}
 
 ImGuiMainWindow::ImGuiMainWindow(WindowFrame * f)
 : m_frame(f) {
-    if (s_shared_font_atlas==NULL) {
-        s_shared_font_atlas = new ImFontAtlas();
-    }
-
-    m_imguicontext = ImGui::CreateContext(s_shared_font_atlas);
+    m_imguicontext = ImGui::CreateContext(getGlobalFont());
     ImGui::SetCurrentContext(m_imguicontext);
 }
 
