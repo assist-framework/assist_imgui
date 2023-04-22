@@ -75,41 +75,41 @@ public:
 		}
     };
 
-    void mouse_button_callback(int button, int action, int /*mods*/) override {
+    void mouse_button_callback(int button, int action, int mods) override {
         ImGui::SetCurrentContext(m_imguicontext);
-        ImGuiIO& io = ImGui::GetIO();
-        io.AddMouseButtonEvent(button,action);
+        ImGui_ImplGlfw_MouseButtonCallback(m_window,button,action,mods);
     }
 
     void cursor_position_callback(double xpos, double ypos) override {
         ImGui::SetCurrentContext(m_imguicontext);
-        ImGuiIO& io = ImGui::GetIO();
-        io.AddMousePosEvent(xpos,ypos);
+        ImGui_ImplGlfw_CursorPosCallback(m_window,xpos,ypos);
     }
 
     void scroll_callback(double xoffset, double yoffset) override {
         ImGui::SetCurrentContext(m_imguicontext);
-        ImGuiIO& io = ImGui::GetIO();
-        io.AddMouseWheelEvent(xoffset,yoffset);
+        ImGui_ImplGlfw_ScrollCallback(m_window,xoffset,yoffset);
     }
 
     void cursor_enter_callback(int entered) override {
         ImGui::SetCurrentContext(m_imguicontext);
-        ImGuiIO& io = ImGui::GetIO();
-        io.AddFocusEvent(entered);
+        ImGui_ImplGlfw_CursorEnterCallback(m_window,entered);
     }
 
-    void key_callback(int key, int /*scancode*/, int action, int /*mods*/) override {
+
+//    IMGUI_IMPL_API void     ImGui_ImplGlfw_WindowFocusCallback(GLFWwindow* window, int focused);        // Since 1.84
+//    IMGUI_IMPL_API void     ImGui_ImplGlfw_MonitorCallback(GLFWmonitor* monitor, int event);
+
+    void key_callback(int key, int scancode, int action, int mods) override {
         ImGui::SetCurrentContext(m_imguicontext);
-        ImGuiIO& io = ImGui::GetIO();
-        io.AddKeyEvent((ImGuiKey) key,action);
+        ImGui_ImplGlfw_KeyCallback(m_window,key,scancode,action,mods);
     }
 
     void character_callback(unsigned int codepoint) override {
         ImGui::SetCurrentContext(m_imguicontext);
-        ImGuiIO& io = ImGui::GetIO();
-        io.AddInputCharacter(codepoint);
+        ImGui_ImplGlfw_CharCallback(m_window,codepoint);
     }
+
+
 
     ImGuiMainWindow(WindowFrame * f);
 
