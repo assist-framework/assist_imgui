@@ -22,138 +22,251 @@ namespace assist::visual {
 class InternalDataViewer: public BaseCustomGUI {
 public:
 
-    void draw(FlowView * fw) override {
-		double paneWidth = ImGui::GetWindowSize().x;
-
-		showSelection(fw,paneWidth);
-	}
-
-    void showSelection(FlowView * /*fw*/, float paneWidth) {
+    void draw(FlowView * /*fw*/) override {
         ImGui::GetWindowDrawList()->AddRectFilled(
                 ImGui::GetCursorScreenPos(),
-                ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
+                ImGui::GetCursorScreenPos() + ImVec2(ImGui::GetWindowSize().x, ImGui::GetTextLineHeight()),
                 ImColor(100,200,100), ImGui::GetTextLineHeight() * 0.25f);
 
 
-//        std::map<core::InternalDataContainer*,bool> root_id;
-//        for (auto it = assist::core::InternalDataContainer::getRegisteredInternalData().cbegin(); it != assist::core::InternalDataContainer::getRegisteredInternalData().cend(); ++it) {
-
-//            root_id[*it]=true;
-//        }
-
-//        //we first compute the root internal data
-//        //everithing that is not root can then be accessed with the roots
-//        for (auto it=root_id.begin();it!=root_id.end();it++) {
-//            if (! it->second) continue;
-//            core::InternalDataContainer * child = dynamic_cast<assist::core::InternalDataContainer*>(it->first->getOwner());
-
-//            if (child) root_id[child] = false;
-//        }
-
-
-
-//        unsigned nbroot = 0;
-//        for (auto it=root_id.begin();it!=root_id.end();it++) {
-//            if (! it->second) continue;
-//            nbroot++;
-//        }
-
-//        std::cout << "NBROOT = " << nbroot << " " << assist::core::InternalDataContainer::getRegisteredInternalData().size() << std::endl;
-        std::set<core::BaseDataNode *> dn_set;
-        std::set<core::TaskNode *> tn_set;
-        std::set<core::Context *> ctx_set;
-        std::set<CustomGuiContext *> gui_set;
-        std::set<core::InternalDataContainer *> other_set;
-
-        unsigned nb_registered = 0;
-        for (auto it = assist::core::InternalDataContainer::getRegisteredInternalData().cbegin(); it != assist::core::InternalDataContainer::getRegisteredInternalData().cend(); ++it) {
-            if ((*it)->size() == 0) continue;
-
-            nb_registered += (*it)->size();
-            if (auto id = dynamic_cast<core::BaseDataNode *>((*it)->getOwner())) dn_set.insert(id);
-            else if (auto id = dynamic_cast<core::TaskNode *>((*it)->getOwner())) tn_set.insert(id);
-            else if (auto id = dynamic_cast<core::Context *>((*it)->getOwner())) ctx_set.insert(id);
-            else if (auto id = dynamic_cast<CustomGuiContext *>((*it)->getOwner())) gui_set.insert(id);
-            else other_set.insert(*it);
+        std::set<core::InternalDataContainer *> other_set = assist::core::InternalDataContainer::getRegisteredInternalData();
+        unsigned nb_intenral_data = 0;
+        for (auto it=other_set.begin();it!=other_set.end();it++) {
+            nb_intenral_data += (*it)->size();
         }
 
         ImGui::Spacing(); ImGui::SameLine();
-        ImGui::Text("You have registered %d internal data",nb_registered);
+        ImGui::Text("You have registered %d internal data",nb_intenral_data);
 
-        if(ImGui::TreeNodeEx("Tasks",ImGuiTreeNodeFlags_SpanAvailWidth )) {
-            for (auto it = tn_set.cbegin(); it != tn_set.cend(); ++it) {
+        unsigned count_c = count_context(core::Context::getRootContext(),other_set);
+
+        if (count_c) {
+            std::stringstream ss;
+            ss << "Context" << ": " << count_c;
+            if(ImGui::TreeNodeEx(ss.str().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth )) {
+                for (auto it=core::Context::getRootContext()->getData().cbegin();it!=core::Context::getRootContext()->getData().cend();it++) {
+                    draw_data_node((*it),other_set);
+                }
+
+                for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+                    draw_task_node((*it),other_set);
+                }
+
+                other_set.erase(&core::Context::getRootContext()->internalData());
+                drawInternalDatas(core::Context::getRootContext()->internalData());
+                ImGui::TreePop();
+            }
+        }
+
+        unsigned  count_o = count_other(other_set);
+        if (count_o) {
+            std::stringstream ss;
+            ss << "Other" << ": " << count_o;
+
+            if(ImGui::TreeNodeEx(ss.str().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth )) {
+                for (auto it = other_set.cbegin(); it != other_set.cend(); ++it) {
+                    if ((*it)->size()==0) continue;
+
+                    std::stringstream ss;
+                    ss << "Internal_data_" << (long) *(it);
+                    if (ImGui::TreeNodeEx(ss.str().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth)) {
+                        drawInternalDatas(*(*it));
+                        ImGui::TreePop();
+                    }
+                }
+                ImGui::TreePop();
+            }
+        }
+    }
+
+    unsigned count_task(core::TaskNode *task, std::set<core::InternalDataContainer *> & other) {
+        unsigned nb_internal = task->internalData().size();
+        other.erase(&task->internalData());
+
+        for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
+            nb_internal+=(*it)->internalData().size();
+            other.erase(&(*it)->internalData());
+        }
+
+        for (auto it=task->getInputLinks().cbegin();it!=task->getInputLinks().cend();it++) {
+            nb_internal+=(*it)->internalData().size();
+            other.erase(&(*it)->internalData());
+        }
+
+        for (auto it=task->getOutputLinks().cbegin();it!=task->getOutputLinks().cend();it++) {
+            nb_internal+=(*it)->internalData().size();
+            other.erase(&(*it)->internalData());
+        }
+
+        for (auto it=task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
+            nb_internal+=(*it)->internalData().size();
+            other.erase(&(*it)->internalData());
+        }
+
+        for (auto it=task->getOutputData().cbegin();it!=task->getOutputData().cend();it++) {
+            nb_internal+=(*it)->internalData().size();
+            other.erase(&(*it)->internalData());
+        }
+
+        for (auto it=task->getSignaIn().cbegin();it!=task->getSignaIn().cend();it++) {
+            nb_internal+=(*it)->internalData().size();
+            other.erase(&(*it)->internalData());
+        }
+
+        for (auto it=task->getSignalOut().cbegin();it!=task->getSignalOut().cend();it++) {
+            nb_internal+=(*it)->internalData().size();
+            other.erase(&(*it)->internalData());
+        }
+
+        return nb_internal;
+    }
+
+    void draw_task_node(core::TaskNode *task, std::set<core::InternalDataContainer *> & other) {
+        unsigned count = count_task(task,other);
+        if (count == 0) return;
+
+        std::stringstream ss;
+        ss << task->getName() << ": " << count;
+        if (ImGui::TreeNodeEx(ss.str().c_str())) {
+            for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
+                if ((*it)->internalData().size() == 0) continue;
+
                 if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
-                    drawInternalDatas(&(*it)->internalData());
+                    drawInternalDatas((*it)->internalData());
                     ImGui::TreePop();
                 }
             }
 
-            ImGui::TreePop();
-        }
+            for (auto it=task->getInputLinks().cbegin();it!=task->getInputLinks().cend();it++) {
+                if ((*it)->internalData().size() == 0) continue;
 
-        if(ImGui::TreeNodeEx("Data",ImGuiTreeNodeFlags_SpanAvailWidth )) {
-            for (auto it = dn_set.cbegin(); it != dn_set.cend(); ++it) {
                 if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
-                    drawInternalDatas(&(*it)->internalData());
+                    drawInternalDatas((*it)->internalData());
                     ImGui::TreePop();
                 }
             }
 
-            ImGui::TreePop();
-        }
+            for (auto it=task->getOutputLinks().cbegin();it!=task->getOutputLinks().cend();it++) {
+                if ((*it)->internalData().size() == 0) continue;
 
-        if(ImGui::TreeNodeEx("Context",ImGuiTreeNodeFlags_SpanAvailWidth )) {
-            for (auto it = ctx_set.cbegin(); it != ctx_set.cend(); ++it) {
-                std::stringstream ss;
-                ss << "Context_" << (long) (*it);
-                if (ImGui::TreeNodeEx(ss.str().c_str())) {
-                    drawInternalDatas(&(*it)->internalData());
-                    ImGui::TreePop();
-                }
-            }
-
-            ImGui::TreePop();
-        }
-
-        if(ImGui::TreeNodeEx("Gui",ImGuiTreeNodeFlags_SpanAvailWidth )) {
-            for (auto it = gui_set.cbegin(); it != gui_set.cend(); ++it) {
                 if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
-                    drawInternalDatas(&(*it)->internalData());
+                    drawInternalDatas((*it)->internalData());
                     ImGui::TreePop();
                 }
             }
 
+            for (auto it=task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
+                if ((*it)->internalData().size() == 0) continue;
+
+                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                    drawInternalDatas((*it)->internalData());
+                    ImGui::TreePop();
+                }
+            }
+
+            for (auto it=task->getOutputData().cbegin();it!=task->getOutputData().cend();it++) {
+                if ((*it)->internalData().size() == 0) continue;
+
+                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                    drawInternalDatas((*it)->internalData());
+                    ImGui::TreePop();
+                }
+            }
+
+            for (auto it=task->getSignaIn().cbegin();it!=task->getSignaIn().cend();it++) {
+                if ((*it)->internalData().size() == 0) continue;
+
+                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                    drawInternalDatas((*it)->internalData());
+                    ImGui::TreePop();
+                }
+            }
+
+            for (auto it=task->getSignalOut().cbegin();it!=task->getSignalOut().cend();it++) {
+                if ((*it)->internalData().size() == 0) continue;
+
+                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                    drawInternalDatas((*it)->internalData());
+                    ImGui::TreePop();
+                }
+            }
+
+            drawInternalDatas(task->internalData());
             ImGui::TreePop();
         }
+    }
 
+    unsigned count_data(core::BaseDataNode *data, std::set<core::InternalDataContainer *> & other) {
+        unsigned nb_internal = data->internalData().size();
+        other.erase(&data->internalData());
 
-        if(ImGui::TreeNodeEx("Other",ImGuiTreeNodeFlags_SpanAvailWidth )) {
-            for (auto it = other_set.cbegin(); it != other_set.cend(); ++it) {
-                std::stringstream ss;
-                ss << (long) (*it);
-                if (ImGui::TreeNodeEx(ss.str().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth)) {
-                    drawInternalDatas(*it);
+        for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
+            nb_internal+=(*it)->internalData().size();
+            other.erase(&(*it)->internalData());
+        }
+
+        return nb_internal;
+    }
+
+    unsigned count_context(core::Context * ctx,std::set<core::InternalDataContainer * > & other) {
+        unsigned nb_internal = ctx->internalData().size();
+        other.erase(&ctx->internalData());
+
+        for (auto it=core::Context::getRootContext()->getData().cbegin();it!=core::Context::getRootContext()->getData().cend();it++) {
+            nb_internal+=count_data(*it,other);
+        }
+
+        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+            nb_internal+=count_task(*it,other);
+        }
+
+        return nb_internal;
+    }
+
+    unsigned count_other(const std::set<core::InternalDataContainer * > & other) {
+        unsigned nb_internal = 0;
+        for (auto it=other.cbegin();it!=other.cend();it++) {
+            nb_internal+=(*it)->size();
+        }
+
+        return nb_internal;
+    }
+
+    void draw_data_node(core::BaseDataNode *data,std::set<core::InternalDataContainer *> & other) {
+        unsigned count = count_data(data,other);
+        if (count == 0) return;
+
+        std::stringstream ss;
+        ss << data->getName() << ": " << count;
+
+        if (ImGui::TreeNodeEx(ss.str().c_str())) {
+            for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
+                if ((*it)->internalData().size() == 0) continue;
+
+                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                    drawInternalDatas((*it)->internalData());
+                    other.erase(&(*it)->internalData());
                     ImGui::TreePop();
                 }
             }
+
+            drawInternalDatas(data->internalData());
+            ImGui::TreePop();
         }
-	}
-
-//    void drawDatasNode(core::InternalDataContainer * idc) {
-//        if (idc->size() == 0) return;
-//        core::BaseDataNode * dn = dynamic_cast<core::BaseDataNode *>(idc);
-//        if (dn) {
-//            if (ImGui::TreeNode(dn->getName().c_str())) {
-//                drawInternalDatas(idc);
-//                ImGui::TreePop();
-//            }
-//        }
-//    }
+    }
 
 
-    void drawInternalDatas(const core::InternalDataContainer * idc) {
-        for (auto it = idc->cbegin(); it != idc->cend(); it++)
+    void drawInternalDatas(const core::InternalDataContainer & idc) {
+        if (idc.size()==0) return;
+
+        for (auto it = idc.cbegin(); it != idc.cend(); it++)
         {
+            float size = ImGui::CalcTextSize(it->second->getName().c_str()).x + 30;
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                ImGui::GetCursorScreenPos(),
+                ImGui::GetCursorScreenPos() + ImVec2(size, ImGui::GetTextLineHeight()),
+                ImColor(ImGui::GetStyle().Colors[ImGuiCol_HeaderActive]), ImGui::GetTextLineHeight() * 0.25f);
+
             core::InternalDataContainer::InternalDataWithParams *IDWP;
             if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams *>(it->second.get())))
             {
