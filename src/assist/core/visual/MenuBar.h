@@ -307,7 +307,7 @@ public:
     }
 
 
-    void showGUIObjectCreation(FlowView* )
+    void showGUIObjectCreation(FlowView* fw)
     {
         static bool showOnLeftPane = false;
         static bool showOnMainView = false;
@@ -358,6 +358,13 @@ public:
                     core::Context::getRootContext()->internalData().get<RightPane>()->drawGUI(m_newObject);
                 if(showPopUp)
 					core::Context::getRootContext()->internalData().get<PopUp>()->drawGUI(m_newObject);
+
+                if (!showOnLeftPane && !showOnMainView && !showOnRightPane && !showPopUp) {
+                    assist::core::helper::Scheduler::executeAsync([=] {
+                        auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImExternalMainWindow>("External", false, 25, fw, m_newObject);
+                        if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
+                    });
+                }
 
 				m_GUIObjectCreation = false;
             }

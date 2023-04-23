@@ -11,9 +11,8 @@
 namespace assist::visual
 {
 
-class CustomGuiContext : public core::InternalDataContainer::InternalDataWithParams
-{
-	friend core::InternalDataContainer;
+class CustomGuiContext : public core::InternalDataContainer::InternalDataWithParams, public virtual core::InternalDataOwner {
+    friend class core::InternalDataContainer;
 
 public:
 
@@ -39,7 +38,7 @@ public:
 		return m_guiItems;
 	}
 
-	virtual core::InternalDataContainer & internalData() { return m_internalDatas; };
+    virtual core::InternalDataContainer & internalData() { return m_internalDatas; };
 
 	static CustomGuiContext* getGUIContext();
 
@@ -104,10 +103,11 @@ public:
 			m_guiItems.erase(it);
 			delete gui;
 		}
-	}
+    }
 private:
 
-	CustomGuiContext() = default;
+    CustomGuiContext()
+    : m_internalDatas(this) {}
 
 
 	std::set<BaseCustomGUI* > m_guiItems;
