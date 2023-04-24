@@ -43,7 +43,11 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 
 	void drawInternal(FlowView * fw)
 	{
-
+//		if(m_firstDraw)
+//		{
+//			firstDraw(fw);
+//			return;
+//		}
 
 		ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable);
 
@@ -51,21 +55,23 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 
 		std::list<BaseCustomGUI* > objectToDelete;
 
-		for (auto it = main_gui_items.begin(); it != main_gui_items.end(); ++it )
+
+
+		for (auto it = main_gui_items.begin(); it != main_gui_items.end(); ++it)
 		{
-			if(it->second)
+			if (it->second)
 			{
-
-
-				if(ImGui::BeginTabItem((it->first->getName()).c_str(),&(it->second)))
+				if (ImGui::BeginTabItem((it->first->getName()).c_str(), &(it->second)))
 				{
 					it->first->draw(fw);
 					ImGui::EndTabItem();
+//					d_selected.setValue(it->first->getName());
 				}
 			}
 			else
 				objectToDelete.push_back(it->first);
 		}
+
 
 		ImGui::EndTabBar();
 
@@ -78,6 +84,40 @@ class BaseMainGUI : public core::InternalDataContainer::InternalDataWithParams
 //		m_firstDraw = false;
 
 	}
+//
+//	void firstDraw(FlowView * fw)
+//	{
+//		ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable | ImGuiTabBarFlags_AutoSelectNewTabs);
+//
+//		auto & main_gui_items = getDrawnObjects();
+//
+//
+//		for (auto it = main_gui_items.begin(); it != main_gui_items.end(); ++it)
+//		{
+//			if (it->second && it->first->getName()!=d_selected.getValue())
+//			{
+//				if (ImGui::BeginTabItem((it->first->getName()).c_str(), &(it->second)))
+//				{
+//					it->first->draw(fw);
+//					ImGui::EndTabItem();
+//				}
+//			}
+//		}
+//		for (auto it = main_gui_items.begin(); it != main_gui_items.end(); ++it )
+//		{
+//			if (it->second && it->first->getName()==d_selected.getValue())
+//			{
+//				if (ImGui::BeginTabItem((it->first->getName()).c_str(), &(it->second)),ImGuiTabItemFlags_SetSelected | ImGuiTabItemFlags_Leading)
+//				{
+//					it->first->draw(fw);
+//					ImGui::EndTabItem();
+//				}
+//			}
+//		}
+//		ImGui::EndTabBar();
+//
+//		m_firstDraw = false;
+//	}
 
 	void drawGUI(BaseCustomGUI *item)
 	{
