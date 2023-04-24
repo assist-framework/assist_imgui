@@ -109,7 +109,10 @@ public:
         ImGui_ImplGlfw_CharCallback(m_window,codepoint);
     }
 
-
+    void window_size_callback(int /*width*/, int /*height*/) override {
+//        ImGui::SetCurrentContext(m_imguicontext);
+//        ImGui_ImplGlfw_(m_window,codepoint);
+    }
 
     ImGuiMainWindow(WindowFrame * f);
 
