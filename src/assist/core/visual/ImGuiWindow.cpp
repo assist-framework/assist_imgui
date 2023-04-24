@@ -12,7 +12,8 @@ ImFontAtlas * ImGuiMainWindow::getGlobalFont() {
 }
 
 ImGuiMainWindow::ImGuiMainWindow(WindowFrame * f)
-: m_frame(f) {
+: visual::MainWindow("Assist Main window")
+, m_frame(f) {
     m_imguicontext = ImGui::CreateContext(getGlobalFont());
     ImGui::SetCurrentContext(m_imguicontext);
 }

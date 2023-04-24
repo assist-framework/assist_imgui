@@ -7,7 +7,8 @@
 namespace assist::visual {
 
 ImExternalMainWindow::ImExternalMainWindow(FlowView * fw, BaseCustomGUI * f)
-: m_frame(f)
+: visual::MainWindow(f->getName().c_str())
+, m_frame(f)
 , m_flow_view(fw) {
     m_imguicontext = ImGui::CreateContext(ImGuiMainWindow::getGlobalFont());
     ImGui::SetCurrentContext(m_imguicontext);
