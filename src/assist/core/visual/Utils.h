@@ -43,6 +43,8 @@ public:
 		ImGui::End();
 	}
 
+    const std::string & getName() const { return m_name; }
+
 	bool closed() const { return !m_draw; }
 
 private:

@@ -43,6 +43,16 @@ public:
 
 	void addPopUp(std::function<bool()> func, std::string name) { m_popups.push_back(std::shared_ptr<TemporaryPopUp>(new TemporaryPopUp(func,name))); }
 
+    std::shared_ptr<TemporaryPopUp> getPopup(std::string name)
+    {
+        for(auto pop : m_popups)
+        {
+            if(pop->getName() == name)
+                return pop;
+        }
+        return NULL;
+    }
+
 	std::vector<BaseMainGUI* >& getGuiItems() { return m_guiItem; }
 
     std::map<core::BaseNode *, bool> & getSelectedNodes() { return m_selectedNodes; }
