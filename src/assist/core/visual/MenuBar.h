@@ -32,8 +32,7 @@ class MenuBar : public GuiItem {
 public:
 
     MenuBar() {
-        m_showInternalData = false;
-        m_showStyleEditor = false;
+//        m_showInternalData = false;
         m_GUIObjectCreation = false;
         m_newObject = NULL;
 		m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
@@ -41,66 +40,7 @@ public:
 		m_saveAsFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
     }
 
-    void ShowStyleEditor(FlowView * /*fw*/) {
-//        if (!ImGui::Begin("Style", &m_showStyleEditor))
-//        {
-//            ImGui::End();
-//            return;
-//        }
-//
-//        auto& editorStyle = ed::GetStyle();
-//        ImGui::TextUnformatted("Values");
-//
-//        if (ImGui::Button("Reset to defaults"))
-//            editorStyle = ed::Style();
-//
-//        ImGui::Spacing();
-//        ImGui::DragFloat("Alpha", &fw->getAlpha(), 0.01f, 0.0f, 1.0f);
-//        ImGui::DragFloat("Resize Padding", &fw->getResizePadding(), 0.1f, 0.0f, 40.0f);
-//        ImGui::DragFloat4("Node Padding", &editorStyle.NodePadding.x, 0.1f, 0.0f, 40.0f);
-//        ImGui::DragFloat("Node Rounding", &editorStyle.NodeRounding, 0.1f, 0.0f, 40.0f);
-//        ImGui::DragFloat("Node Border Width", &editorStyle.NodeBorderWidth, 0.1f, 0.0f, 15.0f);
-//        ImGui::DragFloat("Hovered Node Border Width", &editorStyle.HoveredNodeBorderWidth, 0.1f, 0.0f, 15.0f);
-//        ImGui::DragFloat("Selected Node Border Width", &editorStyle.SelectedNodeBorderWidth, 0.1f, 0.0f, 15.0f);
-//        ImGui::DragFloat("Pin Rounding", &editorStyle.PinRounding, 0.1f, 0.0f, 40.0f);
-//        ImGui::DragFloat("Pin Border Width", &editorStyle.PinBorderWidth, 0.1f, 0.0f, 15.0f);
-//        ImGui::DragFloat("Link Strength", &editorStyle.LinkStrength, 1.0f, 0.0f, 500.0f);
-//        //ImVec2  SourceDirection;
-//        //ImVec2  TargetDirection;
-//        ImGui::DragFloat("Scroll Duration", &editorStyle.ScrollDuration, 0.001f, 0.0f, 2.0f);
-//        ImGui::DragFloat("Flow Marker Distance", &editorStyle.FlowMarkerDistance, 1.0f, 1.0f, 200.0f);
-//        ImGui::DragFloat("Flow Speed", &editorStyle.FlowSpeed, 1.0f, 1.0f, 2000.0f);
-//        ImGui::DragFloat("Flow Duration", &editorStyle.FlowDuration, 0.001f, 0.0f, 5.0f);
-//        //ImVec2  PivotAlignment;
-//        //ImVec2  PivotSize;
-//        //ImVec2  PivotScale;
-//        //float   PinCorners;
-//        //float   PinRadius;
-//        //float   PinArrowSize;
-//        //float   PinArrowWidth;
-//        ImGui::DragFloat("Group Rounding", &editorStyle.GroupRounding, 0.1f, 0.0f, 40.0f);
-//        ImGui::DragFloat("Group Border Width", &editorStyle.GroupBorderWidth, 0.1f, 0.0f, 15.0f);
-//
-//        ImGui::Separator();
-//
-////        static ImGuiTextFilter filter;
-////        filter.Draw("", 0);
-//
-//        ImGui::Spacing();
-//
-//        ImGui::PushItemWidth(-160);
-//        for (int i = 0; i < ed::StyleColor_Count; ++i)
-//        {
-//            auto name = ed::GetStyleColorName((ed::StyleColor)i);
-////            if (!filter.PassFilter(name))
-////                continue;
-//
-//            ImGui::ColorEdit4(name, &editorStyle.Colors[i].x);
-//        }
-//        ImGui::PopItemWidth();
-//
-//        ImGui::End();
-    }
+
 
     inline void doOpen(FlowView * /*fw*/) {
 		m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
@@ -372,118 +312,118 @@ public:
         ImGui::End();
     }
 
-    void showInternalData(FlowView * fw) {
-        if (!ImGui::Begin("Internal Data", &m_showInternalData)) {
-            ImGui::End();
-            return;
-        }
+//    void showInternalData(FlowView * fw) {
+//        if (!ImGui::Begin("Internal Data", &m_showInternalData)) {
+//            ImGui::End();
+//            return;
+//        }
 
 
-		if (ImGui::TreeNode("Context"))
-		{
-			for (auto it=fw->getContext()->internalData().cbegin();it!=fw->getContext()->internalData().cend();it++)
-			{
-				core::InternalDataContainer::InternalDataWithParams* IDWP;
-                if((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())))
-                {
-					if (ImGui::TreeNode(it->second->getName().c_str()))
-					{
-						for (auto it = IDWP->getParams().cbegin();
-							 it != IDWP->getParams().cend(); it++)
-						{
-							auto params = *it;
+//		if (ImGui::TreeNode("Context"))
+//		{
+//			for (auto it=fw->getContext()->internalData().cbegin();it!=fw->getContext()->internalData().cend();it++)
+//			{
+//				core::InternalDataContainer::InternalDataWithParams* IDWP;
+//                if((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())))
+//                {
+//					if (ImGui::TreeNode(it->second->getName().c_str()))
+//					{
+//						for (auto it = IDWP->getParams().cbegin();
+//							 it != IDWP->getParams().cend(); it++)
+//						{
+//							auto params = *it;
 
-							if (ImGui::TreeNode(params->getName().c_str()))
-							{
-								auto data = params->internalData().get<WidgetData>();
+//							if (ImGui::TreeNode(params->getName().c_str()))
+//							{
+//								auto data = params->internalData().get<WidgetData>();
 
-								if (data == NULL)
-								{
-									auto new_data = WidgetFactory::getFactory()->create(params);
-									params->internalData().set<WidgetData>(new_data);
-									data = new_data;
-								}
+//								if (data == NULL)
+//								{
+//									auto new_data = WidgetFactory::getFactory()->create(params);
+//									params->internalData().set<WidgetData>(new_data);
+//									data = new_data;
+//								}
 
-								data->draw(-1, -1);
+//								data->draw(-1, -1);
 
-								ImGui::TreePop();
-							}
-						}
+//								ImGui::TreePop();
+//							}
+//						}
 
-						ImGui::TreePop();
-					}
+//						ImGui::TreePop();
+//					}
 
-				}
-				else
-					ImGui::TextUnformatted(it->second->getName().c_str());
-			}
-			ImGui::TreePop();
-		}
+//				}
+//				else
+//					ImGui::TextUnformatted(it->second->getName().c_str());
+//			}
+//			ImGui::TreePop();
+//		}
 
-        for (auto it=fw->getContext()->getData().cbegin();it!=fw->getContext()->getData().cend();it++)
-		{
-			core::BaseDataNode * node = *it;
+//        for (auto it=fw->getContext()->getData().cbegin();it!=fw->getContext()->getData().cend();it++)
+//		{
+//			core::BaseDataNode * node = *it;
 
-            if (ImGui::TreeNode(node->getName().c_str()))
-			{
-				for (auto it=node->internalData().cbegin();it!=node->internalData().cend();it++)
-				{
-					core::InternalDataContainer::InternalDataWithParams* IDWP;
-                    if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())))
-					{
-						if (ImGui::TreeNode(it->second->getName().c_str()))
-						{
-							for (auto it = IDWP->getParams().cbegin();
-								 it != IDWP->getParams().cend(); it++)
-							{
-								auto params = *it;
+//            if (ImGui::TreeNode(node->getName().c_str()))
+//			{
+//				for (auto it=node->internalData().cbegin();it!=node->internalData().cend();it++)
+//				{
+//					core::InternalDataContainer::InternalDataWithParams* IDWP;
+//                    if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())))
+//					{
+//						if (ImGui::TreeNode(it->second->getName().c_str()))
+//						{
+//							for (auto it = IDWP->getParams().cbegin();
+//								 it != IDWP->getParams().cend(); it++)
+//							{
+//								auto params = *it;
 
-								if (ImGui::TreeNode(params->getName().c_str()))
-								{
-									auto data = params->internalData().get<WidgetData>();
+//								if (ImGui::TreeNode(params->getName().c_str()))
+//								{
+//									auto data = params->internalData().get<WidgetData>();
 
-									if (data == NULL)
-									{
-										auto new_data = WidgetFactory::getFactory()->create(params);
-										params->internalData().set<WidgetData>(new_data);
-										data = new_data;
-									}
+//									if (data == NULL)
+//									{
+//										auto new_data = WidgetFactory::getFactory()->create(params);
+//										params->internalData().set<WidgetData>(new_data);
+//										data = new_data;
+//									}
 
-									data->draw(-1, -1);
+//									data->draw(-1, -1);
 
-									ImGui::TreePop();
-								}
-							}
-							ImGui::TreePop();
+//									ImGui::TreePop();
+//								}
+//							}
+//							ImGui::TreePop();
 
-						}
+//						}
 
-					}
-					else
-						ImGui::TextUnformatted(it->second->getName().c_str());
+//					}
+//					else
+//						ImGui::TextUnformatted(it->second->getName().c_str());
 
-                }
-                ImGui::TreePop();
-            }
-        }
+//                }
+//                ImGui::TreePop();
+//            }
+//        }
 
-        for (auto it=fw->getContext()->getTasks().cbegin();it!=fw->getContext()->getTasks().cend();it++) {
-			core::TaskNode * node = *it;
+//        for (auto it=fw->getContext()->getTasks().cbegin();it!=fw->getContext()->getTasks().cend();it++) {
+//			core::TaskNode * node = *it;
 
-            if (ImGui::TreeNode(node->getName().c_str())) {
-				for (auto it=node->internalData().cbegin();it!=node->internalData().cend();it++) {
-					ImGui::TextUnformatted(it->second->getName().c_str());
-				}
-                ImGui::TreePop();
-            }
-        }
+//            if (ImGui::TreeNode(node->getName().c_str())) {
+//				for (auto it=node->internalData().cbegin();it!=node->internalData().cend();it++) {
+//					ImGui::TextUnformatted(it->second->getName().c_str());
+//				}
+//                ImGui::TreePop();
+//            }
+//        }
 
-        ImGui::End();
-    }
+//        ImGui::End();
+//    }
 
 private:
-    bool m_showStyleEditor;
-    bool m_showInternalData;
+//    bool m_showStyleEditor;
+//    bool m_showInternalData;
     bool m_GUIObjectCreation;
 
     std::vector<std::string > m_GUIEntries;
