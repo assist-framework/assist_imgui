@@ -16,7 +16,7 @@
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/type/RangeData.h>
 
-#include <assist/core/visual/lib/imfilebrowser.h>
+#include <imfilebrowser.h>
 
 
 namespace assist::visual {

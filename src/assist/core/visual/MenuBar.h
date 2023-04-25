@@ -18,7 +18,7 @@
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/helper/Scheduler.h>
-#include <assist/core/visual/lib/imfilebrowser.h>
+#include <imfilebrowser.h>
 #include <assist/core/visual/custom_gui/CustomGUIFactory.h>
 #include <assist/core/visual/custom_gui/CustomGuiContext.h>
 #include <assist/core/visual/ImExternalWindow.h>

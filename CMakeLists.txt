@@ -19,6 +19,7 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(imgui REQUIRED)
+find_package(imgui-filebrowser REQUIRED)
 find_package(assist_core REQUIRED)
 find_package(assist_glfw REQUIRED)
 
@@ -29,6 +30,7 @@ target_link_libraries(${PROJECT_NAME}
         assist_glfw
         freetype
         imgui
+        imgui-filebrowser
         )
 
 create_package()
