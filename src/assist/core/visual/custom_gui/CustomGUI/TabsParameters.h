@@ -19,10 +19,10 @@
 
 namespace assist::visual {
 
-class TabsParameters : public BaseCustomGUI {
+class GuiParameters : public BaseCustomGUI {
 public:
 
-    TabsParameters() : m_manuallySelectedNodes(NULL)
+    GuiParameters() : m_manuallySelectedNodes(NULL)
 	{
 
     }
@@ -42,7 +42,29 @@ public:
 
     virtual void draw(FlowView * fw) override
 	{
+        if(ImGui::TreeNodeEx("Gui",ImGuiTreeNodeFlags_SpanAvailWidth ))
+        {
+            for (auto it = MainWindow::getMainWindows().cbegin(); it != MainWindow::getMainWindows().cend(); it++) {
+//				BaseCustomGUI * item = *it;
+//				draw_node_menu(item, m_manuallySelectedNodes == item);
+                if (ImGui::TreeNode(it->second->getName().c_str())) {
 
+                    ImGui::InputDouble("Frequency",&core::helper::Scheduler::getSchedulingData(it->second).m_desiredEllapsedTime);
+
+                    ImGui::TreePop();
+                }
+            }
+
+            if (ImGui::TreeNode("Key events")) {
+                ImGui::InputDouble("Frequency",&core::helper::Scheduler::getSchedulingData(MainWindow::get_gl_main_context()).m_desiredEllapsedTime);
+                ImGui::TreePop();
+            }
+
+            ImGui::TreePop();
+        }
+
+
+        ImGui::Separator();
 
 //        ImGui::BeginChild("Selection", ImVec2(0, 0),true );
 		double paneWidth = ImGui::GetWindowSize().x;
