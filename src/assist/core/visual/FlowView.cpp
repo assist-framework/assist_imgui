@@ -162,7 +162,7 @@ void FlowView::testKeys()
             GUI->nodesDuplicated(this,taskParentChildMap,dataParentChildMap);
 
 
-        core::helper::Scheduler::executeAsync([this,taskParentChildMap,dataParentChildMap]() //Let Node editor draw them once before selecting them
+        core::helper::Scheduler::executeLater([this,taskParentChildMap,dataParentChildMap]() //Let Node editor draw them once before selecting them
         {
             //Select newly created nodes
             for(auto node : taskParentChildMap)

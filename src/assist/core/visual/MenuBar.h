@@ -248,8 +248,8 @@ public:
 							}
 
                             if(ImGui::MenuItem("External...")) {
-                                assist::core::helper::Scheduler::executeAsync([=] {
-                                    auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImExternalMainWindow>("External", false, 25, fw, obj);
+                                assist::core::helper::Scheduler::executeLater([=] {
+                                    auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImExternalMainWindow>(obj->getName().c_str(), false, 25, fw, obj);
                                     if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
                                 });
                             }
@@ -271,7 +271,7 @@ public:
 						{
 							for(auto GUI : fw->getGuiItems())
 								GUI->delDrawnGUI(obj);
-							core::helper::Scheduler::executeAsync([obj](){CustomGuiContext::getGUIContext()->delGUI(obj);});
+							core::helper::Scheduler::executeLater([obj](){CustomGuiContext::getGUIContext()->delGUI(obj);});
 						}
 
 						ImGui::EndMenu();
@@ -360,8 +360,8 @@ public:
 					core::Context::getRootContext()->internalData().get<PopUp>()->drawGUI(m_newObject);
 
                 if (!showOnLeftPane && !showOnMainView && !showOnRightPane && !showPopUp) {
-                    assist::core::helper::Scheduler::executeAsync([=] {
-                        auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImExternalMainWindow>("External", false, 25, fw, m_newObject);
+                    assist::core::helper::Scheduler::executeLater([=] {
+                        auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImExternalMainWindow>(m_newObject->getName().c_str(), false, 25, fw, m_newObject);
                         if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
                     });
                 }
