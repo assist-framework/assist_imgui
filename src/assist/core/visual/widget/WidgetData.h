@@ -310,7 +310,7 @@ public:
 
 
 
-			ImGui::BeginTable("vector", C,
+			ImGui::BeginTable((char*) this, C,
                               ImGuiTableFlags_SizingFixedSame | ImGuiTableFlags_NoClip | ImGuiTableFlags_ScrollX |
                               ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuterH |
                               ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_BordersOuterV,
@@ -479,28 +479,31 @@ public:
 
 
 
-            ImGui::BeginTable("vector", 1,
+            ImGui::BeginTable((char*) this, 1,
                               ImGuiTableFlags_SizingFixedSame | ImGuiTableFlags_NoClip | ImGuiTableFlags_ScrollX |
                               ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuterH |
-                              ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_BordersOuterV,
+                              ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_BordersOuterV ,
                               ImVec2(ImGui::GetContentRegionAvail().x,
 									 ImGui::GetContentRegionAvail().y));
 //            ImGui::TableHeadersRow();
 
-            ImGui::TableNextRow();
-            ImGui::TableSetColumnIndex(0);
+
 
 
             for (unsigned i = 0; i < m_data->getValue().size(); ++i)
 			{
 //                    ImGui::TableSetColumnWidth(i, 100);
+				ImGui::TableNextRow();
+				ImGui::TableSetColumnIndex(0);
 
 				ImGui::PushID(&(m_data->beginEdit()[i]));
 				ImGui::PushItemWidth(98);
+
 				if(std::is_same_v<double,T>)
 				{
 					if (ImGui::InputDouble("##v", (double *) &(m_data->beginEdit()[i]),0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue))
 						m_data->endEdit();
+
 				}
 				else if(std::is_same_v<float,T>)
 				{
@@ -520,7 +523,6 @@ public:
 
 				ImGui::PopItemWidth();
 				ImGui::PopID();
-				ImGui::TableNextRow();
 
 			}
 
