@@ -252,7 +252,7 @@ public:
         if (height < 0) //Draw real widget
         {
             ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
-													ImGui::GetContentRegionAvail().y));
+													fmin(ImGui::GetContentRegionAvail().y,(m_data->beginEdit().size() + 2)*ImGui::GetTextLineHeightWithSpacing()*1.5)));
 
 
 			ImGui::Text("Input");
@@ -420,7 +420,7 @@ public:
         if (height < 0) //Draw real widget
         {
             ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
-													ImGui::GetContentRegionAvail().y));
+													fmin(ImGui::GetContentRegionAvail().y,(m_data->beginEdit().size() + 2)*ImGui::GetTextLineHeightWithSpacing()*1.5)));
 
 			ImGui::Text("Input");
 			ImGui::SameLine();
