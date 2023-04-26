@@ -8,12 +8,16 @@
 
 namespace assist::visual {
 
-class ImExternalMainWindow : public visual::MainWindow {
+class BaseImExternalMainWindow : public visual::MainWindow {
 public:
 
-    ImExternalMainWindow(FlowView *fw, BaseCustomGUI* f);
+    BaseImExternalMainWindow(const char * name);
 
-    virtual ~ImExternalMainWindow();
+    virtual ~BaseImExternalMainWindow();
+
+    virtual void internal_draw() = 0;
+
+    virtual bool internal_init() = 0;
 
     virtual void draw() override;
 
@@ -56,10 +60,25 @@ public:
 
 private:
     ImGuiContext* m_imguicontext;
+
+};
+
+class ImExternalMainWindow : public BaseImExternalMainWindow {
+public:
+    ImExternalMainWindow(FlowView *fw, BaseCustomGUI* f);
+
+    void internal_draw() override {
+        m_frame->draw(m_flow_view);
+    }
+
+    bool internal_init() override {
+        return true;
+    }
+
+private:
     BaseCustomGUI* m_frame;
     FlowView * m_flow_view;
 };
-
 
 }
 

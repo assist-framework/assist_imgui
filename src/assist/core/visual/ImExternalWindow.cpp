@@ -6,19 +6,17 @@
 
 namespace assist::visual {
 
-ImExternalMainWindow::ImExternalMainWindow(FlowView * fw, BaseCustomGUI * f)
-: visual::MainWindow(f->getName().c_str())
-, m_frame(f)
-, m_flow_view(fw) {
+BaseImExternalMainWindow::BaseImExternalMainWindow(const char * name)
+: visual::MainWindow(name) {
     m_imguicontext = ImGui::CreateContext(ImGuiMainWindow::getGlobalFont());
     ImGui::SetCurrentContext(m_imguicontext);
 }
 
-ImExternalMainWindow::~ImExternalMainWindow() {
+BaseImExternalMainWindow::~BaseImExternalMainWindow() {
     ImGui::DestroyContext(m_imguicontext);
 }
 
-void ImExternalMainWindow::draw() {
+void BaseImExternalMainWindow::draw() {
     ImGui::SetCurrentContext(m_imguicontext);
 
     ImGui_ImplGlfw_NewFrame();
@@ -36,7 +34,7 @@ void ImExternalMainWindow::draw() {
         ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoSavedSettings |
         ImGuiWindowFlags_NoBringToFrontOnFocus);
 
-    m_frame->draw(m_flow_view);
+    internal_draw();
 
     ImGui::End();
 
@@ -47,7 +45,7 @@ void ImExternalMainWindow::draw() {
 
 }
 
-bool ImExternalMainWindow::init() {
+bool BaseImExternalMainWindow::init() {
     ImGui::SetCurrentContext(m_imguicontext);
 
     // Setup ImGui binding
@@ -65,8 +63,14 @@ bool ImExternalMainWindow::init() {
     ImGuiIO& io = ImGui::GetIO();
     io.MouseDrawCursor = false;
 
-    return true;
+    return internal_init();
 }
+
+
+ImExternalMainWindow::ImExternalMainWindow(FlowView * fw, BaseCustomGUI * f)
+: BaseImExternalMainWindow(f->getName().c_str())
+, m_frame(f)
+, m_flow_view(fw) {}
 
 
 }
