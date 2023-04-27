@@ -33,6 +33,7 @@ int defaultWidgets = WidgetFactory::RegisterClass()
 .add<core::DataNode<std::vector<double>>,VectorDataWidget<double>>()
 .add<core::DataNode<std::vector<int>>,VectorDataWidget<int>>()
 .add<core::DataNode<std::vector<unsigned>>,VectorDataWidget<unsigned>>()
+.add<core::DataNode<core::Filename>, FilenameWidget>()
 ;
 
 
