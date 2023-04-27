@@ -16,6 +16,8 @@ ImGuiMainWindow::ImGuiMainWindow(WindowFrame * f)
 , m_frame(f) {
     m_imguicontext = ImGui::CreateContext(getGlobalFont());
     ImGui::SetCurrentContext(m_imguicontext);
+
+    ImGui::GetIO().IniFilename = NULL;
 }
 
 ImGuiMainWindow::~ImGuiMainWindow() {

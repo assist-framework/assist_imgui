@@ -10,6 +10,8 @@ BaseImExternalMainWindow::BaseImExternalMainWindow(const char * name)
 : visual::MainWindow(name) {
     m_imguicontext = ImGui::CreateContext(ImGuiMainWindow::getGlobalFont());
     ImGui::SetCurrentContext(m_imguicontext);
+
+    ImGui::GetIO().IniFilename = NULL;
 }
 
 BaseImExternalMainWindow::~BaseImExternalMainWindow() {
