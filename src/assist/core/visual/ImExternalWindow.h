@@ -68,7 +68,10 @@ public:
     ImExternalMainWindow(FlowView *fw, BaseCustomGUI* f);
 
     void internal_draw() override {
-        m_frame->draw(m_flow_view);
+		ImGui::BeginChild((char*) m_frame);
+		m_frame->draw(m_flow_view);
+		ImGui::EndChild();
+
     }
 
     bool internal_init() override {
