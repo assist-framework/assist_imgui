@@ -15,7 +15,7 @@
 #include <assist/core/type/vector.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/type/RangeData.h>
-
+#include <assist/core/components/RTScheduler.h>
 #include <imfilebrowser.h>
 
 
@@ -566,6 +566,30 @@ private:
     core::BaseTDataContainer< std::vector<T> > * m_data;
 
 
+};
+
+
+
+class DataRTSChedulerWidget : public WidgetData
+{
+public:
+
+    DataRTSChedulerWidget(core::BaseTDataContainer<core::DataRTScheduler> * d)
+    : m_data(d) {}
+
+    void draw(float width, float /*height*/) override {
+        ImGui::PushItemWidth(width);
+        ImGui::PushID(this);
+        if(ImGui::Button("Update")) {
+            m_data->beginEdit().update();
+            m_data->endEdit();
+        }
+        ImGui::PopID();
+        ImGui::PopItemWidth();
+    }
+
+private:
+    core::BaseTDataContainer<core::DataRTScheduler> * m_data;
 };
 
 }
