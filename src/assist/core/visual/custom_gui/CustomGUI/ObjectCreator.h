@@ -29,6 +29,8 @@ public:
 		m_newObject = NULL;
 	}
 
+
+
 	virtual void draw(FlowView *fw) override
 	{
 		static ImVec2 openPopupPosition;
@@ -48,92 +50,24 @@ public:
 //		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8, 8));
 
 //		ImGui::InputText("Filter", buffer, 127);
-		std::map<std::string,//namespace
-				std::map<std::string,//class name
-						std::map<std::string,//templatename
-								assist::core::ClassEntry> > >  mapfactory = getFactoryMap(std::string(""));
-//								assist::core::ClassEntry> > >  mapfactory = getFactoryMap(std::string(buffer));
+        core::BaseObjectDescription arg;
 
+        if (draw_selection_tree("Data Nodes", core::factory::DataFactory::getEntries(), arg)) {
+            auto entry = core::factory::DataFactory::getEntry(&arg);
+            if (m_newObject) delete m_newObject;
+            m_newObject = entry->_creatorFuncData();
+        }
 
-		if (ImGui::TreeNodeEx("DataNode"))
-		{
-			for (auto it = mapfactory.cbegin(); it != mapfactory.cend(); it++)
-			{
-				if (it->second.empty()) continue;
-				for (auto it2 = it->second.cbegin(); it2 != it->second.cend(); it2++)
-				{
-					if (it2->second.cbegin()->second._classname == std::string("DataNode"))
-					{
-						std::string nameSpace = it2->second.cbegin()->second._namespace;
-						if(nameSpace.empty()) nameSpace = "atomic types";
+        if (draw_selection_tree("Task Nodes", core::factory::TaskFactory::getEntries(), arg)) {
+            auto entry = core::factory::TaskFactory::getEntry(&arg);
+            if (m_newObject) delete m_newObject;
+            m_newObject = entry->_creatorFuncTask();
+        }
 
-						if (ImGui::TreeNodeEx(nameSpace.c_str()))
-						{
-							for (auto it3 = it2->second.cbegin(); it3 != it2->second.cend(); it3++)
-							{
-								core::ClassEntry entry = it3->second;
-								if (ImGui::MenuItem(entry._templateName.c_str()))
-								{
-                                    if(m_newObject) delete m_newObject;
-									m_newObject = core::ObjectFactory::getInstance()->createObject(entry);
-								}
-							}
-							ImGui::TreePop();
-						}
-						//						}
-
-					}
-				}
-			}
-			ImGui::TreePop();
-		}
-		if (ImGui::TreeNodeEx("TaskNode"))
-		{
-			std::vector<std::string> nonEmptyNamespace;
-			nonEmptyNamespace.reserve(mapfactory.size());
-			for (auto it = mapfactory.cbegin(); it != mapfactory.cend(); it++)
-			{
-				for (auto it2 = it->second.cbegin(); it2 != it->second.cend(); it2++)
-				{
-					if (it2->second.cbegin()->second._classname != std::string("DataNode"))
-					{
-						if((nonEmptyNamespace.size() && nonEmptyNamespace.back() != it->first) || nonEmptyNamespace.empty() )
-							nonEmptyNamespace.push_back(it->first);
-					}
-				}
-			}
-			for (auto np : nonEmptyNamespace )
-			{
-				if (ImGui::TreeNodeEx(np.c_str()))
-				{
-					for (auto it2 = mapfactory[np].cbegin(); it2 != mapfactory[np].cend(); it2++)
-					{
-						if (it2->second.cbegin()->second._classname != std::string("DataNode"))
-						{
-							for (auto it3 = it2->second.cbegin(); it3 != it2->second.cend(); it3++)
-							{
-								core::ClassEntry entry = it3->second;
-								if (ImGui::MenuItem(entry._classname.c_str()))
-								{
-                                    if(m_newObject) delete m_newObject;
-									m_newObject = core::ObjectFactory::getInstance()->createObject(entry);
-								}
-							}
-						}
-					}
-					ImGui::TreePop();
-				}
-			}
-			ImGui::TreePop();
-		}
-
-		if(m_newObject)
-		{
+        if(m_newObject) {
 			ImGui::Spacing();
 			ImGui::Separator();
 			ImGui::Spacing();
-
-
 
 //			ImGui::TextUnformatted("Selection");
 			if(dynamic_cast<core::BaseDataNode*>(m_newObject))
@@ -183,36 +117,7 @@ public:
 
 
 
-    std::map<std::string,std::map<std::string,std::map<std::string,assist::core::ClassEntry> > > getFactoryMap(const std::string & /*buffer*/) {
-//		std::string filter = toLower(buffer);
 
-		auto & entries = core::ObjectFactory::getInstance()->getEntries();
-		std::map<std::string,std::map<std::string,std::map<std::string,assist::core::ClassEntry> > > mapfactory;
-
-		for (auto it=entries.cbegin();it!=entries.cend();it++) {
-			for (auto it2=it->second.cbegin();it2!=it->second.cend();it2++) {
-				const core::ClassEntry & entry = it2->second;
-
-//				if (! filter.empty()) {
-//					std::string lowerclass = toLower(entry._classname);
-//					if (lowerclass.find(filter) == std::string::npos) continue;
-//				}
-
-//				if((entry._classname == std::string("DataNode"))&&(entry._templateName.size()>6))
-//				{
-//					if(entry._templateName.substr(0,6)==std::string("ros2::"))
-//					{
-//						mapfactory[entry._templateName.substr(0,entry._templateName.find("::",7))][entry._classname][entry._templateName] = entry;
-//						continue;
-//					}
-//				}
-
-				mapfactory[entry._namespace][entry._classname][entry._templateName] = entry;
-
-			}
-		}
-		return mapfactory;
-	}
 
 
 //	std::string toLower(const std::string & str) {
