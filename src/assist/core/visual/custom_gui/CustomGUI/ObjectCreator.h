@@ -52,13 +52,13 @@ public:
 //		ImGui::InputText("Filter", buffer, 127);
         core::BaseObjectDescription arg;
 
-        if (draw_selection_tree("Data Nodes", core::factory::DataFactory::getEntries(), arg)) {
+        if (draw_selection_tree("Data Nodes", NamespaceMapEntries::parse(core::factory::DataFactory::getEntries()), arg)) {
             auto entry = core::factory::DataFactory::getEntry(&arg);
             if (m_newObject) delete m_newObject;
             m_newObject = entry->_creatorFuncData();
         }
 
-        if (draw_selection_tree("Task Nodes", core::factory::TaskFactory::getEntries(), arg)) {
+        if (draw_selection_tree("Task Nodes", NamespaceMapEntries::parse(core::factory::TaskFactory::getEntries()), arg)) {
             auto entry = core::factory::TaskFactory::getEntry(&arg);
             if (m_newObject) delete m_newObject;
             m_newObject = entry->_creatorFuncTask();
