@@ -21,17 +21,37 @@
 
 namespace assist::visual {
 
-class WidgetData : public core::InternalDataContainer::InternalData {
+class WidgetData : public core::InternalDataContainer::InternalData, public core::DataListener {
 public:
-    virtual void draw(float, float) = 0;
+    WidgetData(core::BaseDataContainer * p) : m_valid(true) {
+        p->addListener(this);
+    }
+
+    void draw(float w, float h) {
+        if (m_valid)
+            internal_draw(w,h);
+    }
+
+    void notify_data_change(core::BaseDataContainer * ) {}
+
+    void notify_data_deleted(core::BaseDataContainer * d) {
+        d->delListener(this);
+    }
+
+    virtual void internal_draw(float, float) = 0;
+
+protected:
+    bool m_valid;
 };
 
 class GenericDataWidget : public WidgetData {
 public:
 
-    GenericDataWidget(core::BaseDataContainer * p) : m_data(p), buf(NULL) {}
+    GenericDataWidget(core::BaseDataContainer * p)
+    : WidgetData(p)
+    , m_data(p), buf(NULL) {}
 
-    void draw(float width, float height) override {
+    void internal_draw(float width, float height) override {
 		int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
 		if(!buf) delete buf;
 		buf = new char[inputSize];
@@ -62,11 +82,12 @@ private:
 class FilenameWidget : public WidgetData {
 public:
 
-	FilenameWidget(core::BaseTDataContainer<core::Filename> * p) :  buf(NULL), m_data(p)
+    FilenameWidget(core::BaseTDataContainer<core::Filename> * p)
+    : WidgetData(p)
+    , buf(NULL), m_data(p)
 	{}
 
-	void draw(float, float) override
-	{
+    void internal_draw(float, float) override {
 		int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
 		if(!buf) delete buf;
 		buf = new char[inputSize];
@@ -115,9 +136,11 @@ template<class T>
 class DataListOptionWidget : public WidgetData {
 public:
 
-	DataListOptionWidget(core::BaseTDataContainer<core::ListOption<T>> * p) : m_data(p) {}
+    DataListOptionWidget(core::BaseTDataContainer<core::ListOption<T>> * p)
+    : WidgetData(p)
+    , m_data(p) {}
 
-	void draw(float, float) override {
+    void internal_draw(float, float) override {
 
 		static ImGuiComboFlags flags = 0;
 
@@ -161,12 +184,12 @@ class BooleanDataWidget : public WidgetData {
 public:
 
 	BooleanDataWidget(core::BaseDataContainer * p)
-	{
+    : WidgetData(p) {
 		m_data = dynamic_cast<core::BaseTDataContainer<bool> *>(p);
 		m_imBool = m_data->getValue();
-	};
+    }
 
-	void draw(float width, float height) override {
+    void internal_draw(float width, float height) override {
 
 		float originalPosX = ImGui::GetCursorPosX();
 		float originalPosy = ImGui::GetCursorPosY();
@@ -198,11 +221,11 @@ class RangeDataWidget : public WidgetData {
 public:
 
 	RangeDataWidget(core::BaseDataContainer * p)
-	{
+    : WidgetData(p) {
 		m_data = dynamic_cast<core::BaseTDataContainer< core::TRange<C,T> > *>(p);
     }
 
-    void draw(float width, float /*height*/) override {
+    void internal_draw(float width, float /*height*/) override {
 		ImGui::PushItemWidth(width);
 		for(unsigned i=0; i<C; ++i)
 		{
@@ -237,7 +260,8 @@ class VectorVecDataWidget : public WidgetData {
 public:
 
     VectorVecDataWidget(core::BaseDataContainer * p)
-    : buf(NULL)
+    : WidgetData(p)
+    , buf(NULL)
 	, m_nbElem(0)
 	, m_insertId(0)
 	, m_delIdMax(0)
@@ -246,7 +270,7 @@ public:
 		m_data = dynamic_cast<core::BaseTDataContainer< std::vector<core::Vec<C,T> > > *>(p);
     }
 
-    void draw(float width, float height) override
+    void internal_draw(float width, float height) override
     {
 
         if (height < 0) //Draw real widget
@@ -405,7 +429,8 @@ class VectorDataWidget : public WidgetData
 public:
 
 	VectorDataWidget(core::BaseDataContainer * p)
-    : buf(NULL)
+    : WidgetData(p)
+    , buf(NULL)
 	, m_nbElem(0)
 	, m_insertId(0)
 	, m_delIdMax(0)
@@ -414,7 +439,7 @@ public:
 		m_data = dynamic_cast<core::BaseTDataContainer< std::vector<T> > *>(p);
     }
 
-    void draw(float width, float height) override
+    void internal_draw(float width, float height) override
     {
 
         if (height < 0) //Draw real widget
@@ -575,9 +600,10 @@ class DataRTSChedulerWidget : public WidgetData
 public:
 
     DataRTSChedulerWidget(core::BaseTDataContainer<core::DataRTScheduler> * d)
-    : m_data(d) {}
+    : WidgetData(d)
+    , m_data(d) {}
 
-    void draw(float width, float /*height*/) override {
+    void internal_draw(float width, float /*height*/) override {
         ImGui::PushItemWidth(width);
         ImGui::PushID(this);
         if(ImGui::Button("Update")) {

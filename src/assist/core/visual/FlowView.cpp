@@ -145,19 +145,19 @@ void FlowView::testKeys()
                 }
 			}
 
-            for(auto & link : currPC.first->getSignal())
-			{
-                const std::set<core::BaseDataContainer*> linkedData = link->getLinked();
-				for(auto linkedSignal : linkedData)
-				{
-                    std::cerr << "I DON'T KNOW HOW TO DUPLICATE SIGNALS .... PAUL ??? " << std::endl;
+//            for(auto & link : currPC.first->getSignal())
+//			{
+//                const std::set<core::BaseDataContainer*> linkedData = link->getLinked();
+//				for(auto linkedSignal : linkedData)
+//				{
+//                    std::cerr << "I DON'T KNOW HOW TO DUPLICATE SIGNALS .... PAUL ??? " << std::endl;
 //					auto destOwner = taskParentChildMap.find(dynamic_cast<core::TaskNode*>(linkedSignal->getOwner()));
 //					if( destOwner != taskParentChildMap.end())
 //						core::utils::getObjectFromName(link->getName(),currPC.second->getSignaIn())->connect(core::utils::getObjectFromName(linkedSignal->getName(),destOwner->second->getSignalOut()));
 
-				}
+//				}
 
-			}
+//			}
 		}
         for( auto GUI : CustomGuiContext::getGUIContext()->getGuiItems())
             GUI->nodesDuplicated(this,taskParentChildMap,dataParentChildMap);
