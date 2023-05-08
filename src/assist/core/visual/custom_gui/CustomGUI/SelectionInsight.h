@@ -16,25 +16,49 @@
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/helper/Scheduler.h>
 
-namespace assist::visual
-{
+namespace assist::visual {
 
-class SelectionInsight: public BaseCustomGUI
-{
+class SelectionInsight: public BaseCustomGUI {
 public:
 
 	SelectionInsight()
-	{
+    : m_height(400)
+    , m_bottom_height(0)
+    , m_widget_node(NULL)
+	{}
+
+    void draw(FlowView * fw) override {
+        auto it_widget=fw->getSelectedNodes().find(m_widget_node);
+        if (it_widget==fw->getSelectedNodes().cend()) {
+            m_widget_node = NULL;
+            m_widget_draw = NULL;
+        } else if (it_widget->second == false) {
+            m_widget_node = NULL;
+            m_widget_draw = NULL;
+        }
+
+//		double paneWidth = ImGui::GetWindowSize().x;
+
+        if (m_widget_node) {
+            Splitter("##Selection_Splitter", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
+            m_bottom_height=ImGui::GetWindowSize().y - m_height - 70;
+            ImGui::BeginChild("SelectionInsight", ImVec2(0, m_height),true);
+                showSelection(fw);
+            ImGui::EndChild();
+
+            ImGui::BeginChild("WidgetInsight", ImVec2(0, m_bottom_height),true);
+                showWidget(fw);
+            ImGui::EndChild();
+
+        } else {
+            ImGui::BeginChild("SelectionInsight", ImVec2(0, 0),true);
+                showSelection(fw);
+            ImGui::EndChild();
+        }
 	}
 
-	virtual void draw(FlowView * fw) override
-	{
-		double paneWidth = ImGui::GetWindowSize().x;
-
-		showSelection(fw,paneWidth);
-	}
-
-	void showSelection(FlowView * fw, float paneWidth) {
+    void showSelection(FlowView * fw) {
+        double paneWidth = ImGui::GetWindowSize().x;
 		ImGui::GetWindowDrawList()->AddRectFilled(
 				ImGui::GetCursorScreenPos(),
 				ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
@@ -42,55 +66,55 @@ public:
 
 		ImGui::Spacing(); ImGui::SameLine();
 		ImGui::TextUnformatted("Selection");
-		float max_x = ImGui::GetWindowPos().x + paneWidth - 20.0 ;
 
-
-		for (auto it = fw->getSelectedNodes().begin(); it != fw->getSelectedNodes().end(); ++it)
-		{
-			if(it->second)
-			{
+        for (auto it = fw->getSelectedNodes().begin(); it != fw->getSelectedNodes().end(); ++it) {
+            if(it->second) {
 				core::BaseNode *node = it->first;
-				drawSelectedNode(node, paneWidth, max_x);
+                drawSelectedNode(node);
 			}
-		}
-
-
+        }
 	}
 
-	void drawSelectedNode(core::BaseNode * node, float /*paneWidth*/,float max_x) {
-		if (ImGui::TreeNode(node->getName().c_str())) {
-//            ImGui::Text(node->getNode()->getName().c_str());
+    bool MenuSelect(const char* name, void * data) {
+        bool selected = m_widget_draw!=NULL && m_widget_draw->getVoid() == data;
+        if (selected) {
+            float size = ImGui::CalcTextSize(name).x + 30;
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                ImGui::GetCursorScreenPos(),
+                ImGui::GetCursorScreenPos() + ImVec2(size, ImGui::GetTextLineHeight()),
+                ImColor(ImGui::GetStyle().Colors[ImGuiCol_HeaderActive]), ImGui::GetTextLineHeight() * 0.25f);
+        }
 
-			if (core::BaseDataContainer * dn = dynamic_cast<core::BaseDataContainer*>(node))
-			{
-				if (ImGui::TreeNode("Value"))
-				{
-					drawValue(dn, max_x);
-					ImGui::TreePop();
+        return ImGui::MenuItem(name);
+    }
+
+    void drawSelectedNode(core::BaseNode * node) {
+		if (ImGui::TreeNode(node->getName().c_str())) {
+            if (core::BaseDataContainer * dn = dynamic_cast<core::BaseDataContainer*>(node)) {
+                if (MenuSelect("Value",dn)) {
+                    m_widget_node = node;
+                    m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitValueDrawer(dn));
 				}
 			}
 
-			drawParamsList(node->getParams(),max_x);
+            for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
+                auto params = *it;
 
+                if (MenuSelect(params->getName().c_str(),params)) {
+                    m_widget_node = node;
+                    m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitParamsDrawer(params));
+                }
+            }
 
-			if (core::TaskNode * tn = dynamic_cast<core::TaskNode*>(node))
-			{
+            if (core::TaskNode * tn = dynamic_cast<core::TaskNode*>(node)) {
 				auto outData = tn->getOutputData();
-				if(outData.size())
-				{
-					if (ImGui::TreeNode("Data out"))
-					{
-						for (auto dataOut: outData)
-						{
-							if (ImGui::TreeNode(dataOut->getName().c_str()))
-							{
-								drawValue(dataOut, max_x);
-								ImGui::TreePop();
-							}
-
-						}
-						ImGui::TreePop();
-					}
+                if(outData.size()) {
+                    for (auto dataOut: outData) {
+                        if (MenuSelect(dataOut->getName().c_str(),dataOut)) {
+                            m_widget_node = node;
+                            m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitDaraOutDrawer(dataOut));
+                        }
+                    }
 				}
 			}
 
@@ -99,40 +123,20 @@ public:
 		}
 	}
 
-	void drawValue(core::BaseDataContainer * dn, float max_x)
-	{
+    void showWidget(FlowView * /*fw*/) {
+        if (m_widget_node==NULL) return;
 
-		auto data = dn->internalData().get<WidgetData>();
-		if (data) data->draw(max_x-ImGui::GetCursorScreenPos().x,-1);
-		else {
-			auto new_data = WidgetFactory::getFactory()->create(dn);
-			dn->internalData().set<WidgetData>(new_data);
-			new_data->draw(max_x-ImGui::GetCursorScreenPos().x,-1);
-		}
+        std::string name = m_widget_node->getName() + "::" + m_widget_draw->getName();
+        ImGui::Text("%s",name.c_str());
 
+        m_widget_draw->draw(ImGui::GetWindowSize().x,m_bottom_height);
+    }
 
-	}
+private:
+    float m_height,m_bottom_height;
+    core::BaseNode * m_widget_node;
+    WidgetSplitDrawer::SPtr m_widget_draw;
 
-	void drawParamsList(std::set<core::BaseParameter*> params, float max_x)
-	{
-		for (auto it=params.cbegin();it!=params.cend();it++) {
-			auto params = *it;
-
-			if (ImGui::TreeNode(params->getName().c_str())) {
-				auto data = params->internalData().get<WidgetData>();
-
-				if (data == NULL) {
-					auto new_data = WidgetFactory::getFactory()->create(params);
-					params->internalData().set<WidgetData>(new_data);
-					data = new_data;
-				}
-
-				data->draw(max_x-ImGui::GetCursorScreenPos().x,-1);
-
-				ImGui::TreePop();
-			}
-		}
-	}
 };
 
 }
