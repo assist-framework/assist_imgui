@@ -51,9 +51,9 @@ private:
 	bool m_draw;
 };
 
-class WidgetSplitDrawer {
+class BaseWidgetSplitDrawer {
 public:
-    typedef std::shared_ptr<WidgetSplitDrawer> SPtr;
+    typedef std::shared_ptr<BaseWidgetSplitDrawer> SPtr;
 
     virtual void draw(float w,float h) = 0;
 
@@ -63,7 +63,7 @@ public:
 
 };
 
-class WidgetSplitValueDrawer : public WidgetSplitDrawer {
+class WidgetSplitValueDrawer : public BaseWidgetSplitDrawer {
 public:
 
     WidgetSplitValueDrawer(core::BaseDataContainer * d) : m_dn(d) {}
@@ -82,17 +82,17 @@ public:
         return "Value";
     }
 
-    void * getVoid() { return m_dn; }
+    void * getVoid() override { return m_dn; }
 
 
 private:
     core::BaseDataContainer * m_dn;
 };
 
-class WidgetSplitDaraOutDrawer : public WidgetSplitDrawer {
+class WidgetSplitDaraOutDrawer : public BaseWidgetSplitDrawer {
 public:
 
-    WidgetSplitDaraOutDrawer(core::BaseDataContainer * d) : m_dn(d) {}
+    WidgetSplitDaraOutDrawer(core::BaseDataLinkContainer* d) : m_dn(d) {}
 
     void draw(float w,float h) {
         auto data = m_dn->internalData().get<WidgetData>();
@@ -108,13 +108,13 @@ public:
         return m_dn->getName().c_str();
     }
 
-    void * getVoid() { return m_dn; }
+    void * getVoid() override { return m_dn; }
 
 private:
-    core::BaseDataContainer * m_dn;
+    core::BaseDataLinkContainer* m_dn;
 };
 
-class WidgetSplitParamsDrawer : public WidgetSplitDrawer {
+class WidgetSplitParamsDrawer : public BaseWidgetSplitDrawer {
 public:
 
     WidgetSplitParamsDrawer(core::BaseParameter * d) : m_params(d) {}
@@ -135,7 +135,7 @@ public:
         return m_params->getName().c_str();
     }
 
-    void * getVoid() { return m_params; }
+    void * getVoid() override { return m_params; }
 
 private:
     core::BaseParameter * m_params;

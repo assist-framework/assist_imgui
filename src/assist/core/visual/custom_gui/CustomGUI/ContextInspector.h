@@ -45,41 +45,31 @@ public:
         return ImGui::Selectable(name, &selected);
     }
 
-    void draw_node_menu(FlowView* fw, core::BaseNode * node, bool isSelected) {
+    void draw_node_menu(FlowView* fw, core::BaseNode * node) {
         ImGui::PushID(node);
 
-        ImGuiTreeNodeFlags flags=0;
-        if (isSelected) flags |= ImGuiTreeNodeFlags_Selected;
-        if(ImGui::TreeNodeEx(node->getName().c_str(),flags )) {
+        if (fw->getSelectedNodes()[node]) {
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                ImGui::GetCursorScreenPos(),
+                ImGui::GetCursorScreenPos() + ImVec2(ImGui::GetWindowSize().x, ImGui::GetTextLineHeight()),
+                ImColor(ImGui::GetStyle().Colors[ImGuiCol_HeaderActive]), ImGui::GetTextLineHeight() * 0.25f);
+
+        }
+
+//        ImGuiTreeNodeFlags flags=0;
+//        if (isSelected) flags |= ImGuiTreeNodeFlags_Selected;
+//        if(ImGui::TreeNodeEx(node->getName().c_str(),flags )) {
 //            fw->getSelectedNodes()[node] = true;
 
-//        if (ImGui::Selectable(gui->getName().c_str(), &isSelected,ImGuiSelectableFlags_AllowDoubleClick))
-//        {
 
-            if(ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-            {
-                fw->addPopUp(std::bind([node](){
-                    if(core::Context::getRootContext()->isObjectInContext(node))
-                    {
-                        visual::parametrize(node);
-                        return true;
-                    }
-                    else
-                        return false;
-                }),node->getName() + std::string(" parametrization"));
 
-                for(auto & it : fw->getSelectedNodes())
-                {
-                    it.second = false;
-                }
+        if (ImGui::TreeNode(node->getName().c_str())) {
 
-                fw->getSelectedNodes()[node] = true;
-            }
 
             if (core::BaseDataContainer * dn = dynamic_cast<core::BaseDataContainer*>(node)) {
                 if (MenuSelect("Value",dn)) {
                     m_widget_node = node;
-                    m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitValueDrawer(dn));
+                    m_widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitValueDrawer(dn));
                 }
             }
 
@@ -88,18 +78,18 @@ public:
 
                 if (MenuSelect(params->getName().c_str(),params)) {
                     m_widget_node = node;
-                    m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitParamsDrawer(params));
+                    m_widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitParamsDrawer(params));
                 }
             }
 
             if (core::TaskNode * tn = dynamic_cast<core::TaskNode*>(node)) {
-                auto outData = tn->getOutputData();
-                if(outData.size()) {
-                    for (auto dataOut: outData) {
-                        if (MenuSelect(dataOut->getName().c_str(),dataOut)) {
-                            m_widget_node = node;
-                            m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitDaraOutDrawer(dataOut));
-                        }
+                const std::set<core::BaseDataLinkContainer*> & outData = tn->getOutputData();
+
+                for (auto it=outData.cbegin();it!=outData.cend();it++) {
+                    core::BaseDataLinkContainer* dataOut = *it;
+                    if (MenuSelect(dataOut->getName().c_str(),dataOut)) {
+                        m_widget_node = node;
+                        m_widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitDaraOutDrawer(dataOut));
                     }
                 }
             }
@@ -121,6 +111,28 @@ public:
 //                fw->getSelectedNodes()[gui] = !oldValue;
 //			}
 
+            bool isSelected = false;
+            if (ImGui::Selectable("open...", &isSelected,ImGuiSelectableFlags_AllowDoubleClick)) {
+                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                    fw->addPopUp(std::bind([node](){
+                        if(core::Context::getRootContext()->isObjectInContext(node))
+                        {
+                            visual::parametrize(node);
+                            return true;
+                        }
+                        else
+                            return false;
+                    }),node->getName() + std::string(" parametrization"));
+
+                    for(auto & it : fw->getSelectedNodes())
+                    {
+                        it.second = false;
+                    }
+
+                    fw->getSelectedNodes()[node] = true;
+                }
+            }
+
             ImGui::TreePop();
         } else {
             if (m_widget_node==node) {
@@ -141,7 +153,7 @@ public:
 
         if (m_widget_draw != NULL) {
             Splitter("##Selection_Context", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
-            m_bottom_height=ImGui::GetWindowSize().y - m_height - 70;
+            m_bottom_height=ImGui::GetWindowSize().y - m_height - 45;
             ImGui::BeginChild("SelectionInsight", ImVec2(0, m_height),true);
                 showContext(fw);
             ImGui::EndChild();
@@ -171,10 +183,15 @@ public:
 //		ImGui::SameLine();
 //		std::cout<<(ed::GetNodeCount() ? "Node editor has been loaded" : "Node editor has not been loaded" )<<std::endl;
 
+//        ImGui::GetWindowDrawList()->AddRectFilled(
+//            ImGui::GetCursorScreenPos(),
+//            ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
+//            ImColor(ImGui::GetStyle().Colors[ImGuiCol_HeaderActive]), ImGui::GetTextLineHeight() * 0.25f);
+
         ImGui::GetWindowDrawList()->AddRectFilled(
-            ImGui::GetCursorScreenPos(),
-            ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
-            ImColor(ImGui::GetStyle().Colors[ImGuiCol_HeaderActive]), ImGui::GetTextLineHeight() * 0.25f);
+                ImGui::GetCursorScreenPos(),
+                ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
+                ImColor(100,200,100), ImGui::GetTextLineHeight() * 0.25f);
 
         ImGui::Text("Tasks");
 
@@ -185,15 +202,15 @@ public:
             {
                 core::TaskNode * tn = *it;
 
-                bool isSelected = false;
+//                bool isSelected = false;
 
-                auto it2 = fw->getSelectedNodes().find(tn);
-                if(it2!=fw->getSelectedNodes().end())
-                    isSelected = it2->second ;
+//                auto it2 = fw->getSelectedNodes().find(tn);
+//                if(it2!=fw->getSelectedNodes().end())
+//                    isSelected = it2->second ;
 
 //				atLeastOneSelected |= isSelected;
 
-                draw_node_menu(fw,tn, isSelected);
+                draw_node_menu(fw,tn);
             }
 //            ImGui::TreePop();
 //        }
@@ -201,9 +218,9 @@ public:
         ImGui::Separator();
 
         ImGui::GetWindowDrawList()->AddRectFilled(
-            ImGui::GetCursorScreenPos(),
-            ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
-            ImColor(ImGui::GetStyle().Colors[ImGuiCol_HeaderActive]), ImGui::GetTextLineHeight() * 0.25f);
+                ImGui::GetCursorScreenPos(),
+                ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
+                ImColor(100,200,100), ImGui::GetTextLineHeight() * 0.25f);
 
         ImGui::Text("Data");
 
@@ -215,15 +232,15 @@ public:
             for (auto it=fw->getContext()->getData().cbegin();it!=fw->getContext()->getData().cend();it++) {
                 core::BaseDataNode* bn = (*it);
 
-                bool isSelected = false;
+//                bool isSelected = false;
 
-                auto it2 = fw->getSelectedNodes().find(bn);
-                if(it2!=fw->getSelectedNodes().end())
-                    isSelected = it2->second ;
+//                auto it2 = fw->getSelectedNodes().find(bn);
+//                if(it2!=fw->getSelectedNodes().end())
+//                    isSelected = it2->second ;
 
 //				atLeastOneSelected |= isSelected;
 
-                draw_node_menu(fw,bn,isSelected);
+                draw_node_menu(fw,bn);
             }
 
 //            ImGui::TreePop();
@@ -233,7 +250,7 @@ public:
 private:
     float m_height,m_bottom_height;
     core::BaseNode * m_widget_node;
-    WidgetSplitDrawer::SPtr m_widget_draw;
+    BaseWidgetSplitDrawer::SPtr m_widget_draw;
 //	float m_w;
 //	std::unordered_map<core::BaseNode *, bool> m_manuallySelectedNodes; //No need for shared pointed because if there is no nodeEditor, the item cannot be deleted;
 };

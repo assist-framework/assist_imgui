@@ -15,6 +15,7 @@
 #include <assist/core/helper/BackTrace.h>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/helper/Scheduler.h>
+#include <assist/core/visual/custom_gui/CustomGUI/Utils.h>
 
 namespace assist::visual {
 
@@ -72,7 +73,7 @@ public:
         for (auto it = fw->getSelectedNodes().begin(); it != fw->getSelectedNodes().end(); ++it) {
             if(it->second) {
 				core::BaseNode *node = it->first;
-                drawSelectedNode(node);
+                drawSelectedNode(fw,node);
 			}
         }
 	}
@@ -86,12 +87,12 @@ public:
         }
     }
 
-    void drawSelectedNode(core::BaseNode * node) {
+    void drawSelectedNode(FlowView * fw,core::BaseNode * node) {
 		if (ImGui::TreeNode(node->getName().c_str())) {
             if (core::BaseDataContainer * dn = dynamic_cast<core::BaseDataContainer*>(node)) {
                 if (MenuSelect("Value",dn)) {
                     m_widget_node = node;
-                    m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitValueDrawer(dn));
+                    m_widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitValueDrawer(dn));
                     m_selected = true;
                 }
             }
@@ -101,7 +102,7 @@ public:
 
                 if (MenuSelect(params->getName().c_str(),params)) {
                     m_widget_node = node;
-                    m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitParamsDrawer(params));
+                    m_widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitParamsDrawer(params));
                     m_selected = true;
                 }
             }
@@ -112,13 +113,34 @@ public:
                     for (auto dataOut: outData) {
                         if (MenuSelect(dataOut->getName().c_str(),dataOut)) {
                             m_widget_node = node;
-                            m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitDaraOutDrawer(dataOut));
+                            m_widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitDaraOutDrawer(dataOut));
                             m_selected = true;
                         }
                     }
 				}
 			}
 
+            bool isSelected=false;
+            if (ImGui::Selectable("open...", &isSelected,ImGuiSelectableFlags_AllowDoubleClick)) {
+                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                    fw->addPopUp(std::bind([node](){
+                        if(core::Context::getRootContext()->isObjectInContext(node))
+                        {
+                            visual::parametrize(node);
+                            return true;
+                        }
+                        else
+                            return false;
+                    }),node->getName() + std::string(" parametrization"));
+
+                    for(auto & it : fw->getSelectedNodes())
+                    {
+                        it.second = false;
+                    }
+
+                    fw->getSelectedNodes()[node] = true;
+                }
+            }
 
 			ImGui::TreePop();
 		}
@@ -136,7 +158,7 @@ public:
 private:
     float m_height,m_bottom_height;
     core::BaseNode * m_widget_node;
-    WidgetSplitDrawer::SPtr m_widget_draw;
+    BaseWidgetSplitDrawer::SPtr m_widget_draw;
     bool m_selected;
 
 };
