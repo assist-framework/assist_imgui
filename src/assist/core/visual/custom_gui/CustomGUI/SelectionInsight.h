@@ -25,6 +25,8 @@ public:
     : m_height(400)
     , m_bottom_height(0)
     , m_widget_node(NULL)
+    , m_widget_draw(NULL)
+    , m_selected(false)
 	{}
 
     void draw(FlowView * fw) override {
@@ -76,16 +78,12 @@ public:
 	}
 
     bool MenuSelect(const char* name, void * data) {
-        bool selected = m_widget_draw!=NULL && m_widget_draw->getVoid() == data;
-        if (selected) {
-            float size = ImGui::CalcTextSize(name).x + 30;
-            ImGui::GetWindowDrawList()->AddRectFilled(
-                ImGui::GetCursorScreenPos(),
-                ImGui::GetCursorScreenPos() + ImVec2(size, ImGui::GetTextLineHeight()),
-                ImColor(ImGui::GetStyle().Colors[ImGuiCol_HeaderActive]), ImGui::GetTextLineHeight() * 0.25f);
-        }
 
-        return ImGui::MenuItem(name);
+        if (m_widget_draw!=NULL && m_widget_draw->getVoid() == data) {
+            return ImGui::Selectable(name, &m_selected);
+        } else {
+            return ImGui::MenuItem(name);
+        }
     }
 
     void drawSelectedNode(core::BaseNode * node) {
@@ -94,8 +92,9 @@ public:
                 if (MenuSelect("Value",dn)) {
                     m_widget_node = node;
                     m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitValueDrawer(dn));
-				}
-			}
+                    m_selected = true;
+                }
+            }
 
             for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
                 auto params = *it;
@@ -103,6 +102,7 @@ public:
                 if (MenuSelect(params->getName().c_str(),params)) {
                     m_widget_node = node;
                     m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitParamsDrawer(params));
+                    m_selected = true;
                 }
             }
 
@@ -113,6 +113,7 @@ public:
                         if (MenuSelect(dataOut->getName().c_str(),dataOut)) {
                             m_widget_node = node;
                             m_widget_draw = WidgetSplitDrawer::SPtr(new WidgetSplitDaraOutDrawer(dataOut));
+                            m_selected = true;
                         }
                     }
 				}
@@ -136,6 +137,7 @@ private:
     float m_height,m_bottom_height;
     core::BaseNode * m_widget_node;
     WidgetSplitDrawer::SPtr m_widget_draw;
+    bool m_selected;
 
 };
 
