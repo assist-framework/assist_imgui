@@ -104,6 +104,11 @@ public:
 			delete gui;
 		}
     }
+
+    const std::type_info& getTypeInfo() const {
+        return typeid(*this);
+    }
+
 private:
 
     CustomGuiContext()
