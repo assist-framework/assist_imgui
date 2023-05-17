@@ -66,13 +66,14 @@ namespace assist::visual
             return sptr;
         }
 
-        std::vector<std::pair<std::string,std::string> > m_class_template;
+        //classname --> vec<template...>
+        std::map<std::string,std::vector<std::string> > m_class_template;
         std::map<std::string, SPtr > m_childs;
 
     private:
         void add(const std::string & name_space,const std::string & class_name, const std::string & template_name) {
             if (name_space.empty()) {
-                m_class_template.push_back(std::pair<std::string,std::string>(class_name,template_name));
+                m_class_template[class_name].push_back(template_name);
             } else {
                 std::stringstream in(name_space);
                 std::string level_namespace;
@@ -102,17 +103,20 @@ namespace assist::visual
 
     static inline bool draw_selection_tree(const char * name, NamespaceMapEntries::SPtr map,core::BaseObjectDescription & arg) {
         if (ImGui::TreeNodeEx(name)) {
-            for (unsigned i=0;i<map->m_class_template.size();i++) {
-                std::string name = map->m_class_template[i].first;
-                if (map->m_class_template[i].second.size())
-                    name += std::string("<") + map->m_class_template[i].second + std::string(">");
+            for (auto it=map->m_class_template.cbegin();it!=map->m_class_template.cend();it++) {
 
-                if (ImGui::MenuItem(name.c_str())) {
-                    arg.className = map->m_class_template[i].first;
-                    arg.templateName = map->m_class_template[i].second;
+                for (unsigned i=0;i<it->second.size();i++) {
+                    std::string name = it->first;
+                    if (it->second[i].size())
+                        name += std::string("<") + it->second[i] + std::string(">");
 
-                    ImGui::TreePop();
-                    return true;
+                    if (ImGui::MenuItem(name.c_str())) {
+                        arg.className = it->first;
+                        arg.templateName = it->second[i];
+
+                        ImGui::TreePop();
+                        return true;
+                    }
                 }
             }
 
@@ -131,17 +135,41 @@ namespace assist::visual
         return false;
     }
 
+    static inline bool draw_class_template(const std::string & className , const std::vector<std::string> & templateName,core::BaseObjectDescription & arg) {
+        if (templateName.size()==1 && templateName[0].empty()) {
+            std::string name = className;
+//            if (templateName[0].size())
+//                name += std::string("<") + templateName[0] + std::string(">");
+
+            if (ImGui::MenuItem(name.c_str())) {
+                arg.className = className;
+                arg.templateName = "";
+                return true;
+            }
+        } else {
+            if (ImGui::BeginMenu(className.c_str())) {
+                for (unsigned i=0;i<templateName.size();i++) {
+                    std::string name = std::string("<") + templateName[i] + std::string(">");
+                    if (ImGui::MenuItem(name.c_str())) {
+                        arg.className = className;
+                        arg.templateName = templateName[i];
+
+                        ImGui::EndMenu();
+
+                        return true;
+                    }
+                }
+                ImGui::EndMenu();
+            }
+        }
+
+        return false;
+    }
+
     static inline bool draw_menu_tree(const char * name, NamespaceMapEntries::SPtr map,core::BaseObjectDescription & arg,const std::string & filter = std::string()) {
         if (ImGui::BeginMenu(name)) {
-            for (unsigned i=0;i<map->m_class_template.size();i++) {
-                std::string name = map->m_class_template[i].first;
-                if (map->m_class_template[i].second.size())
-                    name += std::string("<") + map->m_class_template[i].second + std::string(">");
-
-                if (ImGui::MenuItem(name.c_str())) {
-                    arg.className = map->m_class_template[i].first;
-                    arg.templateName = map->m_class_template[i].second;
-
+            for (auto it=map->m_class_template.cbegin();it!=map->m_class_template.cend();it++) {
+                if (draw_class_template(it->first,it->second,arg)) {
                     ImGui::EndMenu();
                     return true;
                 }
