@@ -45,7 +45,7 @@ public:
     class RegisterClass {
     public:
         template<class DATA,class WIDGET>
-        static RegisterClass add() {
+        static RegisterClass add_widget() {
             getFactory()->m_creators.push_back(BaseCreator::SPtr(new Creator<DATA,WIDGET>()));
             return RegisterClass();
         }

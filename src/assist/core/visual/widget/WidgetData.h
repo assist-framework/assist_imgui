@@ -57,8 +57,8 @@ public:
         m_buf.resize(m_data->getValueString().size()+BUFFER_REDRAW_SIZE);
         strncpy(m_buf.data(),m_data->getValueString().c_str(),m_data->getValueString().size());
 
-        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine;
-        ImVec2 size(width,height);
+        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll;
+        ImVec2 size(width-5,height-5);
         if (ImGui::InputTextMultiline(" ", m_buf.data(), m_buf.size(), size, input_text_flags)) {
             m_data->setValueString(m_buf.data());
 		}
@@ -246,7 +246,7 @@ public:
 	, m_delIdMin(0)
     , m_data(p) {}
 
-    void internal_draw(float width, float height) override {
+    void internal_draw(float /*width*/, float /*height*/) override {
 
 //        if (height < 0) //Draw real widget
 //        {
@@ -397,7 +397,7 @@ public:
 		m_data = dynamic_cast<core::BaseTDataContainer< std::vector<T> > *>(p);
     }
 
-    void internal_draw(float width, float height) override
+    void internal_draw(float /*width*/, float /*height*/) override
     {
 
 //        if (height < 0) //Draw real widget
@@ -548,7 +548,7 @@ public:
     : WidgetData(d)
     , m_data(d) {}
 
-    void internal_draw(float width, float /*height*/) override {
+    void internal_draw(float /*width*/, float /*height*/) override {
 //        ImGui::PushItemWidth(width);
 //        ImGui::PushID(this);
         if(ImGui::Button("Update")) {
