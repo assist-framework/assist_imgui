@@ -33,12 +33,12 @@ public:
     class Creator : public BaseCreator {
     public:
         bool canCreate(core::BaseDataContainer * d) override {
-            return dynamic_cast<DATA*>(d)!=NULL;
+            core::CanCast::UPtr cast = core::CanCast::create(d->getTypeInfo());
+            return cast->canCast(typeid(DATA));
         }
 
         WidgetData * create(core::BaseDataContainer * d) override {
-            return new WIDGET(dynamic_cast<DATA*>(d));
-//            return new WIDGET(dynamic_cast<DATA*>(d));
+            return new WIDGET(dynamic_cast<core::BaseTDataContainer<DATA> *>(d));
         }
     };
 

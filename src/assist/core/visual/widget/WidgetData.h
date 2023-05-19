@@ -21,6 +21,8 @@
 
 namespace assist::visual {
 
+#define BUFFER_REDRAW_SIZE 50
+
 class WidgetData : public core::InternalDataContainer::InternalData, public core::DataListener {
 public:
     WidgetData(core::BaseDataContainer * p) : m_valid(true) {
@@ -49,34 +51,22 @@ public:
 
     GenericDataWidget(core::BaseDataContainer * p)
     : WidgetData(p)
-    , m_data(p), buf(NULL) {}
+    , m_data(p) {}
 
     void internal_draw(float width, float height) override {
-		int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
-		if(!buf) delete buf;
-		buf = new char[inputSize];
-        strncpy(buf,m_data->getValueString().c_str(),500);
+        m_buf.resize(m_data->getValueString().size()+BUFFER_REDRAW_SIZE);
+        strncpy(m_buf.data(),m_data->getValueString().c_str(),m_data->getValueString().size());
 
-		float originalPosy = ImGui::GetCursorPosY();
-		if(height>0)
-			ImGui::SetCursorPosY(originalPosy + (height - ImGui::GetFontSize())/2 - 3);
-
-		ImGui::PushItemWidth(width);
-		ImGui::PushID(this);
-		ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-		if (ImGui::InputText(" ", buf, inputSize, input_text_flags)) {
-			m_data->setValueString(buf);
+        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine;
+        ImVec2 size(width,height);
+        if (ImGui::InputTextMultiline(" ", m_buf.data(), m_buf.size(), size, input_text_flags)) {
+            m_data->setValueString(m_buf.data());
 		}
-		ImGui::PopID();
-		ImGui::PopItemWidth();
-
-		if(height>0)
-			ImGui::SetCursorPosY(originalPosy);
     }
 
 private:
 	core::BaseDataContainer * m_data;
-	char * buf; // WARNING Overflow
+    std::vector<char> m_buf;
 };
 
 class FilenameWidget : public WidgetData {
@@ -84,29 +74,23 @@ public:
 
     FilenameWidget(core::BaseTDataContainer<core::Filename> * p)
     : WidgetData(p)
-    , buf(NULL), m_data(p)
-	{}
+    , m_data(p) {}
 
     void internal_draw(float, float) override {
-		int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
-		if(!buf) delete buf;
-		buf = new char[inputSize];
-		strcpy(buf,m_data->getValueString().c_str());
+        m_buf.resize(m_data->getValueString().size()+BUFFER_REDRAW_SIZE);
+        strcpy(m_buf.data(),m_data->getValueString().c_str());
 
 		ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-		if (ImGui::InputText(" ", buf, inputSize, input_text_flags)) {
-			m_data->setValueString(buf);
+        if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), input_text_flags)) {
+            m_data->setValueString(m_buf.data());
 		}
 		ImGui::SameLine();
-		if(ImGui::Button("Open"))
-		{
+        if(ImGui::Button("Open")) {
             const std::string open_dir = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
             m_openFileDialog.SetPwd(open_dir.c_str());
 			m_openFileDialog.SetTitle("Open file");
 			if(!m_openFileDialog.IsOpened())
 				m_openFileDialog.Open();
-
-
 		}
 
 		m_openFileDialog.Display();
@@ -120,13 +104,10 @@ public:
 			m_data->setValue(temp);
 
 		}
-
-
-
 	}
 
 private:
-	char * buf; // WARNING Overflow
+    std::vector<char> m_buf;
 	core::BaseTDataContainer<core::Filename> * m_data;
 	ImGui::FileBrowser m_openFileDialog;
 
@@ -179,14 +160,13 @@ private:
 	core::BaseTDataContainer<core::ListOption<T>> * m_data;
 };
 
-
 class BooleanDataWidget : public WidgetData {
 public:
 
-	BooleanDataWidget(core::BaseDataContainer * p)
-    : WidgetData(p) {
-		m_data = dynamic_cast<core::BaseTDataContainer<bool> *>(p);
-		m_imBool = m_data->getValue();
+    BooleanDataWidget(core::BaseTDataContainer<bool> * p)
+    : WidgetData(p)
+    , m_data(p) {
+        m_imBool = m_data->getValue();
     }
 
     void internal_draw(float width, float height) override {
@@ -220,10 +200,9 @@ template <int C, class T>
 class RangeDataWidget : public WidgetData {
 public:
 
-	RangeDataWidget(core::BaseDataContainer * p)
-    : WidgetData(p) {
-		m_data = dynamic_cast<core::BaseTDataContainer< core::TRange<C,T> > *>(p);
-    }
+    RangeDataWidget(core::BaseTDataContainer< core::TRange<C,T> > * p)
+    : WidgetData(p)
+    , m_data(p) {}
 
     void internal_draw(float width, float /*height*/) override {
 		ImGui::PushItemWidth(width);
@@ -259,22 +238,18 @@ template <int C, class T>
 class VectorVecDataWidget : public WidgetData {
 public:
 
-    VectorVecDataWidget(core::BaseDataContainer * p)
+    VectorVecDataWidget(core::BaseTDataContainer< std::vector<core::Vec<C,T> > > * p)
     : WidgetData(p)
-    , buf(NULL)
 	, m_nbElem(0)
 	, m_insertId(0)
 	, m_delIdMax(0)
 	, m_delIdMin(0)
-	{
-		m_data = dynamic_cast<core::BaseTDataContainer< std::vector<core::Vec<C,T> > > *>(p);
-    }
+    , m_data(p) {}
 
-    void internal_draw(float width, float height) override
-    {
+    void internal_draw(float width, float height) override {
 
-        if (height < 0) //Draw real widget
-        {
+//        if (height < 0) //Draw real widget
+//        {
             ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
 													fmin(ImGui::GetContentRegionAvail().y,(m_data->beginEdit().size() + 2)*ImGui::GetTextLineHeightWithSpacing()*1.5)));
 
@@ -385,36 +360,20 @@ public:
             }
             ImGui::EndTable();
 			ImGui::EndChild();
-		}
-		else
-		{
-			int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
-			if(!buf) delete buf;
-			buf = new char[inputSize];
-			strncpy(buf,m_data->getValueString().c_str(),500);
+//        } else {
+//            m_buf.resize(m_data->getValueString().size()+BUFFER_REDRAW_SIZE);
+//            strcpy(m_buf.data(),m_data->getValueString().c_str());
 
-			float originalPosy = ImGui::GetCursorPosY();
-			if(height>0)
-				ImGui::SetCursorPosY(originalPosy + (height - ImGui::GetFontSize())/2 - 3);
-
-			ImGui::PushItemWidth(width);
-			ImGui::PushID(this);
-			ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-			if (ImGui::InputText(" ", buf, inputSize, input_text_flags)) {
-				m_data->setValueString(buf);
-			}
-			ImGui::PopID();
-			ImGui::PopItemWidth();
-
-			if(height>0)
-				ImGui::SetCursorPosY(originalPosy);
-		}
-
+//            ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
+//            if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), input_text_flags)) {
+//                m_data->setValueString(m_buf.data());
+//            }
+//        }
     }
 
 
 private:
-    char * buf; // WARNING Overflow
+    std::vector<char> m_buf; // WARNING Overflow
 	unsigned m_nbElem;
 	unsigned m_insertId;
     unsigned m_delIdMax;
@@ -430,7 +389,6 @@ public:
 
 	VectorDataWidget(core::BaseDataContainer * p)
     : WidgetData(p)
-    , buf(NULL)
 	, m_nbElem(0)
 	, m_insertId(0)
 	, m_delIdMax(0)
@@ -442,8 +400,8 @@ public:
     void internal_draw(float width, float height) override
     {
 
-        if (height < 0) //Draw real widget
-        {
+//        if (height < 0) //Draw real widget
+//        {
             ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
 													fmin(ImGui::GetContentRegionAvail().y,(m_data->beginEdit().size() + 2)*ImGui::GetTextLineHeightWithSpacing()*1.5)));
 
@@ -554,36 +512,23 @@ public:
 
             ImGui::EndTable();
 			ImGui::EndChild();
-		}
-		else
-		{
-			int inputSize = std::max(500,(int) (m_data->getValueString().size())*2);
-			if(!buf) delete buf;
-			buf = new char[inputSize];
-			strncpy(buf,m_data->getValueString().c_str(),500);
+//		}
+//		else
+//		{
+//            m_buf.resize(m_data->getValueString().size()+BUFFER_REDRAW_SIZE);
+//            strcpy(m_buf.data(),m_data->getValueString().c_str());
 
-			float originalPosy = ImGui::GetCursorPosY();
-			if(height>0)
-				ImGui::SetCursorPosY(originalPosy + (height - ImGui::GetFontSize())/2 - 3);
-
-			ImGui::PushItemWidth(width);
-			ImGui::PushID(this);
-			ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-			if (ImGui::InputText(" ", buf, inputSize, input_text_flags)) {
-				m_data->setValueString(buf);
-			}
-			ImGui::PopID();
-			ImGui::PopItemWidth();
-
-			if(height>0)
-				ImGui::SetCursorPosY(originalPosy);
-		}
+//            ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
+//            if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), input_text_flags)) {
+//                m_data->setValueString(m_buf.data());
+//			}
+//		}
 
     }
 
 
 private:
-    char * buf; // WARNING Overflow
+    std::vector<char> m_buf; // WARNING Overflow
 	unsigned m_nbElem;
 	unsigned m_insertId;
     unsigned m_delIdMax;
@@ -604,14 +549,14 @@ public:
     , m_data(d) {}
 
     void internal_draw(float width, float /*height*/) override {
-        ImGui::PushItemWidth(width);
-        ImGui::PushID(this);
+//        ImGui::PushItemWidth(width);
+//        ImGui::PushID(this);
         if(ImGui::Button("Update")) {
             m_data->beginEdit().update();
             m_data->endEdit();
         }
-        ImGui::PopID();
-        ImGui::PopItemWidth();
+//        ImGui::PopID();
+//        ImGui::PopItemWidth();
     }
 
 private:
