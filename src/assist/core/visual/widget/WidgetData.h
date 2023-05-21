@@ -55,7 +55,7 @@ public:
 
     void internal_draw(float width, float height) override {
         m_buf.resize(m_data->getValueString().size()+BUFFER_REDRAW_SIZE);
-        strncpy(m_buf.data(),m_data->getValueString().c_str(),m_data->getValueString().size());
+        strcpy(m_buf.data(),m_data->getValueString().c_str());
 
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll;
         ImVec2 size(width-5,height-5);
@@ -80,7 +80,7 @@ public:
         m_buf.resize(m_data->getValueString().size()+BUFFER_REDRAW_SIZE);
         strcpy(m_buf.data(),m_data->getValueString().c_str());
 
-		ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
+        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
         if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), input_text_flags)) {
             m_data->setValueString(m_buf.data());
 		}
