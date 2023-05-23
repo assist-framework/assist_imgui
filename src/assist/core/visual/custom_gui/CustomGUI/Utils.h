@@ -167,7 +167,11 @@ namespace assist::visual
     }
 
     static inline bool draw_menu_tree(const char * name, NamespaceMapEntries::SPtr map,core::BaseObjectDescription & arg,const std::string & filter = std::string()) {
-        if (ImGui::BeginMenu(name)) {
+        std::string name_space = std::string(name);
+        auto n = name_space.find(":");
+        if (n!=std::string::npos) name_space = name_space.substr(0,n);
+
+        if (ImGui::BeginMenu(name_space.c_str())) {
             for (auto it=map->m_class_template.cbegin();it!=map->m_class_template.cend();it++) {
                 if (draw_class_template(it->first,it->second,arg)) {
                     ImGui::EndMenu();

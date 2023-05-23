@@ -58,7 +58,7 @@ public:
         strcpy(m_buf.data(),m_data->getValueString().c_str());
 
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll;
-        ImVec2 size(width-5,height-5);
+        ImVec2 size(width,height);
         if (ImGui::InputTextMultiline(" ", m_buf.data(), m_buf.size(), size, input_text_flags)) {
             m_data->setValueString(m_buf.data());
 		}
