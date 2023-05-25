@@ -30,7 +30,7 @@ int defaultWidgets = WidgetFactory::RegisterClass()
 .add_widget<std::vector<Vec3u>,VectorVecDataWidget<3,unsigned>>()
 .add_widget<std::vector<Vec4u>,VectorVecDataWidget<4,unsigned>>()
 .add_widget<std::vector<float>,VectorDataWidget<float>>()
-.add_widget<std::vector<double>,VectorDataWidget<double>>()
+//.add_widget<std::vector<double>,VectorDataWidget<double>>()
 .add_widget<std::vector<int>,VectorDataWidget<int>>()
 .add_widget<std::vector<unsigned>,VectorDataWidget<unsigned>>()
 
