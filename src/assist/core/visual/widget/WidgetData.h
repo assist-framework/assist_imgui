@@ -133,13 +133,17 @@ public:
 		// stored in the object itself, etc.)
 		unsigned item_current_idx = 0; // Here we store our selection data as an index.
 		bool hasSelected = false;
-		const char* combo_preview_value = m_data->getValue().getVector()->operator[](m_data->getValue().getSelectedIndex()).c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
+		std::stringstream ss;
+		ss << (*(m_data->getValue().getVector()))[m_data->getValue().getSelectedIndex()];
+		const char* combo_preview_value = ss.str().c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
 		if (ImGui::BeginCombo(" ", combo_preview_value, flags))
 		{
 			for (unsigned n = 0; n < m_data->getValue().getVector()->size(); n++)
 			{
 				const bool is_selected = (item_current_idx == n);
-				if (ImGui::Selectable(m_data->getValue().getVector()->operator[](n).c_str(), is_selected))
+				std::stringstream ss2;
+				ss2 << (*(m_data->getValue().getVector()))[n];
+				if (ImGui::Selectable(ss2.str().c_str(), is_selected))
 				{
 					item_current_idx = n;
 					hasSelected = true;
