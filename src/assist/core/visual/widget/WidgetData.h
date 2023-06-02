@@ -34,7 +34,7 @@ public:
             internal_draw(w,h);
     }
 
-    void notify_data_change(core::BaseDataContainer * ) {}
+    void notify_data(core::TaskEvent::SPtr ev, core::BaseDataContainer * ) {}
 
     void notify_data_deleted(core::BaseDataContainer * d) {
         d->delListener(this);
