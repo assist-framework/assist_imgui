@@ -119,7 +119,7 @@ public:
 
 	WidgetSplitInternalTasks(core::TaskNode* d) : m_task(d) {}
 
-    void draw(float w,float h)
+    void draw(float /*w*/,float /*h*/)
 	{
 		std::set<core::TaskNode::LocalTask::SPtr> tasks = m_task->getTasks();
 
