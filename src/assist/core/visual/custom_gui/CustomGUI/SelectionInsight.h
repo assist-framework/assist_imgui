@@ -118,20 +118,56 @@ public:
                         }
                     }
 				}
+
+				if (ImGui::Selectable("Internal Task", &m_selected))
+				{
+					m_widget_node = node;
+					m_widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitInternalTasks(tn));
+					m_selected = true;
+				}
 			}
 
             bool isSelected=false;
             if (ImGui::Selectable("open...", &isSelected,ImGuiSelectableFlags_AllowDoubleClick)) {
                 if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
-                    fw->addPopUp(std::bind([node](){
-                        if(core::Context::getRootContext()->isObjectInContext(node))
-                        {
-                            visual::parametrize(node);
-                            return true;
-                        }
-                        else
-                            return false;
-                    }),node->getName() + std::string(" parametrization"));
+					if (core::TaskNode * tn = dynamic_cast<core::TaskNode*>(node))
+					{
+						auto widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitInternalTasks(tn));
+
+						fw->addPopUp(std::bind([node,widget_draw](){
+							if(core::Context::getRootContext()->isObjectInContext(node))
+							{
+								ImGui::BeginTabBar(node->getName().c_str());
+								if (ImGui::BeginTabItem("Prametrize"))
+								{
+									visual::parametrize(node);
+									ImGui::EndTabItem();
+								}
+								if (ImGui::BeginTabItem("InternalTasks"))
+								{
+									widget_draw->draw(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+									ImGui::EndTabItem();
+								}
+								ImGui::EndTabBar();
+								return true;
+							}
+							else
+								return false;
+						}),node->getName() + std::string(" parametrization"));
+					}
+					else
+					{
+						fw->addPopUp(std::bind([node](){
+							if(core::Context::getRootContext()->isObjectInContext(node))
+							{
+								visual::parametrize(node);
+								return true;
+							}
+							else
+								return false;
+						}),node->getName() + std::string(" parametrization"));
+					}
+
 
                     for(auto & it : fw->getSelectedNodes())
                     {

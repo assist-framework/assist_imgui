@@ -111,7 +111,76 @@ public:
     void * getVoid() override { return m_dn; }
 
 private:
-    core::BaseDataLinkContainer* m_dn;
+	core::BaseDataContainer * m_dn;
+};
+
+class WidgetSplitInternalTasks : public BaseWidgetSplitDrawer {
+public:
+
+	WidgetSplitInternalTasks(core::TaskNode* d) : m_task(d) {}
+
+    void draw(float w,float h)
+	{
+		std::set<core::TaskNode::LocalTask::SPtr> tasks = m_task->getTasks();
+
+		for(auto& task : tasks)
+		{
+			std::string taskName = task.getName();
+			const bool taskValid = task->testRequirements(core::TaskEvent::create(),NULL);
+
+			if(taskName.empty()) taskName = "Unnamed";
+			ImGui::GetWindowDrawList()->AddRectFilled(
+					ImGui::GetCursorScreenPos(),
+					ImGui::GetCursorScreenPos() + ImVec2(ImGui::CalcTextSize(taskName.c_str()).x, ImGui::GetTextLineHeight()),
+					(taskValid ? ImColor(50,150,50) : ImColor(150,50,50)), ImGui::GetTextLineHeight() * 0.25f);
+
+
+			ImGui::TextWrapped(taskName.c_str());
+
+			ImGui::Indent();
+
+			ImGui::Spacing();
+			ImGui::TextWrapped("INPUTS :");
+			for(auto& inputs : task->getInputs())
+			{
+				ImGui::TextWrapped(("- " + inputs->getClassName()).c_str());
+				ImGui::Indent();
+				for(auto& link : inputs->getInputs())
+				{
+					ImGui::TextWrapped(("- " + link->getName()).c_str());
+				}
+				ImGui::Unindent();
+
+			}
+			ImGui::Spacing();
+			ImGui::TextWrapped("REQUIREMENTS :");
+			for(auto& requirement : task->getRequirements())
+			{
+				const bool requirementmet = requirement->canExecute(task.get());
+				ImGui::TextColored((requirementmet ?  ImColor(150,250,150) : ImColor(250,150,150)),("- " + requirement->getClassName() + " -> " + (requirementmet? "met" : "NOT MET !")).c_str());
+				ImGui::Indent();
+				for(auto& link : requirement->getConcernedLinks())
+				{
+					ImGui::TextWrapped(("- " + link->getName()).c_str());
+				}
+				ImGui::Unindent();
+
+			}
+
+			ImGui::Unindent();
+			ImGui::Separator();
+
+		}
+    }
+
+    const char * getName() override {
+        return "InternalTasks";
+    }
+
+    void * getVoid() override { return m_task; }
+
+private:
+	core::TaskNode* m_task;
 };
 
 class WidgetSplitParamsDrawer : public BaseWidgetSplitDrawer {
