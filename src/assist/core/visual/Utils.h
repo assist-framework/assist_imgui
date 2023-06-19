@@ -126,7 +126,9 @@ public:
 		for(auto& task : tasks)
 		{
 			std::string taskName = task.getName();
-			const bool taskValid = task->testRequirements(core::TaskEvent::create(),NULL);
+
+            core::TaskEvent::UPtr tempEvent = core::TaskEvent::create();
+			const bool taskValid = task->testRequirements(tempEvent,NULL);
 
 			if(taskName.empty()) taskName = "Unnamed";
 			ImGui::GetWindowDrawList()->AddRectFilled(
