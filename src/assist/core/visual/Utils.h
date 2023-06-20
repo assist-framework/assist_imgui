@@ -27,8 +27,13 @@ public:
 class TemporaryPopUp
 {
 public:
+
+	typedef std::shared_ptr<TemporaryPopUp> SPtr;
+
 	TemporaryPopUp(std::function<bool()> drawFunc, std::string name) : m_drawFunction(drawFunc), m_name(name), m_draw(true) {}
 	~TemporaryPopUp() = default;
+
+
 
 	void draw()
 	{
@@ -45,10 +50,62 @@ public:
 
 	bool closed() const { return !m_draw; }
 
+	static SPtr create(std::function<bool()> drawFunc, std::string name) {return SPtr(new TemporaryPopUp(drawFunc,name));}
+
 private:
 	std::function<bool()> m_drawFunction;
 	std::string m_name;
 	bool m_draw;
+};
+
+class TemporaryPopUpContainer : public core::InternalDataContainer::InternalData
+{
+public:
+	TemporaryPopUpContainer() = default;
+	~TemporaryPopUpContainer() = default;
+
+	void doCycle()
+	{
+		deletePopups();
+		drawPopups();
+	}
+
+	void addPopup(std::function<bool()> drawFunc, std::string name)
+	{
+		m_popups.insert(TemporaryPopUp::create(drawFunc,name));
+	}
+
+	void addPopup(TemporaryPopUp::SPtr popup)
+	{
+		m_popups.insert(popup);
+	}
+
+	void removePopup(TemporaryPopUp::SPtr popup)
+	{
+		m_popups.erase(popup);
+	}
+
+private:
+
+	void drawPopups() const
+	{
+		for(auto popup : m_popups)
+			popup->draw();
+	}
+
+	void deletePopups()
+	{
+		std::set<TemporaryPopUp::SPtr> livingPopups;
+		for(auto popup : m_popups)
+		{
+			if(!popup->closed())
+				livingPopups.insert(popup);
+		}
+		m_popups = livingPopups;
+	}
+
+	std::set<TemporaryPopUp::SPtr> m_popups;
+
 };
 
 class BaseWidgetSplitDrawer {
@@ -136,7 +193,7 @@ public:
 					ImGui::GetCursorScreenPos() + ImVec2(ImGui::CalcTextSize(taskName.c_str()).x, ImGui::GetTextLineHeight()),
 					(taskValid ? ImColor(50,150,50) : ImColor(150,50,50)), ImGui::GetTextLineHeight() * 0.25f);
 
-
+			taskName = taskName + " : " + std::to_string(task->getNumberOfExecution()) + " executions";
 			ImGui::TextWrapped(taskName.c_str());
 
 			ImGui::Indent();
@@ -177,6 +234,26 @@ public:
 
     const char * getName() override {
         return "InternalTasks";
+    }
+
+    void * getVoid() override { return m_task; }
+
+private:
+	core::TaskNode* m_task;
+};
+
+class WidgetSplitInfos : public BaseWidgetSplitDrawer {
+public:
+
+	WidgetSplitInfos(core::TaskNode* d) : m_task(d) {}
+
+    void draw(float /*w*/,float /*h*/)
+	{
+		ImGui::Text(m_task->getInternalStream().str().c_str());
+    }
+
+    const char * getName() override {
+        return "Infos";
     }
 
     void * getVoid() override { return m_task; }

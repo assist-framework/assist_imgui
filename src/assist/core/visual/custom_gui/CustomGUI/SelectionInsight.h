@@ -125,6 +125,13 @@ public:
 					m_widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitInternalTasks(tn));
 					m_selected = true;
 				}
+
+				if (ImGui::Selectable("Infos", &m_selected))
+				{
+					m_widget_node = node;
+					m_widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitInfos(tn));
+					m_selected = true;
+				}
 			}
 
             bool isSelected=false;
@@ -132,9 +139,10 @@ public:
                 if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
 					if (core::TaskNode * tn = dynamic_cast<core::TaskNode*>(node))
 					{
-						auto widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitInternalTasks(tn));
+						auto widget_drawInternal = BaseWidgetSplitDrawer::SPtr(new WidgetSplitInternalTasks(tn));
+						auto widget_drawInfo = BaseWidgetSplitDrawer::SPtr(new WidgetSplitInfos(tn));
 
-						fw->addPopUp(std::bind([node,widget_draw](){
+						tn->internalData().get_or_create<TemporaryPopUpContainer>()->addPopup(std::bind([node,widget_drawInternal,widget_drawInfo](){
 							if(core::Context::getRootContext()->isObjectInContext(node))
 							{
 								ImGui::BeginTabBar(node->getName().c_str());
@@ -145,7 +153,12 @@ public:
 								}
 								if (ImGui::BeginTabItem("InternalTasks"))
 								{
-									widget_draw->draw(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+									widget_drawInternal->draw(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+									ImGui::EndTabItem();
+								}
+								if (ImGui::BeginTabItem("Infos"))
+								{
+									widget_drawInfo->draw(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
 									ImGui::EndTabItem();
 								}
 								ImGui::EndTabBar();
@@ -157,7 +170,7 @@ public:
 					}
 					else
 					{
-						fw->addPopUp(std::bind([node](){
+						node->internalData().get_or_create<TemporaryPopUpContainer>()->addPopup(std::bind([node](){
 							if(core::Context::getRootContext()->isObjectInContext(node))
 							{
 								visual::parametrize(node);

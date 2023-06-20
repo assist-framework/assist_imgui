@@ -216,6 +216,15 @@ void FlowView::imgui_frame(ImGuiMainWindow *)
 	}
 	m_popups = drawnPopUps;
 
+	for(auto& task : getContext()->getTasks())
+	{
+		task->internalData().get_or_create<TemporaryPopUpContainer>()->doCycle();
+	}
+	for(auto& data : getContext()->getData())
+	{
+		data->internalData().get_or_create<TemporaryPopUpContainer>()->doCycle();
+	}
+
 
     //This section goal is to avoid memory leak when deleting a node. This is only executed when a node is added or deleted 
     if(m_selectedNodes.size() != (core::Context::getRootContext()->getData().size() + core::Context::getRootContext()->getTasks().size()))
