@@ -263,7 +263,7 @@ public:
         }
 
 
-        if(assist::visual::ImGuiMainWindow::WindowFrame::comboSelection(m_GUIEntries,selected,"Select GUI"))
+        if(assist::visual::WindowFrame::comboSelection(m_GUIEntries,selected,"Select GUI"))
         {
             m_newObject = CustomGUIFactory::getFactory()->createCustomGUI(m_GUIEntries[selected]);
         }

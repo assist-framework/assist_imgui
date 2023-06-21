@@ -18,7 +18,7 @@ namespace assist::visual {
 
 
 
-class FlowView : public ImGuiMainWindow::WindowFrame {
+class FlowView : public WindowFrame {
 public:
 
     FlowView(core::Context * fc);
