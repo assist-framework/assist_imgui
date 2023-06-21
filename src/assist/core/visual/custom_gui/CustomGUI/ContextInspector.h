@@ -115,7 +115,7 @@ public:
             if (ImGui::Selectable("open...", &isSelected,ImGuiSelectableFlags_AllowDoubleClick)) {
                 if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
                     fw->addPopUp(std::bind([node](){
-                        if(core::Context::getRootContext()->isObjectInContext(node))
+                        if(core::Context::getRootContext()->isObjectInGlobalContext(node))
                         {
                             visual::parametrize(node);
                             return true;
