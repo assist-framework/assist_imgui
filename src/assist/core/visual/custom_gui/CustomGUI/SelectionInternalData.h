@@ -44,7 +44,7 @@ public:
             std::stringstream ss;
             ss << "Context" << ": " << count_c;
             if(ImGui::TreeNodeEx(ss.str().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth )) {
-                for (auto it=core::Context::getRootContext()->getData().cbegin();it!=core::Context::getRootContext()->getData().cend();it++) {
+                for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
                     draw_data_node((*it),other_set);
                 }
 
@@ -213,7 +213,7 @@ public:
         unsigned nb_internal = ctx->internalData().size();
         other.erase(&ctx->internalData());
 
-        for (auto it=core::Context::getRootContext()->getData().cbegin();it!=core::Context::getRootContext()->getData().cend();it++) {
+        for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
             nb_internal+=count_data(*it,other);
         }
 

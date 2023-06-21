@@ -229,7 +229,7 @@ public:
 
 //        if(ImGui::TreeNodeEx("Data",ImGuiTreeNodeFlags_SpanAvailWidth ))
 //        {
-            for (auto it=fw->getContext()->getData().cbegin();it!=fw->getContext()->getData().cend();it++) {
+            for (auto it=fw->getContext()->getDatas().cbegin();it!=fw->getContext()->getDatas().cend();it++) {
                 core::BaseDataNode* bn = (*it);
 
 //                bool isSelected = false;

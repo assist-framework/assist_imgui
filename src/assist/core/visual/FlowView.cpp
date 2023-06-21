@@ -220,18 +220,18 @@ void FlowView::imgui_frame(ImGuiMainWindow *)
 	{
 		task->internalData().get_or_create<TemporaryPopUpContainer>()->doCycle();
 	}
-	for(auto& data : getContext()->getData())
+	for(auto& data : getContext()->getDatas())
 	{
 		data->internalData().get_or_create<TemporaryPopUpContainer>()->doCycle();
 	}
 
 
     //This section goal is to avoid memory leak when deleting a node. This is only executed when a node is added or deleted 
-    if(m_selectedNodes.size() != (core::Context::getRootContext()->getData().size() + core::Context::getRootContext()->getTasks().size()))
+    if(m_selectedNodes.size() != (core::Context::getRootContext()->getDatas().size() + core::Context::getRootContext()->getTasks().size()))
     {
         std::map<core::BaseNode *, bool> m_nodes;
 //        m_nodes.reserve((core::Context::getRootContext()->getData().size() + core::Context::getRootContext()->getTasks().size()));
-        for(auto data : core::Context::getRootContext()->getData())
+        for(auto data : core::Context::getRootContext()->getDatas())
         {
             std::map<core::BaseNode *, bool>::iterator it = m_selectedNodes.find(data) ;
             if(it != m_selectedNodes.end())
