@@ -113,6 +113,11 @@ public:
             other.erase(&(*it)->internalData());
         }
 
+        for (auto it=task->getDataListInput().cbegin();it!=task->getDataListInput().cend();it++) {
+            nb_internal+=(*it)->internalData().size();
+            other.erase(&(*it)->internalData());
+        }
+
         return nb_internal;
     }
 
@@ -176,6 +181,16 @@ public:
                     ImGui::TreePop();
                 }
             }
+
+            for (auto it=task->getDataListInput().cbegin();it!=task->getDataListInput().cend();it++) {
+                if ((*it)->internalData().size() == 0) continue;
+
+                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                    drawInternalDatas((*it)->internalData());
+                    ImGui::TreePop();
+                }
+            }
+
 
             drawInternalDatas(task->internalData());
             ImGui::TreePop();

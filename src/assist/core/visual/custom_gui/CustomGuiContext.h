@@ -38,7 +38,7 @@ public:
 		return m_guiItems;
 	}
 
-    virtual core::InternalDataContainer & internalData() { return m_internalDatas; };
+    virtual core::InternalDataContainer & internalData() { return m_internalDatas; }
 
 	static CustomGuiContext* getGUIContext();
 
