@@ -31,7 +31,8 @@ public:
 	typedef std::shared_ptr<TemporaryPopUp> SPtr;
 
 	TemporaryPopUp(std::function<bool()> drawFunc, std::string name) : m_drawFunction(drawFunc), m_name(name), m_draw(true) {}
-	~TemporaryPopUp() = default;
+	~TemporaryPopUp()
+	{ std::cout<<"POPUP "<<getName()<<" deleting..."<<std::endl; };
 
 
 
@@ -73,8 +74,14 @@ public:
 	void addPopup(std::function<bool()> drawFunc, std::string name)
 	{
 		for(auto popups : m_popups)
-			if(popups ->getName() == name)
+		{
+			if (popups->getName() == name)
+			{
+				std::cout << "Popup wih name " << name << " already exists" << std::endl;
 				return;
+			}
+		}
+		std::cout << "Adding popup wih name " << name << std::endl;
 
 		m_popups.insert(TemporaryPopUp::create(drawFunc,name));
 	}
@@ -82,8 +89,14 @@ public:
 	void addPopup(TemporaryPopUp::SPtr popup)
 	{
 		for(auto popups : m_popups)
-			if(popups ->getName() == popup->getName())
+		{
+			if (popups->getName() == popup->getName())
+			{
+				std::cout << "Popup wih name " << popup->getName() << " already exists" << std::endl;
 				return;
+			}
+		}
+		std::cout << "Adding popup wih name " << popup->getName() << std::endl;
 
 		m_popups.insert(popup);
 	}
@@ -176,7 +189,7 @@ public:
     const void * getVoid() const override { return m_dn; }
 
 private:
-	core::BaseDataContainer * m_dn;
+	core::BaseDataLinkContainer * m_dn;
 };
 
 class WidgetSplitInternalTasks : public BaseWidgetSplitDrawer {

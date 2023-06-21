@@ -27,7 +27,6 @@ public:
     , m_bottom_height(0)
     , m_widget_node(NULL)
     , m_widget_draw(NULL)
-    , m_selected(false)
 	{}
 
     void draw(FlowView * fw) override {
@@ -79,12 +78,7 @@ public:
 	}
 
     bool MenuSelect(const char* name, const void * data) {
-
-        if (m_widget_draw!=NULL && m_widget_draw->getVoid() == data) {
-            return ImGui::Selectable(name, &m_selected,ImGuiSelectableFlags_AllowDoubleClick);
-        } else {
-            return ImGui::MenuItem(name);
-        }
+            return ImGui::Selectable(name, (m_widget_draw!=NULL && m_widget_draw->getVoid() == data),ImGuiSelectableFlags_AllowDoubleClick);
     }
 
     void drawSelectedNode(FlowView * fw,core::BaseNode * node) {
@@ -94,7 +88,6 @@ public:
                     m_widget_node = node;
                     auto widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitValueDrawer(dn));
                     m_widget_draw = widget_draw;
-                    m_selected = true;
 
 					if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 					{
@@ -116,7 +109,6 @@ public:
                     m_widget_node = node;
 					auto widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitParamsDrawer(params));
                     m_widget_draw = widget_draw;
-                    m_selected = true;
 
 					if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 					{
@@ -131,19 +123,25 @@ public:
                 }
             }
 
-            if (core::TaskNode * tn = dynamic_cast<core::TaskNode*>(node)) {
-				auto outData = tn->getOutputData();
-                if(outData.size()) {
-                    for (auto dataOut: outData) {
-                        if (MenuSelect(dataOut->getName().c_str(),dataOut)) {
+            if (core::TaskNode * tn = dynamic_cast<core::TaskNode*>(node))
+			{
+				const std::set<core::BaseDataLinkContainer*> & outData = tn->getOutputData();
+                if(outData.size())
+				{
+                    for (core::BaseDataLinkContainer* dataOut : outData)
+					{
+                        if (MenuSelect(dataOut->getName().c_str(),dataOut))
+						{
                             m_widget_node = node;
                             auto widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitDaraOutDrawer(dataOut));
                             m_widget_draw = widget_draw;
-                            m_selected = true;
 
+							std::cout<<"Drawing dataout : "<<dataOut->getName()<<std::endl;
 
 							if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 							{
+								std::cout<<"Dataout is double clicked !"<<std::endl;
+
 								tn->internalData().get_or_create<TemporaryPopUpContainer>()->addPopup([widget_draw]()
 																									  {
 																										  ImVec2 size = ImGui::GetContentRegionAvail();
@@ -152,7 +150,6 @@ public:
 
 																									  },(tn->getName() + " data out : " + dataOut->getName()).c_str());
 							}
-
                         }
                     }
 				}
@@ -162,7 +159,6 @@ public:
 					m_widget_node = node;
 					auto widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitInternalTasks(tn));
 					m_widget_draw = widget_draw;
-					m_selected = true;
 					if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 					{
 						tn->internalData().get_or_create<TemporaryPopUpContainer>()->addPopup([widget_draw]()
@@ -181,7 +177,6 @@ public:
 					m_widget_node = node;
 					auto widget_draw =BaseWidgetSplitDrawer::SPtr(new WidgetSplitInfos(&(tn->getInternalStream())));
 					m_widget_draw = widget_draw;
-					m_selected = true;
 
 					if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 					{
@@ -213,7 +208,6 @@ private:
     float m_height,m_bottom_height;
     core::BaseNode * m_widget_node;
     BaseWidgetSplitDrawer::SPtr m_widget_draw;
-    bool m_selected;
 
 };
 
