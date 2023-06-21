@@ -72,11 +72,19 @@ public:
 
 	void addPopup(std::function<bool()> drawFunc, std::string name)
 	{
+		for(auto popups : m_popups)
+			if(popups ->getName() == name)
+				return;
+
 		m_popups.insert(TemporaryPopUp::create(drawFunc,name));
 	}
 
 	void addPopup(TemporaryPopUp::SPtr popup)
 	{
+		for(auto popups : m_popups)
+			if(popups ->getName() == popup->getName())
+				return;
+
 		m_popups.insert(popup);
 	}
 
@@ -116,7 +124,7 @@ public:
 
     virtual const char * getName() = 0;
 
-    virtual void * getVoid() = 0;
+    virtual const void * getVoid() const = 0;
 
 };
 
@@ -139,7 +147,7 @@ public:
         return "Value";
     }
 
-    void * getVoid() override { return m_dn; }
+    const void * getVoid() const override { return m_dn; }
 
 
 private:
@@ -165,7 +173,7 @@ public:
         return m_dn->getName().c_str();
     }
 
-    void * getVoid() override { return m_dn; }
+    const void * getVoid() const override { return m_dn; }
 
 private:
 	core::BaseDataContainer * m_dn;
@@ -236,7 +244,7 @@ public:
         return "InternalTasks";
     }
 
-    void * getVoid() override { return m_task; }
+    const void * getVoid() const override { return m_task; }
 
 private:
 	core::TaskNode* m_task;
@@ -245,21 +253,21 @@ private:
 class WidgetSplitInfos : public BaseWidgetSplitDrawer {
 public:
 
-	WidgetSplitInfos(core::TaskNode* d) : m_task(d) {}
+	WidgetSplitInfos(const std::stringstream * d) : m_ss(d) {}
 
     void draw(float /*w*/,float /*h*/)
 	{
-		ImGui::Text(m_task->getInternalStream().str().c_str());
+		ImGui::Text(m_ss->str().c_str());
     }
 
     const char * getName() override {
         return "Infos";
     }
 
-    void * getVoid() override { return m_task; }
+    const void * getVoid() const override { return m_ss; }
 
 private:
-	core::TaskNode* m_task;
+	const std::stringstream* m_ss;
 };
 
 class WidgetSplitParamsDrawer : public BaseWidgetSplitDrawer {
@@ -283,7 +291,7 @@ public:
         return m_params->getName().c_str();
     }
 
-    void * getVoid() override { return m_params; }
+    const void * getVoid() const override { return m_params; }
 
 private:
     core::BaseParameter * m_params;
