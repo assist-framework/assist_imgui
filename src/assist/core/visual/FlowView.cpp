@@ -7,6 +7,7 @@
 #include <assist/core/visual/custom_gui/CustomGuiContext.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/helper/NameDecoder.h>
+#include <assist/core/model/ContextNode.h>
 
 
 
@@ -216,15 +217,8 @@ void FlowView::imgui_frame(ImGuiMainWindow *)
 	}
 	m_popups = drawnPopUps;
 
-	for(auto& task : getContext()->getTasks())
-	{
-		task->internalData().get_or_create<TemporaryPopUpContainer>()->doCycle();
-	}
-	for(auto& data : getContext()->getDatas())
-	{
-		data->internalData().get_or_create<TemporaryPopUpContainer>()->doCycle();
-	}
 
+	showCTXPopup(getContext());
 
     //This section goal is to avoid memory leak when deleting a node. This is only executed when a node is added or deleted 
     if(m_selectedNodes.size() != (core::Context::getRootContext()->getDatas().size() + core::Context::getRootContext()->getTasks().size()))
@@ -253,6 +247,23 @@ void FlowView::imgui_frame(ImGuiMainWindow *)
 
 	core::helper::AdvancedTimer::stepEnd("Frame draw");
 
+}
+
+void FlowView::showCTXPopup(core::Context* ctx)
+{
+	for(auto& task : ctx->getTasks())
+	{
+		task->internalData().get_or_create<TemporaryPopUpContainer>()->doCycle();
+	}
+	for(auto& data : ctx->getDatas())
+	{
+		data->internalData().get_or_create<TemporaryPopUpContainer>()->doCycle();
+	}
+	for(auto& context : ctx->getContexts())
+	{
+		context->internalData().get_or_create<TemporaryPopUpContainer>()->doCycle();
+		showCTXPopup(context);
+	}
 }
 
 void FlowView::save(const std::string & filename) {

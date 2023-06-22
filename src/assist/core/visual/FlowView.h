@@ -43,7 +43,9 @@ public:
 
 	void addPopUp(std::function<bool()> func, std::string name) { m_popups.push_back(std::shared_ptr<TemporaryPopUp>(new TemporaryPopUp(func,name))); }
 
-    std::shared_ptr<TemporaryPopUp> getPopup(std::string name)
+	void showCTXPopup(core::Context* ctx);
+
+	std::shared_ptr<TemporaryPopUp> getPopup(std::string name)
     {
         for(auto pop : m_popups)
         {
