@@ -262,7 +262,7 @@ public:
 					drawSelectedNode(fw, cn);
 					ImGui::TreePop();
 				}
-				if (ImGui::TreeNode("ndoes"))
+				if (ImGui::TreeNode("nodes"))
 				{
 //					ImGui::BeginChild("ada", ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y/5.0),true);
 					showContext(cn, fw);
