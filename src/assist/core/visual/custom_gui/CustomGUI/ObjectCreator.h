@@ -8,8 +8,6 @@
 #include <utility>
 
 #include <assist/core/model/Base.h>
-
-#include <assist/core/visual/FlowView.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/visual/custom_gui/CustomGUI/Utils.h>
 #include <assist/core/visual/widget/WidgetFactory.h>
@@ -31,7 +29,7 @@ public:
 
 
 
-	virtual void draw(FlowView *fw) override
+    virtual void draw() override
 	{
 		static ImVec2 openPopupPosition;
 
@@ -99,13 +97,13 @@ public:
 			ImGui::Spacing();
 
 			ImGui::SetCursorPosX(ImGui::GetCursorPosX() + fmax(0,paneWidth - ImGui::CalcTextSize("Add to context").x - 30));
-			if(ImGui::Button("Add to context"))
-			{
-				fw->getContext()->addObject(m_newObject);
-				for(auto customGUI : CustomGuiContext::getGUIContext()->getGuiItems())
-					customGUI->newObjectCreated(fw,m_newObject);
-				m_newObject = NULL;
-			}
+//			if(ImGui::Button("Add to context"))
+//			{
+//				fw->getContext()->addObject(m_newObject);
+//				for(auto customGUI : CustomGuiContext::getGUIContext()->getGuiItems())
+//					customGUI->newObjectCreated(fw,m_newObject);
+//				m_newObject = NULL;
+//			}
 
 
 		}

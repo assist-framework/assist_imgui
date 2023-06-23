@@ -9,8 +9,6 @@
 #include <utility>
 
 #include <assist/core/model/Base.h>
-
-#include <assist/core/visual/FlowView.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/visual/widget/WidgetFactory.h>
 #include <assist/core/helper/BackTrace.h>
@@ -40,28 +38,28 @@ public:
     }
 
 
-    virtual void draw(FlowView * fw) override
+    virtual void draw() override
 	{
-        if(ImGui::TreeNodeEx("Gui",ImGuiTreeNodeFlags_SpanAvailWidth ))
-        {
-            for (auto it = MainWindow::getMainWindows().cbegin(); it != MainWindow::getMainWindows().cend(); it++) {
-//				BaseCustomGUI * item = *it;
-//				draw_node_menu(item, m_manuallySelectedNodes == item);
-                if (ImGui::TreeNode(it->second->getName().c_str())) {
+//        if(ImGui::TreeNodeEx("Gui",ImGuiTreeNodeFlags_SpanAvailWidth ))
+//        {
+//            for (auto it = MainWindow::getMainWindows().cbegin(); it != MainWindow::getMainWindows().cend(); it++) {
+////				BaseCustomGUI * item = *it;
+////				draw_node_menu(item, m_manuallySelectedNodes == item);
+//                if (ImGui::TreeNode(it->second->getName().c_str())) {
 
-                    ImGui::InputDouble("Frequency",&core::helper::Scheduler::getSchedulingData(it->second).m_desiredEllapsedTime);
+//                    ImGui::InputDouble("Frequency",&core::helper::Scheduler::getSchedulingData(it->second).m_desiredEllapsedTime);
 
-                    ImGui::TreePop();
-                }
-            }
+//                    ImGui::TreePop();
+//                }
+//            }
 
-            if (ImGui::TreeNode("Key events")) {
-                ImGui::InputDouble("Frequency",&core::helper::Scheduler::getSchedulingData(MainWindow::get_gl_main_context()).m_desiredEllapsedTime);
-                ImGui::TreePop();
-            }
+//            if (ImGui::TreeNode("Key events")) {
+//                ImGui::InputDouble("Frequency",&core::helper::Scheduler::getSchedulingData(MainWindow::get_gl_main_context()).m_desiredEllapsedTime);
+//                ImGui::TreePop();
+//            }
 
-            ImGui::TreePop();
-        }
+//            ImGui::TreePop();
+//        }
 
 
         ImGui::Separator();
@@ -78,28 +76,28 @@ public:
 //		ImGui::SameLine();
 //		std::cout<<(ed::GetNodeCount() ? "Node editor has been loaded" : "Node editor has not been loaded" )<<std::endl;
 
-		if(ImGui::TreeNodeEx("Tabs",ImGuiTreeNodeFlags_SpanAvailWidth ))
-		{
+        if(ImGui::TreeNodeEx("Tabs",ImGuiTreeNodeFlags_SpanAvailWidth ))
+        {
 
-			for (auto it = CustomGuiContext::getGUIContext()->getGuiItems().cbegin(); it != CustomGuiContext::getGUIContext()->getGuiItems().cend(); it++)
-			{
-				BaseCustomGUI * item = *it;
+//            for (auto it = CustomGuiContext::getGUIContext()->getGuiItems().cbegin(); it != CustomGuiContext::getGUIContext()->getGuiItems().cend(); it++)
+//            {
+//                BaseCustomGUI * item = *it;
 
-				draw_node_menu(item, m_manuallySelectedNodes == item);
-			}
-			ImGui::TreePop();
-		}
+//                draw_node_menu(item, m_manuallySelectedNodes == item);
+//            }
+            ImGui::TreePop();
+        }
 		ImGui::Spacing();
 		ImGui::Separator();
 		ImGui::Spacing();
 
 		if(m_manuallySelectedNodes)
-        	showSelection(fw,paneWidth);
+            showSelection(paneWidth);
 
 //        ImGui::EndChild();
     }
 
-    void showSelection(FlowView * /*fw*/, float paneWidth) {
+    void showSelection(float paneWidth) {
         ImGui::GetWindowDrawList()->AddRectFilled(
             ImGui::GetCursorScreenPos(),
             ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),

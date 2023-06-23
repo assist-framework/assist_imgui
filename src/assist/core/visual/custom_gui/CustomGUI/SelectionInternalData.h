@@ -6,10 +6,7 @@
 #include <map>
 #include <algorithm>
 #include <utility>
-
 #include <assist/core/model/Base.h>
-
-#include <assist/core/visual/FlowView.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/visual/widget/WidgetFactory.h>
 #include <assist/core/helper/BackTrace.h>
@@ -22,7 +19,7 @@ namespace assist::visual {
 class InternalDataViewer: public BaseCustomGUI {
 public:
 
-    void draw(FlowView * /*fw*/) override {
+    void draw() override {
         ImGui::GetWindowDrawList()->AddRectFilled(
                 ImGui::GetCursorScreenPos(),
                 ImGui::GetCursorScreenPos() + ImVec2(ImGui::GetWindowSize().x, ImGui::GetTextLineHeight()),

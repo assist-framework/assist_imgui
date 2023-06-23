@@ -1,9 +1,7 @@
 #pragma once
 #include <assist/core/model/Base.h>
-#include <assist/core/visual/FlowView.h>
 
-namespace assist::visual
-{
+namespace assist::visual {
 
 	static inline void parametrize(core::ParametricObject* po)
 	{

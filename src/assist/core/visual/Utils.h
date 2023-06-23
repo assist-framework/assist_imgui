@@ -8,21 +8,121 @@
 
 #include <assist/core/Context.h>
 #include <assist/core/model/links/DataLinks.h>
-#include <assist/core/visual/ImGuiWindow.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/visual/widget/WidgetFactory.h>
 
 namespace assist::visual {
 
-class FlowView;
+class WindowGuiItem;
 
 class GuiItem : public core::InternalDataContainer::InternalDataWithParams {
 public:
 
-	virtual void draw(FlowView *) = 0;
+    GuiItem() : m_window(NULL) {}
 
+    virtual void draw_from_window() = 0;
+
+    WindowGuiItem * getWindow() { return m_window; }
+
+    void setWindow(WindowGuiItem * w);
+
+private:
+    WindowGuiItem * m_window;
 };
 
+class WindowGuiItem {
+    friend class GuiItem;
+public:
+
+    virtual const std::string & getName() = 0;
+
+    virtual void setName(const std::string & ) = 0;
+
+    virtual double getFrequency() = 0;
+
+    virtual void setFrequency(double f) = 0;
+
+    const std::set<GuiItem*> & getCustomWindows() { return m_gui; }
+
+protected:
+    std::set<GuiItem*> m_gui;
+
+private:
+    void add_custom_gui(GuiItem* g) {
+        m_gui.insert(g);
+    }
+
+    virtual void remove_custom_gui(GuiItem * g) {
+        m_gui.erase(g);
+    }
+};
+
+inline void GuiItem::setWindow(WindowGuiItem * w) {
+    if (m_window)
+        m_window->remove_custom_gui(this);
+
+    if (w)
+        w->add_custom_gui(this);
+
+    m_window = w;
+}
+
+
+
+static inline bool testCtrl_plus_Key(ImGuiKey imKey)
+{
+    static int s_state = 0;
+    if( s_state == 0 )
+    {
+        if( ImGui::GetKeyPressedAmount(ImGuiKey_LeftCtrl,1000,1) || ImGui::IsKeyDown(ImGuiKey_LeftCtrl)
+            || ImGui::GetKeyPressedAmount(ImGuiKey_RightCtrl,1000,1) || ImGui::IsKeyDown(ImGuiKey_RightCtrl))
+            s_state = 1;
+    }
+    if( s_state == 1 )
+    {
+        if(ImGui::GetKeyPressedAmount(imKey,1000,1))
+            s_state = 2;
+        else if(!ImGui::IsKeyDown(ImGuiKey_LeftCtrl) && !ImGui::IsKeyDown(ImGuiKey_RightCtrl))
+            s_state = 0;
+    }
+    if( s_state == 2 )
+    {
+        s_state = 0;
+        return true;
+    }
+    return false;
+}
+
+inline static bool comboSelection(const std::vector<std::string> & input, unsigned & preview, std::string comboText)
+{
+
+    // Create the dropdown list
+    // Using the generic BeginCombo() API, you have full control over how to display the combo contents.
+    // (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
+    // stored in the object itself, etc.)
+    unsigned item_current_idx = preview; // Here we store our selection data as an index.
+    bool hasSelected = false;
+    const char* combo_preview_value = input[preview].c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
+    if (ImGui::BeginCombo(comboText.c_str(), combo_preview_value, 0))
+    {
+        for (unsigned n = 0; n < input.size(); n++)
+        {
+            const bool is_selected = (item_current_idx == n);
+            if (ImGui::Selectable(input[n].c_str(), is_selected))
+            {
+                item_current_idx = n;
+                hasSelected = true;
+            }
+
+            // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+            if (is_selected)
+                ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+    preview = item_current_idx;
+    return hasSelected;
+}
 
 class TemporaryPopUp
 {

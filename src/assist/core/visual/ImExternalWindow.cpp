@@ -69,10 +69,8 @@ bool BaseImExternalMainWindow::init() {
 }
 
 
-ImExternalMainWindow::ImExternalMainWindow(FlowView * fw, BaseCustomGUI * f)
-: BaseImExternalMainWindow(f->getName().c_str())
-, m_frame(f)
-, m_flow_view(fw) {}
+ImExternalMainWindow::ImExternalMainWindow(const std::string & name)
+: BaseImExternalMainWindow(name.c_str()) {}
 
 
 }
