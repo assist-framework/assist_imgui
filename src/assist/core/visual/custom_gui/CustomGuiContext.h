@@ -254,6 +254,8 @@ public:
 
 //        double y = ImGui::GetCursorPosY();
 //        unsigned w = 0;
+
+        std::set<BaseCustomGUI*> toDelete;
         bool openpopup = false;
         for (auto it=m_custom_gui.begin();it!=m_custom_gui.cend();it++) {
             auto * custom_gui = (*it);
@@ -274,9 +276,7 @@ public:
             ImGui::SameLine();
             if (custom_gui!=this) {
                 if (ImGui::Button("Delete")) {
-                    custom_gui->setWindow(NULL);
-                    m_custom_gui.erase(custom_gui);
-                    delete custom_gui;
+                    toDelete.insert(custom_gui);
                 }
             }
 
@@ -367,6 +367,11 @@ public:
             ImGui::PopID();
         }
 
+        for (auto it=toDelete.begin();it!=toDelete.end();it++) {
+            (*it)->setWindow(NULL);
+            m_custom_gui.erase(*it);
+            delete (*it);
+        }
     }
 
     const std::type_info& getTypeInfo() const {
