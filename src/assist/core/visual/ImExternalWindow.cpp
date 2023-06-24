@@ -68,9 +68,4 @@ bool BaseImExternalMainWindow::init() {
     return internal_init();
 }
 
-
-ImExternalMainWindow::ImExternalMainWindow(const std::string & name)
-: BaseImExternalMainWindow(name.c_str()) {}
-
-
 }

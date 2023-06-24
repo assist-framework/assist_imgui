@@ -65,7 +65,17 @@ private:
 
 class ImExternalMainWindow : public BaseImExternalMainWindow, public WindowGuiItem {
 public:
-    ImExternalMainWindow(const std::string & name);
+
+    ImExternalMainWindow(const std::string & name)
+    : BaseImExternalMainWindow(name.c_str())
+    , m_deleting(false) {}
+
+    virtual ~ImExternalMainWindow() {
+        m_deleting = true;
+        for (auto it=m_gui.begin();it!=m_gui.cend();it++) {
+            (*it)->setWindow(NULL);
+        }
+    }
 
     void internal_draw() override {
 //        ImGui::BeginChild(getName().c_str());
@@ -88,10 +98,18 @@ public:
             ImGui::EndTabBar();
         } else if (m_gui.size()==1) {
             (*m_gui.begin())->draw_from_window();
-        } else {
-            std::cout << "SHOULD DELETE WINDOW" << std::endl;
         }
+    }
 
+    void remove_custom_gui(GuiItem * g) {
+        if (m_deleting) return;
+
+        m_gui.erase(g);
+        if (m_gui.empty()) {
+            assist::core::helper::Scheduler::executeLater([this] {
+                close_window();
+            });
+        }
     }
 
     const std::string & getName() {
@@ -113,7 +131,8 @@ public:
     bool internal_init() override {
         return true;
     }
-
+private:
+    bool m_deleting;
 };
 
 }

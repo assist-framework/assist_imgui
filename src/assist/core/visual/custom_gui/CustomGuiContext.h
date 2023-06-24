@@ -17,7 +17,8 @@ public:
 
     CustomGuiContext()
     : visual::BaseCustomGUI()
-    , m_custom_create_idx(0) {
+    , m_custom_create_idx(0)
+    , m_move_window(NULL) {
         m_custom_gui.insert(this);
     }
 
@@ -269,11 +270,12 @@ public:
 
 
 //        double y = ImGui::GetCursorPosY();
-        unsigned w = 0;
+//        unsigned w = 0;
+        bool openpopup = false;
         for (auto it=m_custom_gui.begin();it!=m_custom_gui.cend();it++) {
             auto * custom_gui = (*it);
-            ImGui::PushID(custom_gui);
 
+            ImGui::PushID(custom_gui);
 //            ImGui::SetCursorPos(ImVec2(50,y));
             ImGui::SetCursorPosX(50);
             ImGui::Text("%s", custom_gui->getName().c_str());
@@ -282,7 +284,7 @@ public:
 //            ImGui::BeginChild("MoveMenu",ImVec2(300,0));
 
             ImGui::SameLine();
-            ImGui::SetCursorPosX(400);
+//            ImGui::SetCursorPosX(400);
             if (ImGui::Button("Parametrize")) {
                 custom_gui->parametrize();
             }
@@ -297,32 +299,40 @@ public:
 
             ImGui::SameLine();
 //            ImGui::SetCursorPosX(ImGui::GetContentRegionAvail().x-100);
-            ImGui::SetCursorPosX(600);
-            if (ImGui::BeginMenu("Move To")) {
+//            ImGui::SetCursorPosX(600);
 
-                for (unsigned i=0;i<windows.size();i++) {
-                    if (ImGui::MenuItem(windows[i]->getName().c_str())) {
-                        custom_gui->setWindow(windows[i]);
-                    }
-                }
-                if (ImGui::MenuItem("New window")) {
-                    assist::core::helper::Scheduler::executeLater([this,custom_gui] {
-                        ImExternalMainWindow * window_glfw = assist::visual::MainWindow::create<assist::visual::ImExternalMainWindow>("external_window", false, 25, "external_window");
-                        if (window_glfw==NULL) {
-                            std::cerr << "Cannot create external glfw window" << std::endl;
-                            return;
-                        }
-                        custom_gui->setWindow(window_glfw);
-                    });
-                }
-                ImGui::EndMenu();
+            //Need to be outside of push/pop id
+            if (ImGui::Button("Move >")) {
+                m_move_window = custom_gui;
+                openpopup = true;
             }
-//            ImGui::EndChild();
-
             ImGui::PopID();
 
-            w+=20;
+//            w+=20;
         }
+
+        if (openpopup)
+            ImGui::OpenPopup("MoveToWindow");
+
+        if (m_move_window && ImGui::BeginPopup("MoveToWindow")) {
+            for (unsigned i=0;i<windows.size();i++) {
+                if (m_move_window->getWindow() == windows[i]) continue;
+
+                if (ImGui::MenuItem(windows[i]->getName().c_str())) {
+                    m_move_window->setWindow(windows[i]);
+                }
+            }
+            if (ImGui::MenuItem("New window")) {
+                assist::core::helper::Scheduler::executeLater([this,custom_gui] {
+                    ImExternalMainWindow * window_glfw = assist::visual::MainWindow::create<assist::visual::ImExternalMainWindow>("external_window", false, 25, "external_window");
+                    if (window_glfw==NULL) {
+                        std::cerr << "Cannot create external glfw window" << std::endl;
+                        return;
+                    }
+                    m_move_window->setWindow(window_glfw);
+                });
+            }
+        } else m_move_window = NULL;
 
         ImGui::Separator();
     }
@@ -344,6 +354,7 @@ private:
 //	core::InternalDataContainer m_internalDatas;
     std::set<BaseCustomGUI*> m_custom_gui;
     unsigned m_custom_create_idx;
+    BaseCustomGUI* m_move_window;
 };
 
 }
