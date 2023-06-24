@@ -206,6 +206,41 @@ public:
 
 //    MainWindow::MainWindowParams * p = main_w->internalData().get<MainWindow::MainWindowParams>()
 
+    void draw_parametrize(BaseCustomGUI* gui) {
+        bool continue_parametrize = true;
+        if (ImGui::Begin(gui->getName().c_str(),&continue_parametrize)) {
+            for (auto it = gui->getParams().cbegin(); it != gui->getParams().cend(); it++)
+            {
+                auto params = *it;
+
+                if (ImGui::TreeNode(params->getName().c_str()))
+                {
+                    auto data = params->internalData().get<visual::WidgetData>();
+
+                    if (data == NULL)
+                    {
+                        auto new_data = WidgetFactory::getFactory()->create(params);
+                        params->internalData().set<WidgetData>(new_data);
+                        data = new_data;
+                    }
+
+                    data->draw(ImGui::GetWindowContentRegionWidth(), -1);
+
+                    ImGui::TreePop();
+                }
+            }
+
+            if(gui->getParams().empty())
+                ImGui::TextWrapped("No parameter available");
+
+            ImGui::End();
+        }
+
+        if (!continue_parametrize)
+            m_to_parametrize.erase(gui);
+    }
+
+
     void draw() {
         std::vector<WindowGuiItem*> windows;
 
@@ -229,22 +264,26 @@ public:
             unsigned size = main_w->getName().size()+64;
             buf.resize(size);
             memcpy(buf.data(),main_w->getName().c_str(),main_w->getName().size());
+            ImGui::PushItemWidth(400);
             if (ImGui::InputText("name", buf.data(),size,ImGuiInputTextFlags_EnterReturnsTrue)) {
                 main_w->setName(buf.data());
             }
+            ImGui::PopItemWidth();
 
             ImGui::SameLine();
             double f = main_w->getFrequency();
+            ImGui::PushItemWidth(200);
             if (ImGui::InputDouble("Frequency", &f,ImGuiInputTextFlags_EnterReturnsTrue)) {
                 main_w->setFrequency(f);
             }
+            ImGui::PopItemWidth();
 
             ImGui::PopID();
         }
 
         ImGui::Separator();
 
-        ImGui::SetCursorPosX(p[0]);
+//        ImGui::SetCursorPosX(p[0]);
         ImGui::Text("Custom Gui:");
 
         ImGui::SameLine();
@@ -286,7 +325,7 @@ public:
             ImGui::SameLine();
 //            ImGui::SetCursorPosX(400);
             if (ImGui::Button("Parametrize")) {
-                custom_gui->parametrize();
+                m_to_parametrize.insert(custom_gui);
             }
             ImGui::SameLine();
             if (custom_gui!=this) {
@@ -334,6 +373,11 @@ public:
             }
         } else m_move_window = NULL;
 
+        std::set<BaseCustomGUI*> draw_p = m_to_parametrize;
+        for (auto it=draw_p.begin();it!=draw_p.end();it++) {
+            draw_parametrize(*it);
+        }
+
         ImGui::Separator();
     }
 
@@ -353,6 +397,7 @@ private:
 //	std::set<BaseCustomGUI* > m_guiItems;
 //	core::InternalDataContainer m_internalDatas;
     std::set<BaseCustomGUI*> m_custom_gui;
+    std::set<BaseCustomGUI*> m_to_parametrize;
     unsigned m_custom_create_idx;
     BaseCustomGUI* m_move_window;
 };
