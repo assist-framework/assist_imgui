@@ -66,8 +66,8 @@ private:
 class ImExternalMainWindow : public BaseImExternalMainWindow, public WindowGuiItem {
 public:
 
-    ImExternalMainWindow(const std::string & name)
-    : BaseImExternalMainWindow(name.c_str())
+    ImExternalMainWindow(const char * name)
+    : BaseImExternalMainWindow(name)
     , m_deleting(false) {}
 
     virtual ~ImExternalMainWindow() {

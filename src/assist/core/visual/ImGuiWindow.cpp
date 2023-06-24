@@ -13,8 +13,8 @@ ImFontAtlas * ImGuiMainWindow::getGlobalFont() {
     return &s_shared_font_atlas;
 }
 
-ImGuiMainWindow::ImGuiMainWindow()
-: visual::MainWindow("Assist Main window") {
+ImGuiMainWindow::ImGuiMainWindow(const char * n)
+: visual::MainWindow(n) {
     m_imguicontext = ImGui::CreateContext(getGlobalFont());
     ImGui::SetCurrentContext(m_imguicontext);
 

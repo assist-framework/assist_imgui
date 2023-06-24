@@ -18,7 +18,11 @@ class WindowGuiItem;
 class GuiItem : public core::InternalDataContainer::InternalDataWithParams {
 public:
 
-    GuiItem() : m_window(NULL) {}
+    Params<std::string> p_window;
+
+    GuiItem()
+    : p_window(initParams(&p_window,"window","name of attached window"))
+    , m_window(NULL){}
 
     virtual void draw_from_window() = 0;
 
@@ -61,8 +65,12 @@ inline void GuiItem::setWindow(WindowGuiItem * w) {
     if (m_window)
         m_window->remove_custom_gui(this);
 
-    if (w)
+    if (w) {
         w->add_custom_gui(this);
+        p_window.setValue(w->getName());
+    } else {
+        p_window.setValue("");
+    }
 
     m_window = w;
 }

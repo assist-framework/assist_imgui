@@ -55,7 +55,7 @@ public:
 //        ImGui_ImplGlfw_(m_window,codepoint);
     }
 
-    ImGuiMainWindow();
+    ImGuiMainWindow(const char * n);
 
     virtual ~ImGuiMainWindow();
 
