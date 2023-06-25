@@ -13,6 +13,9 @@
 
 namespace assist::visual {
 
+
+#define MINIMUM_SPLITTER_WIDTH 1
+
 class WindowGuiItem;
 
 class GuiItem : public core::InternalDataContainer::InternalDataWithParams {
