@@ -164,13 +164,41 @@ namespace assist::visual {
         return false;
     }
 
-    static inline bool draw_menu_tree(const char * name, NamespaceMapEntries::SPtr map,core::BaseObjectDescription & arg,const std::string & filter = std::string()) {
+    inline std::string to_lower(std::string s) {
+        for(char &c : s)
+            c = std::tolower(c);
+        return s;
+    }
+
+    inline bool is_empty_child(const char * name, NamespaceMapEntries::SPtr map,core::BaseObjectDescription & arg,const char * filter) {
+        std::string name_space = std::string(name);
+        auto n = name_space.find(":");
+        if (n!=std::string::npos) name_space = name_space.substr(0,n);
+
+        for (auto it=map->m_class_template.cbegin();it!=map->m_class_template.cend();it++) {
+            auto match = to_lower(it->first).find(filter);
+            if (match != std::string::npos) return false;
+        }
+
+        for (auto it=map->m_childs.begin();it!=map->m_childs.end();it++) {
+            return is_empty_child(it->first.c_str(),it->second,arg,filter);
+        }
+
+        return true;
+    }
+
+    static inline bool draw_menu_tree(const char * name, NamespaceMapEntries::SPtr map,core::BaseObjectDescription & arg,const char * filter) {
+        if (is_empty_child(name,map,arg,filter)) return false;
+
         std::string name_space = std::string(name);
         auto n = name_space.find(":");
         if (n!=std::string::npos) name_space = name_space.substr(0,n);
 
         if (ImGui::BeginMenu(name_space.c_str())) {
             for (auto it=map->m_class_template.cbegin();it!=map->m_class_template.cend();it++) {
+                auto match = to_lower(it->first).find(filter);
+                if (match == std::string::npos) continue;
+
                 if (draw_class_template(it->first,it->second,arg)) {
                     ImGui::EndMenu();
                     return true;

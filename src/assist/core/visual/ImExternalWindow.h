@@ -118,6 +118,10 @@ public:
 
     void setName(const std::string & name) {
         BaseImExternalMainWindow::setName(name);
+
+        for (auto it=m_gui.cbegin();it!=m_gui.cend();it++) {
+            (*it)->p_window.setValue(name);
+        }
     }
 
     double getFrequency() {

@@ -263,7 +263,19 @@ public:
             ImGui::PushID(custom_gui);
 //            ImGui::SetCursorPos(ImVec2(50,y));
             ImGui::SetCursorPosX(50);
-            ImGui::Text("%s", custom_gui->getName().c_str());
+//            ImGui::Text("%s", custom_gui->getName().c_str());
+
+            std::vector<char> buf;
+            unsigned size = custom_gui->getName().size()+64;
+            buf.resize(size);
+            memcpy(buf.data(),custom_gui->getName().c_str(),custom_gui->getName().size());
+            ImGui::PushItemWidth(400);
+            if (ImGui::InputText("name", buf.data(),size,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                custom_gui->setName(buf.data());
+            }
+            ImGui::PopItemWidth();
+
+
 
 //            ImGui::SetCursorPos(ImVec2(300,y));
 //            ImGui::BeginChild("MoveMenu",ImVec2(300,0));
@@ -285,7 +297,11 @@ public:
 //            ImGui::SetCursorPosX(600);
 
             //Need to be outside of push/pop id
-            if (ImGui::Button("Move >")) {
+            std::string win("No window >");
+            if (custom_gui->getWindow())
+                win = custom_gui->getWindow()->getName() + " >";
+
+            if (ImGui::Button(win.c_str())) {
                 m_move_window = custom_gui;
                 openpopup = true;
             }

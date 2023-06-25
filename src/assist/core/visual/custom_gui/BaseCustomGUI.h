@@ -20,6 +20,8 @@ public :
         m_name = getClassName() + std::to_string((size_t) this);
     }
 
+    inline void setName(const std::string name) { m_name = name; }
+
     virtual const std::string & getName() const override final { return m_name; }
 
 	virtual std::string getClassName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}

@@ -74,7 +74,11 @@ public:
     }
 
     void setName(const std::string & name) override {
-        return visual::MainWindow::setName(name);
+        visual::MainWindow::setName(name);
+
+        for (auto it=m_gui.cbegin();it!=m_gui.cend();it++) {
+            (*it)->p_window.setValue(name);
+        }
     }
 
     double getFrequency() {
