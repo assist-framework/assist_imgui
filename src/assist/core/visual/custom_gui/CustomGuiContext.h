@@ -7,6 +7,7 @@
 #include <assist/core/Utils.h>
 #include <assist/core/visual/ImExternalWindow.h>
 #include <assist/core/visual/ImGuiWindow.h>
+#include <assist/core/helper/FileRepository.h>
 
 namespace assist::visual {
 
@@ -147,7 +148,7 @@ public:
             internalDataXml.SetAttribute((*itdp)->getName(), (*itdp)->getValueString());
 //        internalDataXml.SetAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
-        std::vector<WindowGuiItem*> windows;
+        std::vector<BaseImWindow*> windows;
         for (auto it = MainWindow::getMainWindows().cbegin();it!=MainWindow::getMainWindows().cend();it++) {
             MainWindow* w = it->second;
 
@@ -223,9 +224,15 @@ public:
 
     void draw() {
 
+        ImGui::Text("Info:");
+
+        ImGui::SetCursorPosX(50);
+        ImGui::Text("Scene : %s",core::helper::FileRepository::getScenePath().c_str());
+        ImGui::SetCursorPosX(50);
+        ImGui::Text("Scheduler FPS = %d",core::helper::AdvancedTimer::getSchedulerFPS());
 
 
-//        ImGui::Separator();
+        ImGui::Separator();
 
 //        ImGui::SetCursorPosX(p[0]);
         ImGui::Text("Custom Gui:");
@@ -233,7 +240,7 @@ public:
         ImGui::SameLine();
 
         std::vector<std::string> custom_gui;
-        for( auto el : CustomGUIFactory::getEntries() ) {
+        for( auto & el : CustomGUIFactory::getEntries() ) {
             custom_gui.push_back(el.first);
         }
         ImGui::PushItemWidth(200);
@@ -311,10 +318,10 @@ public:
         }
 
 
-        std::vector<WindowGuiItem*> windows;
+        std::vector<BaseImWindow*> windows;
         for (auto it = MainWindow::getMainWindows().cbegin();it!=MainWindow::getMainWindows().cend();it++) {
             MainWindow* w = it->second;
-            if (auto * ew = dynamic_cast<WindowGuiItem*>(w)) {
+            if (auto * ew = dynamic_cast<BaseImWindow*>(w)) {
                 windows.push_back(ew);
             }
         }
@@ -359,7 +366,7 @@ public:
         for (unsigned i=0;i<windows.size();i++) {
             ImGui::SetCursorPosX(50);
 
-            WindowGuiItem * main_w = windows[i];
+            BaseImWindow * main_w = windows[i];
             ImGui::PushID(main_w);
 
             std::vector<char> buf;

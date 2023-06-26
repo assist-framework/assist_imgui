@@ -5,6 +5,7 @@
 #include <assist/visual/MainWindow.h>
 #include <assist/core/visual/imgui.h>
 #include <assist/core/visual/Utils.h>
+#include <assist/core/visual/BaseImWindow.h>
 
 namespace assist::visual {
 
@@ -63,11 +64,11 @@ private:
 
 };
 
-class ImExternalMainWindow : public BaseImExternalMainWindow, public WindowGuiItem {
+class ImExternalMainWindow : public BaseImWindow {
 public:
 
     ImExternalMainWindow(const char * name)
-    : BaseImExternalMainWindow(name)
+    : BaseImWindow(name)
     , m_deleting(false) {}
 
     virtual ~ImExternalMainWindow() {
@@ -77,31 +78,7 @@ public:
         }
     }
 
-    void internal_draw() override {
-//        ImGui::BeginChild(getName().c_str());
-//        m_frame->draw(m_flow_view);
-
-        if (m_gui.size()>1) {
-            ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable);
-
-            for (auto it = m_gui.begin(); it != m_gui.end(); ++it) {
-                bool open = true;
-                if (ImGui::BeginTabItem(((*it)->getName()).c_str(), &open)) {
-                    (*it)->draw_from_window();
-                    ImGui::EndTabItem();
-                }
-
-                if (!open)
-                    (*it)->setWindow(NULL);
-            }
-
-            ImGui::EndTabBar();
-        } else if (m_gui.size()==1) {
-            (*m_gui.begin())->draw_from_window();
-        }
-    }
-
-    void remove_custom_gui(GuiItem * g) {
+    void remove_custom_gui(BaseCustomGUI * g) override {
         if (m_deleting) return;
 
         m_gui.erase(g);
@@ -112,29 +89,6 @@ public:
         }
     }
 
-    const std::string & getName() {
-        return BaseImExternalMainWindow::getName();
-    }
-
-    void setName(const std::string & name) {
-        BaseImExternalMainWindow::setName(name);
-
-        for (auto it=m_gui.cbegin();it!=m_gui.cend();it++) {
-            (*it)->p_window.setValue(name);
-        }
-    }
-
-    double getFrequency() {
-        return BaseImExternalMainWindow::getFrequency();
-    }
-
-    void setFrequency(double f) {
-        BaseImExternalMainWindow::setFrequency(f);
-    }
-
-    bool internal_init() override {
-        return true;
-    }
 private:
     bool m_deleting;
 };

@@ -5,16 +5,23 @@
 #include <assist/core/visual/widget/WidgetData.h>
 #include <assist/core/visual/widget/WidgetFactory.h>
 
-
 namespace assist::visual {
 
-using namespace visual;
+class BaseImWindow;
 
-
-class BaseCustomGUI : public GuiItem
-{
+class BaseCustomGUI : public core::InternalDataContainer::InternalDataWithParams {
 public :
 	typedef std::shared_ptr<BaseCustomGUI> SPtr;
+
+    Params<std::string> p_window;
+
+    BaseCustomGUI()
+    : p_window(initParams(&p_window,"window","name of attached window"))
+    , m_window(NULL){}
+
+    BaseImWindow * getWindow() { return m_window; }
+
+    void setWindow(BaseImWindow * w);
 
     virtual void setDefaultName() {
         m_name = getClassName() + std::to_string((size_t) this);
@@ -39,6 +46,8 @@ public :
 
 private:
     virtual void draw() = 0;
+
+    BaseImWindow * m_window;
 };
 
 }

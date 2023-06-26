@@ -10,99 +10,12 @@
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/visual/widget/WidgetFactory.h>
+#include <imfilebrowser.h>
+#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 
 namespace assist::visual {
 
-
 #define MINIMUM_SPLITTER_WIDTH 1
-
-class WindowGuiItem;
-
-class GuiItem : public core::InternalDataContainer::InternalDataWithParams {
-public:
-
-    Params<std::string> p_window;
-
-    GuiItem()
-    : p_window(initParams(&p_window,"window","name of attached window"))
-    , m_window(NULL){}
-
-    virtual void draw_from_window() = 0;
-
-    WindowGuiItem * getWindow() { return m_window; }
-
-    void setWindow(WindowGuiItem * w);
-
-private:
-    WindowGuiItem * m_window;
-};
-
-class WindowGuiItem {
-    friend class GuiItem;
-public:
-
-    virtual const std::string & getName() = 0;
-
-    virtual void setName(const std::string & ) = 0;
-
-    virtual double getFrequency() = 0;
-
-    virtual void setFrequency(double f) = 0;
-
-    const std::set<GuiItem*> & getCustomWindows() { return m_gui; }
-
-protected:
-    std::set<GuiItem*> m_gui;
-
-private:
-    void add_custom_gui(GuiItem* g) {
-        m_gui.insert(g);
-    }
-
-    virtual void remove_custom_gui(GuiItem * g) {
-        m_gui.erase(g);
-    }
-};
-
-inline void GuiItem::setWindow(WindowGuiItem * w) {
-    if (m_window)
-        m_window->remove_custom_gui(this);
-
-    if (w) {
-        w->add_custom_gui(this);
-        p_window.setValue(w->getName());
-    } else {
-        p_window.setValue("");
-    }
-
-    m_window = w;
-}
-
-
-
-static inline bool testCtrl_plus_Key(ImGuiKey imKey)
-{
-    static int s_state = 0;
-    if( s_state == 0 )
-    {
-        if( ImGui::GetKeyPressedAmount(ImGuiKey_LeftCtrl,1000,1) || ImGui::IsKeyDown(ImGuiKey_LeftCtrl)
-            || ImGui::GetKeyPressedAmount(ImGuiKey_RightCtrl,1000,1) || ImGui::IsKeyDown(ImGuiKey_RightCtrl))
-            s_state = 1;
-    }
-    if( s_state == 1 )
-    {
-        if(ImGui::GetKeyPressedAmount(imKey,1000,1))
-            s_state = 2;
-        else if(!ImGui::IsKeyDown(ImGuiKey_LeftCtrl) && !ImGui::IsKeyDown(ImGuiKey_RightCtrl))
-            s_state = 0;
-    }
-    if( s_state == 2 )
-    {
-        s_state = 0;
-        return true;
-    }
-    return false;
-}
 
 inline static bool comboSelection(const std::vector<std::string> & input, unsigned & preview, std::string comboText)
 {
@@ -326,7 +239,7 @@ public:
 					(taskValid ? ImColor(50,150,50) : ImColor(150,50,50)), ImGui::GetTextLineHeight() * 0.25f);
 
 			taskName = taskName + " : " + std::to_string(task->getNumberOfExecution()) + " executions";
-			ImGui::TextWrapped(taskName.c_str());
+            ImGui::TextWrapped("%s",taskName.c_str());
 
 			ImGui::Indent();
 
@@ -334,11 +247,11 @@ public:
 			ImGui::TextWrapped("INPUTS :");
 			for(auto& inputs : task->getInputs())
 			{
-				ImGui::TextWrapped(("- " + inputs->getClassName()).c_str());
+                ImGui::TextWrapped("- %s",inputs->getClassName().c_str());
 				ImGui::Indent();
 				for(auto& link : inputs->getInputs())
 				{
-					ImGui::TextWrapped(("- " + link->getName()).c_str());
+                    ImGui::TextWrapped("- %s",link->getName().c_str());
 				}
 				ImGui::Unindent();
 
@@ -348,11 +261,11 @@ public:
 			for(auto& requirement : task->getRequirements())
 			{
 				const bool requirementmet = requirement->canExecute(task.get());
-				ImGui::TextColored((requirementmet ?  ImColor(150,250,150) : ImColor(250,150,150)),("- " + requirement->getClassName() + " -> " + (requirementmet? "met" : "NOT MET !")).c_str());
+                ImGui::TextColored((requirementmet ?  ImColor(150,250,150) : ImColor(250,150,150)),"- %s",(requirement->getClassName() + " -> " + (requirementmet? "met" : "NOT MET !")).c_str());
 				ImGui::Indent();
 				for(auto& link : requirement->getConcernedLinks())
 				{
-					ImGui::TextWrapped(("- " + link->getName()).c_str());
+                    ImGui::TextWrapped("- %s", link->getName().c_str());
 				}
 				ImGui::Unindent();
 
@@ -381,7 +294,7 @@ public:
 
     void draw(float /*w*/,float /*h*/)
 	{
-		ImGui::Text(m_ss->str().c_str());
+        ImGui::Text("%s", m_ss->str().c_str());
     }
 
     const char * getName() override {
