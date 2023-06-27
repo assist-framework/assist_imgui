@@ -405,6 +405,11 @@ public:
         m_custom_gui.insert(c);
     }
 
+	std::set<BaseCustomGUI*>& getCustomGui()
+	{
+		return m_custom_gui;
+	}
+
 private:
 
 //    CustomGuiContext() {}
