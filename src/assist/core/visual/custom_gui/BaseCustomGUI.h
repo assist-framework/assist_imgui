@@ -27,9 +27,18 @@ public :
         m_name = getClassName() + std::to_string((size_t) this);
     }
 
-    virtual void loadFromXml(TiXmlElement * /*loadedInternalData*/) {}
+    virtual void loadFromXml(TiXmlElement * loadedInternalData) {
+        for (const TiXmlAttribute *attr = loadedInternalData->FirstAttribute(); attr != 0; attr = attr->Next()) {
+            setAttribute(attr->Name(), attr->Value());
+        }
+    }
 
-    virtual void saveToXml(TiXmlElement&  /*currXmlElem*/) {}
+    virtual void saveToXml(TiXmlElement&  currXmlElem) {
+        for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
+            auto d = (*itd);
+            currXmlElem.SetAttribute(d->getName(), d->getValueString());
+        }
+    }
 
     inline void setName(const std::string name) { m_name = name; }
 

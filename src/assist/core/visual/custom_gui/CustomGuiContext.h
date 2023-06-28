@@ -20,8 +20,7 @@ public:
     : visual::BaseCustomGUI()
     , m_custom_create_idx(0)
     , m_move_window(NULL)
-    , m_file_ed(NULL)
-    , m_file_view_ed(NULL) {
+    {
         m_custom_gui.insert(this);
     }
 
@@ -87,9 +86,7 @@ public:
 
             BaseCustomGUI * CGUI = CustomGUIFactory::getFactory()->createCustomGUI(e->Value());
             if (CGUI) {
-                for (const TiXmlAttribute *attr = e->FirstAttribute(); attr != 0; attr = attr->Next()) {
-                    CGUI->setAttribute(attr->Name(), attr->Value());
-                }
+                CGUI->loadFromXml(e);
 
                 m_custom_gui.insert(CGUI);
                 if (CGUI->p_window.getValue() == main_window->getName()) {
@@ -177,10 +174,6 @@ public:
             if (object == this) continue; // the object params are stored in the parameters
 
             TiXmlElement component(object->getClassName());
-            for (auto itd=object->getParams().cbegin();itd!=object->getParams().cend();itd++) {
-                auto d = (*itd);
-                component.SetAttribute(d->getName(), d->getValueString());
-            }
 
             object->saveToXml(component);
             internalDataXml.InsertEndChild(component);
@@ -235,32 +228,28 @@ public:
         auto texed = CustomGUIFactory::getFactory()->getEntries().find("GuiTextEditor");
 
         if (texed != CustomGUIFactory::getFactory()->getEntries().cend()){
-            if (m_file_ed == NULL) {
-                ImGui::SameLine();
-                if (ImGui::Button("Open.flow")) {
-                    std::map<std::string,std::string> params;
-                    params["filename"] = core::helper::FileRepository::getScenePath();
+            ImGui::SameLine();
+            if (ImGui::Button("Open.flow")) {
+                std::map<std::string,std::string> params;
+                params["filename"] = core::helper::FileRepository::getScenePath();
 
-                    m_file_ed = CustomGUIFactory::createCustomGUI("GuiTextEditor",params);
-                    if (m_file_ed) {
-                        m_custom_gui.insert(m_file_ed);
-                        if (getWindow()) m_file_ed->setWindow(getWindow());
+                auto gui = CustomGUIFactory::createCustomGUI("GuiTextEditor",params);
+                if (gui) {
+                    m_custom_gui.insert(gui);
+                    if (getWindow()) gui->setWindow(getWindow());
 
-                    }
                 }
             }
 
-            if (m_file_view_ed == NULL) {
-                ImGui::SameLine();
-                if (ImGui::Button("Open.vew")) {
-                    std::map<std::string,std::string> params;
-                    params["filename"] = core::helper::FileRepository::getScenePath() + ".view";
+            ImGui::SameLine();
+            if (ImGui::Button("Open.vew")) {
+                std::map<std::string,std::string> params;
+                params["filename"] = core::helper::FileRepository::getScenePath() + ".view";
 
-                    m_file_view_ed = CustomGUIFactory::createCustomGUI("GuiTextEditor",params);
-                    if (m_file_view_ed) {
-                        m_custom_gui.insert(m_file_view_ed);
-                        if (getWindow()) m_file_view_ed->setWindow(getWindow());
-                    }
+                auto gui = CustomGUIFactory::createCustomGUI("GuiTextEditor",params);
+                if (gui) {
+                    m_custom_gui.insert(gui);
+                    if (getWindow()) gui->setWindow(getWindow());
                 }
             }
         }
@@ -428,12 +417,6 @@ public:
         }
 
         for (auto it=toDelete.begin();it!=toDelete.end();it++) {
-            if ((*it) == m_file_ed)
-                m_file_ed = NULL;
-
-            if ((*it) == m_file_view_ed)
-                m_file_view_ed = NULL;
-
             (*it)->setWindow(NULL);
 
             m_custom_gui.erase(*it);
@@ -465,10 +448,6 @@ private:
     std::set<BaseCustomGUI*> m_to_parametrize;
     unsigned m_custom_create_idx;
     BaseCustomGUI* m_move_window;
-
-
-    BaseCustomGUI* m_file_ed;
-    BaseCustomGUI* m_file_view_ed;
 };
 
 }
