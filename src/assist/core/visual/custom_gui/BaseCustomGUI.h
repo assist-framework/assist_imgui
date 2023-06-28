@@ -28,12 +28,18 @@ public :
     }
 
     virtual void loadFromXml(TiXmlElement * loadedInternalData) {
+        if (loadedInternalData->Attribute("name")){
+            m_name = loadedInternalData->Attribute("name");
+        }
+
         for (const TiXmlAttribute *attr = loadedInternalData->FirstAttribute(); attr != 0; attr = attr->Next()) {
             setAttribute(attr->Name(), attr->Value());
         }
     }
 
     virtual void saveToXml(TiXmlElement&  currXmlElem) {
+        currXmlElem.SetAttribute("name", getName().c_str());
+
         for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
             auto d = (*itd);
             currXmlElem.SetAttribute(d->getName(), d->getValueString());
