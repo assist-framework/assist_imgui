@@ -19,7 +19,9 @@ public:
     CustomGuiContext()
     : visual::BaseCustomGUI()
     , m_custom_create_idx(0)
-    , m_move_window(NULL) {
+    , m_move_window(NULL)
+    , m_file_ed(NULL)
+    , m_file_view_ed(NULL) {
         m_custom_gui.insert(this);
     }
 
@@ -228,6 +230,40 @@ public:
 
         ImGui::SetCursorPosX(50);
         ImGui::Text("Scene : %s",core::helper::FileRepository::getScenePath().c_str());
+
+        auto texed = CustomGUIFactory::getFactory()->getEntries().find("GuiTextEditor");
+
+        if (texed != CustomGUIFactory::getFactory()->getEntries().cend()){
+            if (m_file_ed == NULL) {
+                ImGui::SameLine();
+                if (ImGui::Button("Open.flow")) {
+                    std::map<std::string,std::string> params;
+                    params["filename"] = core::helper::FileRepository::getScenePath();
+
+                    m_file_ed = CustomGUIFactory::createCustomGUI("GuiTextEditor",params);
+                    if (m_file_ed) {
+                        m_custom_gui.insert(m_file_ed);
+                        if (getWindow()) m_file_ed->setWindow(getWindow());
+
+                    }
+                }
+            }
+
+            if (m_file_view_ed == NULL) {
+                ImGui::SameLine();
+                if (ImGui::Button("Open.vew")) {
+                    std::map<std::string,std::string> params;
+                    params["filename"] = core::helper::FileRepository::getScenePath() + ".view";
+
+                    m_file_view_ed = CustomGUIFactory::createCustomGUI("GuiTextEditor",params);
+                    if (m_file_view_ed) {
+                        m_custom_gui.insert(m_file_view_ed);
+                        if (getWindow()) m_file_view_ed->setWindow(getWindow());
+                    }
+                }
+            }
+        }
+
         ImGui::SetCursorPosX(50);
         ImGui::Text("Scheduler FPS = %d",core::helper::AdvancedTimer::getSchedulerFPS());
 
@@ -391,7 +427,14 @@ public:
         }
 
         for (auto it=toDelete.begin();it!=toDelete.end();it++) {
+            if ((*it) == m_file_ed)
+                m_file_ed = NULL;
+
+            if ((*it) == m_file_view_ed)
+                m_file_view_ed = NULL;
+
             (*it)->setWindow(NULL);
+
             m_custom_gui.erase(*it);
             delete (*it);
         }
@@ -421,6 +464,10 @@ private:
     std::set<BaseCustomGUI*> m_to_parametrize;
     unsigned m_custom_create_idx;
     BaseCustomGUI* m_move_window;
+
+
+    BaseCustomGUI* m_file_ed;
+    BaseCustomGUI* m_file_view_ed;
 };
 
 }

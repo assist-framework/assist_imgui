@@ -157,7 +157,9 @@ public:
         if (m_gui.size()>1) {
             ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable);
 
-            for (auto it = m_gui.begin(); it != m_gui.end(); ++it) {
+            std::set<BaseCustomGUI*> toClose;
+
+            for (auto it = m_gui.cbegin(); it != m_gui.cend(); ++it) {
                 bool open = true;
                 if (ImGui::BeginTabItem(((*it)->getName()).c_str(), &open)) {
                     (*it)->draw_from_window();
@@ -165,7 +167,11 @@ public:
                 }
 
                 if (!open)
-                    (*it)->setWindow(NULL);
+                    toClose.insert((*it));
+            }
+
+            for (auto it=toClose.cbegin();it!=toClose.cend();it++) {
+                (*it)->setWindow(NULL);
             }
 
             ImGui::EndTabBar();

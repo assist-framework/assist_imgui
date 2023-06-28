@@ -82,7 +82,7 @@ public:
 		{ return 0; }
 	};
 
-	static BaseCustomGUI* createCustomGUI(std::string cam_type)
+    static BaseCustomGUI* createCustomGUI(const std::string & cam_type,const std::map<std::string,std::string> & params = std::map<std::string,std::string>())
     {
 		auto it = getFactory()->m_classEntry.find(cam_type);
 		if (it == getFactory()->m_classEntry.end())
@@ -91,7 +91,11 @@ public:
 					  << std::endl;
 			return NULL;
 		}
-		return it->second.getCreator()->createCustomGUI();
+        auto res = it->second.getCreator()->createCustomGUI();
+        for (auto it=params.cbegin();it!=params.cend();it++) {
+            res->setAttribute(it->first.c_str(),it->second.c_str());
+        }
+        return res;
 	}
 
 	static const std::vector <std::string> &getRegisteredKeys()
