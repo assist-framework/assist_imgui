@@ -53,7 +53,7 @@ public :
 	virtual std::string getClassName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 
     virtual void draw_from_window() final {
-		ImGui::BeginChild(getName().c_str(), ImVec2(0, 0),true );
+        ImGui::BeginChild(getName().c_str(), ImVec2(0, 0),false );
         draw();
         ImGui::EndChild();
     }
