@@ -27,6 +27,10 @@ public :
         m_name = getClassName() + std::to_string((size_t) this);
     }
 
+    virtual void loadFromXml(TiXmlElement * /*loadedInternalData*/) {}
+
+    virtual void saveToXml(TiXmlElement&  /*currXmlElem*/) {}
+
     inline void setName(const std::string name) { m_name = name; }
 
     virtual const std::string & getName() const override final { return m_name; }

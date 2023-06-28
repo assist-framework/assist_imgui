@@ -182,6 +182,7 @@ public:
                 component.SetAttribute(d->getName(), d->getValueString());
             }
 
+            object->saveToXml(component);
             internalDataXml.InsertEndChild(component);
         }
 
