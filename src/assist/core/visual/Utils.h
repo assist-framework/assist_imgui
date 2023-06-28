@@ -153,6 +153,12 @@ private:
 
 };
 
+class WidgetSplitterContainer {
+public:
+    virtual void deselectWidget() = 0;
+
+};
+
 class BaseWidgetSplitDrawer {
 public:
     typedef std::shared_ptr<BaseWidgetSplitDrawer> SPtr;
@@ -165,10 +171,19 @@ public:
 
 };
 
-class WidgetSplitValueDrawer : public BaseWidgetSplitDrawer {
+class WidgetSplitValueDrawer : public BaseWidgetSplitDrawer, public core::DataListener {
 public:
 
-    WidgetSplitValueDrawer(core::BaseDataContainer * d) : m_dn(d) {}
+    WidgetSplitValueDrawer(WidgetSplitterContainer * c, core::BaseDataContainer * d)
+    : m_container(c)
+    , m_dn(d) {
+        m_dn->addListener(this);
+    }
+
+    virtual ~WidgetSplitValueDrawer() {
+        if (m_dn)
+            m_dn->delListener(this);
+    }
 
     void draw(float w,float h) {
         auto data = m_dn->internalData().get<WidgetData>();
@@ -178,6 +193,13 @@ public:
             m_dn->internalData().set<WidgetData>(new_data);
             new_data->draw(w,h);
         }
+    }
+
+    void notify_data(core::TaskEvent::UPtr& ) {}
+
+    void notify_data_deleted(core::BaseDataContainer * ) {
+        m_dn = NULL;
+        m_container->deselectWidget();
     }
 
     const char * getName() override {
@@ -188,15 +210,27 @@ public:
 
 
 private:
+    WidgetSplitterContainer * m_container;
     core::BaseDataContainer * m_dn;
 };
 
-class WidgetSplitDaraOutDrawer : public BaseWidgetSplitDrawer {
+class WidgetSplitDataOutDrawer : public BaseWidgetSplitDrawer, public core::DataListener  {
 public:
 
-    WidgetSplitDaraOutDrawer(core::BaseDataLinkContainer* d) : m_dn(d) {}
+    WidgetSplitDataOutDrawer(WidgetSplitterContainer * c, core::BaseDataLinkContainer* d)
+    : m_container(c)
+    , m_dn(d) {
+        m_dn->addListener(this);
+    }
+
+    virtual ~WidgetSplitDataOutDrawer() {
+        if (m_dn)
+            m_dn->delListener(this);
+    }
 
     void draw(float w,float h) {
+        if (m_dn==NULL) return;
+
         auto data = m_dn->internalData().get<WidgetData>();
         if (data) data->draw(w,h);
         else {
@@ -206,6 +240,13 @@ public:
         }
     }
 
+    void notify_data(core::TaskEvent::UPtr& ) {}
+
+    void notify_data_deleted(core::BaseDataContainer * ) {
+        m_dn = NULL;
+        m_container->deselectWidget();
+    }
+
     const char * getName() override {
         return m_dn->getName().c_str();
     }
@@ -213,6 +254,7 @@ public:
     const void * getVoid() const override { return m_dn; }
 
 private:
+    WidgetSplitterContainer * m_container;
 	core::BaseDataLinkContainer * m_dn;
 };
 
@@ -307,10 +349,26 @@ private:
 	const std::stringstream* m_ss;
 };
 
-class WidgetSplitParamsDrawer : public BaseWidgetSplitDrawer {
+class WidgetSplitParamsDrawer : public BaseWidgetSplitDrawer, public core::DataListener {
 public:
 
-    WidgetSplitParamsDrawer(core::BaseParameter * d) : m_params(d) {}
+    WidgetSplitParamsDrawer(WidgetSplitterContainer * c,core::BaseParameter * d)
+    : m_container(c)
+    , m_params(d) {
+        m_params->addListener(this);
+    }
+
+    virtual ~WidgetSplitParamsDrawer() {
+        if (m_params)
+            m_params->delListener(this);
+    }
+
+    void notify_data(core::TaskEvent::UPtr& ) {}
+
+    void notify_data_deleted(core::BaseDataContainer * ) {
+        m_params = NULL;
+        m_container->deselectWidget();
+    }
 
     void draw(float w,float h) {
         auto data = m_params->internalData().get<WidgetData>();
@@ -331,6 +389,7 @@ public:
     const void * getVoid() const override { return m_params; }
 
 private:
+    WidgetSplitterContainer * m_container;
     core::BaseParameter * m_params;
 };
 
