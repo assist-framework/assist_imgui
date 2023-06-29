@@ -70,6 +70,34 @@ public:
                 main_window->setFrequency(freq);
             }
 
+            if (loadedInternalData->Attribute("x")) {
+                std::istringstream buffer(loadedInternalData->Attribute("x"));
+                int val;
+                buffer >> val;
+                main_window->setPosX(val);
+            }
+
+            if (loadedInternalData->Attribute("y")) {
+                std::istringstream buffer(loadedInternalData->Attribute("y"));
+                int val;
+                buffer >> val;
+                main_window->setPosY(val);
+            }
+
+            if (loadedInternalData->Attribute("w")) {
+                std::istringstream buffer(loadedInternalData->Attribute("w"));
+                int val;
+                buffer >> val;
+                main_window->setSizeW(val);
+            }
+
+            if (loadedInternalData->Attribute("h")) {
+                std::istringstream buffer(loadedInternalData->Attribute("h"));
+                int val;
+                buffer >> val;
+                main_window->setSizeH(val);
+            }
+
             if (loadedInternalData->Attribute("window")) {
                 std::string w = loadedInternalData->Attribute("window");
 
@@ -101,6 +129,11 @@ public:
         for (TiXmlElement *e = loadedInternalData->FirstChildElement(); e != NULL; e = e->NextSiblingElement()) {
             if (e->Value() != std::string("ExternalWindow")) continue; // e have already processed that
             double freq = 25;
+            int x = -1;
+            int y = -1;
+            int w = -1;
+            int h = -1;
+
             std::string name = std::string("external_window_") + std::to_string((long) this);
 
             if (e->Attribute("name")) {
@@ -112,7 +145,27 @@ public:
                 buffer >> freq;
             }
 
-            assist::core::helper::Scheduler::executeLater([this,freq,name] {
+            if (e->Attribute("x")) {
+                std::istringstream buffer(e->Attribute("x"));
+                buffer >> x;
+            }
+
+            if (e->Attribute("y")) {
+                std::istringstream buffer(e->Attribute("y"));
+                buffer >> y;
+            }
+
+            if (e->Attribute("w")) {
+                std::istringstream buffer(e->Attribute("w"));
+                buffer >> w;
+            }
+
+            if (e->Attribute("h")) {
+                std::istringstream buffer(e->Attribute("h"));
+                buffer >> h;
+            }
+
+            assist::core::helper::Scheduler::executeLater([this,freq,x,y,w,h,name] {
                 std::set<BaseCustomGUI*> my_gui;
                 for (auto it = m_custom_gui.begin();it!=m_custom_gui.end();it++) {
                     if ((*it)->p_window.getValue() == name)
@@ -134,6 +187,11 @@ public:
                 for (auto it=my_gui.begin();it!=my_gui.end();it++) {
                     (*it)->setWindow(window_glfw);
                 }
+
+                if (x!=-1) window_glfw->setPosX(x);
+                if (y!=-1) window_glfw->setPosY(y);
+                if (w!=-1) window_glfw->setSizeW(w);
+                if (h!=-1) window_glfw->setSizeH(h);
             });
         }
     }
@@ -160,12 +218,20 @@ public:
                 TiXmlElement component("ExternalWindow");
                 component.SetAttribute("name", ew->getName());
                 component.SetAttribute("frequency", ew->getFrequency());
+                component.SetAttribute("x", ew->getPosX());
+                component.SetAttribute("y", ew->getPosY());
+                component.SetAttribute("w", ew->getSizeW());
+                component.SetAttribute("h", ew->getSizeH());
                 internalDataXml.InsertEndChild(component);
             } else if (auto mw = dynamic_cast<ImGuiMainWindow*>(w)) {
 //                map_windows[mw->getName()] = mw;
                 windows.push_back(mw);
                 internalDataXml.SetAttribute("main_window_name", mw->getName());
                 internalDataXml.SetAttribute("main_window_frequency", mw->getFrequency());
+                internalDataXml.SetAttribute("x", mw->getPosX());
+                internalDataXml.SetAttribute("y", mw->getPosY());
+                internalDataXml.SetAttribute("w", mw->getSizeW());
+                internalDataXml.SetAttribute("h", mw->getSizeH());
             }
         }
 
@@ -407,11 +473,46 @@ public:
 
             ImGui::SameLine();
             double f = main_w->getFrequency();
-            ImGui::PushItemWidth(200);
+            ImGui::PushItemWidth(100);
             if (ImGui::InputDouble("Frequency", &f,ImGuiInputTextFlags_EnterReturnsTrue)) {
                 main_w->setFrequency(f);
             }
             ImGui::PopItemWidth();
+
+            int x = main_w->getPosX();
+            ImGui::SameLine();
+            ImGui::PushItemWidth(100);
+            if (ImGui::InputInt("x", &x,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                main_w->setPosX(x);
+            }
+            ImGui::PopItemWidth();
+
+            int y = main_w->getPosY();
+            ImGui::SameLine();
+            ImGui::PushItemWidth(100);
+            if (ImGui::InputInt("y", &y,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                main_w->setPosY(y);
+            }
+            ImGui::PopItemWidth();
+
+
+
+            int w = main_w->getSizeW();
+            ImGui::SameLine();
+            ImGui::PushItemWidth(100);
+            if (ImGui::InputInt("w", &w,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                main_w->setSizeW(w);
+            }
+            ImGui::PopItemWidth();
+
+            int h = main_w->getSizeH();
+            ImGui::SameLine();
+            ImGui::PushItemWidth(100);
+            if (ImGui::InputInt("h", &h,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                main_w->setSizeH(h);
+            }
+            ImGui::PopItemWidth();
+
 
             ImGui::PopID();
         }
