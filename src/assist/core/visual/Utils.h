@@ -20,6 +20,9 @@ namespace assist::visual {
 inline static bool comboSelection(const std::vector<std::string> & input, unsigned & preview, std::string comboText)
 {
 
+    if (input.empty())
+        return false;
+
     // Create the dropdown list
     // Using the generic BeginCombo() API, you have full control over how to display the combo contents.
     // (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
