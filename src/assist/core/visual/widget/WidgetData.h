@@ -240,6 +240,36 @@ private:
 	fixed_array<T, C> m_internalValues;
 };
 
+
+template <int C, class T>
+class VectorVecDataTextWidget : public WidgetData {
+public:
+
+    VectorVecDataTextWidget(core::BaseTDataContainer< std::vector<core::Vec<C,T> > > * p)
+    : WidgetData(p)
+    , m_data(p) {}
+
+    void internal_draw(float /*width*/, float /*height*/) override {
+
+        int width = ImGui::CalcTextSize("0.000000000").x;
+        int x = ImGui::GetCursorPosX();
+        int y = ImGui::GetCursorPosY();
+
+
+        for (int j = 0; j < C; ++j) {
+            ImGui::SetCursorPosY(y);
+            for (unsigned i = 0; i < m_data->getValue().size(); ++i) {
+                ImGui::SetCursorPosX(x + j*width);
+                ImGui::Text("%f",(float) m_data->getValue()[i][j]);
+            }
+
+        }
+    }
+
+private:
+    core::BaseTDataContainer< std::vector<core::Vec<C,T> > > * m_data;
+};
+
 template <int C, class T>
 class VectorVecDataWidget : public WidgetData {
 public:
