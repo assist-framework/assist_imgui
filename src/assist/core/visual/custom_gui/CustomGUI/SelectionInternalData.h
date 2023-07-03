@@ -42,11 +42,11 @@ public:
             ss << "Context" << ": " << count_c;
             if(ImGui::TreeNodeEx(ss.str().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth )) {
                 for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
-                    draw_data_node((*it),other_set);
+                    draw_data_node((*it).get(),other_set);
                 }
 
                 for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-                    draw_task_node((*it),other_set);
+                    draw_task_node((*it).get(),other_set);
                 }
 
                 other_set.erase(&core::Context::getRootContext()->internalData());
@@ -211,11 +211,11 @@ public:
         other.erase(&ctx->internalData());
 
         for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
-            nb_internal+=count_data(*it,other);
+            nb_internal+=count_data((*it).get(),other);
         }
 
         for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-            nb_internal+=count_task(*it,other);
+            nb_internal+=count_task((*it).get(),other);
         }
 
         return nb_internal;

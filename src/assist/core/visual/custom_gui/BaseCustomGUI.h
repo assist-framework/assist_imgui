@@ -58,10 +58,10 @@ public :
         ImGui::EndChild();
     }
 
-    virtual void nodesDuplicated(std::unordered_map<core::TaskNode*,core::TaskNode*> /*taskParentChildMap*/,
-                                 std::unordered_map<core::BaseDataNode*,core::BaseDataNode*> /*dataParentChildMap*/) {}
+//    virtual void nodesDuplicated(std::unordered_map<core::TaskNode*,core::TaskNode*> /*taskParentChildMap*/,
+//                                 std::unordered_map<core::BaseDataNode*,core::BaseDataNode*> /*dataParentChildMap*/) {}
 
-    virtual void newObjectCreated(core::BaseNode* /*node*/) {}
+//    virtual void newObjectCreated(core::BaseNode* /*node*/) {}
 
 private:
     virtual void draw() = 0;

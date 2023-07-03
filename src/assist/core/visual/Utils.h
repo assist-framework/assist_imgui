@@ -174,47 +174,38 @@ public:
 
 };
 
-class WidgetSplitValueDrawer : public BaseWidgetSplitDrawer, public core::DataListener {
+class WidgetSplitValueDrawer : public BaseWidgetSplitDrawer {
 public:
 
-    WidgetSplitValueDrawer(WidgetSplitterContainer * c, core::BaseDataContainer * d)
-    : m_container(c)
-    , m_dn(d) {
-        m_dn->addListener(this);
-    }
-
-    virtual ~WidgetSplitValueDrawer() {
-        if (m_dn)
-            m_dn->delListener(this);
-    }
+    WidgetSplitValueDrawer(core::BaseDataContainer::WPtr d)
+    : m_dn(d) {}
 
     void draw(float w,float h) {
-        auto data = m_dn->internalData().get<WidgetData>();
+        auto dn = m_dn.lock();
+        if (! dn) return;
+
+        auto data = dn->internalData().get<WidgetData>();
         if (data) data->draw(w,h);
         else {
-            auto new_data = WidgetFactory::getFactory()->create(m_dn);
-            m_dn->internalData().set<WidgetData>(new_data);
+            auto new_data = WidgetFactory::getFactory()->create(dn.get());
+            dn->internalData().set<WidgetData>(new_data);
             new_data->draw(w,h);
         }
-    }
-
-    void notify_data(core::TaskEvent::UPtr& ) {}
-
-    void notify_data_deleted(core::BaseDataContainer * ) {
-        m_dn = NULL;
-        m_container->deselectWidget();
     }
 
     const char * getName() override {
         return "Value";
     }
 
-    const void * getVoid() const override { return m_dn; }
+    const void * getVoid() const override {
+        auto dn = m_dn.lock();
+        if (! dn) return NULL;
+        return dn.get();
+    }
 
 
 private:
-    WidgetSplitterContainer * m_container;
-    core::BaseDataContainer * m_dn;
+    core::BaseDataContainer::WPtr m_dn;
 };
 
 class WidgetSplitDataOutDrawer : public BaseWidgetSplitDrawer, public core::DataListener  {
@@ -258,17 +249,20 @@ public:
 
 private:
     WidgetSplitterContainer * m_container;
-	core::BaseDataLinkContainer * m_dn;
+    core::BaseDataLinkContainer * m_dn;
 };
 
 class WidgetSplitInternalTasks : public BaseWidgetSplitDrawer {
 public:
 
-	WidgetSplitInternalTasks(core::TaskNode* d) : m_task(d) {}
+    WidgetSplitInternalTasks(core::TaskNode::WPtr d) : m_task(d) {}
 
     void draw(float /*w*/,float /*h*/)
 	{
-		std::set<core::TaskNode::LocalTask::SPtr> tasks = m_task->getTasks();
+        auto t = m_task.lock();
+        if (! t) return;
+
+        std::set<core::TaskNode::LocalTask::SPtr> tasks = t->getTasks();
 
 		for(auto& task : tasks)
 		{
@@ -326,10 +320,14 @@ public:
         return "InternalTasks";
     }
 
-    const void * getVoid() const override { return m_task; }
+    const void * getVoid() const override {
+        auto t = m_task.lock();
+        if (! t) return NULL;
+        return t.get();
+    }
 
 private:
-	core::TaskNode* m_task;
+    core::TaskNode::WPtr m_task;
 };
 
 class WidgetSplitInfos : public BaseWidgetSplitDrawer {
