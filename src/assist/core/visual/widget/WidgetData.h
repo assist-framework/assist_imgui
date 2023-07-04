@@ -48,7 +48,7 @@ public:
     }
 
 
-private:
+protected:
     typename DATA::WPtr m_data;
 };
 
