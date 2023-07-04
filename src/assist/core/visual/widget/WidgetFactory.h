@@ -24,21 +24,25 @@ public:
     public:
         typedef std::shared_ptr<BaseCreator> SPtr;
 
-        virtual bool canCreate(core::BaseDataContainer *) = 0;
+        virtual bool canCreate(core::BaseDataContainer::WPtr ) = 0;
 
-        virtual WidgetData * create(core::BaseDataContainer * ) = 0;
+        virtual WidgetData * create(core::BaseDataContainer::WPtr ) = 0;
     };
 
     template<class DATA,class WIDGET>
     class Creator : public BaseCreator {
     public:
-        bool canCreate(core::BaseDataContainer * d) override {
-            core::CanCast::UPtr cast = core::CanCast::create(d->getTypeInfo());
+        bool canCreate(core::BaseDataContainer::WPtr d) override {
+            auto data = d.lock();
+            if (! data) return false;
+            core::CanCast::UPtr cast = core::CanCast::create(data->getTypeInfo());
             return cast->canCast(typeid(DATA));
         }
 
-        WidgetData * create(core::BaseDataContainer * d) override {
-            return new WIDGET(dynamic_cast<core::BaseTDataContainer<DATA> *>(d));
+        WidgetData * create(core::BaseDataContainer::WPtr d) override {
+            auto data = d.lock();
+            if (! data) return NULL;
+            return new WIDGET(std::dynamic_pointer_cast<core::BaseTDataContainer<DATA>>(data));
         }
     };
 
@@ -53,7 +57,7 @@ public:
         operator int() { return 0; }
     };
 
-    WidgetData * create(core::BaseDataContainer * d) {
+    WidgetData * create(core::BaseDataContainer::WPtr d) {
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
             if (getFactory()->m_creators[i]->canCreate(d))
                 return getFactory()->m_creators[i]->create(d);

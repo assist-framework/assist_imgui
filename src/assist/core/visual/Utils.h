@@ -156,12 +156,6 @@ private:
 
 };
 
-class WidgetSplitterContainer {
-public:
-    virtual void deselectWidget() = 0;
-
-};
-
 class BaseWidgetSplitDrawer {
 public:
     typedef std::shared_ptr<BaseWidgetSplitDrawer> SPtr;
@@ -187,7 +181,7 @@ public:
         auto data = dn->internalData().get<WidgetData>();
         if (data) data->draw(w,h);
         else {
-            auto new_data = WidgetFactory::getFactory()->create(dn.get());
+            auto new_data = WidgetFactory::getFactory()->create(m_dn);
             dn->internalData().set<WidgetData>(new_data);
             new_data->draw(w,h);
         }
@@ -208,54 +202,46 @@ private:
     core::BaseDataContainer::WPtr m_dn;
 };
 
-class WidgetSplitDataOutDrawer : public BaseWidgetSplitDrawer, public core::DataListener  {
+class WidgetSplitDataOutDrawer : public BaseWidgetSplitDrawer  {
 public:
 
-    WidgetSplitDataOutDrawer(WidgetSplitterContainer * c, core::BaseDataLinkContainer* d)
-    : m_container(c)
-    , m_dn(d) {
-        m_dn->addListener(this);
-    }
-
-    virtual ~WidgetSplitDataOutDrawer() {
-        if (m_dn)
-            m_dn->delListener(this);
-    }
+    WidgetSplitDataOutDrawer(core::BaseDataLinkContainer::WPtr d)
+    : m_dn(d) {}
 
     void draw(float w,float h) {
-        if (m_dn==NULL) return;
+        auto dn = m_dn.lock();
+        if (! dn) return;
 
-        auto data = m_dn->internalData().get<WidgetData>();
+        auto data = dn->internalData().get<WidgetData>();
         if (data) data->draw(w,h);
         else {
             auto new_data = WidgetFactory::getFactory()->create(m_dn);
-            m_dn->internalData().set<WidgetData>(new_data);
+            dn->internalData().set<WidgetData>(new_data);
             new_data->draw(w,h);
         }
     }
 
-    void notify_data(core::TaskEvent::UPtr& ) {}
-
-    void notify_data_deleted(core::BaseDataContainer * ) {
-        m_dn = NULL;
-        m_container->deselectWidget();
-    }
-
     const char * getName() override {
-        return m_dn->getName().c_str();
+        auto dn = m_dn.lock();
+        if (! dn) return "";
+        return dn->getName().c_str();
     }
 
-    const void * getVoid() const override { return m_dn; }
+    const void * getVoid() const override {
+        auto dn = m_dn.lock();
+        if (! dn) return NULL;
+        return dn.get();
+    }
 
 private:
-    WidgetSplitterContainer * m_container;
-    core::BaseDataLinkContainer * m_dn;
+    core::BaseDataLinkContainer::WPtr m_dn;
 };
 
 class WidgetSplitInternalTasks : public BaseWidgetSplitDrawer {
 public:
 
-    WidgetSplitInternalTasks(core::TaskNode::WPtr d) : m_task(d) {}
+    WidgetSplitInternalTasks(core::TaskNode::WPtr d)
+    : m_task(d) {}
 
     void draw(float /*w*/,float /*h*/)
 	{
@@ -350,33 +336,21 @@ private:
 	const std::stringstream* m_ss;
 };
 
-class WidgetSplitParamsDrawer : public BaseWidgetSplitDrawer, public core::DataListener {
+class WidgetSplitParamsDrawer : public BaseWidgetSplitDrawer {
 public:
 
-    WidgetSplitParamsDrawer(WidgetSplitterContainer * c,core::BaseParameter * d)
-    : m_container(c)
-    , m_params(d) {
-        m_params->addListener(this);
-    }
-
-    virtual ~WidgetSplitParamsDrawer() {
-        if (m_params)
-            m_params->delListener(this);
-    }
-
-    void notify_data(core::TaskEvent::UPtr& ) {}
-
-    void notify_data_deleted(core::BaseDataContainer * ) {
-        m_params = NULL;
-        m_container->deselectWidget();
-    }
+    WidgetSplitParamsDrawer(core::BaseParameter::WPtr d)
+    : m_params(d) {}
 
     void draw(float w,float h) {
-        auto data = m_params->internalData().get<WidgetData>();
+        auto param = m_params.lock();
+        if (!param) return;
+
+        auto data = param->internalData().get<WidgetData>();
 
         if (data == NULL) {
             auto new_data = WidgetFactory::getFactory()->create(m_params);
-            m_params->internalData().set<WidgetData>(new_data);
+            param->internalData().set<WidgetData>(new_data);
             data = new_data;
         }
 
@@ -384,14 +358,19 @@ public:
     }
 
     const char * getName() override {
-        return m_params->getName().c_str();
+        auto t = m_params.lock();
+        if (! t) return "";
+        return t->getName().c_str();
     }
 
-    const void * getVoid() const override { return m_params; }
+    const void * getVoid() const override {
+        auto t = m_params.lock();
+        if (! t) return NULL;
+        return t.get();
+    }
 
 private:
-    WidgetSplitterContainer * m_container;
-    core::BaseParameter * m_params;
+    core::BaseParameter::WPtr m_params;
 };
 
 static inline bool Splitter(const char * splitter_name, bool split_vertically, float thickness, float* size1, float* size2, float min_size1, float min_size2, float splitter_long_axis_size = -1.0f)

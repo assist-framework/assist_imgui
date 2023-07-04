@@ -24,7 +24,7 @@ public:
 
 	ObjectCreator()
 	{
-		m_newObject = NULL;
+//		m_newObject = NULL;
 	}
 
 
@@ -50,49 +50,50 @@ public:
 //		ImGui::InputText("Filter", buffer, 127);
         core::BaseObjectDescription arg;
 
+        core::BaseNode::SPtr newObject;
         if (draw_selection_tree("Data Nodes", NamespaceMapEntries::parse(core::factory::DataFactory::getEntries()), arg)) {
             auto entry = core::factory::DataFactory::getEntry(&arg);
-            if (m_newObject) delete m_newObject;
-            m_newObject = entry->_creatorFuncData();
+//            if (newObject) delete m_newObject;
+            newObject = core::BaseNode::SPtr(entry->_creatorFuncData());
         }
 
         if (draw_selection_tree("Task Nodes", NamespaceMapEntries::parse(core::factory::TaskFactory::getEntries()), arg)) {
             auto entry = core::factory::TaskFactory::getEntry(&arg);
-            if (m_newObject) delete m_newObject;
-            m_newObject = entry->_creatorFuncTask();
+//            if (m_newObject) delete m_newObject;
+            newObject = core::BaseNode::SPtr(entry->_creatorFuncTask());
         }
 
-        if(m_newObject) {
+        if(newObject) {
 			ImGui::Spacing();
 			ImGui::Separator();
 			ImGui::Spacing();
 
 //			ImGui::TextUnformatted("Selection");
-			if(dynamic_cast<core::BaseDataNode*>(m_newObject))
+            if(std::dynamic_pointer_cast<core::BaseDataNode>(newObject))
 			{
 				ImGui::GetWindowDrawList()->AddRectFilled(
 						ImGui::GetCursorScreenPos(),
-						ImGui::GetCursorScreenPos() + ImGui::CalcTextSize((std::string(" Data ") + m_newObject->getTemplateName() + " " ).c_str()) ,
+                        ImGui::GetCursorScreenPos() + ImGui::CalcTextSize((std::string(" Data ") + newObject->getTemplateName() + " " ).c_str()) ,
 						ImColor(100, 100, 200), ImGui::GetTextLineHeight() * 0.25f);
 				ImGui::Spacing();
 				ImGui::SameLine();
 
-				ImGui::TextUnformatted((std::string("Data ") + m_newObject->getTemplateName()).c_str());
+                ImGui::TextUnformatted((std::string("Data ") + newObject->getTemplateName()).c_str());
 			}
 			else
 			{
 				ImGui::GetWindowDrawList()->AddRectFilled(
 						ImGui::GetCursorScreenPos(),
-						ImGui::GetCursorScreenPos() + ImGui::CalcTextSize((" "+m_newObject->getClassName()+" ").c_str() )  ,
+                        ImGui::GetCursorScreenPos() + ImGui::CalcTextSize((" "+newObject->getClassName()+" ").c_str() )  ,
 						ImColor(100, 100, 200), ImGui::GetTextLineHeight() * 0.25f);
 				ImGui::Spacing();
 				ImGui::SameLine();
 
-				ImGui::TextUnformatted(m_newObject->getClassName().c_str());
+                ImGui::TextUnformatted(newObject->getClassName().c_str());
 			}
 
 			ImGui::Indent();
-			visual::parametrize(m_newObject);
+            visual::parametrize(newObject);
 			ImGui::Unindent();
 			ImGui::Spacing();
 
@@ -135,7 +136,7 @@ private:
 
 
 //	char buffer[128];
-	core::BaseNode * m_newObject;
+//    core::BaseNode::SPtr m_newObject;
 
 
 };

@@ -20,7 +20,7 @@
 
 namespace assist::visual {
 
-class ContextInspector : public BaseCustomGUI, public WidgetSplitterContainer {
+class ContextInspector : public BaseCustomGUI {
 public:
 
     ContextInspector()
@@ -29,10 +29,6 @@ public:
     , m_widget_node(core::BaseNode::WPtr())
     , m_widget_draw(NULL)
     {}
-
-    void deselectWidget() override {
-        m_widget_draw = NULL;
-    }
 
     void showSelection() {
 		double paneWidth = ImGui::GetWindowSize().x;
@@ -80,11 +76,11 @@ public:
         }
 
         for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-            auto params = *it;
+            core::BaseParameter::SPtr params = (*it);
 
-            if (MenuSelect(params->getName().c_str(),params)) {
+            if (MenuSelect(params->getName().c_str(),params.get())) {
                 m_widget_node = node;
-                auto widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitParamsDrawer(this,params));
+                auto widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitParamsDrawer(params));
                 m_widget_draw = widget_draw;
 
                 if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
@@ -101,15 +97,15 @@ public:
         }
 
         if (core::TaskNode::SPtr tn = std::dynamic_pointer_cast<core::TaskNode>(node)) {
-            const std::set<core::BaseDataLinkContainer*> & outData = tn->getOutputData();
+            const std::set<core::BaseDataLinkContainer::SPtr> & outData = tn->getOutputData();
             if(outData.size())
             {
-                for (core::BaseDataLinkContainer* dataOut : outData)
+                for (core::BaseDataLinkContainer::SPtr dataOut : outData)
                 {
-                    if (MenuSelect(dataOut->getName().c_str(),dataOut))
+                    if (MenuSelect(dataOut->getName().c_str(),dataOut.get()))
                     {
                         m_widget_node = node;
-                        auto widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitDataOutDrawer(this,dataOut));
+                        auto widget_draw = BaseWidgetSplitDrawer::SPtr(new WidgetSplitDataOutDrawer(dataOut));
                         m_widget_draw = widget_draw;
 
                         std::cout<<"Drawing dataout : "<<dataOut->getName()<<std::endl;

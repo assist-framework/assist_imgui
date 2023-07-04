@@ -7,12 +7,11 @@
 
 namespace assist::visual {
 
-	static inline void parametrize(core::ParametricObject* po)
+    static inline void parametrize(core::ParametricObject::SPtr po)
 	{
-        core::BaseDataContainer* dataNode;
-        if ((dataNode = dynamic_cast<core::BaseDataContainer*>(po))) {
+        core::BaseDataContainer::SPtr dataNode;
+        if ((dataNode = std::dynamic_pointer_cast<core::BaseDataContainer>(po))) {
             if (ImGui::TreeNode("Value")) {
-
                 auto data = dataNode->internalData().get<WidgetData>();
                 if (data) data->draw(ImGui::GetWindowContentRegionWidth(),-1);
                 else {
