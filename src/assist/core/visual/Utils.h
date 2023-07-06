@@ -248,7 +248,7 @@ public:
         auto t = m_task.lock();
         if (! t) return;
 
-        std::set<core::TaskNode::LocalTask::SPtr> tasks = t->getTasks();
+        const std::set<core::LocalTask::SPtr> & tasks = t->getTasks();
 
 		for(auto& task : tasks)
 		{
