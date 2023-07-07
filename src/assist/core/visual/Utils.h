@@ -248,16 +248,15 @@ public:
         auto t = m_task.lock();
         if (! t) return;
 
-        const std::set<core::LocalTask::SPtr> & tasks = t->getTasks();
+        auto & tasks = t->getTasks();
 
 		for(auto& task : tasks)
 		{
-			std::string taskName = task.getName();
+            std::string taskName = task->getName();
 
-            core::TaskEvent::UPtr tempEvent = core::TaskEvent::create();
-			const bool taskValid = task->testRequirements(tempEvent,NULL);
+//            core::TaskEvent::SPtr tempEvent = core::TaskEvent::create();
+            const bool taskValid = task->isValid();
 
-			if(taskName.empty()) taskName = "Unnamed";
 			ImGui::GetWindowDrawList()->AddRectFilled(
 					ImGui::GetCursorScreenPos(),
 					ImGui::GetCursorScreenPos() + ImVec2(ImGui::CalcTextSize(taskName.c_str()).x, ImGui::GetTextLineHeight()),
@@ -274,10 +273,10 @@ public:
 			{
                 ImGui::TextWrapped("- %s",inputs->getClassName().c_str());
 				ImGui::Indent();
-				for(auto& link : inputs->getInputs())
-				{
-                    ImGui::TextWrapped("- %s",link->getName().c_str());
-				}
+//				for(auto& link : inputs->getInputs())
+//				{
+//                    ImGui::TextWrapped("- %s",link->getName().c_str());
+//				}
 				ImGui::Unindent();
 
 			}
@@ -288,17 +287,16 @@ public:
 				const bool requirementmet = requirement->canExecute(task.get());
                 ImGui::TextColored((requirementmet ?  ImColor(150,250,150) : ImColor(250,150,150)),"- %s",(requirement->getClassName() + " -> " + (requirementmet? "met" : "NOT MET !")).c_str());
 				ImGui::Indent();
-				for(auto& link : requirement->getConcernedLinks())
-				{
-                    ImGui::TextWrapped("- %s", link->getName().c_str());
-				}
+//				for(auto& link : requirement->getConcernedLinks())
+//				{
+//                    ImGui::TextWrapped("- %s", link->getName().c_str());
+//				}
 				ImGui::Unindent();
 
 			}
 
 			ImGui::Unindent();
 			ImGui::Separator();
-
 		}
     }
 
