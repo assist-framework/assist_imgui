@@ -255,7 +255,7 @@ public:
             std::string taskName = task->getName();
 
 //            core::TaskEvent::SPtr tempEvent = core::TaskEvent::create();
-            const bool taskValid = task->isValid();
+            const bool taskValid = task->isRequirementMet();
 
 			ImGui::GetWindowDrawList()->AddRectFilled(
 					ImGui::GetCursorScreenPos(),
