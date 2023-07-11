@@ -284,7 +284,7 @@ public:
 			ImGui::TextWrapped("REQUIREMENTS :");
 			for(auto& requirement : task->getRequirements())
 			{
-				const bool requirementmet = requirement->canExecute(task.get());
+                const bool requirementmet = requirement->canExecute();
                 ImGui::TextColored((requirementmet ?  ImColor(150,250,150) : ImColor(250,150,150)),"- %s",(requirement->getClassName() + " -> " + (requirementmet? "met" : "NOT MET !")).c_str());
 				ImGui::Indent();
 //				for(auto& link : requirement->getConcernedLinks())
