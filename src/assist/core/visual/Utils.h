@@ -178,6 +178,7 @@ public:
         auto dn = m_dn.lock();
         if (! dn) return;
 
+        ImGui::Text("Validity status : %d",dn->isValid());
         auto data = dn->internalData().get<WidgetData>();
         if (data) data->draw(w,h);
         else {
