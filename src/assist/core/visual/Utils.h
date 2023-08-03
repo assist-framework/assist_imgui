@@ -178,6 +178,7 @@ public:
         auto dn = m_dn.lock();
         if (! dn) return;
 
+        ImGui::Text("Validity status : %d",dn->isValid());
         auto data = dn->internalData().get<WidgetData>();
         if (data) data->draw(w,h);
         else {
@@ -248,16 +249,15 @@ public:
         auto t = m_task.lock();
         if (! t) return;
 
-        const std::set<core::LocalTask::SPtr> & tasks = t->getTasks();
+        auto & tasks = t->getTasks();
 
 		for(auto& task : tasks)
 		{
-			std::string taskName = task.getName();
+            std::string taskName = task->getName();
 
-            core::TaskEvent::UPtr tempEvent = core::TaskEvent::create();
-			const bool taskValid = task->testRequirements(tempEvent,NULL);
+//            core::TaskEvent::SPtr tempEvent = core::TaskEvent::create();
+            const bool taskValid = task->isRequirementMet();
 
-			if(taskName.empty()) taskName = "Unnamed";
 			ImGui::GetWindowDrawList()->AddRectFilled(
 					ImGui::GetCursorScreenPos(),
 					ImGui::GetCursorScreenPos() + ImVec2(ImGui::CalcTextSize(taskName.c_str()).x, ImGui::GetTextLineHeight()),
@@ -274,10 +274,10 @@ public:
 			{
                 ImGui::TextWrapped("- %s",inputs->getClassName().c_str());
 				ImGui::Indent();
-				for(auto& link : inputs->getInputs())
-				{
-                    ImGui::TextWrapped("- %s",link->getName().c_str());
-				}
+//				for(auto& link : inputs->getInputs())
+//				{
+//                    ImGui::TextWrapped("- %s",link->getName().c_str());
+//				}
 				ImGui::Unindent();
 
 			}
@@ -285,20 +285,19 @@ public:
 			ImGui::TextWrapped("REQUIREMENTS :");
 			for(auto& requirement : task->getRequirements())
 			{
-				const bool requirementmet = requirement->canExecute(task.get());
+                const bool requirementmet = requirement->canExecute();
                 ImGui::TextColored((requirementmet ?  ImColor(150,250,150) : ImColor(250,150,150)),"- %s",(requirement->getClassName() + " -> " + (requirementmet? "met" : "NOT MET !")).c_str());
 				ImGui::Indent();
-				for(auto& link : requirement->getConcernedLinks())
-				{
-                    ImGui::TextWrapped("- %s", link->getName().c_str());
-				}
+//				for(auto& link : requirement->getConcernedLinks())
+//				{
+//                    ImGui::TextWrapped("- %s", link->getName().c_str());
+//				}
 				ImGui::Unindent();
 
 			}
 
 			ImGui::Unindent();
 			ImGui::Separator();
-
 		}
     }
 
