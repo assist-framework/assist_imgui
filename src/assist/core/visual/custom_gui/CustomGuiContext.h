@@ -4,7 +4,6 @@
 #include <assist/core/visual/custom_gui/CustomGUIFactory.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/helper/XmlLoader.h>
-#include <assist/core/Utils.h>
 #include <assist/core/visual/ImExternalWindow.h>
 #include <assist/core/visual/ImGuiWindow.h>
 #include <assist/core/helper/FileRepository.h>
