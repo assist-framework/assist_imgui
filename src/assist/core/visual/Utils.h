@@ -281,6 +281,21 @@ public:
 				ImGui::Unindent();
 
 			}
+
+            ImGui::Spacing();
+            ImGui::TextWrapped("CONDITIONS :");
+            for(auto& cond : task->getConditions())
+            {
+                ImGui::TextWrapped("- %s",cond->getClassName().c_str());
+                ImGui::Indent();
+//				for(auto& link : inputs->getInputs())
+//				{
+//                    ImGui::TextWrapped("- %s",link->getName().c_str());
+//				}
+                ImGui::Unindent();
+
+            }
+
 			ImGui::Spacing();
 			ImGui::TextWrapped("REQUIREMENTS :");
 			for(auto& requirement : task->getRequirements())
