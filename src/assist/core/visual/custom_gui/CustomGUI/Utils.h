@@ -53,15 +53,15 @@ namespace assist::visual {
     public:
         typedef std::shared_ptr<NamespaceMapEntries> SPtr;
 
-        template<class MapEntries>
-        static NamespaceMapEntries::SPtr parse(const MapEntries & entries) {
+        static NamespaceMapEntries::SPtr parse(const core::ObjectFactory * factory) {
             NamespaceMapEntries::SPtr sptr(new NamespaceMapEntries());
 
-            for (auto it=entries.cbegin();it!=entries.cend();it++) {
-                for (auto it2=it->second.cbegin();it2!=it->second.cend();it2++) {
-                    const auto & entry = it2->second;
-                    sptr->add(entry._namespace,entry._classname,entry._templateName);
-                }
+            for (auto it=factory->iterator();!it->end();it->next()) {
+                core::ClassEntry::SPtr entry = it->get();
+
+                sptr->add(entry->_namespace,
+                          entry->_className,
+                          entry->_templateName);
             }
 
             return sptr;

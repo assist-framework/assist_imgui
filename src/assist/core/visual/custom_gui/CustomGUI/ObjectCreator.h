@@ -51,17 +51,21 @@ public:
         core::BaseObjectDescription arg;
 
         core::BaseNode::SPtr newObject;
-        if (draw_selection_tree("Data Nodes", NamespaceMapEntries::parse(core::factory::DataFactory::getEntries()), arg)) {
-            auto entry = core::factory::DataFactory::getEntry(&arg);
-//            if (newObject) delete m_newObject;
-            newObject = core::BaseNode::SPtr(entry->_creatorFuncData());
-        }
+        for (auto it=core::ObjectFactory::getFactories().cbegin();it!=core::ObjectFactory::getFactories().cend();it++) {
+            const core::ObjectFactory * factory = it->second;
 
-        if (draw_selection_tree("Task Nodes", NamespaceMapEntries::parse(core::factory::TaskFactory::getEntries()), arg)) {
-            auto entry = core::factory::TaskFactory::getEntry(&arg);
-//            if (m_newObject) delete m_newObject;
-            newObject = core::BaseNode::SPtr(entry->_creatorFuncTask());
+            if (draw_selection_tree(factory->getName().c_str(),
+                                    NamespaceMapEntries::parse(it->second), arg)) {
+                auto entry = it->second->getEntry(&arg);
+                newObject = core::ObjectFactory::create(entry);
+//                newObject = core::BaseNode::SPtr(entry->_creatorFuncData());
+            }
         }
+//        if (draw_selection_tree("Task Nodes", NamespaceMapEntries::parse(core::factory::TaskFactory::getEntries()), arg)) {
+//            auto entry = core::factory::TaskFactory::getEntry(&arg);
+////            if (m_newObject) delete m_newObject;
+//            newObject = core::BaseNode::SPtr(entry->_creatorFuncTask());
+//        }
 
         if(newObject) {
 			ImGui::Spacing();
