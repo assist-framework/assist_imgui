@@ -59,7 +59,7 @@ namespace assist::visual {
             for (auto it=factory->iterator();!it->end();it->next()) {
                 core::ClassEntry::SPtr entry = it->get();
 
-                sptr->add(entry->_namespace,
+                sptr->add(entry->_namespaceName,
                           entry->_className,
                           entry->_templateName);
             }
