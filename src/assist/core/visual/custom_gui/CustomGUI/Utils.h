@@ -184,14 +184,16 @@ namespace assist::visual {
         }
 
         for (auto it=map->m_childs.begin();it!=map->m_childs.end();it++) {
-            return is_empty_child(it->first.c_str(),it->second,arg,filter);
+            if (! is_empty_child(it->first.c_str(),it->second,arg,filter))
+                return false;
         }
 
         return true;
     }
 
     static inline bool draw_menu_tree(const char * name, NamespaceMapEntries::SPtr map,core::BaseObjectDescription & arg,const char * filter) {
-        if (is_empty_child(name,map,arg,filter)) return false;
+        if (std::string(filter).size() &&
+            is_empty_child(name,map,arg,filter)) return false;
 
         std::string name_space = std::string(name);
         auto n = name_space.find(":");
