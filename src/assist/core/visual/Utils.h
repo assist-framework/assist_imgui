@@ -399,4 +399,144 @@ static inline bool Splitter(const char * splitter_name, bool split_vertically, f
     return SplitterBehavior(bb, id, split_vertically ? ImGuiAxis_X : ImGuiAxis_Y, size1, size2, min_size1, min_size2, 0.0f);
 }
 
+static bool MenuSelect(const char* name, const void * data, BaseWidgetSplitDrawer::SPtr & m_widget_draw) {
+    return ImGui::Selectable(name, (m_widget_draw!=NULL && m_widget_draw->getVoid() == data),ImGuiSelectableFlags_AllowDoubleClick);
+}
+
+static void drawSelectedNode(core::BaseNode::WPtr nodewptr, core::BaseNode::WPtr & m_widget_node, BaseWidgetSplitDrawer::SPtr & m_widget_draw) {
+    auto node = nodewptr.lock();
+    if (!node) {
+        m_widget_node = core::BaseNode::WPtr();
+        m_widget_draw = NULL;
+        return;
+    }
+
+    if (ImGui::TreeNode(node->getName().c_str())) {
+        if (core::BaseDataContainer::SPtr dn = std::dynamic_pointer_cast<core::BaseDataContainer>(node)) {
+            if (MenuSelect("Value",dn.get(),m_widget_draw)) {
+                m_widget_node = node;
+                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitValueDrawer(dn));
+                m_widget_draw = widget_draw;
+
+                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                {
+                    TemporaryPopUpContainer * popup = node->internalData().get_or_create<visual::TemporaryPopUpContainer>();
+
+                    popup->addPopup([widget_draw]() {
+                        ImVec2 size = ImGui::GetContentRegionAvail();
+                        widget_draw->draw(size.x,size.y);
+                        return true;
+                    },("Data node " + dn->getName() + " value" ).c_str());
+                }
+            }
+        }
+
+        if (ImGui::TreeNode("Params")) {
+            for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
+                auto params = *it;
+
+                if (MenuSelect(params->getName().c_str(),params.get(),m_widget_draw)) {
+                    m_widget_node = node;
+                    auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitParamsDrawer(params));
+                    m_widget_draw = widget_draw;
+
+                    if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                    {
+                        TemporaryPopUpContainer * popup = node->internalData().get_or_create<visual::TemporaryPopUpContainer>();
+
+                        popup->addPopup([widget_draw]() {
+                            ImVec2 size = ImGui::GetContentRegionAvail();
+                            widget_draw->draw(size.x,size.y);
+                            return true;
+                        },(node->getName() + " param : " + params->getName()).c_str());
+                    }
+                }
+            }
+            ImGui::TreePop();
+        }
+
+        if (core::TaskNode::SPtr tn = std::dynamic_pointer_cast<core::TaskNode>(node))
+        {
+            const std::set<core::BaseDataLinkContainer::SPtr> & outData = tn->getOutputData();
+            if(outData.size())
+            {
+                if (ImGui::TreeNode("DataOut")) {
+                    for (core::BaseDataLinkContainer::SPtr dataOut : outData)
+                    {
+                        if (MenuSelect(dataOut->getName().c_str(),dataOut.get(),m_widget_draw))
+                        {
+                            m_widget_node = node;
+                            auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitDataOutDrawer(dataOut));
+                            m_widget_draw = widget_draw;
+
+                            std::cout<<"Drawing dataout : "<<dataOut->getName()<<std::endl;
+
+                            if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                            {
+                                std::cout<<"Dataout is double clicked !"<<std::endl;
+
+                                tn->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup([widget_draw]()
+                                                                                                      {
+                                                                                                          ImVec2 size = ImGui::GetContentRegionAvail();
+                                                                                                          widget_draw->draw(size.x,size.y);
+                                                                                                          return true;
+
+                                                                                                      },(tn->getName() + " data out : " + dataOut->getName()).c_str());
+                            }
+                        }
+                    }
+                    ImGui::TreePop();
+                }
+            }
+
+            if (MenuSelect("Internal Task", tn.get(),m_widget_draw))
+            {
+                m_widget_node = node;
+                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitInternalTasks(tn));
+                m_widget_draw = widget_draw;
+                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                {
+                    tn->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup([widget_draw]()
+                    {
+                        ImVec2 size = ImGui::GetContentRegionAvail();
+                        widget_draw->draw(size.x,size.y);
+                        return true;
+
+                    },(tn->getName() + " internal tasks").c_str());
+                }
+
+            }
+
+            if (MenuSelect("Infos", &(tn->getInternalStream()),m_widget_draw))
+            {
+                m_widget_node = node;
+                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitInfos(&(tn->getInternalStream())));
+                m_widget_draw = widget_draw;
+
+                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                {
+                    tn->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup([widget_draw]()
+                                                                                          {
+                                                                                              ImVec2 size = ImGui::GetContentRegionAvail();
+                                                                                              widget_draw->draw(size.x,size.y);
+                                                                                              return true;
+
+                                                                                          },(tn->getName() + " infos").c_str());
+                }
+            }
+        }
+
+//            if (core::BaseDataContainer::SPtr dn = std::dynamic_pointer_cast<core::BaseDataContainer>(node)) {
+//                if (dn->isValid())
+//                    ImGui::MenuItem("valid");
+//                else
+//                    ImGui::MenuItem("invalid");
+//            }
+
+
+        ImGui::TreePop();
+    }
+}
+
+
 }

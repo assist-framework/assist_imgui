@@ -35,7 +35,7 @@ public:
         bool canCreate(core::BaseDataContainer::WPtr d) override {
             auto data = d.lock();
             if (! data) return false;
-            core::CanCast::UPtr cast = core::CanCast::create(data->getTypeInfo());
+            core::helper::CanCast::UPtr cast = core::helper::CanCast::create(data->getTypeInfo());
             return cast->canCast(typeid(DATA));
         }
 
