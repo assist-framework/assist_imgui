@@ -403,7 +403,7 @@ static bool MenuSelect(const char* name, const void * data, BaseWidgetSplitDrawe
     return ImGui::Selectable(name, (m_widget_draw!=NULL && m_widget_draw->getVoid() == data),ImGuiSelectableFlags_AllowDoubleClick);
 }
 
-static void drawSelectedNode(core::BaseNode::WPtr nodewptr, core::BaseNode::WPtr & m_widget_node, BaseWidgetSplitDrawer::SPtr & m_widget_draw) {
+static inline void drawSelectedNode(core::BaseNode::WPtr nodewptr, core::BaseNode::WPtr & m_widget_node, BaseWidgetSplitDrawer::SPtr & m_widget_draw) {
     auto node = nodewptr.lock();
     if (!node) {
         m_widget_node = core::BaseNode::WPtr();
