@@ -35,7 +35,7 @@ inline static bool comboSelection(const std::vector<std::string> & input, unsign
         for (unsigned n = 0; n < input.size(); n++)
         {
             const bool is_selected = (item_current_idx == n);
-            if (ImGui::Selectable(input[n].c_str(), is_selected))
+            if (ImGui::Selectable((input[n].empty()) ? "None" : input[n].c_str(), is_selected))
             {
                 item_current_idx = n;
                 hasSelected = true;
@@ -333,10 +333,20 @@ private:
 class WidgetSplitInfos : public BaseWidgetSplitDrawer {
 public:
 
-	WidgetSplitInfos(const std::stringstream * d) : m_ss(d) {}
+    WidgetSplitInfos(core::BaseNode::WPtr n, const std::stringstream * d)
+    : m_node(n)
+    , m_ss(d)
+    {}
 
     void draw(float /*w*/,float /*h*/)
 	{
+        auto n = m_node.lock();
+        if(!n) return;
+
+        ImGui::Text("ClassName = %s", n->getClassName().c_str());
+        ImGui::Text("Template = %s", n->getTemplateName().c_str());
+        ImGui::Text("Namespace = %s", n->getNamespaceName().c_str());
+        ImGui::Separator();
         ImGui::Text("%s", m_ss->str().c_str());
     }
 
@@ -347,6 +357,7 @@ public:
     const void * getVoid() const override { return m_ss; }
 
 private:
+    core::BaseNode::WPtr m_node;
 	const std::stringstream* m_ss;
 };
 
@@ -510,7 +521,7 @@ static inline void drawSelectedNode(core::BaseNode::WPtr nodewptr, core::BaseNod
             if (MenuSelect("Infos", &(tn->getInternalStream()),m_widget_draw))
             {
                 m_widget_node = node;
-                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitInfos(&(tn->getInternalStream())));
+                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitInfos(node,&(tn->getInternalStream())));
                 m_widget_draw = widget_draw;
 
                 if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))

@@ -68,13 +68,14 @@ namespace assist::visual {
         }
 
         //classname --> vec<template...>
-        std::map<std::string,std::vector<std::string> > m_class_template;
+        std::map<std::string, std::pair<std::string,std::vector<std::string> > > m_class_template;
         std::map<std::string, SPtr > m_childs;
 
     private:
         void add(const std::string & name_space,const std::string & class_name, const std::string & template_name) {
             if (name_space.empty()) {
-                m_class_template[class_name].push_back(template_name);
+                m_class_template[class_name].first = name_space;
+                m_class_template[class_name].second.push_back(template_name);
             } else {
                 std::stringstream in(name_space);
                 std::string level_namespace;
@@ -106,15 +107,15 @@ namespace assist::visual {
         if (ImGui::TreeNodeEx(name)) {
             for (auto it=map->m_class_template.cbegin();it!=map->m_class_template.cend();it++) {
 
-                for (unsigned i=0;i<it->second.size();i++) {
+                for (unsigned i=0;i<it->second.second.size();i++) {
                     std::string name = it->first;
-                    if (it->second[i].size())
-                        name += std::string("<") + it->second[i] + std::string(">");
+                    if (it->second.second[i].size())
+                        name += std::string("<") + it->second.second[i] + std::string(">");
 
                     if (ImGui::MenuItem(name.c_str())) {
                         arg.className = it->first;
-                        arg.templateName = it->second[i];
-
+                        arg.templateName = it->second.second[i];
+                        arg.namespaceName = it->second.first;
                         ImGui::TreePop();
                         return true;
                     }
@@ -136,7 +137,7 @@ namespace assist::visual {
         return false;
     }
 
-    static inline bool draw_class_template(const std::string & className , const std::vector<std::string> & templateName,core::BaseObjectDescription & arg) {
+    static inline bool draw_class_template(const std::string & className, const std::string & namespaceName,  const std::vector<std::string> & templateName,core::BaseObjectDescription & arg) {
         if (templateName.size()==1 && templateName[0].empty()) {
             std::string name = className;
 //            if (templateName[0].size())
@@ -145,6 +146,7 @@ namespace assist::visual {
             if (ImGui::MenuItem(name.c_str())) {
                 arg.className = className;
                 arg.templateName = "";
+                arg.namespaceName = namespaceName;
                 return true;
             }
         } else {
@@ -154,6 +156,8 @@ namespace assist::visual {
                     if (ImGui::MenuItem(name.c_str())) {
                         arg.className = className;
                         arg.templateName = templateName[i];
+                        arg.namespaceName = namespaceName;
+                        std::cout << "SELECTED TEMPLATE = " << templateName[i] << std::endl;
 
                         ImGui::EndMenu();
 
@@ -173,7 +177,7 @@ namespace assist::visual {
         return s;
     }
 
-    inline bool is_empty_child(const char * name, NamespaceMapEntries::SPtr map,core::BaseObjectDescription & arg,const char * filter) {
+    inline bool is_empty_child(const char * name, NamespaceMapEntries::SPtr map,const char * filter) {
         std::string name_space = std::string(name);
         auto n = name_space.find(":");
         if (n!=std::string::npos) name_space = name_space.substr(0,n);
@@ -184,7 +188,7 @@ namespace assist::visual {
         }
 
         for (auto it=map->m_childs.begin();it!=map->m_childs.end();it++) {
-            if (! is_empty_child(it->first.c_str(),it->second,arg,filter))
+            if (! is_empty_child(it->first.c_str(),it->second,filter))
                 return false;
         }
 
@@ -193,7 +197,7 @@ namespace assist::visual {
 
     static inline bool draw_menu_tree(const char * name, NamespaceMapEntries::SPtr map,core::BaseObjectDescription & arg,const char * filter) {
         if (std::string(filter).size() &&
-            is_empty_child(name,map,arg,filter)) return false;
+            is_empty_child(name,map,filter)) return false;
 
         std::string name_space = std::string(name);
         auto n = name_space.find(":");
@@ -204,7 +208,7 @@ namespace assist::visual {
                 auto match = to_lower(it->first).find(filter);
                 if (match == std::string::npos) continue;
 
-                if (draw_class_template(it->first,it->second,arg)) {
+                if (draw_class_template(it->first,it->second.first,it->second.second,arg)) {
                     ImGui::EndMenu();
                     return true;
                 }
