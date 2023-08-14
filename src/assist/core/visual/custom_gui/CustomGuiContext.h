@@ -284,7 +284,7 @@ public:
 
 
     void draw() {
-
+        ImGui::PushID(this);
         ImGui::Text("Info:");
 
         ImGui::SetCursorPosX(50);
@@ -335,7 +335,9 @@ public:
             custom_gui.push_back(el.first);
         }
         ImGui::PushItemWidth(200);
+
         visual::comboSelection(custom_gui,m_custom_create_idx,"");
+
         ImGui::PopItemWidth();
 
         ImGui::SameLine();
@@ -522,6 +524,7 @@ public:
             m_custom_gui.erase(*it);
             delete (*it);
         }
+        ImGui::PopID();
     }
 
     const std::type_info& getTypeInfo() const {
