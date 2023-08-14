@@ -7,8 +7,11 @@
 
 namespace assist::visual {
 
-    static inline void parametrize(core::ParametricObject::SPtr po)
+    static inline void parametrize(core::ParametricObject::WPtr p)
 	{
+        auto po = p.lock();
+        if (!po) return;
+
         core::BaseDataContainer::SPtr dataNode;
         if ((dataNode = std::dynamic_pointer_cast<core::BaseDataContainer>(po))) {
             if (ImGui::TreeNode("Value")) {
@@ -157,7 +160,6 @@ namespace assist::visual {
                         arg.className = className;
                         arg.templateName = templateName[i];
                         arg.namespaceName = namespaceName;
-                        std::cout << "SELECTED TEMPLATE = " << templateName[i] << std::endl;
 
                         ImGui::EndMenu();
 
