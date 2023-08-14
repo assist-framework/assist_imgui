@@ -147,7 +147,7 @@ public:
 
         draw_tabs();
 
-    //    ImGui::End();
+        ImGui::End();
         ImGui::EndFrame(); // <-- Added
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
