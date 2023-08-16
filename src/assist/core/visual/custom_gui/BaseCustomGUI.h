@@ -27,22 +27,22 @@ public :
         m_name = getClassName() + std::to_string((size_t) this);
     }
 
-    virtual void loadFromXml(TiXmlElement * loadedInternalData) {
+    virtual void loadFromXml(core::TreeElement::SPtr loadedInternalData) {
         if (loadedInternalData->Attribute("name")){
             m_name = loadedInternalData->Attribute("name");
         }
 
-        for (const TiXmlAttribute *attr = loadedInternalData->FirstAttribute(); attr != 0; attr = attr->Next()) {
-            setAttribute(attr->Name(), attr->Value());
+        for (auto it=loadedInternalData->attributes().cbegin();it!=loadedInternalData->attributes().cend();it++) {
+            setAttribute(it->first,it->second);
         }
     }
 
-    virtual void saveToXml(TiXmlElement&  currXmlElem) {
-        currXmlElem.SetAttribute("name", getName().c_str());
+    virtual void saveToXml(core::TreeElement::SPtr currXmlElem) {
+        currXmlElem->setAttribute("name", getName().c_str());
 
         for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
             auto d = (*itd);
-            currXmlElem.SetAttribute(d->getName(), d->getValueString());
+            currXmlElem->setAttribute(d->getName(), d->getValueString());
         }
     }
 

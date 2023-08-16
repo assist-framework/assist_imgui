@@ -49,7 +49,7 @@ public:
 
 	static CustomGuiContext* getGUIContext();
 
-    virtual void loadFromXml(TiXmlElement * loadedInternalData) override {
+    virtual void loadFromXml(core::TreeElement::SPtr loadedInternalData) override {
         //RESTORE MAIN WINDOW PARAMS
         //Find MainWindow
         ImGuiMainWindow * main_window = NULL;
@@ -108,7 +108,9 @@ public:
         }
 
         //CREATE CUSTOM GUI
-        for (TiXmlElement *e = loadedInternalData->FirstChildElement(); e != NULL; e = e->NextSiblingElement()) {
+        for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+            core::TreeElement::SPtr e = *it;
+
             if (e->Value() == std::string("ExternalWindow")) continue; // we will do that later
 
             BaseCustomGUI * CGUI = CustomGUIFactory::getFactory()->createCustomGUI(e->Value());
@@ -125,7 +127,9 @@ public:
         }
 
         //OPEN EXTERNAL WINDOW (LATER ==> custom gui cannot yet be associated))
-        for (TiXmlElement *e = loadedInternalData->FirstChildElement(); e != NULL; e = e->NextSiblingElement()) {
+        for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+            core::TreeElement::SPtr e = *it;
+
             if (e->Value() != std::string("ExternalWindow")) continue; // e have already processed that
             double freq = 25;
             int x = -1;
@@ -195,13 +199,11 @@ public:
         }
     }
 
-    virtual void saveToXml(TiXmlElement&  currXmlElem) override
-    {
-
-        TiXmlElement internalDataXml(this->getName());
+    virtual void saveToXml(core::TreeElement::SPtr currXmlElem) override {
+        core::TreeElement::SPtr internalDataXml = core::TreeElement::create(this->getName());
 
         for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
-            internalDataXml.SetAttribute((*itdp)->getName(), (*itdp)->getValueString());
+            internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 //        internalDataXml.SetAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
         std::vector<BaseImWindow*> windows;
@@ -214,23 +216,23 @@ public:
 
             if (auto ew = dynamic_cast<ImExternalMainWindow*>(w)) {
                 windows.push_back(ew);
-                TiXmlElement component("ExternalWindow");
-                component.SetAttribute("name", ew->getName());
-                component.SetAttribute("frequency", ew->getFrequency());
-                component.SetAttribute("x", ew->getPosX());
-                component.SetAttribute("y", ew->getPosY());
-                component.SetAttribute("w", ew->getSizeW());
-                component.SetAttribute("h", ew->getSizeH());
-                internalDataXml.InsertEndChild(component);
+                core::TreeElement::SPtr component = core::TreeElement::create("ExternalWindow");
+                component->setAttribute("name", ew->getName());
+                component->setAttribute("frequency", ew->getFrequency());
+                component->setAttribute("x", ew->getPosX());
+                component->setAttribute("y", ew->getPosY());
+                component->setAttribute("w", ew->getSizeW());
+                component->setAttribute("h", ew->getSizeH());
+                internalDataXml->insertEndChild(component);
             } else if (auto mw = dynamic_cast<ImGuiMainWindow*>(w)) {
 //                map_windows[mw->getName()] = mw;
                 windows.push_back(mw);
-                internalDataXml.SetAttribute("main_window_name", mw->getName());
-                internalDataXml.SetAttribute("main_window_frequency", mw->getFrequency());
-                internalDataXml.SetAttribute("x", mw->getPosX());
-                internalDataXml.SetAttribute("y", mw->getPosY());
-                internalDataXml.SetAttribute("w", mw->getSizeW());
-                internalDataXml.SetAttribute("h", mw->getSizeH());
+                internalDataXml->setAttribute("main_window_name", mw->getName());
+                internalDataXml->setAttribute("main_window_frequency", mw->getFrequency());
+                internalDataXml->setAttribute("x", mw->getPosX());
+                internalDataXml->setAttribute("y", mw->getPosY());
+                internalDataXml->setAttribute("w", mw->getSizeW());
+                internalDataXml->setAttribute("h", mw->getSizeH());
             }
         }
 
@@ -238,14 +240,14 @@ public:
             BaseCustomGUI * object = (*it);
             if (object == this) continue; // the object params are stored in the parameters
 
-            TiXmlElement component(object->getClassName());
+            core::TreeElement::SPtr component = core::TreeElement::create(object->getClassName());
 
             object->saveToXml(component);
-            internalDataXml.InsertEndChild(component);
+            internalDataXml->insertEndChild(component);
         }
 
 
-        currXmlElem.InsertEndChild(internalDataXml);
+        currXmlElem->insertEndChild(internalDataXml);
     }
 
     void draw_parametrize(BaseCustomGUI* gui) {
