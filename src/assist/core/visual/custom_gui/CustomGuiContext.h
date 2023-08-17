@@ -49,7 +49,7 @@ public:
 
 	static CustomGuiContext* getGUIContext();
 
-    virtual void loadFromXml(core::TreeElement::SPtr loadedInternalData) override {
+    virtual void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
         //RESTORE MAIN WINDOW PARAMS
         //Find MainWindow
         ImGuiMainWindow * main_window = NULL;
@@ -109,7 +109,7 @@ public:
 
         //CREATE CUSTOM GUI
         for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-            core::TreeElement::SPtr e = *it;
+            core::helper::TreeElement::SPtr e = *it;
 
             if (e->Value() == std::string("ExternalWindow")) continue; // we will do that later
 
@@ -128,7 +128,7 @@ public:
 
         //OPEN EXTERNAL WINDOW (LATER ==> custom gui cannot yet be associated))
         for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-            core::TreeElement::SPtr e = *it;
+            core::helper::TreeElement::SPtr e = *it;
 
             if (e->Value() != std::string("ExternalWindow")) continue; // e have already processed that
             double freq = 25;
@@ -199,8 +199,8 @@ public:
         }
     }
 
-    virtual void saveToXml(core::TreeElement::SPtr currXmlElem) override {
-        core::TreeElement::SPtr internalDataXml = core::TreeElement::create(this->getName());
+    virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
+        core::helper::TreeElement::SPtr internalDataXml = core::helper::TreeElement::create(this->getName());
 
         for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
             internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
@@ -216,7 +216,7 @@ public:
 
             if (auto ew = dynamic_cast<ImExternalMainWindow*>(w)) {
                 windows.push_back(ew);
-                core::TreeElement::SPtr component = core::TreeElement::create("ExternalWindow");
+                core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("ExternalWindow");
                 component->setAttribute("name", ew->getName());
                 component->setAttribute("frequency", ew->getFrequency());
                 component->setAttribute("x", ew->getPosX());
@@ -240,7 +240,7 @@ public:
             BaseCustomGUI * object = (*it);
             if (object == this) continue; // the object params are stored in the parameters
 
-            core::TreeElement::SPtr component = core::TreeElement::create(object->getClassName());
+            core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(object->getClassName());
 
             object->saveToXml(component);
             internalDataXml->insertEndChild(component);

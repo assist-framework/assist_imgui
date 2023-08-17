@@ -27,7 +27,7 @@ public :
         m_name = getClassName() + std::to_string((size_t) this);
     }
 
-    virtual void loadFromXml(core::TreeElement::SPtr loadedInternalData) {
+    virtual void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
         if (loadedInternalData->Attribute("name")){
             m_name = loadedInternalData->Attribute("name");
         }
@@ -37,7 +37,7 @@ public :
         }
     }
 
-    virtual void saveToXml(core::TreeElement::SPtr currXmlElem) {
+    virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
         currXmlElem->setAttribute("name", getName().c_str());
 
         for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {

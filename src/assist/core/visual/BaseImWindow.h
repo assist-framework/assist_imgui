@@ -232,15 +232,14 @@ protected:
 
     void load(const std::string & filename) {
         std::cout << "Loading file " << filename<<" ..."<<std::endl;
-        if(core::helper::XmlLoader::loadXML(filename,core::Context::getRootContext()))
+        if(core::Context::getRootContext()->loadXML(filename))
         {
             std::cout << " -> File : " << filename<<" loaded !"<<std::endl;
             if (std::filesystem::exists(filename + std::string(".view")))
             {
                 std::cout << " -> Trying view file ...";
 
-                if(core::helper::XmlLoader::loadView(filename + std::string(".view"),
-                                                     core::Context::getRootContext()))
+                if(core::Context::getRootContext()->loadView(filename + std::string(".view")))
                 {
                     std::cout << " -> View file loaded !" << std::endl;
     //                    reinitVisu();
@@ -251,8 +250,8 @@ protected:
 
 
     void doSave(std::string scene) {
-        if (core::helper::XmlLoader::saveXML(scene,assist::core::Context::getRootContext())) {
-            core::helper::XmlLoader::saveView(scene + std::string(".view"),assist::core::Context::getRootContext());
+        if (assist::core::Context::getRootContext()->saveXML(scene)) {
+            assist::core::Context::getRootContext()->saveView(scene + std::string(".view"));
     //            fw->save(scene);
         }
     }
