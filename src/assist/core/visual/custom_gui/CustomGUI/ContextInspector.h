@@ -132,30 +132,6 @@ public:
                 ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
                 ImColor(100,200,100), ImGui::GetTextLineHeight() * 0.25f);
 
-        ImGui::Text("Context");
-
-		for (auto it=ctx->getContexts().cbegin();it!=ctx->getContexts().cend();it++) {
-            core::ContextNode::SPtr cn = (*it);
-			if (ImGui::TreeNode(cn->getName().c_str()))
-			{
-				if (ImGui::TreeNode("params"))
-				{
-                    drawSelectedNode(cn,m_widget_node,m_widget_draw);
-					ImGui::TreePop();
-				}
-				if (ImGui::TreeNode("nodes"))
-				{
-//					ImGui::BeginChild("ada", ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y/5.0),true);
-                    showContext(cn.get());
-//					ImGui::EndChild();
-					ImGui::TreePop();
-				}
-				ImGui::TreePop();
-
-			}
-		}
-
-
     }
 
 private:
