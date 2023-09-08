@@ -16,7 +16,6 @@
 #include <assist/core/helper/BackTrace.h>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/helper/Scheduler.h>
-#include <assist/core/model/ContextNode.h>
 
 namespace assist::visual {
 
