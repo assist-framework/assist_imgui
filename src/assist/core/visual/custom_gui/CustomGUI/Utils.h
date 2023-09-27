@@ -16,11 +16,11 @@ namespace assist::visual {
         if ((dataNode = std::dynamic_pointer_cast<core::BaseDataContainer>(po))) {
             if (ImGui::TreeNode("Value")) {
                 auto data = dataNode->internalData().get<WidgetData>();
-                if (data) data->draw(ImGui::GetWindowContentRegionWidth(),-1);
+                if (data) data->draw(ImGui::GetContentRegionAvail().x,-1);
                 else {
                     auto new_data = WidgetFactory::getFactory()->create(dataNode);
                     dataNode->internalData().set<WidgetData>(new_data);
-                    new_data->draw(ImGui::GetWindowContentRegionWidth(),-1);
+                    new_data->draw(ImGui::GetContentRegionAvail().x,-1);
                 }
 
                 ImGui::TreePop();
@@ -41,7 +41,7 @@ namespace assist::visual {
 					data = new_data;
 				}
 
-				data->draw(ImGui::GetWindowContentRegionWidth(), -1);
+                data->draw(ImGui::GetContentRegionAvail().x, -1);
 
 				ImGui::TreePop();
 			}

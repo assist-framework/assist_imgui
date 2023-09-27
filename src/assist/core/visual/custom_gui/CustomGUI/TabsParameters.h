@@ -121,7 +121,7 @@ public:
 					data = new_data;
 				}
 
-				data->draw(ImGui::GetWindowContentRegionWidth(), -1);
+                data->draw(ImGui::GetContentRegionAvail().x, -1);
 
 				ImGui::TreePop();
 			}
