@@ -12,6 +12,7 @@
 #include <assist/core/visual/widget/WidgetFactory.h>
 #include <imfilebrowser.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/core/visual/MenuNodeFactory.h>
 
 namespace assist::visual {
 
@@ -413,6 +414,8 @@ static inline bool Splitter(const char * splitter_name, bool split_vertically, f
 static bool MenuSelect(const char* name, const void * data, BaseWidgetSplitDrawer::SPtr & m_widget_draw) {
     return ImGui::Selectable(name, (m_widget_draw!=NULL && m_widget_draw->getVoid() == data),ImGuiSelectableFlags_AllowDoubleClick);
 }
+
+
 
 static inline void drawSelectedNode(core::BaseNode::WPtr nodewptr, core::BaseNode::WPtr & m_widget_node, BaseWidgetSplitDrawer::SPtr & m_widget_draw) {
     auto node = nodewptr.lock();
