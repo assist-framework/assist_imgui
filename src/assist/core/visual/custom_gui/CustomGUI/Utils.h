@@ -64,7 +64,8 @@ namespace assist::visual {
 
                 sptr->add(entry->_namespaceName,
                           entry->_className,
-                          entry->_templateName);
+                          entry->_templateName,
+                          entry->_namespaceName);
             }
 
             return sptr;
@@ -75,31 +76,31 @@ namespace assist::visual {
         std::map<std::string, SPtr > m_childs;
 
     private:
-        void add(const std::string & name_space,const std::string & class_name, const std::string & template_name) {
-            if (name_space.empty()) {
-                m_class_template[class_name].first = name_space;
+        void add(const std::string & split_name_space,const std::string & class_name, const std::string & template_name, const std::string & full_namespace) {
+            if (split_name_space.empty()) {
+                m_class_template[class_name].first = full_namespace;
                 m_class_template[class_name].second.push_back(template_name);
             } else {
-                std::stringstream in(name_space);
+                std::stringstream in(split_name_space);
                 std::string level_namespace;
 
                 std::shared_ptr<NamespaceMapEntries> sptr;
-                auto it = m_childs.find(name_space);
+                auto it = m_childs.find(split_name_space);
                 if (it==m_childs.cend()) {
                     sptr = SPtr(new NamespaceMapEntries());
-                    m_childs[name_space] = sptr;
+                    m_childs[split_name_space] = sptr;
                 } else {
                     sptr=it->second;
                 }
 
                 if (! std::getline(in, level_namespace, ':')) {
-                    sptr->add("",class_name,template_name);
+                    sptr->add("",class_name,template_name,full_namespace);
                 } else {
-                    if (name_space.size()<=level_namespace.size()+2) {
-                        sptr->add("",class_name,template_name);
+                    if (split_name_space.size()<=level_namespace.size()+2) {
+                        sptr->add("",class_name,template_name,full_namespace);
                     } else {
-                        std::string next_level = name_space.substr(level_namespace.size()+2);
-                        sptr->add(next_level,class_name,template_name);
+                        std::string next_level = split_name_space.substr(level_namespace.size()+2);
+                        sptr->add(next_level,class_name,template_name,full_namespace);
                     }
                 }
             }
