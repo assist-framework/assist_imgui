@@ -16,7 +16,7 @@ int defaultWidgets = WidgetFactory::RegisterClass()
 .add_widget<core::TRange<3,float>, RangeDataWidget<3,float> >()
 .add_widget<core::Filename, FilenameWidget>()
 
-.add_widget<std::vector<Vec3d>,VectorVecDataTextWidget<3,double>>()
+.add_widget<std::vector<Vec3d>,VectorVecDataWidget<3,double>>()
 .add_widget<std::vector<Vec4d>,VectorVecDataTextWidget<4,double>>()
 .add_widget<std::vector<Vec2d>,VectorVecDataTextWidget<2,double>>()
 .add_widget<std::vector<Vec6d>,VectorVecDataTextWidget<6,double>>()
