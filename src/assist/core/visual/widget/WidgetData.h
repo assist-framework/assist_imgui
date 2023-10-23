@@ -355,6 +355,9 @@ public:
         if (width<5) return;
         if (height<5) return;
 
+        float column_width = (width-15)/C;
+        if (column_width<10) return;
+
         ImGui::BeginTable((char*) this, C,
                           ImGuiTableFlags_SizingFixedSame |
                           ImGuiTableFlags_NoClip |
@@ -364,10 +367,6 @@ public:
                           ImGuiTableFlags_BordersInnerV |
                           ImGuiTableFlags_BordersOuterV,
                           ImVec2(width,height-15));
-//            ImGui::TableHeadersRow();
-
-        float column_width = (width-15)/C;
-        if (column_width<5) return;
 
         for (unsigned i = 0; i < data->getValue().size(); ++i) {
             ImGui::TableNextRow();
