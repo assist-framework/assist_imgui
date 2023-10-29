@@ -1,4 +1,4 @@
-#include <assist/core/visual/widget/WidgetFactory.h>
+#include <assist/visual/widget/WidgetFactory.h>
 
 namespace assist::visual {
 

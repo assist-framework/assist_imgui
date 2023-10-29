@@ -1,13 +1,12 @@
 #pragma once
 
 #include <assist/core/helper/NameDecoder.h>
-#include <assist/core/visual/Utils.h>
-#include <assist/core/visual/widget/WidgetData.h>
-#include <assist/core/visual/widget/WidgetFactory.h>
+#include <assist/visual/utils/Utils.h>
+#include <assist/visual/widget/WidgetData.h>
+#include <assist/visual/widget/WidgetFactory.h>
+#include <assist/visual/MainWindow.h>
 
 namespace assist::visual {
-
-class BaseImWindow;
 
 class BaseCustomGUI : public core::InternalDataContainer::InternalDataWithParams {
 public :
@@ -19,9 +18,21 @@ public :
     : p_window(initParams(&p_window,"window","name of attached window"))
     , m_window(NULL){}
 
-    BaseImWindow * getWindow() { return m_window; }
+    MainWindow * getWindow() { return m_window; }
 
-    void setWindow(BaseImWindow * w);
+    void setWindow(MainWindow * w) {
+        if (m_window)
+            m_window->remove_custom_gui(this);
+
+        if (w) {
+            w->add_custom_gui(this);
+            p_window.setValue(w->getName());
+        } else {
+            p_window.setValue("");
+        }
+
+        m_window = w;
+    }
 
     virtual void setDefaultName() {
         m_name = getClassName() + std::to_string((size_t) this);
@@ -58,15 +69,11 @@ public :
         ImGui::EndChild();
     }
 
-//    virtual void nodesDuplicated(std::unordered_map<core::TaskNode*,core::TaskNode*> /*taskParentChildMap*/,
-//                                 std::unordered_map<core::BaseDataNode*,core::BaseDataNode*> /*dataParentChildMap*/) {}
+protected:
 
-//    virtual void newObjectCreated(core::BaseNode* /*node*/) {}
-
-private:
     virtual void draw() = 0;
 
-    BaseImWindow * m_window;
+    MainWindow * m_window;
 };
 
 }

@@ -1,11 +1,11 @@
 #pragma once
 
-#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
-#include <assist/core/visual/custom_gui/CustomGUIFactory.h>
+#include <assist/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/visual/custom_gui/CustomGUIFactory.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/helper/XmlLoader.h>
-#include <assist/core/visual/ImExternalWindow.h>
-#include <assist/core/visual/ImGuiWindow.h>
+#include <assist/visual/ImguiWindow.h>
+#include <assist/visual/MainWindow.h>
 #include <assist/core/helper/FileRepository.h>
 
 namespace assist::visual {
@@ -15,10 +15,13 @@ class CustomGuiContext : public visual::BaseCustomGUI {
 
 public:
 
-    CustomGuiContext()
+    CustomGuiContext() : CustomGuiContext(NULL) {}
+
+    CustomGuiContext(WindowBackend * wb)
     : visual::BaseCustomGUI()
     , m_custom_create_idx(0)
     , m_move_window(NULL)
+    , m_backend(wb)
     {
         m_custom_gui.insert(this);
     }
@@ -47,12 +50,11 @@ public:
 
 //    virtual core::InternalDataContainer & internalData() { return m_internalDatas; }
 
-	static CustomGuiContext* getGUIContext();
-
     virtual void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
+#if 0
         //RESTORE MAIN WINDOW PARAMS
         //Find MainWindow
-        ImGuiMainWindow * main_window = NULL;
+        ImguiWindow * main_window = NULL;
         for (auto it = MainWindow::getMainWindows().cbegin();it!=MainWindow::getMainWindows().cend();it++) {
             if ((main_window = dynamic_cast<ImGuiMainWindow*>(it->second))) break;
         }
@@ -106,7 +108,7 @@ public:
         } else {
             std::cerr << "Error cannot find main window !!! " << std::endl;
         }
-
+#endif
         //CREATE CUSTOM GUI
         for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
             core::helper::TreeElement::SPtr e = *it;
@@ -118,9 +120,11 @@ public:
                 CGUI->loadFromXml(e);
 
                 m_custom_gui.insert(CGUI);
+#if 0
                 if (CGUI->p_window.getValue() == main_window->getName()) {
                     CGUI->setWindow(main_window);
                 }
+#endif
             } else {
                 std::cerr << "Error cannot create custom GUI with type " << e->Value() << std::endl;
             }
@@ -180,21 +184,19 @@ public:
                     return;
                 }
 
-                ImExternalMainWindow * window_glfw;
-                window_glfw = assist::visual::MainWindow::create<assist::visual::ImExternalMainWindow>(name.c_str(), false, freq);
-                if (window_glfw==NULL) {
+                ImguiWindow * window;
+                window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(m_backend, name.c_str(), false, freq);
+                if (window==NULL) {
                     std::cerr << "Cannot create external glfw window" << std::endl;
                     return;
                 }
 
                 for (auto it=my_gui.begin();it!=my_gui.end();it++) {
-                    (*it)->setWindow(window_glfw);
+                    (*it)->setWindow(window);
                 }
 
-                if (x!=-1) window_glfw->setPosX(x);
-                if (y!=-1) window_glfw->setPosY(y);
-                if (w!=-1) window_glfw->setSizeW(w);
-                if (h!=-1) window_glfw->setSizeH(h);
+                if (x!=-1 || y!=-1) window->setPos(std::pair<int,int>(x,y));
+                if (w!=-1 || h!=-1) window->setSize(std::pair<int,int>(w,h));
             });
         }
     }
@@ -206,34 +208,33 @@ public:
             internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 //        internalDataXml.SetAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
-        std::vector<BaseImWindow*> windows;
-        for (auto it = MainWindow::getMainWindows().cbegin();it!=MainWindow::getMainWindows().cend();it++) {
-            MainWindow* w = it->second;
+        std::vector<MainWindow*> windows;
+        m_backend->getMainWindows(windows);
 
-//            if (auto * ew = dynamic_cast<WindowGuiItem*>(w)) {
+        for (auto it = windows.cbegin();it!=windows.cend();it++) {
+            MainWindow* w = *it;
+
+//            if (auto ew = dynamic_cast<ImExternalMainWindow*>(w)) {
 //                windows.push_back(ew);
-//            }
-
-            if (auto ew = dynamic_cast<ImExternalMainWindow*>(w)) {
-                windows.push_back(ew);
                 core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("ExternalWindow");
-                component->setAttribute("name", ew->getName());
-                component->setAttribute("frequency", ew->getFrequency());
-                component->setAttribute("x", ew->getPosX());
-                component->setAttribute("y", ew->getPosY());
-                component->setAttribute("w", ew->getSizeW());
-                component->setAttribute("h", ew->getSizeH());
+                component->setAttribute("name", w->getName());
+                component->setAttribute("frequency", w->getFrequency());
+                component->setAttribute("x", w->getPos().first);
+                component->setAttribute("y", w->getPos().second);
+                component->setAttribute("w", w->getSize().first);
+                component->setAttribute("h", w->getSize().second);
+                component->setAttribute("CloseOnQuit", w->getCloseOnQuit());
                 internalDataXml->insertEndChild(component);
-            } else if (auto mw = dynamic_cast<ImGuiMainWindow*>(w)) {
+//            } else if (auto mw = dynamic_cast<ImGuiMainWindow*>(w)) {
 //                map_windows[mw->getName()] = mw;
-                windows.push_back(mw);
-                internalDataXml->setAttribute("main_window_name", mw->getName());
-                internalDataXml->setAttribute("main_window_frequency", mw->getFrequency());
-                internalDataXml->setAttribute("x", mw->getPosX());
-                internalDataXml->setAttribute("y", mw->getPosY());
-                internalDataXml->setAttribute("w", mw->getSizeW());
-                internalDataXml->setAttribute("h", mw->getSizeH());
-            }
+//                windows.push_back(mw);
+//                internalDataXml->setAttribute("main_window_name", mw->getName());
+//                internalDataXml->setAttribute("main_window_frequency", mw->getFrequency());
+//                internalDataXml->setAttribute("x", mw->getPosX());
+//                internalDataXml->setAttribute("y", mw->getPosY());
+//                internalDataXml->setAttribute("w", mw->getSizeW());
+//                internalDataXml->setAttribute("h", mw->getSizeH());
+//            }
         }
 
         for (auto it=m_custom_gui.cbegin();it!=m_custom_gui.cend();it++) {
@@ -412,14 +413,8 @@ public:
 //            w+=20;
         }
 
-
-        std::vector<BaseImWindow*> windows;
-        for (auto it = MainWindow::getMainWindows().cbegin();it!=MainWindow::getMainWindows().cend();it++) {
-            MainWindow* w = it->second;
-            if (auto * ew = dynamic_cast<BaseImWindow*>(w)) {
-                windows.push_back(ew);
-            }
-        }
+        std::vector<MainWindow*> windows;
+        m_backend->getMainWindows(windows);
 
         if (openpopup)
             ImGui::OpenPopup("MoveToWindow");
@@ -434,34 +429,28 @@ public:
             }
             if (ImGui::MenuItem("New window")) {
                 assist::core::helper::Scheduler::executeLater([this,custom_gui] {
-                    ImExternalMainWindow * window_glfw;
-                    std::string name = std::string("external_window_") + std::to_string((long) &window_glfw);
-                    window_glfw = assist::visual::MainWindow::create<assist::visual::ImExternalMainWindow>(name.c_str(), false, 25);
-                    if (window_glfw==NULL) {
+                    ImguiWindow * window;
+                    std::string name = std::string("external_window_") + std::to_string((long) &window);
+                    window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(m_backend, name.c_str(), false, 25);
+                    if (window==NULL) {
                         std::cerr << "Cannot create external glfw window" << std::endl;
                         return;
                     }
-                    m_move_window->setWindow(window_glfw);
+                    m_move_window->setWindow(window);
                 });
             }
             ImGui::EndPopup();
         } else m_move_window = NULL;
 
-        std::set<BaseCustomGUI*> draw_p = m_to_parametrize;
-        for (auto it=draw_p.begin();it!=draw_p.end();it++) {
-            draw_parametrize(*it);
-        }
-
         ImGui::Separator();
         ImGui::Separator();
-
 
 //        ImVec2 p = ImGui::GetCursorScreenPos();
         ImGui::Text("Windows:");
         for (unsigned i=0;i<windows.size();i++) {
             ImGui::SetCursorPosX(50);
 
-            BaseImWindow * main_w = windows[i];
+            MainWindow * main_w = windows[i];
             ImGui::PushID(main_w);
 
             std::vector<char> buf;
@@ -482,37 +471,36 @@ public:
             }
             ImGui::PopItemWidth();
 
-            int x = main_w->getPosX();
+            auto pos = main_w->getPos();
+
             ImGui::SameLine();
             ImGui::PushItemWidth(100);
-            if (ImGui::InputInt("x", &x,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                main_w->setPosX(x);
+            if (ImGui::InputInt("x", &pos.first,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                main_w->setPos(pos);
             }
             ImGui::PopItemWidth();
 
-            int y = main_w->getPosY();
             ImGui::SameLine();
             ImGui::PushItemWidth(100);
-            if (ImGui::InputInt("y", &y,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                main_w->setPosY(y);
+            if (ImGui::InputInt("y", &pos.second,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                main_w->setPos(pos);
             }
             ImGui::PopItemWidth();
 
 
 
-            int w = main_w->getSizeW();
+            auto wsize = main_w->getSize();
             ImGui::SameLine();
             ImGui::PushItemWidth(100);
-            if (ImGui::InputInt("w", &w,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                main_w->setSizeW(w);
+            if (ImGui::InputInt("w", &wsize.first,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                main_w->setSize(wsize);
             }
             ImGui::PopItemWidth();
 
-            int h = main_w->getSizeH();
             ImGui::SameLine();
             ImGui::PushItemWidth(100);
-            if (ImGui::InputInt("h", &h,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                main_w->setSizeH(h);
+            if (ImGui::InputInt("h", &wsize.second,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                main_w->setSize(wsize);
             }
             ImGui::PopItemWidth();
 
@@ -526,6 +514,12 @@ public:
             m_custom_gui.erase(*it);
             delete (*it);
         }
+
+        std::set<BaseCustomGUI*> draw_p = m_to_parametrize;
+        for (auto it=draw_p.begin();it!=draw_p.end();it++) {
+            draw_parametrize(*it);
+        }
+
         ImGui::PopID();
     }
 
@@ -553,6 +547,7 @@ private:
     std::set<BaseCustomGUI*> m_to_parametrize;
     unsigned m_custom_create_idx;
     BaseCustomGUI* m_move_window;
+    WindowBackend * m_backend;
 };
 
 }

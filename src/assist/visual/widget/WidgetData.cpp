@@ -1,5 +1,5 @@
-#include <assist/core/visual/widget/WidgetData.h>
-#include <assist/core/visual/widget/WidgetFactory.h>
+#include <assist/visual/widget/WidgetData.h>
+#include <assist/visual/widget/WidgetFactory.h>
 #include <assist/core/model/DataNode.h>
 
 namespace assist::visual {

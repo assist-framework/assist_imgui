@@ -8,9 +8,8 @@
 #include <map>
 #include <set>
 #include <memory>
-#include <assist/core/visual/imgui.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/visual/widget/WidgetData.h>
+#include <assist/visual/widget/WidgetData.h>
 #include <assist/core/model/links/Params.h>
 
 namespace assist::visual {

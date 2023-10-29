@@ -9,10 +9,10 @@
 #include <assist/core/Context.h>
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/type/vector.h>
-#include <assist/core/visual/widget/WidgetFactory.h>
+#include <assist/visual/widget/WidgetFactory.h>
 #include <imfilebrowser.h>
-#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
-#include <assist/core/visual/MenuNodeFactory.h>
+#include <assist/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/visual/utils/MenuNodeFactory.h>
 
 namespace assist::visual {
 

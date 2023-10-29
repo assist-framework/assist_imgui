@@ -8,7 +8,7 @@
 #include <map>
 #include <set>
 #include <memory>
-#include <assist/core/visual/imgui.h>
+#include <assist/visual/imgui.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/type/Vec.h>

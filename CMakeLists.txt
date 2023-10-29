@@ -18,19 +18,16 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
+find_package(assist_core REQUIRED)
 find_package(imgui REQUIRED)
 find_package(imgui-filebrowser REQUIRED)
-find_package(assist_core REQUIRED)
-find_package(assist_glfw REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
 target_link_libraries(${PROJECT_NAME}
         assist_core
-        assist_glfw
-        freetype
         imgui
         imgui-filebrowser
-        )
+)
 
 create_package()

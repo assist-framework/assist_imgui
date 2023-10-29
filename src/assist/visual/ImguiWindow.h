@@ -10,62 +10,47 @@
 #include <assist/core/Context.h>
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/type/vector.h>
-#include <assist/core/visual/widget/WidgetFactory.h>
+#include <assist/visual/widget/WidgetFactory.h>
 #include <imfilebrowser.h>
 #include <assist/core/helper/XmlLoader.h>
 #include <assist/visual/MainWindow.h>
-#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/visual/custom_gui/BaseCustomGUI.h>
 
 namespace assist::visual {
 
-class BaseImWindow : public visual::MainWindow {
+class ImguiWindow;
+
+class MenuBar {
+public:
+
+    virtual void draw_menu(ImguiWindow * mw) = 0;
+
+};
+
+class ImguiWindow : public visual::MainWindow {
     friend class BaseCustomGUI;
 public:
 
-    BaseImWindow(const char * n);
+    ImguiWindow(WindowBackend * b, const char * n,bool c)
+    : MainWindow(b,n,c)
+    , m_menu(NULL) {
+        m_imguicontext = ImGui::CreateContext(getGlobalFont());
+        ImGui::SetCurrentContext(m_imguicontext);
+        ImGui::GetIO().IniFilename = NULL;
+    }
 
-    virtual ~BaseImWindow();
+    virtual ~ImguiWindow() {
+        auto todelete = m_gui;
+        for (auto it=todelete.cbegin();it!=todelete.cend();it++) {
+            (*it)->setWindow(NULL);
+        }
+        ImGui::DestroyContext(m_imguicontext);
+    }
 
     static ImFontAtlas * getGlobalFont();
 
-    void mouse_button_callback(int button, int action, int mods) override {
+    void setContext() override {
         ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_MouseButtonCallback(m_window,button,action,mods);
-    }
-
-    void cursor_position_callback(double xpos, double ypos) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_CursorPosCallback(m_window,xpos,ypos);
-    }
-
-    void scroll_callback(double xoffset, double yoffset) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_ScrollCallback(m_window,xoffset,yoffset);
-    }
-
-    void cursor_enter_callback(int entered) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_CursorEnterCallback(m_window,entered);
-    }
-
-
-
-//    IMGUI_IMPL_API void     ImGui_ImplGlfw_WindowFocusCallback(GLFWwindow* window, int focused);        // Since 1.84
-//    IMGUI_IMPL_API void     ImGui_ImplGlfw_MonitorCallback(GLFWmonitor* monitor, int event);
-
-    void key_callback(int key, int scancode, int action, int mods) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_KeyCallback(m_window,key,scancode,action,mods);
-    }
-
-    void character_callback(unsigned int codepoint) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_CharCallback(m_window,codepoint);
-    }
-
-    void window_size_callback(int /*width*/, int /*height*/) override {
-//        ImGui::SetCurrentContext(m_imguicontext);
-//        ImGui_ImplGlfw_(m_window,codepoint);
     }
 
     void setName(const std::string & name) {
@@ -79,15 +64,7 @@ public:
     const std::set<BaseCustomGUI*> & getCustomWindows() { return m_gui; }
 
 
-    bool init() {
-        ImGui::SetCurrentContext(m_imguicontext);
-
-        // Setup ImGui binding
-        if ( !ImGui_ImplGlfw_InitForOpenGL(m_window, true)) {
-            std::cerr << "cannot ImGui_ImplGlfw_InitForOpenGL" << std::endl;
-            return false;
-        }
-
+    bool init() override {
         const char* glsl_version = "#version 130";
         if (! ImGui_ImplOpenGL3_Init(glsl_version)) {
             std::cerr << "cannot ImGui_ImplOpenGL3_Init" << std::endl;
@@ -97,18 +74,10 @@ public:
         ImGuiIO& io = ImGui::GetIO();
         io.MouseDrawCursor = false;
 
-    //    auto * gui_ctx = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContext>();
-    //    gui_ctx->setWindow(this);
-
         return true;
     }
 
-    virtual void draw_menu_bar() {}
-
     void draw() override {
-        ImGui::SetCurrentContext(m_imguicontext);
-
-        ImGui_ImplGlfw_NewFrame();
         ImGui_ImplOpenGL3_NewFrame();
 
         ImGui::NewFrame();
@@ -124,8 +93,8 @@ public:
             ImGuiWindowFlags_NoBringToFrontOnFocus);
 
         testKeys();
-
         draw_menu_bar();
+        draw_tabs();
 
         m_openFileDialog.Display();
         m_saveAsFileDialog.Display();
@@ -145,15 +114,22 @@ public:
             m_saveAsFileDialog.Close();
         }
 
-        draw_tabs();
-
         ImGui::End();
         ImGui::EndFrame(); // <-- Added
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     }
 
-    virtual void draw_tabs() {
+    template<class MENU>
+    void setMenu() {
+        m_menu = std::shared_ptr<MenuBar>(new MENU());
+    }
+
+    void draw_menu_bar() {
+        if (m_menu) m_menu->draw_menu(this);
+    }
+
+    void draw_tabs() {
         if (m_gui.size()>1) {
             ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable);
 
@@ -216,9 +192,6 @@ public:
         return false;
     }
 
-protected:
-    std::set<BaseCustomGUI*> m_gui;
-
     inline void doOpen() {
         m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
         m_openFileDialog.SetTitle("Open assist file");
@@ -228,26 +201,6 @@ protected:
         // (optional) set browser properties
 
     }
-
-
-    void load(const std::string & filename) {
-        std::cout << "Loading file " << filename<<" ..."<<std::endl;
-        if(core::Context::getRootContext()->loadXML(filename))
-        {
-            std::cout << " -> File : " << filename<<" loaded !"<<std::endl;
-            if (std::filesystem::exists(filename + std::string(".view")))
-            {
-                std::cout << " -> Trying view file ...";
-
-                if(core::Context::getRootContext()->loadView(filename + std::string(".view")))
-                {
-                    std::cout << " -> View file loaded !" << std::endl;
-    //                    reinitVisu();
-                }
-            }
-        }
-    }
-
 
     void doSave(std::string scene) {
         if (assist::core::Context::getRootContext()->saveXML(scene)) {
@@ -268,22 +221,47 @@ protected:
 
     }
 
-private:
-
-    ImGuiContext* m_imguicontext;
-
-    void add_custom_gui(BaseCustomGUI* g) {
+    void add_custom_gui(BaseCustomGUI* g) override {
         m_gui.insert(g);
     }
 
-    virtual void remove_custom_gui(BaseCustomGUI * g) {
+    void remove_custom_gui(BaseCustomGUI * g) override {
         m_gui.erase(g);
     }
 
 
+protected:
+    std::set<BaseCustomGUI*> m_gui;
+
+    void load(const std::string & filename) {
+        std::cout << "Loading file " << filename<<" ..."<<std::endl;
+        if(core::Context::getRootContext()->loadXML(filename))
+        {
+            std::cout << " -> File : " << filename<<" loaded !"<<std::endl;
+            if (std::filesystem::exists(filename + std::string(".view")))
+            {
+                std::cout << " -> Trying view file ...";
+
+                if(core::Context::getRootContext()->loadView(filename + std::string(".view")))
+                {
+                    std::cout << " -> View file loaded !" << std::endl;
+    //                    reinitVisu();
+                }
+            }
+        }
+    }
+
+    //Only the main window has a menu
+    std::shared_ptr<MenuBar> getMenu() { return m_menu; }
+
+private:
+    ImGuiContext* m_imguicontext;
+
     ImGui::FileBrowser m_openFileDialog;
     ImGui::FileBrowser m_saveAsFileDialog;
 //    unsigned item_current_idx_customgui;
+
+    std::shared_ptr<MenuBar> m_menu;
 
 };
 

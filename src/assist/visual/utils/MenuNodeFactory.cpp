@@ -1,5 +1,5 @@
-#include <assist/core/visual/MenuNodeFactory.h>
-#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/visual/utils/MenuNodeFactory.h>
+#include <assist/visual/custom_gui/BaseCustomGUI.h>
 
 namespace assist::visual {
 
