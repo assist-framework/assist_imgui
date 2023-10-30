@@ -5,6 +5,7 @@
 #include <assist/visual/MainWindow.h>
 #include <assist/visual/ImguiWindow.h>
 #include <assist/visual/custom_gui/CustomGUI/CustomGuiContext.h>
+#include <assist/core/helper/PluginRepository.h>
 
 namespace assist::visual {
 

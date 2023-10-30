@@ -82,8 +82,9 @@ public:
 
         ImGui::NewFrame();
 
-    //    ImGuiIO& io = ImGui::GetIO();
+//        ImGuiIO& io = ImGui::GetIO();
     //    io.MouseDrawCursor = false;
+//        std::cout << "MY MOUSE =" << io.MousePos.x << std::endl;
 
         ImGui::SetNextWindowPos(ImVec2(0, 0));
         ImGui::SetNextWindowSize(m_imguicontext->IO.DisplaySize);
