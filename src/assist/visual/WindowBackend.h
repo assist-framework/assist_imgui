@@ -26,7 +26,6 @@ public:
 
     virtual void setFrequency(MainWindow * mw, double f) = 0;
 
-
     virtual bool createWindow(MainWindow * mw,double f) = 0;
 
     virtual void closeApplication() = 0;

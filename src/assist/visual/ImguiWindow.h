@@ -1,4 +1,4 @@
- 
+
 #pragma once
 
 #include <memory>
@@ -127,7 +127,9 @@ public:
     }
 
     void draw_menu_bar() {
-        if (m_menu) m_menu->draw_menu(this);
+        if (m_menu) {
+            m_menu->draw_menu(this);
+        }
     }
 
     void draw_tabs() {
