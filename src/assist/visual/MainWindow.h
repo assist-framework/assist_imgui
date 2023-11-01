@@ -11,10 +11,10 @@ class BaseCustomGUI;
 class MainWindow {
 public:
     template<class WINDOW, class... Vargs>
-    static WINDOW * create(WindowBackend * backend, const char * name, bool closeOnQuit, double freq, unsigned x, unsigned y, unsigned w, unsigned h, Vargs... args) {
-        WINDOW * mw = new WINDOW(backend, name, closeOnQuit, args...);
+    static WINDOW * create(const char * name, bool closeOnQuit, double freq, unsigned x, unsigned y, unsigned w, unsigned h, Vargs... args) {
+        WINDOW * mw = new WINDOW(name, closeOnQuit, args...);
 
-        if (! backend->createWindow(mw,freq)) {
+        if (! getBackend()->createWindow(mw,freq)) {
             delete mw;
             return NULL;
         }
@@ -26,10 +26,10 @@ public:
     }
 
     template<class WINDOW, class... Vargs>
-    static WINDOW * create(WindowBackend * backend, const char * name, bool closeOnQuit, double freq, unsigned w, unsigned h, Vargs... args) {
-        WINDOW * mw = new WINDOW(backend, name, closeOnQuit, args...);
+    static WINDOW * create(const char * name, bool closeOnQuit, double freq, unsigned w, unsigned h, Vargs... args) {
+        WINDOW * mw = new WINDOW(name, closeOnQuit, args...);
 
-        if (! backend->createWindow(mw,freq)) {
+        if (! getBackend()->createWindow(mw,freq)) {
             delete mw;
             return NULL;
         }
@@ -40,10 +40,10 @@ public:
     }
 
     template<class WINDOW, class... Vargs>
-    static WINDOW * create(WindowBackend * backend, const char * name, bool closeOnQuit, double freq, Vargs... args) {
-        WINDOW * mw = new WINDOW(backend, name, closeOnQuit, args...);
+    static WINDOW * create(const char * name, bool closeOnQuit, double freq, Vargs... args) {
+        WINDOW * mw = new WINDOW(name, closeOnQuit, args...);
 
-        if (! backend->createWindow(mw,freq)) {
+        if (! getBackend()->createWindow(mw,freq)) {
             delete mw;
             return NULL;
         }
@@ -51,9 +51,8 @@ public:
         return mw;
     }
 
-    MainWindow(WindowBackend * b, const char * n, bool c)
-    : m_backend(b)
-    , m_name(n)
+    MainWindow(const char * n, bool c)
+    : m_name(n)
     , m_closeOnQuit(c)
     , m_want_to_close(false)
     {}
@@ -68,7 +67,7 @@ public:
         }
 
         if (m_closeOnQuit)
-            m_backend->closeApplication();
+            getBackend()->closeApplication();
     }
 
     virtual void draw() = 0;
@@ -81,28 +80,28 @@ public:
 
     virtual void add_custom_gui(BaseCustomGUI * ) = 0;
 
+    virtual void getMainWindows(std::vector<MainWindow*> & windows) = 0;
+
     inline const std::string & getName() { return m_name; }
 
     void setName(const std::string & name) {
         m_name = name;
-        m_backend->setWindowName(this,m_name);
+        getBackend()->setWindowName(this,m_name);
     }
 
-    std::pair<int,int> getPos() { return m_backend->getWindowPos(this); }
+    std::pair<int,int> getPos() { return getBackend()->getWindowPos(this); }
 
-    std::pair<int,int> getSize() { return m_backend->getWindowSize(this); }
+    std::pair<int,int> getSize() { return getBackend()->getWindowSize(this); }
 
-    double getFrequency() { return m_backend->getFrequency(this); }
+    double getFrequency() { return getBackend()->getFrequency(this); }
 
-    void setPos(std::pair<int,int> pos) { m_backend->setWindowPos(this, pos); }
+    void setPos(std::pair<int,int> pos) { getBackend()->setWindowPos(this, pos); }
 
-    void setSize(std::pair<int,int> size) { m_backend->setWindowSize(this, size); }
+    void setSize(std::pair<int,int> size) { getBackend()->setWindowSize(this, size); }
 
-    void setFrequency(double f) { m_backend->setFrequency(this,f); }
+    void setFrequency(double f) { getBackend()->setFrequency(this,f); }
 
-    void close_window() {
-        m_want_to_close = true;
-    }
+    void close_window() { m_want_to_close = true; }
 
     const std::type_info& getTypeInfo() const {
         return typeid(*this);
@@ -114,8 +113,12 @@ public:
 
     void setCloseOnQuit(bool b) { m_closeOnQuit = b; }
 
+    static WindowBackend * getBackend();
+
+    static void setBackend(WindowBackend * b);
+
 protected:
-    WindowBackend * m_backend;
+
     std::string m_name;
     bool m_closeOnQuit;
     bool m_want_to_close;

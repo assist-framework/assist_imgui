@@ -105,7 +105,7 @@ public:
     //            ImGui::EndMenu();
     //        }
 
-            auto * gui_ctx = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContext>(m_backend);
+            auto * gui_ctx = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContext>();
             if (gui_ctx->getWindow()) {
                 if (ImGui::MenuItem("Hide Window Editor")) {
                     gui_ctx->setWindow(NULL);
@@ -125,7 +125,6 @@ public:
 
 private:
     ImGui::FileBrowser m_pluginFileDialog;
-    WindowBackend * m_backend;
 
 };
 

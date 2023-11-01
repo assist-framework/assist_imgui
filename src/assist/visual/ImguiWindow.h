@@ -31,8 +31,8 @@ class ImguiWindow : public visual::MainWindow {
     friend class BaseCustomGUI;
 public:
 
-    ImguiWindow(WindowBackend * b, const char * n,bool c)
-    : MainWindow(b,n,c)
+    ImguiWindow(const char * n,bool c)
+    : MainWindow(n,c)
     , m_menu(NULL) {
         m_imguicontext = ImGui::CreateContext(getGlobalFont());
         ImGui::SetCurrentContext(m_imguicontext);
@@ -63,6 +63,9 @@ public:
 
     const std::set<BaseCustomGUI*> & getCustomWindows() { return m_gui; }
 
+    void getMainWindows(std::vector<MainWindow*> & windows) override {
+        getBackend()->getMainWindows(windows);
+    }
 
     bool init() override {
         const char* glsl_version = "#version 130";

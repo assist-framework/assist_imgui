@@ -15,13 +15,10 @@ class CustomGuiContext : public visual::BaseCustomGUI {
 
 public:
 
-    CustomGuiContext() : CustomGuiContext(NULL) {}
-
-    CustomGuiContext(WindowBackend * wb)
+    CustomGuiContext()
     : visual::BaseCustomGUI()
     , m_custom_create_idx(0)
     , m_move_window(NULL)
-    , m_backend(wb)
     {
         m_custom_gui.insert(this);
     }
@@ -185,7 +182,7 @@ public:
                 }
 
                 ImguiWindow * window;
-                window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(m_backend, name.c_str(), false, freq);
+                window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(name.c_str(), false, freq);
                 if (window==NULL) {
                     std::cerr << "Cannot create external glfw window" << std::endl;
                     return;
@@ -209,7 +206,8 @@ public:
 //        internalDataXml.SetAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
         std::vector<MainWindow*> windows;
-        m_backend->getMainWindows(windows);
+        if (m_window!=NULL)
+            m_window->getMainWindows(windows);
 
         for (auto it = windows.cbegin();it!=windows.cend();it++) {
             MainWindow* w = *it;
@@ -414,7 +412,9 @@ public:
         }
 
         std::vector<MainWindow*> windows;
-        m_backend->getMainWindows(windows);
+
+        if (m_window!=NULL)
+            m_window->getMainWindows(windows);
 
         if (openpopup)
             ImGui::OpenPopup("MoveToWindow");
@@ -431,7 +431,7 @@ public:
                 assist::core::helper::Scheduler::executeLater([this,custom_gui] {
                     ImguiWindow * window;
                     std::string name = std::string("external_window_") + std::to_string((long) &window);
-                    window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(m_backend, name.c_str(), false, 25);
+                    window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(name.c_str(), false, 25);
                     if (window==NULL) {
                         std::cerr << "Cannot create external glfw window" << std::endl;
                         return;
@@ -536,6 +536,8 @@ public:
 		return m_custom_gui;
 	}
 
+
+
 private:
 
 //    CustomGuiContext() {}
@@ -547,7 +549,7 @@ private:
     std::set<BaseCustomGUI*> m_to_parametrize;
     unsigned m_custom_create_idx;
     BaseCustomGUI* m_move_window;
-    WindowBackend * m_backend;
+
 };
 
 }
