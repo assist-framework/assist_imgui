@@ -13,9 +13,9 @@ class MainWindow {
 public:
     template<class WINDOW, class... Vargs>
     static WINDOW * create(const char * name, double freq, unsigned x, unsigned y, unsigned w, unsigned h, Vargs... args) {
-        WINDOW * mw = new WINDOW(name, args...);
+        WINDOW * mw = new WINDOW(args...);
 
-        if (! getBackend()->createWindow(mw,freq)) {
+        if (! getBackend()->createWindow(name, mw,freq)) {
             delete mw;
             return NULL;
         }
@@ -28,9 +28,9 @@ public:
 
     template<class WINDOW, class... Vargs>
     static WINDOW * create(const char * name, double freq, unsigned w, unsigned h, Vargs... args) {
-        WINDOW * mw = new WINDOW(name, args...);
+        WINDOW * mw = new WINDOW(args...);
 
-        if (! getBackend()->createWindow(mw,freq)) {
+        if (! getBackend()->createWindow(name, mw, freq)) {
             delete mw;
             return NULL;
         }
@@ -42,9 +42,9 @@ public:
 
     template<class WINDOW, class... Vargs>
     static WINDOW * create(const char * name, double freq, Vargs... args) {
-        WINDOW * mw = new WINDOW(name, args...);
+        WINDOW * mw = new WINDOW(args...);
 
-        if (! getBackend()->createWindow(mw,freq)) {
+        if (! getBackend()->createWindow(name, mw,freq)) {
             delete mw;
             return NULL;
         }
@@ -52,9 +52,8 @@ public:
         return mw;
     }
 
-    MainWindow(const char * n)
-    : m_name(n)
-    , m_want_to_close(false)    
+    MainWindow()
+    : m_want_to_close(false)
     {}
 
     virtual ~MainWindow() {
@@ -75,11 +74,12 @@ public:
 
     virtual void doSaveAs() = 0;
 
-    inline const std::string & getName() { return m_name; }
+    const std::string getName() {
+        return getBackend()->getWindowName(this);
+    }
 
     void setName(const std::string & name) {
-        m_name = name;
-        getBackend()->setWindowName(this,m_name);
+        getBackend()->setWindowName(this,name);
     }
 
     std::pair<int,int> getPos() { return getBackend()->getWindowPos(this); }
@@ -105,7 +105,6 @@ public:
     static void setBackend(WindowBackend * b);
 
 protected:
-    std::string m_name;
     bool m_want_to_close;
 };
 

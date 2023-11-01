@@ -378,6 +378,8 @@ public:
         m_custom_gui.erase(c);
     }
 
+    const std::set<BaseCustomGUI*> & getCustomGui() { return m_custom_gui; }
+
 private:
     std::set<BaseCustomGUI*> m_custom_gui;
     std::set<BaseCustomGUI*> m_to_parametrize;

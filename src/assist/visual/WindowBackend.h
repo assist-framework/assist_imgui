@@ -34,7 +34,7 @@ public:
 
     virtual void setFrequency(MainWindow * mw, double f) = 0;
 
-    virtual bool createWindow(MainWindow * mw,double f) = 0;
+    virtual bool createWindow(const char * name, MainWindow * mw,double f) = 0;
 
     virtual MainWindow * getWindow(BaseCustomGUI * mw) = 0;
 

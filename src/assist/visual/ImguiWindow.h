@@ -22,8 +22,7 @@ class ImguiWindow : public visual::MainWindow {
     friend class BaseCustomGUI;
 public:
 
-    ImguiWindow(const char * n)
-    : MainWindow(n) {
+    ImguiWindow() {
         m_imguicontext = ImGui::CreateContext(getGlobalFont());
         ImGui::SetCurrentContext(m_imguicontext);
         ImGui::GetIO().IniFilename = NULL;
