@@ -18,32 +18,18 @@
 
 namespace assist::visual {
 
-class ImguiWindow;
-
-class MenuBar {
-public:
-
-    virtual void draw_menu(ImguiWindow * mw) = 0;
-
-};
-
 class ImguiWindow : public visual::MainWindow {
     friend class BaseCustomGUI;
 public:
 
-    ImguiWindow(const char * n,bool c)
-    : MainWindow(n,c)
-    , m_menu(NULL) {
+    ImguiWindow(const char * n)
+    : MainWindow(n) {
         m_imguicontext = ImGui::CreateContext(getGlobalFont());
         ImGui::SetCurrentContext(m_imguicontext);
         ImGui::GetIO().IniFilename = NULL;
     }
 
     virtual ~ImguiWindow() {
-        auto todelete = m_gui;
-        for (auto it=todelete.cbegin();it!=todelete.cend();it++) {
-            (*it)->setWindow(NULL);
-        }
         ImGui::DestroyContext(m_imguicontext);
     }
 
@@ -53,19 +39,15 @@ public:
         ImGui::SetCurrentContext(m_imguicontext);
     }
 
-    void setName(const std::string & name) {
-        visual::MainWindow::setName(name);
+//    void setName(const std::string & name) {
+//        visual::MainWindow::setName(name);
 
-        for (auto it=m_gui.cbegin();it!=m_gui.cend();it++) {
-            (*it)->p_window.setValue(name);
-        }
-    }
+//        for (auto it=m_gui.cbegin();it!=m_gui.cend();it++) {
+//            (*it)->p_window.setValue(name);
+//        }
+//    }
 
-    const std::set<BaseCustomGUI*> & getCustomWindows() { return m_gui; }
-
-    void getMainWindows(std::vector<MainWindow*> & windows) override {
-        getBackend()->getMainWindows(windows);
-    }
+//    const std::set<BaseCustomGUI*> & getCustomWindows() { return m_gui; }
 
     bool init() override {
         const char* glsl_version = "#version 130";
@@ -80,7 +62,7 @@ public:
         return true;
     }
 
-    void draw() override {
+    void draw(MenuBar * menu) override {
         ImGui_ImplOpenGL3_NewFrame();
 
         ImGui::NewFrame();
@@ -97,7 +79,10 @@ public:
             ImGuiWindowFlags_NoBringToFrontOnFocus);
 
         testKeys();
-        draw_menu_bar();
+
+        if (menu)
+            menu->draw_menu(this);
+
         draw_tabs();
 
         m_openFileDialog.Display();
@@ -124,24 +109,15 @@ public:
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     }
 
-    template<class MENU>
-    void setMenu() {
-        m_menu = std::shared_ptr<MenuBar>(new MENU());
-    }
-
-    void draw_menu_bar() {
-        if (m_menu) {
-            m_menu->draw_menu(this);
-        }
-    }
-
     void draw_tabs() {
-        if (m_gui.size()>1) {
+        auto & gui = MainWindow::getBackend()->getCustomGui(this);
+
+        if (gui.size()>1) {
             ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable);
 
             std::set<BaseCustomGUI*> toClose;
 
-            for (auto it = m_gui.cbegin(); it != m_gui.cend(); ++it) {
+            for (auto it = gui.cbegin(); it != gui.cend(); ++it) {
                 bool open = true;
                 if (ImGui::BeginTabItem(((*it)->getName()).c_str(), &open)) {
                     (*it)->draw_from_window();
@@ -153,12 +129,12 @@ public:
             }
 
             for (auto it=toClose.cbegin();it!=toClose.cend();it++) {
-                (*it)->setWindow(NULL);
+                MainWindow::getBackend()->setWindow(*it,NULL);
             }
 
             ImGui::EndTabBar();
-        } else if (m_gui.size()==1) {
-            (*m_gui.begin())->draw_from_window();
+        } else if (gui.size()==1) {
+            (*gui.begin())->draw_from_window();
         }
     }
 
@@ -172,7 +148,6 @@ public:
                 doSave(assist::core::helper::FileRepository::getScenePath());
         }
     }
-
 
     static inline bool testCtrl_plus_Key(ImGuiKey imKey)
     {
@@ -198,7 +173,7 @@ public:
         return false;
     }
 
-    inline void doOpen() {
+    void doOpen() override {
         m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
         m_openFileDialog.SetTitle("Open assist file");
         m_openFileDialog.SetTypeFilters({ ".flow" });
@@ -208,14 +183,14 @@ public:
 
     }
 
-    void doSave(std::string scene) {
+    void doSave(const std::string & scene) override {
         if (assist::core::Context::getRootContext()->saveXML(scene)) {
             assist::core::Context::getRootContext()->saveView(scene + std::string(".view"));
     //            fw->save(scene);
         }
     }
 
-    void doSaveAs() {
+    void doSaveAs() override {
         m_saveAsFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
     //		fileDialog.
         m_saveAsFileDialog.SetTitle("Save assist file");
@@ -227,17 +202,7 @@ public:
 
     }
 
-    void add_custom_gui(BaseCustomGUI* g) override {
-        m_gui.insert(g);
-    }
-
-    void remove_custom_gui(BaseCustomGUI * g) override {
-        m_gui.erase(g);
-    }
-
-
 protected:
-    std::set<BaseCustomGUI*> m_gui;
 
     void load(const std::string & filename) {
         std::cout << "Loading file " << filename<<" ..."<<std::endl;
@@ -257,9 +222,6 @@ protected:
         }
     }
 
-    //Only the main window has a menu
-    std::shared_ptr<MenuBar> getMenu() { return m_menu; }
-
 private:
     ImGuiContext* m_imguicontext;
 
@@ -267,7 +229,7 @@ private:
     ImGui::FileBrowser m_saveAsFileDialog;
 //    unsigned item_current_idx_customgui;
 
-    std::shared_ptr<MenuBar> m_menu;
+
 
 };
 

@@ -23,7 +23,7 @@ public:
     }
 
 
-    void draw_menu(ImguiWindow * mw) override {
+    void draw_menu(MainWindow * mw) override {
         m_pluginFileDialog.Display();
 
         if(m_pluginFileDialog.HasSelected())
@@ -105,14 +105,14 @@ public:
     //            ImGui::EndMenu();
     //        }
 
-            auto * gui_ctx = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContext>();
-            if (gui_ctx->getWindow()) {
+            CustomGuiContext * gui_ctx = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContext>();
+            if (MainWindow::getBackend()->getWindow(gui_ctx)) {
                 if (ImGui::MenuItem("Hide Window Editor")) {
-                    gui_ctx->setWindow(NULL);
+                    MainWindow::getBackend()->setWindow(gui_ctx,NULL);
                 }
             } else {
                 if (ImGui::MenuItem("Show Window Editor")) {
-                    gui_ctx->setWindow(mw);
+                    MainWindow::getBackend()->setWindow(gui_ctx,mw);
                 }
             }
 

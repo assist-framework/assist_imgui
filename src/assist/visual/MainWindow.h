@@ -8,11 +8,12 @@ namespace assist::visual {
 
 class BaseCustomGUI;
 
+
 class MainWindow {
 public:
     template<class WINDOW, class... Vargs>
-    static WINDOW * create(const char * name, bool closeOnQuit, double freq, unsigned x, unsigned y, unsigned w, unsigned h, Vargs... args) {
-        WINDOW * mw = new WINDOW(name, closeOnQuit, args...);
+    static WINDOW * create(const char * name, double freq, unsigned x, unsigned y, unsigned w, unsigned h, Vargs... args) {
+        WINDOW * mw = new WINDOW(name, args...);
 
         if (! getBackend()->createWindow(mw,freq)) {
             delete mw;
@@ -26,8 +27,8 @@ public:
     }
 
     template<class WINDOW, class... Vargs>
-    static WINDOW * create(const char * name, bool closeOnQuit, double freq, unsigned w, unsigned h, Vargs... args) {
-        WINDOW * mw = new WINDOW(name, closeOnQuit, args...);
+    static WINDOW * create(const char * name, double freq, unsigned w, unsigned h, Vargs... args) {
+        WINDOW * mw = new WINDOW(name, args...);
 
         if (! getBackend()->createWindow(mw,freq)) {
             delete mw;
@@ -40,8 +41,8 @@ public:
     }
 
     template<class WINDOW, class... Vargs>
-    static WINDOW * create(const char * name, bool closeOnQuit, double freq, Vargs... args) {
-        WINDOW * mw = new WINDOW(name, closeOnQuit, args...);
+    static WINDOW * create(const char * name, double freq, Vargs... args) {
+        WINDOW * mw = new WINDOW(name, args...);
 
         if (! getBackend()->createWindow(mw,freq)) {
             delete mw;
@@ -51,36 +52,28 @@ public:
         return mw;
     }
 
-    MainWindow(const char * n, bool c)
+    MainWindow(const char * n)
     : m_name(n)
-    , m_closeOnQuit(c)
-    , m_want_to_close(false)
+    , m_want_to_close(false)    
     {}
-
-//    core::InternalDataContainer & internalData() override {
-//        return m_internalData;
-//    }
 
     virtual ~MainWindow() {
         if (!m_want_to_close) {
             std::cerr << "ERROR DELETING WHILE STILL IN SCHEDULER" << std::endl;
         }
-
-        if (m_closeOnQuit)
-            getBackend()->closeApplication();
     }
 
-    virtual void draw() = 0;
+    virtual void draw(MenuBar * menu) = 0;
 
     virtual bool init() = 0;
 
     virtual void setContext() = 0;
 
-    virtual void remove_custom_gui(BaseCustomGUI * ) = 0;
+    virtual void doOpen() = 0;
 
-    virtual void add_custom_gui(BaseCustomGUI * ) = 0;
+    virtual void doSave(const std::string & scene) = 0;
 
-    virtual void getMainWindows(std::vector<MainWindow*> & windows) = 0;
+    virtual void doSaveAs() = 0;
 
     inline const std::string & getName() { return m_name; }
 
@@ -103,24 +96,16 @@ public:
 
     void close_window() { m_want_to_close = true; }
 
-    const std::type_info& getTypeInfo() const {
-        return typeid(*this);
-    }
+    const std::type_info& getTypeInfo() const { return typeid(*this); }
 
     bool want_to_close() const  { return m_want_to_close; }
-
-    bool getCloseOnQuit() const  { return m_closeOnQuit; }
-
-    void setCloseOnQuit(bool b) { m_closeOnQuit = b; }
 
     static WindowBackend * getBackend();
 
     static void setBackend(WindowBackend * b);
 
 protected:
-
     std::string m_name;
-    bool m_closeOnQuit;
     bool m_want_to_close;
 };
 

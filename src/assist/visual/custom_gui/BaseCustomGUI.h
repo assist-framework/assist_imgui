@@ -14,25 +14,9 @@ public :
 
     Params<std::string> p_window;
 
-    BaseCustomGUI()
-    : p_window(initParams(&p_window,"window","name of attached window"))
-    , m_window(NULL){}
+    BaseCustomGUI();
 
-    MainWindow * getWindow() { return m_window; }
-
-    void setWindow(MainWindow * w) {
-        if (m_window)
-            m_window->remove_custom_gui(this);
-
-        if (w) {
-            w->add_custom_gui(this);
-            p_window.setValue(w->getName());
-        } else {
-            p_window.setValue("");
-        }
-
-        m_window = w;
-    }
+    virtual ~BaseCustomGUI();
 
     virtual void setDefaultName() {
         m_name = getClassName() + std::to_string((size_t) this);
@@ -73,7 +57,7 @@ protected:
 
     virtual void draw() = 0;
 
-    MainWindow * m_window;
+//    MainWindow * m_window;
 };
 
 }
