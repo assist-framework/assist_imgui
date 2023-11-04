@@ -88,6 +88,19 @@ public:
                     }
                 }
 
+                std::set<std::string> other_loaded;
+                core::helper::PluginRepository::getAllOtherPlugins(other_loaded);
+                if (! other_loaded.empty()) {
+                    if (ImGui::BeginMenu("other")) {
+                        for (auto it = other_loaded.cbegin(); it != other_loaded.cend(); it++)
+                        {
+                            ImGui::MenuItem((*it).c_str());
+                        }
+
+                        ImGui::EndMenu();
+                    }
+                }
+
                 ImGui::EndMenu();
             }
 
