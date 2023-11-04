@@ -88,7 +88,7 @@ public:
 
     void internal_draw(DATA * data, float, float) override {
         m_buf.resize(data->getValueString().size()+BUFFER_REDRAW_SIZE);
-        strcpy(m_buf.data(),data->getValueString().c_str());
+        strcpy(m_buf.data(),data->getValue().getFullPath().c_str());
 
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
         if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), input_text_flags)) {
