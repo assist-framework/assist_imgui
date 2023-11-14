@@ -80,6 +80,9 @@ public:
 
     void setName(const std::string & name) {
         getBackend()->setWindowName(this,name);
+
+        auto data = assist::core::helper::Scheduler::getSchedulingData(this);
+        data->m_name = name;
     }
 
     std::pair<int,int> getPos() { return getBackend()->getWindowPos(this); }

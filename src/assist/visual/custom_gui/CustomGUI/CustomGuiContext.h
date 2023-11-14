@@ -208,7 +208,7 @@ public:
         }
 
         ImGui::SetCursorPosX(50);
-        ImGui::Text("Scheduler FPS = %d",core::helper::AdvancedTimer::getSchedulerFPS());
+        ImGui::Text("Scheduler FPS = %d",core::helper::Scheduler::getFPS());
 
 
         ImGui::Separator();
