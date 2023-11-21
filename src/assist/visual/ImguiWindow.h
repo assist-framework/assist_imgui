@@ -18,35 +18,25 @@
 
 namespace assist::visual {
 
-class ImguiWindow : public visual::MainWindow {
-    friend class BaseCustomGUI;
+ImFontAtlas * getGlobalFont();
+
+class BaseImguiWindow : public visual::MainWindow {
 public:
 
-    ImguiWindow() {
+    BaseImguiWindow() {
         m_imguicontext = ImGui::CreateContext(getGlobalFont());
         ImGui::SetCurrentContext(m_imguicontext);
         ImGui::GetIO().IniFilename = NULL;
     }
 
-    virtual ~ImguiWindow() {
+    virtual ~BaseImguiWindow() {
         ImGui::DestroyContext(m_imguicontext);
     }
 
-    static ImFontAtlas * getGlobalFont();
 
     void setContext() override {
         ImGui::SetCurrentContext(m_imguicontext);
     }
-
-//    void setName(const std::string & name) {
-//        visual::MainWindow::setName(name);
-
-//        for (auto it=m_gui.cbegin();it!=m_gui.cend();it++) {
-//            (*it)->p_window.setValue(name);
-//        }
-//    }
-
-//    const std::set<BaseCustomGUI*> & getCustomWindows() { return m_gui; }
 
     bool init() override {
         const char* glsl_version = "#version 130";
@@ -77,6 +67,26 @@ public:
             ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoSavedSettings |
             ImGuiWindowFlags_NoBringToFrontOnFocus);
 
+        draw_window(menu);
+
+        ImGui::End();
+        ImGui::EndFrame(); // <-- Added
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    }
+
+    virtual void draw_window(MenuBar * menu) = 0;
+
+private:
+    ImGuiContext* m_imguicontext;
+
+};
+
+class ImguiWindow : public BaseImguiWindow {
+    friend class BaseCustomGUI;
+public:
+
+    void draw_window(MenuBar * menu) override {
         testKeys();
 
         if (menu)
@@ -101,11 +111,6 @@ public:
             m_saveAsFileDialog.ClearSelected();
             m_saveAsFileDialog.Close();
         }
-
-        ImGui::End();
-        ImGui::EndFrame(); // <-- Added
-        ImGui::Render();
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     }
 
     void draw_tabs() {
@@ -222,14 +227,8 @@ protected:
     }
 
 private:
-    ImGuiContext* m_imguicontext;
-
     ImGui::FileBrowser m_openFileDialog;
     ImGui::FileBrowser m_saveAsFileDialog;
-//    unsigned item_current_idx_customgui;
-
-
-
 };
 
 }

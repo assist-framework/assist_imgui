@@ -5,7 +5,7 @@ namespace assist::visual {
 
 static ImFontAtlas s_shared_font_atlas;
 
-ImFontAtlas * ImguiWindow::getGlobalFont() {
+ImFontAtlas * getGlobalFont() {
     return &s_shared_font_atlas;
 }
 
