@@ -26,37 +26,72 @@ namespace assist::visual {
 class WidgetData : public core::InternalDataContainer::InternalData {
 public:
 
+    WidgetData(core::BaseDataContainer::WPtr d)
+    : m_data(d) {
+        core::BaseDataContainer::SPtr data = d.lock();
+        m_caster = assist::core::helper::CanCast::create(data->getTypeInfo());
+    }
+
     virtual void draw(float w, float h) = 0;
 
     virtual unsigned getMinimumHeight() { return 0; }
-};
 
-template<class T>
-class TWidgetData : public WidgetData {
-public:
-    typedef core::BaseTDataContainer<T> DATA;
-
-    TWidgetData(typename DATA::WPtr p)
-    : m_data(p) {}
-
-    virtual void internal_draw(DATA * d,float, float) = 0;
-
-    void draw(float w, float h) {
+    template<class T>
+    inline const T * getValue() {
         auto d = m_data.lock();
-        if (!d) return;
-        internal_draw(d.get(),w,h);
+        if (!d) return NULL;
+        T * ptr = NULL;
+        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d->getValueVoid());
+        return ptr;
     }
 
+    template<class T>
+    inline T * beginEdit() {
+        auto d = m_data.lock();
+        if (!d) return NULL;
+        T * ptr = NULL;
+        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d->getValueVoid());
+        return ptr;
+    }
+
+    void endEdit() {
+        auto d = m_data.lock();
+        if (d) return d->endEdit();
+    }
+
+    template<class T>
+    inline void setValue(const T & v) {
+        auto d = m_data.lock();
+        if (!d) return;
+
+        T * ptr = NULL;
+        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d->getValueVoid());
+        (*ptr) = v;
+        d->endEdit();
+    }
+
+    std::string getValueString() {
+        auto d = m_data.lock();
+        if (d) return d->getValueString();
+        return "";
+    }
+
+    void setValueString(const char * str) {
+        auto d = m_data.lock();
+        if (d) return d->setValueString(str);
+    }
 
 protected:
-    typename DATA::WPtr m_data;
+    core::BaseDataContainer::WPtr m_data;
+    assist::core::helper::CanCast::UPtr m_caster;
+
 };
 
 class GenericDataWidget : public WidgetData {
 public:
 
-    GenericDataWidget(core::BaseDataContainer::WPtr p)
-    : m_data(p) {}
+    GenericDataWidget(core::BaseDataContainer::WPtr d)
+    : WidgetData(d) {}
 
     void draw(float width, float height) override {
         auto data = m_data.lock();
@@ -73,26 +108,24 @@ public:
     }
 
 private:
-    core::BaseDataContainer::WPtr m_data;
     std::vector<char> m_buf;
 };
 
-class FilenameWidget : public TWidgetData<core::Filename> {
+class FilenameWidget : public WidgetData {
 public:
 
-    typedef TWidgetData<core::Filename> Inherit;
-    typedef Inherit::DATA DATA;
+    FilenameWidget(core::BaseDataContainer::WPtr d)
+    : WidgetData(d) {}
 
-    FilenameWidget(typename DATA::WPtr p)
-    : Inherit(p) {}
+    void draw(float, float) override {
+        const core::Filename * data = getValue<core::Filename>();
 
-    void internal_draw(DATA * data, float, float) override {
-        m_buf.resize(data->getValueString().size()+BUFFER_REDRAW_SIZE);
-        strcpy(m_buf.data(),data->getValue().getFullPath().c_str());
+        m_buf.resize(getValueString().size()+BUFFER_REDRAW_SIZE);
+        strcpy(m_buf.data(),data->getFullPath().c_str());
 
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
         if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), input_text_flags)) {
-            data->setValueString(m_buf.data());
+            setValueString(m_buf.data());
 		}
 		ImGui::SameLine();
         if(ImGui::Button("Open")) {
@@ -111,7 +144,7 @@ public:
 			m_openFileDialog.ClearSelected();
 			m_openFileDialog.Close();
 
-            data->setValue(temp);
+            setValueString(temp.c_str());
 		}
 	}
 
@@ -121,18 +154,17 @@ private:
 };
 
 template<class T>
-class DataListOptionWidget : public TWidgetData<core::ListOption<T>> {
+class DataListOptionWidget : public WidgetData {
 public:
 
-    typedef TWidgetData<core::ListOption<T>> Inherit;
-    typedef typename Inherit::DATA DATA;
+    DataListOptionWidget(core::BaseDataContainer::WPtr d)
+    : WidgetData(d) {}
 
-    DataListOptionWidget(typename DATA::WPtr p)
-    : Inherit(p) {}
+    void draw(float, float) override {
 
-    void internal_draw(DATA * data, float, float) override {
+        ImGuiComboFlags flags = 0;
 
-		static ImGuiComboFlags flags = 0;
+        const core::ListOption<std::string> * data = getValue<core::ListOption<std::string>>();
 
 		// Create the dropdown list
 		// Using the generic BeginCombo() API, you have full control over how to display the combo contents.
@@ -141,15 +173,15 @@ public:
 		unsigned item_current_idx = 0; // Here we store our selection data as an index.
 		bool hasSelected = false;
 		std::stringstream ss;
-        ss << (*(data->getValue().getVector()))[data->getValue().getSelectedIndex()];
+        ss << (*(data->getVector()))[data->getSelectedIndex()];
 		const char* combo_preview_value = ss.str().c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
-		if (ImGui::BeginCombo(" ", combo_preview_value, flags))
+        if (ImGui::BeginCombo(" ", combo_preview_value, flags))
 		{
-            for (unsigned n = 0; n < data->getValue().getVector()->size(); n++)
+            for (unsigned n = 0; n < data->getVector()->size(); n++)
 			{
 				const bool is_selected = (item_current_idx == n);
 				std::stringstream ss2;
-                ss2 << (*(data->getValue().getVector()))[n];
+                ss2 << (*(data->getVector()))[n];
 				if (ImGui::Selectable(ss2.str().c_str(), is_selected))
 				{
 					item_current_idx = n;
@@ -162,25 +194,23 @@ public:
 			}
 			ImGui::EndCombo();
 		}
-        if(hasSelected && (data->getValue().getSelectedIndex() != item_current_idx))
+        if(hasSelected && (data->getSelectedIndex() != item_current_idx))
 		{
-            data->beginEdit().setSelectedIndex(item_current_idx);
-            data->endEdit();
+            beginEdit<core::ListOption<std::string>>()->setSelectedIndex(item_current_idx);
+            endEdit();
 		}
 	}
 
 };
 
-class BooleanDataWidget : public TWidgetData<bool> {
+class BooleanDataWidget : public WidgetData {
 public:
 
-    typedef TWidgetData<bool> Inherit;
-    typedef typename Inherit::DATA DATA;
+    BooleanDataWidget(core::BaseDataContainer::WPtr d)
+    : WidgetData(d) {}
 
-    BooleanDataWidget(typename DATA::WPtr p)
-    : Inherit(p) {}
-
-    void internal_draw(DATA * data,float width, float height) override {
+    void draw(float width, float height) override {
+        const bool * data = getValue<bool>();
 
 		float originalPosX = ImGui::GetCursorPosX();
 		float originalPosy = ImGui::GetCursorPosY();
@@ -190,30 +220,26 @@ public:
 
 		ImGui::PushID(this);
 
-        bool imBool = data->getValue();
+        bool imBool = *data;
         if (ImGui::Checkbox(" ",&imBool)) {
-            data->setValue(imBool);
+            setValue(imBool);
 		}
 		ImGui::PopID();
 		ImGui::SetCursorPosX(originalPosX);
 		if(height>0)
 			ImGui::SetCursorPosY(originalPosy);
-
-
 	}
 
 };
 
 template <int C, class T>
-class RangeDataWidget : public TWidgetData<core::TRange<C,T> > {
+class RangeDataWidget : public WidgetData {
 public:
-    typedef TWidgetData<core::TRange<C,T> > Inherit;
-    typedef typename Inherit::DATA DATA;
 
-    RangeDataWidget(typename DATA::WPtr p)
-    : Inherit(p) {}
+    RangeDataWidget(core::BaseDataContainer::WPtr d)
+    : WidgetData(d) {}
 
-    void internal_draw(DATA * data, float width, float /*height*/) override {
+    void draw(float width, float /*height*/) override {
 		ImGui::PushItemWidth(width);
 		for(unsigned i=0; i<C; ++i)
 		{

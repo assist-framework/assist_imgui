@@ -21,9 +21,7 @@ public:
 
     template<class DATA,class WIDGET>
     static WidgetData * create(core::BaseDataContainer::WPtr d) {
-        auto data = d.lock();
-        if (! data) return NULL;
-        return new WIDGET(std::dynamic_pointer_cast<core::BaseTDataContainer<DATA>>(data));
+        return new WIDGET(d);
     }
 
     class RegisterClass {
