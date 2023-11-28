@@ -13,7 +13,6 @@ public:
         : m_dn(dn) {}
 
         void draw(float w,float h) override {
-
             auto dn = m_dn.lock();
             if (! dn) return;
 

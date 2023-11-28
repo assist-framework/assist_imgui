@@ -119,6 +119,7 @@ public:
 
     void draw(float, float) override {
         const core::Filename * data = getValue<core::Filename>();
+        if (!data) return;
 
         m_buf.resize(getValueString().size()+BUFFER_REDRAW_SIZE);
         strcpy(m_buf.data(),data->getFullPath().c_str());
@@ -161,10 +162,10 @@ public:
     : WidgetData(d) {}
 
     void draw(float, float) override {
+        const core::ListOption<std::string> * data = getValue<core::ListOption<std::string>>();
+        if (!data) return;
 
         ImGuiComboFlags flags = 0;
-
-        const core::ListOption<std::string> * data = getValue<core::ListOption<std::string>>();
 
 		// Create the dropdown list
 		// Using the generic BeginCombo() API, you have full control over how to display the combo contents.
@@ -211,6 +212,7 @@ public:
 
     void draw(float width, float height) override {
         const bool * data = getValue<bool>();
+        if (!data) return;
 
 		float originalPosX = ImGui::GetCursorPosX();
 		float originalPosy = ImGui::GetCursorPosY();
@@ -240,28 +242,28 @@ public:
     : WidgetData(d) {}
 
     void draw(float width, float /*height*/) override {
-		ImGui::PushItemWidth(width);
+        const core::TRange<C,T> * data = getValue<core::TRange<C,T>>();
+        if (!data) return;
+
+        ImGui::PushItemWidth(width);
 		for(unsigned i=0; i<C; ++i)
 		{
-            m_internalValues[i] = data->getValue()[i];
+            m_internalValues[i] = (*data)[i];
 			if constexpr (std::is_same_v<T,float>)
-                ImGui::SliderFloat(" ",&m_internalValues[i],data->getValue().min(),data->getValue().max());
+                ImGui::SliderFloat(" ",&m_internalValues[i],data->min(),data->max());
 			else if constexpr (std::is_same_v<T,int>)
-                ImGui::SliderInt(" ",&m_internalValues[i],data->getValue().min(),data->getValue().max());
+                ImGui::SliderInt(" ",&m_internalValues[i],data->min(),data->max());
 		}
 		ImGui::PopItemWidth();
 
-		bool modified = false;
 		for(unsigned i=0; i<C; ++i)
 		{
-            if(abs(m_internalValues[i] - data->getValue()[i])>std::numeric_limits<T>::epsilon())
+            if(abs(m_internalValues[i] - (*data)[i])>std::numeric_limits<T>::epsilon())
 			{
-                data->beginEdit().setVal(i,m_internalValues[i]);
-				modified = true;
+                beginEdit<core::TRange<C,T>>()->setVal(i,m_internalValues[i]);
+                endEdit();
 			}
 		}
-		if(modified)
-            data->endEdit();
 	}
 
 private:
@@ -270,26 +272,25 @@ private:
 
 
 template <int C, class T>
-class VectorVecDataTextWidget : public TWidgetData<std::vector<core::Vec<C,T> > > {
+class VectorVecDataTextWidget : public WidgetData {
 public:
-    typedef TWidgetData<std::vector<core::Vec<C,T> > > Inherit;
-    typedef typename Inherit::DATA DATA;
 
-    VectorVecDataTextWidget(typename DATA::WPtr p)
-    : Inherit(p) {}
+    VectorVecDataTextWidget(core::BaseDataContainer::WPtr d)
+        : WidgetData(d) {}
 
-    void internal_draw(DATA * data, float /*width*/, float /*height*/) override {
+    void draw(float /*width*/, float /*height*/) override {
+        const std::vector<core::Vec<C,T> > * data = getValue<std::vector<core::Vec<C,T> >>();
+        if (!data) return;
 
         int width = ImGui::CalcTextSize("0.000000000").x;
         int x = ImGui::GetCursorPosX();
         int y = ImGui::GetCursorPosY();
 
-
         for (int j = 0; j < C; ++j) {
             ImGui::SetCursorPosY(y);
-            for (unsigned i = 0; i < data->getValue().size(); ++i) {
+            for (unsigned i = 0; i < data->size(); ++i) {
                 ImGui::SetCursorPosX(x + j*width);
-                ImGui::Text("%f",(float) data->getValue()[i][j]);
+                ImGui::Text("%f",(float) (*data)[i][j]);
             }
 
         }
@@ -297,20 +298,19 @@ public:
 };
 
 template <int C, class T>
-class VectorVecDataWidget : public TWidgetData<std::vector<core::Vec<C,T> > > {
+class VectorVecDataWidget : public WidgetData {
 public:
-    typedef TWidgetData<std::vector<core::Vec<C,T> > > Inherit;
-    typedef typename Inherit::DATA DATA;
 
-    VectorVecDataWidget(typename DATA::WPtr p)
-    : Inherit(p)
-	, m_nbElem(0)
+    VectorVecDataWidget(core::BaseDataContainer::WPtr d)
+    : WidgetData(d)
+    , m_nbElem(0)
 	, m_insertId(0)
 	, m_delIdMax(0)
     , m_delIdMin(0) {}
 
-    void internal_draw(DATA * data,float width, float height) override {
-
+    void draw(float width, float height) override {
+        const std::vector<core::Vec<C,T> > * data = getValue<std::vector<core::Vec<C,T> > >();
+        if (!data) return;
 //        if (height < 0) //Draw real widget
 //        {
 //            ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
@@ -369,14 +369,17 @@ public:
 //                data->endEdit();
 //			}
 
-        int size = data->getValue().size();
+        int size = data->size();
         if (ImGui::InputInt("Size",&size)) {
             if (size<0) size=0;
-            data->beginEdit().resize(size);
-            data->endEdit();
+
+            if (auto d = beginEdit<std::vector<core::Vec<C,T> > >()) {
+                d->resize(size);
+                endEdit();
+            }
         }
 
-        const auto & vec_data = data->getValue();
+        const auto & vec_data = (*data);
         if (vec_data.empty()) return;
         if (width<5) return;
         if (height<5) return;
@@ -394,7 +397,7 @@ public:
                           ImGuiTableFlags_BordersOuterV,
                           ImVec2(width,height-15));
 
-        for (unsigned i = 0; i < data->getValue().size(); ++i) {
+        for (unsigned i = 0; i < data->size(); ++i) {
             ImGui::TableNextRow();
 
             for (int j = 0; j < C; ++j) {
@@ -406,26 +409,34 @@ public:
                 if(std::is_same_v<double,T>) {
                     double v = vec_data[i][j];
                     if (ImGui::InputDouble("##v", (double *) &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        data->beginEdit()[i][j] = v;
-                        data->endEdit();
+                        if (auto d = beginEdit<std::vector<core::Vec<C,T> > >()) {
+                            (*d)[i][j] = v;
+                            endEdit();
+                        }
                     }
                 } else if(std::is_same_v<float,T>) {
                     float v = vec_data[i][j];
                     if(ImGui::InputFloat("##v", (float*)  &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        data->beginEdit()[i][j] = v;
-                        data->endEdit();
+                        if (auto d = beginEdit<std::vector<core::Vec<C,T> > >()) {
+                            (*d)[i][j] = v;
+                            endEdit();
+                        }
                     }
                 } else if(std::is_same_v<int,T> ) {
                     int v = vec_data[i][j];
                     if(ImGui::InputInt("##v", (int*) &v,0,0,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        data->beginEdit()[i][j] = v;
-                        data->endEdit();
+                        if (auto d = beginEdit<std::vector<core::Vec<C,T> > >()) {
+                            (*d)[i][j] = v;
+                            endEdit();
+                        }
                     }
                 } else if(std::is_same_v<unsigned,T> ) {
                     unsigned v = vec_data[i][j];
                     if(ImGui::InputScalar("##v", ImGuiDataType_U32, &v, NULL, NULL, "%u",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        data->beginEdit()[i][j] = v;
-                        data->endEdit();
+                        if (auto d = beginEdit<std::vector<core::Vec<C,T> > >()) {
+                            (*d)[i][j] = v;
+                            endEdit();
+                        }
                     }
                 }
 
@@ -447,21 +458,20 @@ private:
 };
 
 template <class T>
-class VectorDataWidget : public TWidgetData<std::vector<T> > {
+class VectorDataWidget : public WidgetData {
 public:
-    typedef TWidgetData<std::vector<T> > Inherit;
-    typedef typename Inherit::DATA DATA;
 
-    VectorDataWidget(typename DATA::WPtr p)
-    : Inherit(p)
+    VectorDataWidget(core::BaseDataContainer::WPtr d)
+    : WidgetData(d)
 	, m_nbElem(0)
 	, m_insertId(0)
 	, m_delIdMax(0)
 	, m_delIdMin(0)
     {}
 
-    void internal_draw(DATA * data,float /*width*/, float /*height*/) override
-    {
+    void draw(float /*width*/, float /*height*/) override {
+        const std::vector<T> * data = getValue<std::vector<T> >();
+        if (!data) return;
 
 //        if (height < 0) //Draw real widget
 //        {
@@ -599,20 +609,19 @@ private:
 
 };
 
-class DataRTSChedulerWidget : public TWidgetData<core::DataRTScheduler> {
+class DataRTSChedulerWidget : public WidgetData {
 public:
-    typedef TWidgetData<core::DataRTScheduler> Inherit;
-    typedef typename Inherit::DATA DATA;
+    DataRTSChedulerWidget(core::BaseDataContainer::WPtr d)
+    : WidgetData(d) {}
 
-    DataRTSChedulerWidget(typename DATA::WPtr d)
-    : Inherit(d) {}
-
-    void internal_draw(DATA * data, float /*width*/, float /*height*/) override {
+    void draw(float /*width*/, float /*height*/) override {
 //        ImGui::PushItemWidth(width);
 //        ImGui::PushID(this);
         if(ImGui::Button("Update")) {
-            data->beginEdit().update();
-            data->endEdit();
+            if (auto data = beginEdit<core::DataRTScheduler>()) {
+                data->update();
+                endEdit();
+            }
         }
 //        ImGui::PopID();
 //        ImGui::PopItemWidth();
