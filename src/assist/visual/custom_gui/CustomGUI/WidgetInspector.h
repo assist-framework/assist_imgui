@@ -51,12 +51,14 @@ public:
 
         auto filter = to_lower(m_buf);
 
-        if (m_open_popup)
+        if (m_open_popup) {
             ImGui::OpenPopup("AddWidget");
+        }
 
         m_open_popup = false;
 
         if (m_menu_displayed && ImGui::BeginPopup("AddWidget")) {
+
             for (auto it = core::Context::getRootContext()->getDatas().cbegin(); it != core::Context::getRootContext()->getDatas().cend(); it++) {
                 auto dn = (*it);
                 std::string name = "Data<" + dn->getClassName() + ">::" + dn->getName();
@@ -160,7 +162,7 @@ public:
         std::vector<unsigned> to_delete;
         for (unsigned i=0;i<m_widgets.size();i++) {
             if (i != m_widgets.size()-1) {
-                Splitter("##Selection_Splitter", false, 4.0f, &m_widgets[i].m_height, &m_widgets[i].m_bottom_height, 20.0f, 20.0f);
+                Splitter("##Selection_Splitter", false, 4.0f, &m_widgets[i].m_height, &m_widgets[i].m_bottom_height, 30.0f, 30.0f);
                 m_widgets[i].m_bottom_height=ImGui::GetContentRegionAvail().y - m_widgets[i].m_height - 10;
                 total_height -= m_widgets[i].m_height;
 //                m_widgets[i].m_bottom_height = total_height - m_widgets[i].m_height - 10;
@@ -179,9 +181,11 @@ public:
             ImGui::Checkbox("##show",&m_widgets[i].m_show);
             ImGui::SameLine();
             if (ImGui::Button("X")) to_delete.push_back(i);
-            ImGui::SameLine();
-            if (ImGui::Button("^")) {
-                m_widgets[i].m_height = 20;
+            if (i != m_widgets.size()-1){
+                ImGui::SameLine();
+                if (ImGui::Button("^")) {
+                    m_widgets[i].m_height = 30;
+                }
             }
 
             if (ImGui::GetContentRegionAvail().y>10 && m_widgets[i].m_show) {
