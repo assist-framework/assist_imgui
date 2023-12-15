@@ -46,10 +46,8 @@ public:
         }
 
 //            strncpy(m_buf.data(),data->getPath().c_str(),m_buf.size());
-        ImGui::SameLine();
-        ImGui::InputText("Filter", m_buf, 256, ImGuiInputTextFlags_EnterReturnsTrue);
+//        ImGui::SameLine();
 
-        auto filter = to_lower(m_buf);
 
         if (m_open_popup) {
             ImGui::OpenPopup("AddWidget");
@@ -58,6 +56,8 @@ public:
         m_open_popup = false;
 
         if (m_menu_displayed && ImGui::BeginPopup("AddWidget")) {
+            ImGui::InputText("Filter", m_buf, 256, ImGuiInputTextFlags_EnterReturnsTrue);
+            auto filter = to_lower(m_buf);
 
             for (auto it = core::Context::getRootContext()->getDatas().cbegin(); it != core::Context::getRootContext()->getDatas().cend(); it++) {
                 auto dn = (*it);
