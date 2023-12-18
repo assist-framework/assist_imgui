@@ -110,16 +110,12 @@ public:
 
 	static CustomGUIFactory *getFactory();
 
-
 private:
 
 	std::map <std::string, ClassEntry > m_classEntry;
 	std::vector <std::string> m_keys;
 
-	CustomGUIFactory()
-	{
-//		m_keys.push_back("");
-	}
+    CustomGUIFactory() {}
 };
 
 }

@@ -62,17 +62,21 @@ public:
         }
     }
 
-    virtual void draw(MenuBar * menu) = 0;
+    virtual void draw_begin() = 0;
+
+    virtual void draw_content() = 0;
+
+    virtual void draw_end() = 0;
 
     virtual bool init() = 0;
 
     virtual void setContext() = 0;
 
-    virtual void doOpen() = 0;
+//    virtual void doOpen() = 0;
 
-    virtual void doSave(const std::string & scene) = 0;
+//    virtual void doSave(const std::string & scene) = 0;
 
-    virtual void doSaveAs() = 0;
+//    virtual void doSaveAs() = 0;
 
     const std::string getName() {
         return getBackend()->getWindowName(this);

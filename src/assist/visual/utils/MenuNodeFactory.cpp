@@ -6,95 +6,46 @@ namespace assist::visual {
 class DataOutMenu : public MenuDrawer {
 public:
 
-    class DataOutElement : public MenuSelectionElement {
-    public:
+    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL; }
 
-        DataOutElement(core::BaseDataLinkContainer::WPtr dn)
-        : m_dn(dn) {}
+    const char * getName() override { return "DataOut"; }
 
-        void draw(float w,float h) override {
-            auto dn = m_dn.lock();
-            if (! dn) return;
-
-            auto data = dn->internalData().get<WidgetData>();
-            if (data) data->draw(w,h);
-            else {
-                auto new_data = WidgetFactory::getFactory()->create(m_dn);
-                if (new_data) {
-                    dn->internalData().set<WidgetData>(new_data);
-                    new_data->draw(w,h);
-                }
-            }
-        }
-
-        void * getVoid() override {
-            auto dn = m_dn.lock();
-            if (! dn) return NULL;
-            return dn.get();
-        }
-
-    private:
-        core::BaseDataLinkContainer::WPtr m_dn;
-    };
-
-    bool canCast(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL; }
-
-    bool isSelected(core::BaseDataLinkContainer * param, MenuSelectionDrawer * drawer) {
-        return drawer->getSelectedElement() != NULL &&
-               drawer->getSelectedElement()->getVoid() == param &&
-               std::dynamic_pointer_cast<DataOutElement>(drawer->getSelectedElement());
-    }
-
-    void draw_tree(core::BaseNode::SPtr node, MenuSelectionDrawer * drawer) override {
+    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::TreeNode("DataOut")) {
             core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
 
             for (auto it=task->getOutputData().cbegin();it!=task->getOutputData().cend();it++) {
                 auto data = *it;
 
-                bool selected = isSelected(data.get(),drawer);
-
-                if (ImGui::Selectable(data->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-                    drawer->setMenuSelectedElement(MenuSelectionElement::SPtr(new DataOutElement(data)));
+                if (ImGui::Selectable(data->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+                    ImGui::TreePop();
+                    return WidgetFactory::getFactory()->create(data);
                 }
-
-                if (selected) drawer->getSelectedElement()->keep();
             }
             ImGui::TreePop();
         }
-    }
 
-    void draw_tab(core::BaseNode::SPtr node, MenuSelectionDrawer * drawer) override {
-        if (ImGui::BeginTabItem("DataOut")) {
-            if (ImGui::TreeNode("DataOut")) {
-                core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
-
-                for (auto it=task->getOutputData().cbegin();it!=task->getOutputData().cend();it++) {
-                    auto data = *it;
-
-                    bool selected = isSelected(data.get(),drawer);
-
-                    if (ImGui::Selectable(data->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-                        drawer->setMenuSelectedElement(MenuSelectionElement::SPtr(new DataOutElement(data)));
-                    }
-
-                    if (selected) drawer->getSelectedElement()->keep();
-                }
-                ImGui::TreePop();
-            }
-            ImGui::EndTabItem();
-        }
+        return NULL;
     }
 };
 
 class TasksMenu : public MenuDrawer {
 public:
 
-    class TasksMenuElement : public MenuSelectionElement {
+    class TasksMenuElement : public BaseWidgetData {
     public:
 
         TasksMenuElement(core::TaskNode::WPtr t)
         : m_task(t) {}
+
+        bool isValid() override { return m_task.lock()!=NULL; }
+
+        std::string getPathName() const override {
+            auto t = m_task.lock();
+            if (! t) return "Error";
+
+            return t->getName() + "::" + "Tasks";
+        }
 
         void draw(float /*w*/,float /*h*/) override {
             auto t = m_task.lock();
@@ -165,63 +116,46 @@ public:
                 }
 
                 ImGui::Unindent();
-                ImGui::Separator();
+                ImGui::Separator();                
             }
-        }
-
-        void * getVoid() override {
-            auto n = m_task.lock();
-            if (!n) return NULL;
-            return n.get();
         }
 
     private:
         core::TaskNode::WPtr m_task;
     };
 
-    bool canCast(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL; }
+    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL; }
 
-    bool isSelected(core::TaskNode * task, MenuSelectionDrawer * drawer) {
-        return drawer->getSelectedElement() != NULL &&
-               drawer->getSelectedElement()->getVoid() == task &&
-               std::dynamic_pointer_cast<TasksMenuElement>(drawer->getSelectedElement());
-    }
+    const char * getName() override { return "TasksMenu"; }
 
-    void draw_tree(core::BaseNode::SPtr node, MenuSelectionDrawer * drawer) override {
+    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
 
-        bool selected = isSelected(task.get(),drawer);
-
-        if (ImGui::Selectable("Tasks", selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-            drawer->setMenuSelectedElement(MenuSelectionElement::SPtr(new TasksMenuElement(task)));
+        if (ImGui::Selectable("Tasks", false, ImGuiSelectableFlags_AllowDoubleClick)) {
+            return BaseWidgetData::SPtr(new TasksMenuElement(task));
         }
 
-        if (selected) drawer->getSelectedElement()->keep();
-    }
-
-    void draw_tab(core::BaseNode::SPtr node, MenuSelectionDrawer * drawer) override {
-        if (ImGui::BeginTabItem("Tasks")) {
-
-            core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
-
-            bool selected = isSelected(task.get(),drawer);
-
-            if (selected) drawer->getSelectedElement()->keep();
-            else drawer->setMenuSelectedElement(MenuSelectionElement::SPtr(new TasksMenuElement(task)));
-
-            ImGui::EndTabItem();
-        }
+        return NULL;
     }
 };
 
 class InfoMenu : public MenuDrawer {
 public:
 
-    class InfoMenuElement : public MenuSelectionElement {
+    class InfoMenuElement : public BaseWidgetData {
     public:
 
         InfoMenuElement(core::BaseNode::WPtr t)
         : m_node(t) {}
+
+        std::string getPathName() const override {
+            auto t = m_node.lock();
+            if (! t) return "Error";
+
+            return t->getName() + "::" + "Info";
+        }
+
+        bool isValid() { return m_node.lock()!=NULL; }
 
         void draw(float ,float ) override {
             auto n = m_node.lock();
@@ -241,225 +175,70 @@ public:
             }
         }
 
-        void * getVoid() override {
-            auto n = m_node.lock();
-            if (!n) return NULL;
-            return n.get();
-        }
-
     private:
         core::BaseNode::WPtr m_node;
     };
 
-    bool canCast(core::BaseNode::SPtr ) override { return true; }
+    bool accept(core::BaseNode::SPtr ) override { return true; }
 
-    bool isSelected(core::BaseNode * node, MenuSelectionDrawer * drawer) {
-        return drawer->getSelectedElement() != NULL &&
-               drawer->getSelectedElement()->getVoid() == node &&
-               std::dynamic_pointer_cast<InfoMenuElement>(drawer->getSelectedElement());
-    }
+    const char * getName() override { return "InfoMenu"; }
 
-    void draw_tree(core::BaseNode::SPtr node, MenuSelectionDrawer * drawer) override {
-        bool selected = isSelected(node.get(), drawer);
-
-        if (ImGui::Selectable("Info", selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-            drawer->setMenuSelectedElement(MenuSelectionElement::SPtr(new InfoMenuElement(node)));
+    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        if (ImGui::Selectable("Info", false, ImGuiSelectableFlags_AllowDoubleClick)) {
+            return BaseWidgetData::SPtr(new InfoMenuElement(node));
         }
 
-        if (selected) drawer->getSelectedElement()->keep();
-    }
-
-    void draw_tab(core::BaseNode::SPtr node, MenuSelectionDrawer * drawer) override {
-        if (ImGui::BeginTabItem("Info")) {
-            if (isSelected(node.get(), drawer)) drawer->getSelectedElement()->keep();
-            else drawer->setMenuSelectedElement(MenuSelectionElement::SPtr(new InfoMenuElement(node)));
-
-            ImGui::EndTabItem();
-        }
+        return NULL;
     }
 };
 
 class ParamsMenu : public MenuDrawer {
 public:
 
-    class ParamsMenuElement : public MenuSelectionElement {
-    public:
+    bool accept(core::BaseNode::SPtr ) override { return true; }
 
-        ParamsMenuElement(core::BaseParameter::WPtr param)
-        : m_param(param) {}
+    const char * getName() override { return "ParamsMenu"; }
 
-        void draw(float w,float h) override {
-            auto param = m_param.lock();
-            if (!param) return;
-
-            auto data = param->internalData().get<WidgetData>();
-
-            if (data) data->draw(w,h);
-            else {
-                auto new_data = WidgetFactory::getFactory()->create(param);
-                if (new_data) {
-                    param->internalData().set<WidgetData>(new_data);
-                    new_data->draw(w,h);
-                }
-            }
-        }
-
-        void * getVoid() override {
-            auto n = m_param.lock();
-            if (!n) return NULL;
-            return n.get();
-        }
-
-    private:
-        core::BaseParameter::WPtr m_param;
-    };
-
-    bool canCast(core::BaseNode::SPtr ) override { return true; }
-
-    bool isSelected(core::BaseParameter * param, MenuSelectionDrawer * drawer) {
-        return drawer->getSelectedElement() != NULL &&
-               drawer->getSelectedElement()->getVoid() == param &&
-               std::dynamic_pointer_cast<ParamsMenuElement>(drawer->getSelectedElement());
-    }
-
-    void draw_tree(core::BaseNode::SPtr node, MenuSelectionDrawer * drawer) override {
+    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::TreeNode("Params")) {
             for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
                 auto params = *it;
 
-                bool selected = isSelected(params.get(),drawer);
-
-                if (ImGui::Selectable(params->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-                    drawer->setMenuSelectedElement(MenuSelectionElement::SPtr(new ParamsMenuElement(params)));
+                if (ImGui::Selectable(params->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+                    ImGui::TreePop();
+                    return WidgetFactory::getFactory()->create(params);
                 }
 
-                if (selected) drawer->getSelectedElement()->keep();
+
             }
             ImGui::TreePop();
         }
-    }
 
-    void draw_tab(core::BaseNode::SPtr node, MenuSelectionDrawer * drawer) override {
-        if (ImGui::BeginTabItem("Params")) {
-            if (ImGui::TreeNode("Params")) {
-                for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-                    auto params = *it;
-
-                    bool selected = isSelected(params.get(),drawer);
-
-                    if (ImGui::Selectable(params->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-                        drawer->setMenuSelectedElement(MenuSelectionElement::SPtr(new ParamsMenuElement(params)));
-                    }
-
-                    if (selected) drawer->getSelectedElement()->keep();
-                }
-                ImGui::TreePop();
-            }
-            ImGui::EndTabItem();
-        }
+        return NULL;
     }
 };
 
 class DataValueMenu : public MenuDrawer {
 public:
 
-    class DataValueElement : public MenuSelectionElement {
-    public:
+    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::BaseDataContainer>(node)!=NULL; }
 
-        DataValueElement(core::BaseDataContainer::WPtr dn)
-        : m_dn(dn) {}
+    const char * getName() override { return "DataValueMenu"; }
 
-        void draw(float w,float h) override {
-            auto dn = m_dn.lock();
-            if (! dn) return;
-
-            ImGui::Text("Value::%s",dn->getName().c_str());
-            ImGui::Text("Validity status : %d",dn->isValid());
-            auto data = dn->internalData().get<WidgetData>();
-            if (data) data->draw(w,h);
-            else {
-                auto new_data = WidgetFactory::getFactory()->create(m_dn);
-                dn->internalData().set<WidgetData>(new_data);
-                new_data->draw(w,h);
-            }
-        }
-
-        void * getVoid() override {
-            auto n = m_dn.lock();
-            if (!n) return NULL;
-            return n.get();
-        }
-
-    private:
-        core::BaseDataContainer::WPtr m_dn;
-    };
-
-    bool canCast(core::BaseNode::SPtr node) override {
-        return std::dynamic_pointer_cast<core::BaseDataContainer>(node)!=NULL;
-    }
-
-    bool isSelected(core::BaseDataContainer * node, MenuSelectionDrawer * drawer) {
-        return drawer->getSelectedElement() != NULL &&
-               drawer->getSelectedElement()->getVoid() == node &&
-               std::dynamic_pointer_cast<DataValueElement>(drawer->getSelectedElement());
-    }
-
-    void draw_tree(core::BaseNode::SPtr node, MenuSelectionDrawer * drawer) override {
+    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         core::BaseDataContainer::SPtr data = std::dynamic_pointer_cast<core::BaseDataContainer>(node);
-        bool selected = isSelected(data.get(),drawer);
 
-        if (ImGui::Selectable("Value", selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-            drawer->setMenuSelectedElement(MenuSelectionElement::SPtr(new DataValueElement(data)));
+        if (ImGui::Selectable("Value", false, ImGuiSelectableFlags_AllowDoubleClick)) {
+            return WidgetFactory::getFactory()->create(data);
         }
 
-        if (selected) drawer->getSelectedElement()->keep();
-    }
-
-    void draw_tab(core::BaseNode::SPtr node, MenuSelectionDrawer * drawer) override {
-        if (ImGui::BeginTabItem("Value")) {
-            core::BaseDataContainer::SPtr data = std::dynamic_pointer_cast<core::BaseDataContainer>(node);
-
-            bool selected = isSelected(data.get(),drawer);
-
-            if (selected) drawer->getSelectedElement()->keep();
-            else drawer->setMenuSelectedElement(MenuSelectionElement::SPtr(new DataValueElement(data)));
-
-            ImGui::EndTabItem();
-        }
+        return NULL;
     }
 };
 
 MenuNodeFactory * MenuNodeFactory::getInstance() {
     static MenuNodeFactory s_factory;
     return &s_factory;
-}
-
-void MenuNodeFactory::draw_as_tree(core::BaseNode::WPtr node_wptr, MenuSelectionDrawer * drawer) {
-    auto node = node_wptr.lock();
-    if (!node) return;
-
-    if (ImGui::TreeNode(node->getName().c_str())) {
-        for (auto it=getInstance()->m_menu_drawer.cbegin();it!=getInstance()->m_menu_drawer.cend();it++) {
-            if ((*it)->canCast(node)) {
-                (*it)->draw_tree(node,drawer);
-            }
-        }
-
-        ImGui::TreePop();
-    }
-}
-
-void MenuNodeFactory::draw_as_tabs(core::BaseNode::WPtr node_wptr, MenuSelectionDrawer * drawer) {
-    auto node = node_wptr.lock();
-    if (!node) return;
-
-    for (auto it=getInstance()->m_menu_drawer.cbegin();it!=getInstance()->m_menu_drawer.cend();it++) {
-        if ((*it)->canCast(node)) {
-            (*it)->draw_tab(node,drawer);
-        }
-    }
-
-    ImGui::Separator();
 }
 
 int m1 = MenuNodeFactory::add_menu<DataValueMenu>();

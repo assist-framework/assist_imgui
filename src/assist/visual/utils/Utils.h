@@ -157,247 +157,247 @@ private:
 
 };
 
-class BaseWidgetSplitDrawer {
-public:
-    typedef std::shared_ptr<BaseWidgetSplitDrawer> SPtr;
+//class BaseWidgetSplitDrawer {
+//public:
+//    typedef std::shared_ptr<BaseWidgetSplitDrawer> SPtr;
 
-    virtual void draw(float w,float h) = 0;
+//    virtual void draw(float w,float h) = 0;
 
-    virtual const char * getName() = 0;
+//    virtual const char * getName() = 0;
 
-    virtual const void * getVoid() const = 0;
+//    virtual const void * getVoid() const = 0;
 
-};
+//};
 
-class WidgetSplitValueDrawer : public BaseWidgetSplitDrawer {
-public:
+//class WidgetSplitValueDrawer : public BaseWidgetSplitDrawer {
+//public:
 
-    WidgetSplitValueDrawer(core::BaseDataContainer::WPtr d)
-    : m_dn(d) {}
+//    WidgetSplitValueDrawer(core::BaseDataContainer::WPtr d)
+//    : m_dn(d) {}
 
-    void draw(float w,float h) {
-        auto dn = m_dn.lock();
-        if (! dn) return;
+//    void draw(float w,float h) {
+//        auto dn = m_dn.lock();
+//        if (! dn) return;
 
-        ImGui::Text("Validity status : %d",dn->isValid());
-        auto data = dn->internalData().get<WidgetData>();
-        if (data) data->draw(w,h);
-        else {
-            auto new_data = WidgetFactory::getFactory()->create(m_dn);
-            dn->internalData().set<WidgetData>(new_data);
-            new_data->draw(w,h);
-        }
-    }
+//        ImGui::Text("Validity status : %d",dn->isValid());
+//        auto data = dn->internalData().get<WidgetData>();
+//        if (data) data->draw(w,h);
+//        else {
+//            auto new_data = WidgetFactory::getFactory()->create(m_dn);
+//            dn->internalData().set<WidgetData>(new_data);
+//            new_data->draw(w,h);
+//        }
+//    }
 
-    const char * getName() override {
-        return "Value";
-    }
+//    const char * getName() override {
+//        return "Value";
+//    }
 
-    const void * getVoid() const override {
-        auto dn = m_dn.lock();
-        if (! dn) return NULL;
-        return dn.get();
-    }
+//    const void * getVoid() const override {
+//        auto dn = m_dn.lock();
+//        if (! dn) return NULL;
+//        return dn.get();
+//    }
 
 
-private:
-    core::BaseDataContainer::WPtr m_dn;
-};
+//private:
+//    core::BaseDataContainer::WPtr m_dn;
+//};
 
-class WidgetSplitDataOutDrawer : public BaseWidgetSplitDrawer  {
-public:
+//class WidgetSplitDataOutDrawer : public BaseWidgetSplitDrawer  {
+//public:
 
-    WidgetSplitDataOutDrawer(core::BaseDataLinkContainer::WPtr d)
-    : m_dn(d) {}
+//    WidgetSplitDataOutDrawer(core::BaseDataLinkContainer::WPtr d)
+//    : m_dn(d) {}
 
-    void draw(float w,float h) {
-        auto dn = m_dn.lock();
-        if (! dn) return;
+//    void draw(float w,float h) {
+//        auto dn = m_dn.lock();
+//        if (! dn) return;
 
-        auto data = dn->internalData().get<WidgetData>();
-        if (data) data->draw(w,h);
-        else {
-            auto new_data = WidgetFactory::getFactory()->create(m_dn);
-            dn->internalData().set<WidgetData>(new_data);
-            new_data->draw(w,h);
-        }
-    }
+//        auto data = dn->internalData().get<WidgetData>();
+//        if (data) data->draw(w,h);
+//        else {
+//            auto new_data = WidgetFactory::getFactory()->create(m_dn);
+//            dn->internalData().set<WidgetData>(new_data);
+//            new_data->draw(w,h);
+//        }
+//    }
 
-    const char * getName() override {
-        auto dn = m_dn.lock();
-        if (! dn) return "";
-        return dn->getName().c_str();
-    }
+//    const char * getName() override {
+//        auto dn = m_dn.lock();
+//        if (! dn) return "";
+//        return dn->getName().c_str();
+//    }
 
-    const void * getVoid() const override {
-        auto dn = m_dn.lock();
-        if (! dn) return NULL;
-        return dn.get();
-    }
+//    const void * getVoid() const override {
+//        auto dn = m_dn.lock();
+//        if (! dn) return NULL;
+//        return dn.get();
+//    }
 
-private:
-    core::BaseDataLinkContainer::WPtr m_dn;
-};
+//private:
+//    core::BaseDataLinkContainer::WPtr m_dn;
+//};
 
-class WidgetSplitInternalTasks : public BaseWidgetSplitDrawer {
-public:
+//class WidgetSplitInternalTasks : public BaseWidgetSplitDrawer {
+//public:
 
-    WidgetSplitInternalTasks(core::TaskNode::WPtr d)
-    : m_task(d) {}
+//    WidgetSplitInternalTasks(core::TaskNode::WPtr d)
+//    : m_task(d) {}
 
-    void draw(float /*w*/,float /*h*/)
-	{
-        auto t = m_task.lock();
-        if (! t) return;
+//    void draw(float /*w*/,float /*h*/)
+//	{
+//        auto t = m_task.lock();
+//        if (! t) return;
 
-        auto & tasks = t->getTasks();
+//        auto & tasks = t->getTasks();
 
-		for(auto& task : tasks)
-		{
-            std::string taskName = task->getName();
+//		for(auto& task : tasks)
+//		{
+//            std::string taskName = task->getName();
 
-//            core::TaskEvent::SPtr tempEvent = core::TaskEvent::create();
-            const bool taskValid = task->isRequirementMet();
+////            core::TaskEvent::SPtr tempEvent = core::TaskEvent::create();
+//            const bool taskValid = task->isRequirementMet();
 
-			ImGui::GetWindowDrawList()->AddRectFilled(
-					ImGui::GetCursorScreenPos(),
-					ImGui::GetCursorScreenPos() + ImVec2(ImGui::CalcTextSize(taskName.c_str()).x, ImGui::GetTextLineHeight()),
-					(taskValid ? ImColor(50,150,50) : ImColor(150,50,50)), ImGui::GetTextLineHeight() * 0.25f);
+//			ImGui::GetWindowDrawList()->AddRectFilled(
+//					ImGui::GetCursorScreenPos(),
+//					ImGui::GetCursorScreenPos() + ImVec2(ImGui::CalcTextSize(taskName.c_str()).x, ImGui::GetTextLineHeight()),
+//					(taskValid ? ImColor(50,150,50) : ImColor(150,50,50)), ImGui::GetTextLineHeight() * 0.25f);
 
-			taskName = taskName + " : " + std::to_string(task->getNumberOfExecution()) + " executions";
-            ImGui::TextWrapped("%s",taskName.c_str());
+//			taskName = taskName + " : " + std::to_string(task->getNumberOfExecution()) + " executions";
+//            ImGui::TextWrapped("%s",taskName.c_str());
 
-			ImGui::Indent();
+//			ImGui::Indent();
 
-			ImGui::Spacing();
-			ImGui::TextWrapped("INPUTS :");
-			for(auto& inputs : task->getInputs())
-			{
-                ImGui::TextWrapped("- %s",inputs->getClassName().c_str());
-				ImGui::Indent();
-//				for(auto& link : inputs->getInputs())
-//				{
-//                    ImGui::TextWrapped("- %s",link->getName().c_str());
-//				}
-				ImGui::Unindent();
+//			ImGui::Spacing();
+//			ImGui::TextWrapped("INPUTS :");
+//			for(auto& inputs : task->getInputs())
+//			{
+//                ImGui::TextWrapped("- %s",inputs->getClassName().c_str());
+//				ImGui::Indent();
+////				for(auto& link : inputs->getInputs())
+////				{
+////                    ImGui::TextWrapped("- %s",link->getName().c_str());
+////				}
+//				ImGui::Unindent();
 
-			}
+//			}
 
-            ImGui::Spacing();
-            ImGui::TextWrapped("CONDITIONS :");
-            for(auto& cond : task->getConditions())
-            {
-                ImGui::TextWrapped("- %s",cond->getClassName().c_str());
-                ImGui::Indent();
-//				for(auto& link : inputs->getInputs())
-//				{
-//                    ImGui::TextWrapped("- %s",link->getName().c_str());
-//				}
-                ImGui::Unindent();
+//            ImGui::Spacing();
+//            ImGui::TextWrapped("CONDITIONS :");
+//            for(auto& cond : task->getConditions())
+//            {
+//                ImGui::TextWrapped("- %s",cond->getClassName().c_str());
+//                ImGui::Indent();
+////				for(auto& link : inputs->getInputs())
+////				{
+////                    ImGui::TextWrapped("- %s",link->getName().c_str());
+////				}
+//                ImGui::Unindent();
 
-            }
+//            }
 
-			ImGui::Spacing();
-			ImGui::TextWrapped("REQUIREMENTS :");
-			for(auto& requirement : task->getRequirements())
-			{
-                const bool requirementmet = requirement->canExecute();
-                ImGui::TextColored((requirementmet ?  ImColor(150,250,150) : ImColor(250,150,150)),"- %s",(requirement->getClassName() + " -> " + (requirementmet? "met" : "NOT MET !")).c_str());
-				ImGui::Indent();
-//				for(auto& link : requirement->getConcernedLinks())
-//				{
-//                    ImGui::TextWrapped("- %s", link->getName().c_str());
-//				}
-				ImGui::Unindent();
+//			ImGui::Spacing();
+//			ImGui::TextWrapped("REQUIREMENTS :");
+//			for(auto& requirement : task->getRequirements())
+//			{
+//                const bool requirementmet = requirement->canExecute();
+//                ImGui::TextColored((requirementmet ?  ImColor(150,250,150) : ImColor(250,150,150)),"- %s",(requirement->getClassName() + " -> " + (requirementmet? "met" : "NOT MET !")).c_str());
+//				ImGui::Indent();
+////				for(auto& link : requirement->getConcernedLinks())
+////				{
+////                    ImGui::TextWrapped("- %s", link->getName().c_str());
+////				}
+//				ImGui::Unindent();
 
-			}
+//			}
 
-			ImGui::Unindent();
-			ImGui::Separator();
-		}
-    }
+//			ImGui::Unindent();
+//			ImGui::Separator();
+//		}
+//    }
 
-    const char * getName() override {
-        return "InternalTasks";
-    }
+//    const char * getName() override {
+//        return "InternalTasks";
+//    }
 
-    const void * getVoid() const override {
-        auto t = m_task.lock();
-        if (! t) return NULL;
-        return t.get();
-    }
+//    const void * getVoid() const override {
+//        auto t = m_task.lock();
+//        if (! t) return NULL;
+//        return t.get();
+//    }
 
-private:
-    core::TaskNode::WPtr m_task;
-};
+//private:
+//    core::TaskNode::WPtr m_task;
+//};
 
-class WidgetSplitInfos : public BaseWidgetSplitDrawer {
-public:
+//class WidgetSplitInfos : public BaseWidgetSplitDrawer {
+//public:
 
-    WidgetSplitInfos(core::BaseNode::WPtr n, const std::stringstream * d)
-    : m_node(n)
-    , m_ss(d)
-    {}
+//    WidgetSplitInfos(core::BaseNode::WPtr n, const std::stringstream * d)
+//    : m_node(n)
+//    , m_ss(d)
+//    {}
 
-    void draw(float /*w*/,float /*h*/)
-	{
-        auto n = m_node.lock();
-        if(!n) return;
+//    void draw(float /*w*/,float /*h*/)
+//	{
+//        auto n = m_node.lock();
+//        if(!n) return;
 
-        ImGui::Text("ClassName = %s", n->getClassName().c_str());
-        ImGui::Text("Template = %s", n->getTemplateName().c_str());
-        ImGui::Text("Namespace = %s", n->getNamespaceName().c_str());
-        ImGui::Separator();
-        ImGui::Text("%s", m_ss->str().c_str());
-    }
+//        ImGui::Text("ClassName = %s", n->getClassName().c_str());
+//        ImGui::Text("Template = %s", n->getTemplateName().c_str());
+//        ImGui::Text("Namespace = %s", n->getNamespaceName().c_str());
+//        ImGui::Separator();
+//        ImGui::Text("%s", m_ss->str().c_str());
+//    }
 
-    const char * getName() override {
-        return "Infos";
-    }
+//    const char * getName() override {
+//        return "Infos";
+//    }
 
-    const void * getVoid() const override { return m_ss; }
+//    const void * getVoid() const override { return m_ss; }
 
-private:
-    core::BaseNode::WPtr m_node;
-	const std::stringstream* m_ss;
-};
+//private:
+//    core::BaseNode::WPtr m_node;
+//	const std::stringstream* m_ss;
+//};
 
-class WidgetSplitParamsDrawer : public BaseWidgetSplitDrawer {
-public:
+//class WidgetSplitParamsDrawer : public BaseWidgetSplitDrawer {
+//public:
 
-    WidgetSplitParamsDrawer(core::BaseParameter::WPtr d)
-    : m_params(d) {}
+//    WidgetSplitParamsDrawer(core::BaseParameter::WPtr d)
+//    : m_params(d) {}
 
-    void draw(float w,float h) {
-        auto param = m_params.lock();
-        if (!param) return;
+//    void draw(float w,float h) {
+//        auto param = m_params.lock();
+//        if (!param) return;
 
-        auto data = param->internalData().get<WidgetData>();
+//        auto data = param->internalData().get<WidgetData>();
 
-        if (data == NULL) {
-            auto new_data = WidgetFactory::getFactory()->create(m_params);
-            param->internalData().set<WidgetData>(new_data);
-            data = new_data;
-        }
+//        if (data == NULL) {
+//            auto new_data = WidgetFactory::getFactory()->create(m_params);
+//            param->internalData().set<WidgetData>(new_data);
+//            data = new_data;
+//        }
 
-        data->draw(w,h);
-    }
+//        data->draw(w,h);
+//    }
 
-    const char * getName() override {
-        auto t = m_params.lock();
-        if (! t) return "";
-        return t->getName().c_str();
-    }
+//    const char * getName() override {
+//        auto t = m_params.lock();
+//        if (! t) return "";
+//        return t->getName().c_str();
+//    }
 
-    const void * getVoid() const override {
-        auto t = m_params.lock();
-        if (! t) return NULL;
-        return t.get();
-    }
+//    const void * getVoid() const override {
+//        auto t = m_params.lock();
+//        if (! t) return NULL;
+//        return t.get();
+//    }
 
-private:
-    core::BaseParameter::WPtr m_params;
-};
+//private:
+//    core::BaseParameter::WPtr m_params;
+//};
 
 static inline bool Splitter(const char * splitter_name, bool split_vertically, float thickness, float* size1, float* size2, float min_size1, float min_size2, float splitter_long_axis_size = -1.0f)
 {
@@ -411,146 +411,146 @@ static inline bool Splitter(const char * splitter_name, bool split_vertically, f
     return SplitterBehavior(bb, id, split_vertically ? ImGuiAxis_X : ImGuiAxis_Y, size1, size2, min_size1, min_size2, 0.0f);
 }
 
-static bool MenuSelect(const char* name, const void * data, BaseWidgetSplitDrawer::SPtr & m_widget_draw) {
-    return ImGui::Selectable(name, (m_widget_draw!=NULL && m_widget_draw->getVoid() == data),ImGuiSelectableFlags_AllowDoubleClick);
-}
+//static bool MenuSelect(const char* name, const void * data, BaseWidgetSplitDrawer::SPtr & m_widget_draw) {
+//    return ImGui::Selectable(name, (m_widget_draw!=NULL && m_widget_draw->getVoid() == data),ImGuiSelectableFlags_AllowDoubleClick);
+//}
 
 
 
-static inline void drawSelectedNode(core::BaseNode::WPtr nodewptr, core::BaseNode::WPtr & m_widget_node, BaseWidgetSplitDrawer::SPtr & m_widget_draw) {
-    auto node = nodewptr.lock();
-    if (!node) {
-        m_widget_node = core::BaseNode::WPtr();
-        m_widget_draw = NULL;
-        return;
-    }
+//static inline void drawSelectedNode(core::BaseNode::WPtr nodewptr, core::BaseNode::WPtr & m_widget_node, BaseWidgetSplitDrawer::SPtr & m_widget_draw) {
+//    auto node = nodewptr.lock();
+//    if (!node) {
+//        m_widget_node = core::BaseNode::WPtr();
+//        m_widget_draw = NULL;
+//        return;
+//    }
 
-    if (ImGui::TreeNode(node->getName().c_str())) {
-        if (core::BaseDataContainer::SPtr dn = std::dynamic_pointer_cast<core::BaseDataContainer>(node)) {
-            if (MenuSelect("Value",dn.get(),m_widget_draw)) {
-                m_widget_node = node;
-                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitValueDrawer(dn));
-                m_widget_draw = widget_draw;
+//    if (ImGui::TreeNode(node->getName().c_str())) {
+//        if (core::BaseDataContainer::SPtr dn = std::dynamic_pointer_cast<core::BaseDataContainer>(node)) {
+//            if (MenuSelect("Value",dn.get(),m_widget_draw)) {
+//                m_widget_node = node;
+//                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitValueDrawer(dn));
+//                m_widget_draw = widget_draw;
 
-                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-                {
-                    TemporaryPopUpContainer * popup = node->internalData().get_or_create<visual::TemporaryPopUpContainer>();
+//                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+//                {
+//                    TemporaryPopUpContainer * popup = node->internalData().get_or_create<visual::TemporaryPopUpContainer>();
 
-                    popup->addPopup([widget_draw]() {
-                        ImVec2 size = ImGui::GetContentRegionAvail();
-                        widget_draw->draw(size.x,size.y);
-                        return true;
-                    },("Data node " + dn->getName() + " value" ).c_str());
-                }
-            }
-        }
+//                    popup->addPopup([widget_draw]() {
+//                        ImVec2 size = ImGui::GetContentRegionAvail();
+//                        widget_draw->draw(size.x,size.y);
+//                        return true;
+//                    },("Data node " + dn->getName() + " value" ).c_str());
+//                }
+//            }
+//        }
 
-        if (ImGui::TreeNode("Params")) {
-            for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-                auto params = *it;
+//        if (ImGui::TreeNode("Params")) {
+//            for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
+//                auto params = *it;
 
-                if (MenuSelect(params->getName().c_str(),params.get(),m_widget_draw)) {
-                    m_widget_node = node;
-                    auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitParamsDrawer(params));
-                    m_widget_draw = widget_draw;
+//                if (MenuSelect(params->getName().c_str(),params.get(),m_widget_draw)) {
+//                    m_widget_node = node;
+//                    auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitParamsDrawer(params));
+//                    m_widget_draw = widget_draw;
 
-                    if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-                    {
-                        TemporaryPopUpContainer * popup = node->internalData().get_or_create<visual::TemporaryPopUpContainer>();
+//                    if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+//                    {
+//                        TemporaryPopUpContainer * popup = node->internalData().get_or_create<visual::TemporaryPopUpContainer>();
 
-                        popup->addPopup([widget_draw]() {
-                            ImVec2 size = ImGui::GetContentRegionAvail();
-                            widget_draw->draw(size.x,size.y);
-                            return true;
-                        },(node->getName() + " param : " + params->getName()).c_str());
-                    }
-                }
-            }
-            ImGui::TreePop();
-        }
+//                        popup->addPopup([widget_draw]() {
+//                            ImVec2 size = ImGui::GetContentRegionAvail();
+//                            widget_draw->draw(size.x,size.y);
+//                            return true;
+//                        },(node->getName() + " param : " + params->getName()).c_str());
+//                    }
+//                }
+//            }
+//            ImGui::TreePop();
+//        }
 
-        if (core::TaskNode::SPtr tn = std::dynamic_pointer_cast<core::TaskNode>(node))
-        {
-            const std::set<core::BaseDataLinkContainer::SPtr> & outData = tn->getOutputData();
-            if(outData.size())
-            {
-                if (ImGui::TreeNode("DataOut")) {
-                    for (core::BaseDataLinkContainer::SPtr dataOut : outData)
-                    {
-                        if (MenuSelect(dataOut->getName().c_str(),dataOut.get(),m_widget_draw))
-                        {
-                            m_widget_node = node;
-                            auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitDataOutDrawer(dataOut));
-                            m_widget_draw = widget_draw;
+//        if (core::TaskNode::SPtr tn = std::dynamic_pointer_cast<core::TaskNode>(node))
+//        {
+//            const std::set<core::BaseDataLinkContainer::SPtr> & outData = tn->getOutputData();
+//            if(outData.size())
+//            {
+//                if (ImGui::TreeNode("DataOut")) {
+//                    for (core::BaseDataLinkContainer::SPtr dataOut : outData)
+//                    {
+//                        if (MenuSelect(dataOut->getName().c_str(),dataOut.get(),m_widget_draw))
+//                        {
+//                            m_widget_node = node;
+//                            auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitDataOutDrawer(dataOut));
+//                            m_widget_draw = widget_draw;
 
-                            std::cout<<"Drawing dataout : "<<dataOut->getName()<<std::endl;
+//                            std::cout<<"Drawing dataout : "<<dataOut->getName()<<std::endl;
 
-                            if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-                            {
-                                std::cout<<"Dataout is double clicked !"<<std::endl;
+//                            if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+//                            {
+//                                std::cout<<"Dataout is double clicked !"<<std::endl;
 
-                                tn->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup([widget_draw]()
-                                                                                                      {
-                                                                                                          ImVec2 size = ImGui::GetContentRegionAvail();
-                                                                                                          widget_draw->draw(size.x,size.y);
-                                                                                                          return true;
+//                                tn->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup([widget_draw]()
+//                                                                                                      {
+//                                                                                                          ImVec2 size = ImGui::GetContentRegionAvail();
+//                                                                                                          widget_draw->draw(size.x,size.y);
+//                                                                                                          return true;
 
-                                                                                                      },(tn->getName() + " data out : " + dataOut->getName()).c_str());
-                            }
-                        }
-                    }
-                    ImGui::TreePop();
-                }
-            }
-
-            if (MenuSelect("Internal Task", tn.get(),m_widget_draw))
-            {
-                m_widget_node = node;
-                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitInternalTasks(tn));
-                m_widget_draw = widget_draw;
-                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-                {
-                    tn->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup([widget_draw]()
-                    {
-                        ImVec2 size = ImGui::GetContentRegionAvail();
-                        widget_draw->draw(size.x,size.y);
-                        return true;
-
-                    },(tn->getName() + " internal tasks").c_str());
-                }
-
-            }
-
-            if (MenuSelect("Infos", &(tn->getInternalStream()),m_widget_draw))
-            {
-                m_widget_node = node;
-                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitInfos(node,&(tn->getInternalStream())));
-                m_widget_draw = widget_draw;
-
-                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-                {
-                    tn->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup([widget_draw]()
-                                                                                          {
-                                                                                              ImVec2 size = ImGui::GetContentRegionAvail();
-                                                                                              widget_draw->draw(size.x,size.y);
-                                                                                              return true;
-
-                                                                                          },(tn->getName() + " infos").c_str());
-                }
-            }
-        }
-
-//            if (core::BaseDataContainer::SPtr dn = std::dynamic_pointer_cast<core::BaseDataContainer>(node)) {
-//                if (dn->isValid())
-//                    ImGui::MenuItem("valid");
-//                else
-//                    ImGui::MenuItem("invalid");
+//                                                                                                      },(tn->getName() + " data out : " + dataOut->getName()).c_str());
+//                            }
+//                        }
+//                    }
+//                    ImGui::TreePop();
+//                }
 //            }
 
+//            if (MenuSelect("Internal Task", tn.get(),m_widget_draw))
+//            {
+//                m_widget_node = node;
+//                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitInternalTasks(tn));
+//                m_widget_draw = widget_draw;
+//                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+//                {
+//                    tn->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup([widget_draw]()
+//                    {
+//                        ImVec2 size = ImGui::GetContentRegionAvail();
+//                        widget_draw->draw(size.x,size.y);
+//                        return true;
 
-        ImGui::TreePop();
-    }
-}
+//                    },(tn->getName() + " internal tasks").c_str());
+//                }
+
+//            }
+
+//            if (MenuSelect("Infos", &(tn->getInternalStream()),m_widget_draw))
+//            {
+//                m_widget_node = node;
+//                auto widget_draw = visual::BaseWidgetSplitDrawer::SPtr(new visual::WidgetSplitInfos(node,&(tn->getInternalStream())));
+//                m_widget_draw = widget_draw;
+
+//                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+//                {
+//                    tn->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup([widget_draw]()
+//                                                                                          {
+//                                                                                              ImVec2 size = ImGui::GetContentRegionAvail();
+//                                                                                              widget_draw->draw(size.x,size.y);
+//                                                                                              return true;
+
+//                                                                                          },(tn->getName() + " infos").c_str());
+//                }
+//            }
+//        }
+
+////            if (core::BaseDataContainer::SPtr dn = std::dynamic_pointer_cast<core::BaseDataContainer>(node)) {
+////                if (dn->isValid())
+////                    ImGui::MenuItem("valid");
+////                else
+////                    ImGui::MenuItem("invalid");
+////            }
+
+
+//        ImGui::TreePop();
+//    }
+//}
 
 
 }

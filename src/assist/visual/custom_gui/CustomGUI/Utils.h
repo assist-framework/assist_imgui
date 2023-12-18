@@ -7,49 +7,73 @@
 
 namespace assist::visual {
 
-    static inline void parametrize(core::ParametricObject::WPtr p)
-	{
-        auto po = p.lock();
-        if (!po) return;
+static inline bool testCtrl_plus_Key(ImGuiKey imKey)
+{
+    static int s_state = 0;
+    if( s_state == 0 )
+    {
+        if( ImGui::GetKeyPressedAmount(ImGuiKey_LeftCtrl,1000,1) || ImGui::IsKeyDown(ImGuiKey_LeftCtrl)
+            || ImGui::GetKeyPressedAmount(ImGuiKey_RightCtrl,1000,1) || ImGui::IsKeyDown(ImGuiKey_RightCtrl))
+            s_state = 1;
+    }
+    if( s_state == 1 )
+    {
+        if(ImGui::GetKeyPressedAmount(imKey,1000,1))
+            s_state = 2;
+        else if(!ImGui::IsKeyDown(ImGuiKey_LeftCtrl) && !ImGui::IsKeyDown(ImGuiKey_RightCtrl))
+            s_state = 0;
+    }
+    if( s_state == 2 )
+    {
+        s_state = 0;
+        return true;
+    }
+    return false;
+}
 
-        core::BaseDataContainer::SPtr dataNode;
-        if ((dataNode = std::dynamic_pointer_cast<core::BaseDataContainer>(po))) {
-            if (ImGui::TreeNode("Value")) {
-                auto data = dataNode->internalData().get<WidgetData>();
-                if (data) data->draw(ImGui::GetContentRegionAvail().x,-1);
-                else {
-                    auto new_data = WidgetFactory::getFactory()->create(dataNode);
-                    dataNode->internalData().set<WidgetData>(new_data);
-                    new_data->draw(ImGui::GetContentRegionAvail().x,-1);
-                }
+//    static inline void parametrize(core::ParametricObject::WPtr p)
+//	{
+//        auto po = p.lock();
+//        if (!po) return;
 
-                ImGui::TreePop();
-            }
-        }
-		for (auto it = po->getParams().cbegin(); it != po->getParams().cend(); it++)
-		{
-			auto params = *it;
+//        core::BaseDataContainer::SPtr dataNode;
+//        if ((dataNode = std::dynamic_pointer_cast<core::BaseDataContainer>(po))) {
+//            if (ImGui::TreeNode("Value")) {
+//                auto data = dataNode->internalData().get<WidgetData>();
+//                if (data) data->draw(ImGui::GetContentRegionAvail().x,-1);
+//                else {
+//                    auto new_data = WidgetFactory::getFactory()->create(dataNode);
+//                    dataNode->internalData().set<WidgetData>(new_data);
+//                    new_data->draw(ImGui::GetContentRegionAvail().x,-1);
+//                }
 
-			if (ImGui::TreeNode(params->getName().c_str()))
-			{
-				auto data = params->internalData().get<visual::WidgetData>();
+//                ImGui::TreePop();
+//            }
+//        }
+//		for (auto it = po->getParams().cbegin(); it != po->getParams().cend(); it++)
+//		{
+//			auto params = *it;
 
-				if (data == NULL)
-				{
-					auto new_data = WidgetFactory::getFactory()->create(params);
-					params->internalData().set<WidgetData>(new_data);
-					data = new_data;
-				}
+//			if (ImGui::TreeNode(params->getName().c_str()))
+//			{
+//				auto data = params->internalData().get<visual::WidgetData>();
 
-                data->draw(ImGui::GetContentRegionAvail().x, -1);
+//				if (data == NULL)
+//				{
+//					auto new_data = WidgetFactory::getFactory()->create(params);
+//					params->internalData().set<WidgetData>(new_data);
+//					data = new_data;
+//				}
 
-				ImGui::TreePop();
-			}
-		}
-		if(po->getParams().empty())
-			ImGui::TextWrapped("No parameter available");
+//                data->draw(ImGui::GetContentRegionAvail().x, -1);
 
-	}
+//				ImGui::TreePop();
+//			}
+//		}
+//		if(po->getParams().empty())
+//			ImGui::TextWrapped("No parameter available");
+
+//	}
 
 
     struct NamespaceMapEntries {

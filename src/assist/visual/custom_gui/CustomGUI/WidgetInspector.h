@@ -30,6 +30,7 @@ public:
         bool m_show;
         size_t m_owner_id;
         core::BaseDataContainer::WPtr m_data;
+        BaseWidgetData::SPtr m_widget;
     } WidgetInspectorInfo;
 
     WidgetInspector() {
@@ -71,6 +72,9 @@ public:
 //                    drawSelectedNode(tn,m_widget_node,m_widget_draw);
 
                     if (ImGui::MenuItem("Value")) {
+                        auto widget = WidgetFactory::getFactory()->create(dn);
+                        if (widget == NULL) continue;
+
                         WidgetInspectorInfo info;
                         info.m_data = dn;
                         info.m_name = "Value";
@@ -79,11 +83,15 @@ public:
                         info.m_owner_id = dn->getId();
                         info.m_height = 100;
                         info.m_show = true;
+                        info.m_widget = std::shared_ptr<WidgetData>(widget);
                         m_widgets.push_back(info);
                     }
 
                     for (auto itp = dn->getParams().cbegin(); itp != dn->getParams().cend();  itp++) {
                         if (ImGui::MenuItem((*itp)->getName().c_str())) {
+                            auto widget = WidgetFactory::getFactory()->create(dn);
+                            if (widget == NULL) continue;
+
                             WidgetInspectorInfo info;
                             info.m_data = *itp;
                             info.m_name = (*itp)->getName();
@@ -92,6 +100,7 @@ public:
                             info.m_owner_id = dn->getId();
                             info.m_height = 100;
                             info.m_show = true;
+                            info.m_widget = std::shared_ptr<WidgetData>(widget);
                             m_widgets.push_back(info);
                         }
                     }
@@ -113,6 +122,9 @@ public:
 
                     for (auto itp = tn->getParams().cbegin(); itp != tn->getParams().cend();  itp++) {
                         if (ImGui::MenuItem((*itp)->getName().c_str())) {
+                            auto widget = WidgetFactory::getFactory()->create(*itp);
+                            if (widget == NULL) continue;
+
                             WidgetInspectorInfo info;
                             info.m_data = *itp;
                             info.m_name = (*itp)->getName();
@@ -121,12 +133,16 @@ public:
                             info.m_owner_id = tn->getId();
                             info.m_height = 100;
                             info.m_show = true;
+                            info.m_widget = std::shared_ptr<WidgetData>(widget);
                             m_widgets.push_back(info);
                         }
                     }
 
                     for (auto itp = tn->getOutputData().cbegin(); itp != tn->getOutputData().cend();  itp++) {
                         if (ImGui::MenuItem((*itp)->getName().c_str())) {
+                            auto widget = WidgetFactory::getFactory()->create(*itp);
+                            if (widget == NULL) continue;
+
                             WidgetInspectorInfo info;
                             info.m_data = *itp;
                             info.m_name = (*itp)->getName();
@@ -135,6 +151,7 @@ public:
                             info.m_owner_id = tn->getId();
                             info.m_height = 100;
                             info.m_show = true;
+                            info.m_widget = std::shared_ptr<WidgetData>(widget);
                             m_widgets.push_back(info);
                         }
                     }
@@ -158,75 +175,60 @@ public:
         ImGuiID myid((long) this);
         ImGui::BeginChild(myid, ImVec2(0,total_height+10*m_widgets.size()), false);
 
-        unsigned to_close = 0;
+        draw_internal_widgets(total_height);
+
+        ImGui::EndChild();
+    }
+
+    inline void draw_internal_widgets(float total_height) {
+        if (m_widgets.empty()) return;
+
         std::vector<unsigned> to_delete;
+
         for (unsigned i=0;i<m_widgets.size();i++) {
             if (i != m_widgets.size()-1) {
                 Splitter("##Selection_Splitter", false, 4.0f, &m_widgets[i].m_height, &m_widgets[i].m_bottom_height, 30.0f, 30.0f);
                 m_widgets[i].m_bottom_height=ImGui::GetContentRegionAvail().y - m_widgets[i].m_height - 10;
                 total_height -= m_widgets[i].m_height;
-//                m_widgets[i].m_bottom_height = total_height - m_widgets[i].m_height - 10;
             }
+
+            ImVec2 size_widget;
+            if (i != m_widgets.size()-1) size_widget=ImVec2(0,m_widgets[i].m_height);
+            else size_widget=ImVec2(0,0);
 
             ImGuiID id((long) m_widgets.data()+i);
-
-            if (i != m_widgets.size()-1) {
-                ImGui::BeginChild(id, ImVec2(0,m_widgets[i].m_height), true, ImGuiWindowFlags_NoScrollbar);
-            } else {
-                ImGui::BeginChild(id, ImVec2(0,0), true, ImGuiWindowFlags_NoScrollbar);
-            }
-            std::string fullname = m_widgets[i].m_owner_name + "::" + m_widgets[i].m_name;
-            ImGui::Text("%s",fullname.c_str());
-            ImGui::SameLine();
-            ImGui::Checkbox("##show",&m_widgets[i].m_show);
-            ImGui::SameLine();
-            if (ImGui::Button("X")) to_delete.push_back(i);
-            if (i != m_widgets.size()-1){
+            ImGui::BeginChild(id, size_widget, true, ImGuiWindowFlags_NoScrollbar);
+                std::string fullname = m_widgets[i].m_owner_name + "::" + m_widgets[i].m_name;
+                ImGui::Text("%s",fullname.c_str());
                 ImGui::SameLine();
-                if (ImGui::Button("^")) {
-                    m_widgets[i].m_height = 30;
-                }
-            }
+                ImGui::Checkbox("##show",&m_widgets[i].m_show);
+                ImGui::SameLine();
+                if (ImGui::Button("x")) to_delete.push_back(i);
 
-            if (ImGui::GetContentRegionAvail().y>10 && m_widgets[i].m_show) {
-                core::BaseDataContainer::SPtr data = m_widgets[i].m_data.lock();
-                if (!data) {
-                    to_delete.push_back(i);
-                    continue;
+                if (i != m_widgets.size()-1){
+                    ImGui::SameLine();
+                    if (ImGui::Button("^")) m_widgets[i].m_height = 30;
                 }
 
-                WidgetData * w = data->internalData().get<WidgetData>();
-                if (! w) {
-                    w = WidgetFactory::getFactory()->create(data);
-                    if (!w) {
-                        to_delete.push_back(i);
-                        continue;
-                    }
-
-                    data->internalData().set<WidgetData>(w);
+                if (ImGui::GetContentRegionAvail().y>10 && m_widgets[i].m_show) {
+                    m_widgets[i].m_widget->draw(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
                 }
-                w->draw(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
-            }
 
             ImGui::EndChild();
 
             if (i != m_widgets.size()-1) {
                 ImGui::BeginChild("##NEXTWIDGET", ImVec2(0,total_height), false, ImGuiWindowFlags_NoScrollbar);
-                to_close++;
             }
-//            ImGui::EndChild();
         }
 
-        for (unsigned i=0;i<to_close;i++) ImGui::EndChild();
-        ImGui::EndChild();
+        for (unsigned i=0;i<m_widgets.size()-1;i++) ImGui::EndChild();
 
         for (int i=to_delete.size()-1;i>=0;i--) {
             m_widgets.erase(m_widgets.begin()+to_delete[i]);
         }
     }
 
-
-   virtual void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
+    virtual void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
         BaseCustomGUI::loadFromXml(loadedInternalData);
 
         for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
@@ -278,6 +280,7 @@ public:
                 info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
+                info.m_widget = std::shared_ptr<WidgetData>(WidgetFactory::getFactory()->create(p));
                 m_widgets.push_back(info);
             } else if (widget->Value() == "TaskData") {
                 auto taskNode = core::Context::getRootContext()->getTask(id).lock();
@@ -298,6 +301,7 @@ public:
                 info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
+                info.m_widget = std::shared_ptr<WidgetData>(WidgetFactory::getFactory()->create(p));
                 m_widgets.push_back(info);
             } else if (widget->Value() == "DataValue") {
                 auto dataNode = core::Context::getRootContext()->getData(id).lock();
@@ -313,6 +317,7 @@ public:
                 info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
+                info.m_widget = std::shared_ptr<WidgetData>(WidgetFactory::getFactory()->create(dataNode));
                 m_widgets.push_back(info);
             } else if (widget->Value() == "DataParam") {
                 auto dataNode = core::Context::getRootContext()->getData(id).lock();
@@ -334,6 +339,7 @@ public:
                 info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
+                info.m_widget = std::shared_ptr<WidgetData>(WidgetFactory::getFactory()->create(p));
                 m_widgets.push_back(info);
             } else {
                 std::cerr << "Cannot load widget with value " << widget->Value() << std::endl;

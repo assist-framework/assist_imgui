@@ -38,13 +38,13 @@ public:
         operator int() { return 0; }
     };
 
-    WidgetData * create(core::BaseDataContainer::WPtr d) {
+    std::shared_ptr<WidgetData> create(core::BaseDataContainer::WPtr d) {
         auto data = d.lock();
         if (! data) return NULL;
 
         auto it = m_creators.find(&data->getTypeInfo());
-        if (it == m_creators.cend()) return new GenericDataWidget(d);
-        else return it->second(d);
+        if (it == m_creators.cend()) return std::shared_ptr<WidgetData>(new GenericDataWidget(d));
+        else return std::shared_ptr<WidgetData>(it->second(d));
     }
 
 private:

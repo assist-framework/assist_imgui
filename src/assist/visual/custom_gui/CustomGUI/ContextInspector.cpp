@@ -1,9 +1,9 @@
-#include <assist/visual/custom_gui/CustomGUI/ContextInspector.h>
-#include <assist/visual/custom_gui/CustomGUIFactory.h>
+//#include <assist/visual/custom_gui/CustomGUI/ContextInspector.h>
+//#include <assist/visual/custom_gui/CustomGUIFactory.h>
 
-namespace assist::visual {
+//namespace assist::visual {
 
-int ContextInspectorInt = CustomGUIFactory::RegisterClass()
-.add<ContextInspector>("Context");
+//int ContextInspectorInt = CustomGUIFactory::RegisterClass()
+//.add<ContextInspector>("Context");
 
-}
+//}

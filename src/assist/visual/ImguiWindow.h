@@ -51,7 +51,7 @@ public:
         return true;
     }
 
-    void draw(MenuBar * menu) override {
+    void draw_begin() override {
         ImGui_ImplOpenGL3_NewFrame();
 
         ImGui::NewFrame();
@@ -66,16 +66,20 @@ public:
             ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
             ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoSavedSettings |
             ImGuiWindowFlags_NoBringToFrontOnFocus);
+    }
 
-        draw_window(menu);
+    void draw_content() override {
+        draw_window();
+    }
 
+    void draw_end() override {
         ImGui::End();
         ImGui::EndFrame(); // <-- Added
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     }
 
-    virtual void draw_window(MenuBar * menu) = 0;
+    virtual void draw_window() = 0;
 
 private:
     ImGuiContext* m_imguicontext;
@@ -86,35 +90,8 @@ class ImguiWindow : public BaseImguiWindow {
     friend class BaseCustomGUI;
 public:
 
-    void draw_window(MenuBar * menu) override {
-        testKeys();
-
-        if (menu)
-            menu->draw_menu(this);
-
-        draw_tabs();
-
-        m_openFileDialog.Display();
-        m_saveAsFileDialog.Display();
-
-        if(m_openFileDialog.HasSelected())
-        {
-            load(m_openFileDialog.GetSelected().string());
-            m_openFileDialog.ClearSelected();
-            m_openFileDialog.Close();
-
-        }
-
-        if(m_saveAsFileDialog.HasSelected())
-        {
-            doSave(m_saveAsFileDialog.GetSelected().string());
-            m_saveAsFileDialog.ClearSelected();
-            m_saveAsFileDialog.Close();
-        }
-    }
-
-    void draw_tabs() {
-        auto & gui = MainWindow::getBackend()->getCustomGui(this);
+    void draw_window() override {
+        auto gui = MainWindow::getBackend()->getCustomGui(this);
 
         if (gui.size()>1) {
             ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable);
@@ -142,93 +119,8 @@ public:
         }
     }
 
-    void testKeys() {
-        //Save
-        if(testCtrl_plus_Key(ImGuiKey_S))
-        {
-            if (assist::core::helper::FileRepository::getScenePath().empty())
-                doSaveAs();
-            else
-                doSave(assist::core::helper::FileRepository::getScenePath());
-        }
-    }
 
-    static inline bool testCtrl_plus_Key(ImGuiKey imKey)
-    {
-        static int s_state = 0;
-        if( s_state == 0 )
-        {
-            if( ImGui::GetKeyPressedAmount(ImGuiKey_LeftCtrl,1000,1) || ImGui::IsKeyDown(ImGuiKey_LeftCtrl)
-                || ImGui::GetKeyPressedAmount(ImGuiKey_RightCtrl,1000,1) || ImGui::IsKeyDown(ImGuiKey_RightCtrl))
-                s_state = 1;
-        }
-        if( s_state == 1 )
-        {
-            if(ImGui::GetKeyPressedAmount(imKey,1000,1))
-                s_state = 2;
-            else if(!ImGui::IsKeyDown(ImGuiKey_LeftCtrl) && !ImGui::IsKeyDown(ImGuiKey_RightCtrl))
-                s_state = 0;
-        }
-        if( s_state == 2 )
-        {
-            s_state = 0;
-            return true;
-        }
-        return false;
-    }
 
-    void doOpen() override {
-        m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
-        m_openFileDialog.SetTitle("Open assist file");
-        m_openFileDialog.SetTypeFilters({ ".flow" });
-        if(!m_openFileDialog.IsOpened())
-            m_openFileDialog.Open();
-        // (optional) set browser properties
-
-    }
-
-    void doSave(const std::string & scene) override {
-        if (assist::core::Context::getRootContext()->saveXML(scene)) {
-            assist::core::Context::getRootContext()->saveView(scene + std::string(".view"));
-    //            fw->save(scene);
-        }
-    }
-
-    void doSaveAs() override {
-        m_saveAsFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
-    //		fileDialog.
-        m_saveAsFileDialog.SetTitle("Save assist file");
-        m_saveAsFileDialog.SetTypeFilters({ ".flow" });
-        if(!m_saveAsFileDialog.IsOpened())
-            m_saveAsFileDialog.Open();
-
-        // (optional) set browser properties
-
-    }
-
-protected:
-
-    void load(const std::string & filename) {
-        std::cout << "Loading file " << filename<<" ..."<<std::endl;
-        if(core::Context::getRootContext()->loadXML(filename))
-        {
-            std::cout << " -> File : " << filename<<" loaded !"<<std::endl;
-            if (std::filesystem::exists(filename + std::string(".view")))
-            {
-                std::cout << " -> Trying view file ...";
-
-                if(core::Context::getRootContext()->loadView(filename + std::string(".view")))
-                {
-                    std::cout << " -> View file loaded !" << std::endl;
-    //                    reinitVisu();
-                }
-            }
-        }
-    }
-
-private:
-    ImGui::FileBrowser m_openFileDialog;
-    ImGui::FileBrowser m_saveAsFileDialog;
 };
 
 }

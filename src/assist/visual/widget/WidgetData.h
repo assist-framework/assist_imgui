@@ -23,7 +23,21 @@ namespace assist::visual {
 
 #define BUFFER_REDRAW_SIZE 50
 
-class WidgetData : public core::InternalDataContainer::InternalData {
+class BaseWidgetData : public core::InternalDataContainer::InternalData {
+public:
+    typedef std::shared_ptr<BaseWidgetData> SPtr;
+
+    virtual bool isValid() = 0;
+
+    virtual std::string getPathName() const = 0;
+
+    virtual void draw(float w, float h) = 0;
+
+    virtual unsigned getMinimumHeight() { return 0; }
+
+};
+
+class WidgetData : public BaseWidgetData {
 public:
 
     WidgetData(core::BaseDataContainer::WPtr d)
@@ -31,10 +45,6 @@ public:
         core::BaseDataContainer::SPtr data = d.lock();
         m_caster = assist::core::helper::CanCast::create(data->getTypeInfo());
     }
-
-    virtual void draw(float w, float h) = 0;
-
-    virtual unsigned getMinimumHeight() { return 0; }
 
     template<class T>
     inline const T * getValue() {
@@ -81,6 +91,14 @@ public:
         if (d) return d->setValueString(str);
     }
 
+    std::string getPathName() const {
+        auto d = m_data.lock();
+        if (d) return d->getName();
+        return "Error name";
+    }
+
+    bool isValid() { return m_data.lock() != NULL; }
+
 protected:
     core::BaseDataContainer::WPtr m_data;
     assist::core::helper::CanCast::UPtr m_caster;
@@ -116,6 +134,8 @@ public:
 
     FilenameWidget(core::BaseDataContainer::WPtr d)
     : WidgetData(d) {}
+
+
 
     void draw(float, float) override {
         const core::Filename * data = getValue<core::Filename>();
@@ -469,9 +489,9 @@ public:
 	, m_delIdMin(0)
     {}
 
-    void draw(float /*width*/, float /*height*/) override {
+    bool draw(float /*width*/, float /*height*/) override {
         const std::vector<T> * data = getValue<std::vector<T> >();
-        if (!data) return;
+        if (!data) return false;
 
 //        if (height < 0) //Draw real widget
 //        {
@@ -596,6 +616,8 @@ public:
 //                data->setValueString(m_buf.data());
 //			}
 //		}
+
+        return true;
 
     }
 

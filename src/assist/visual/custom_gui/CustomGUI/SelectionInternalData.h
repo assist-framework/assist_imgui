@@ -275,7 +275,7 @@ public:
                         auto params = *it;
 
                         if (ImGui::TreeNode(params->getName().c_str())) {
-                            auto data = params->internalData().get<WidgetData>();
+                            auto data = params->internalData().get<WidgetData>().lock();
 
                             if (data == NULL) {
                                 auto new_data = WidgetFactory::getFactory()->create(params);

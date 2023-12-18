@@ -15,13 +15,16 @@ class CustomGuiContext : public visual::BaseCustomGUI {
 
 public:
 
+    typedef std::shared_ptr<CustomGuiContext> SPtr;
+
     CustomGuiContext()
     : visual::BaseCustomGUI()
     , m_text_flow(NULL)
     , m_text_flow_view(NULL)
     , m_move_custom(NULL)
     , m_delete_custom(NULL)
-    , m_custom_create_idx(0) {}
+    , m_custom_create_idx(0)
+    {}
 
 //    const std::string & getName() const { return "CustomGuiContext"; }
 
@@ -82,39 +85,39 @@ public:
         currXmlElem->insertEndChild(internalDataXml);
     }
 
-    void draw_parametrize(BaseCustomGUI* gui) {
-        bool continue_parametrize = true;
-        if (ImGui::Begin(gui->getName().c_str(),&continue_parametrize)) {
-            for (auto it = gui->getParams().cbegin(); it != gui->getParams().cend(); it++)
-            {
-                auto params = *it;
+//    void draw_parametrize(BaseCustomGUI* gui) {
+//        bool continue_parametrize = true;
+//        if (ImGui::Begin(gui->getName().c_str(),&continue_parametrize)) {
+//            for (auto it = gui->getParams().cbegin(); it != gui->getParams().cend(); it++)
+//            {
+//                auto params = *it;
 
-                if (ImGui::TreeNode(params->getName().c_str()))
-                {
-                    auto data = params->internalData().get<visual::WidgetData>();
+//                if (ImGui::TreeNode(params->getName().c_str()))
+//                {
+//                    auto data = params->internalData().get<visual::WidgetData>();
 
-                    if (data == NULL)
-                    {
-                        auto new_data = WidgetFactory::getFactory()->create(params);
-                        params->internalData().set<WidgetData>(new_data);
-                        data = new_data;
-                    }
+//                    if (data == NULL)
+//                    {
+//                        auto new_data = WidgetFactory::getFactory()->create(params);
+//                        params->internalData().set<WidgetData>(new_data);
+//                        data = new_data;
+//                    }
 
-                    data->draw(ImGui::GetContentRegionAvail().x, -1);
+//                    data->draw(ImGui::GetContentRegionAvail().x, -1);
 
-                    ImGui::TreePop();
-                }
-            }
+//                    ImGui::TreePop();
+//                }
+//            }
 
-            if(gui->getParams().empty())
-                ImGui::TextWrapped("No parameter available");
+//            if(gui->getParams().empty())
+//                ImGui::TextWrapped("No parameter available");
 
-            ImGui::End();
-        }
+//            ImGui::End();
+//        }
 
-        if (!continue_parametrize)
-            m_to_parametrize.erase(gui);
-    }
+//        if (!continue_parametrize)
+//            m_to_parametrize.erase(gui);
+//    }
 
     void draw_custom_gui(BaseCustomGUI * custom_gui) {
         ImGui::PushID(custom_gui);
@@ -137,11 +140,10 @@ public:
 //            ImGui::SetCursorPos(ImVec2(300,y));
 //            ImGui::BeginChild("MoveMenu",ImVec2(300,0));
 
-        ImGui::SameLine();
-//            ImGui::SetCursorPosX(400);
-        if (ImGui::Button("Parametrize")) {
-            m_to_parametrize.insert(custom_gui);
-        }
+//        ImGui::SameLine();
+//        if (ImGui::Button("Parametrize")) {
+//            m_to_parametrize.insert(custom_gui);
+//        }
         ImGui::SameLine();
         if (custom_gui!=this) {
             if (ImGui::Button("Delete")) {
@@ -351,10 +353,10 @@ public:
             ImGui::PopID();
         }
 
-        std::set<BaseCustomGUI*> draw_p = m_to_parametrize;
-        for (auto it=draw_p.begin();it!=draw_p.end();it++) {
-            draw_parametrize(*it);
-        }
+//        std::set<BaseCustomGUI*> draw_p = m_to_parametrize;
+//        for (auto it=draw_p.begin();it!=draw_p.end();it++) {
+//            draw_parametrize(*it);
+//        }
 
         ImGui::PopID();
     }
@@ -382,7 +384,6 @@ public:
 
 private:
     std::set<BaseCustomGUI*> m_custom_gui;
-    std::set<BaseCustomGUI*> m_to_parametrize;
     BaseCustomGUI* m_text_flow;
     BaseCustomGUI* m_text_flow_view;
     BaseCustomGUI* m_move_custom; // custom_gui_to_move from menu
