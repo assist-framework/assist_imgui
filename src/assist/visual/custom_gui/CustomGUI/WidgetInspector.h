@@ -60,6 +60,34 @@ public:
             ImGui::InputText("Filter", m_buf, 256, ImGuiInputTextFlags_EnterReturnsTrue);
             auto filter = to_lower(m_buf);
 
+#if 0
+            for (auto it=core::Context::getRootContext()->getNodes().cbegin(); it != core::Context::getRootContext()->getNodes().cend(); it++) {
+                auto dn = (*it);
+                std::string name = dn->getClassName() + "::" + dn->getName();
+                if (!filter.empty()) {
+                    auto match = to_lower(name).find(filter);
+                    if (match == std::string::npos) continue;
+                }
+
+                if (ImGui::BeginMenu(name.c_str())) {
+                    auto widget = visual::MenuNodeFactory::draw_as_tree(*it);
+                    if (widget != NULL) {
+                        WidgetInspectorInfo info;
+                        info.m_data = dn;
+                        info.m_name = "Value";
+                        info.m_owner_name = name;
+                        info.m_type = "DataValue";
+                        info.m_owner_id = dn->getId();
+                        info.m_height = 100;
+                        info.m_show = true;
+                        info.m_widget = widget;
+                        m_widgets.push_back(info);
+                    }
+
+                    ImGui::EndMenu();
+                }
+            }
+#else
             for (auto it = core::Context::getRootContext()->getDatas().cbegin(); it != core::Context::getRootContext()->getDatas().cend(); it++) {
                 auto dn = (*it);
                 std::string name = "Data<" + dn->getClassName() + ">::" + dn->getName();
@@ -107,6 +135,7 @@ public:
 
                     ImGui::EndMenu();
                 }
+
             }
 
             for (auto it = core::Context::getRootContext()->getTasks().cbegin(); it != core::Context::getRootContext()->getTasks().cend(); it++) {
@@ -159,7 +188,7 @@ public:
                     ImGui::EndMenu();
                 }
             }
-
+#endif
 
             ImGui::EndPopup();
         } else m_menu_displayed = false;
