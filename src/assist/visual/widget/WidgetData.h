@@ -31,10 +31,17 @@ public:
 
     virtual std::string getPathName() const = 0;
 
-    virtual void draw(float w, float h) = 0;
-
     virtual unsigned getMinimumHeight() { return 0; }
 
+    inline void draw_widget(float w, float h) {
+        update_widget();
+        draw(w,h);
+    }
+
+protected:
+    virtual void draw(float w, float h) = 0;
+
+    virtual void update_widget() {}
 };
 
 class WidgetData : public BaseWidgetData {
@@ -44,6 +51,17 @@ public:
     : m_data(d) {
         core::BaseDataContainer::SPtr data = d.lock();
         m_caster = assist::core::helper::CanCast::create(data->getTypeInfo());
+
+    }
+
+    virtual void update() {}
+
+    void update_widget() override {
+        core::BaseDataContainer::SPtr data = m_data.lock();
+        if (m_last_modif != data->getNumberOfModification()) {
+            m_last_modif = data->getNumberOfModification();
+            update();
+        }
     }
 
     template<class T>
@@ -102,6 +120,7 @@ public:
 protected:
     core::BaseDataContainer::WPtr m_data;
     assist::core::helper::CanCast::UPtr m_caster;
+    long m_last_modif;
 
 };
 

@@ -283,7 +283,7 @@ public:
                                 data = new_data;
                             }
 
-                            data->draw(-1, -1);
+                            data->draw_widget(-1, -1);
 
                             ImGui::TreePop();
                         }

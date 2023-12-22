@@ -211,7 +211,7 @@ public:
                 }
 
                 if (ImGui::GetContentRegionAvail().y>10 && m_widgets[i].m_show) {
-                    m_widgets[i].m_widget->draw(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+                    m_widgets[i].m_widget->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
                 }
 
             ImGui::EndChild();
