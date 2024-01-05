@@ -105,7 +105,12 @@ public:
             other.erase(&(*it)->internalData());
         }
 
-        for (auto it=task->getSignal().cbegin();it!=task->getSignal().cend();it++) {
+        for (auto it=task->getInputSignals().cbegin();it!=task->getInputSignals().cend();it++) {
+            nb_internal+=(*it)->internalData().size();
+            other.erase(&(*it)->internalData());
+        }
+
+        for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
             nb_internal+=(*it)->internalData().size();
             other.erase(&(*it)->internalData());
         }
@@ -170,7 +175,16 @@ public:
                 }
             }
 
-            for (auto it=task->getSignal().cbegin();it!=task->getSignal().cend();it++) {
+            for (auto it=task->getInputSignals().cbegin();it!=task->getInputSignals().cend();it++) {
+                if ((*it)->internalData().size() == 0) continue;
+
+                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                    drawInternalDatas((*it)->internalData());
+                    ImGui::TreePop();
+                }
+            }
+
+            for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
                 if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
