@@ -650,23 +650,4 @@ private:
 
 };
 
-class DataRTSChedulerWidget : public WidgetData {
-public:
-    DataRTSChedulerWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d) {}
-
-    void draw(float /*width*/, float /*height*/) override {
-//        ImGui::PushItemWidth(width);
-//        ImGui::PushID(this);
-        if(ImGui::Button("Update")) {
-            if (auto data = beginEdit<core::DataRTScheduler>()) {
-                data->update();
-                endEdit();
-            }
-        }
-//        ImGui::PopID();
-//        ImGui::PopItemWidth();
-    }
-};
-
 }

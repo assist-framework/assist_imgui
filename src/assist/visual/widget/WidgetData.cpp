@@ -30,12 +30,7 @@ int defaultWidgets = WidgetFactory::RegisterClass()
 .add_widget<std::vector<Vec2u>,VectorVecDataTextWidget<2,unsigned>>()
 .add_widget<std::vector<Vec3u>,VectorVecDataTextWidget<3,unsigned>>()
 .add_widget<std::vector<Vec4u>,VectorVecDataTextWidget<4,unsigned>>()
-//.add_widget<std::vector<float>,VectorDataWidget<float>>()
-//.add_widget<std::vector<double>,VectorDataWidget<double>>()
-//.add_widget<std::vector<int>,VectorDataWidget<int>>()
-//.add_widget<std::vector<unsigned>,VectorDataWidget<unsigned>>()
 
-.add_widget<core::DataRTScheduler, DataRTSChedulerWidget>()
 ;
 
 
