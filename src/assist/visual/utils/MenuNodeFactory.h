@@ -40,11 +40,25 @@ public:
 
     static MenuNodeFactory * getInstance();
 
-    template<class DRAWER>
-    static int add_menu() {
-        getInstance()->m_menu_drawer.insert(MenuDrawer::SPtr(new DRAWER()));
-        return 0;
-    }
+    class MenuNodeCreator {
+    public:
+
+        MenuNodeCreator() {}
+
+        template<class DRAWER>
+        MenuNodeCreator & add_menu() {
+            MenuNodeFactory::getInstance()->m_menu_drawer.insert(MenuDrawer::SPtr(new DRAWER()));
+            return *this;
+        }
+
+        operator int() { return 0; }
+    };
+
+//    template<class DRAWER>
+//    static int add_menu() {
+//        getInstance()->m_menu_drawer.insert(MenuDrawer::SPtr(new DRAWER()));
+//        return 0;
+//    }
 
 private:
     std::set<MenuDrawer::SPtr > m_menu_drawer;

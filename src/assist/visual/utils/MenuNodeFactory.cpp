@@ -6,7 +6,12 @@ namespace assist::visual {
 class DataOutMenu : public MenuDrawer {
 public:
 
-    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL; }
+    bool accept(core::BaseNode::SPtr node) override {
+        auto t = std::dynamic_pointer_cast<core::TaskNode>(node);
+        if (t == NULL) return false;
+        if (t->getOutputData().empty()) return false;
+        return true;
+    }
 
     const char * getName() override { return "DataOut"; }
 
@@ -22,6 +27,32 @@ public:
                     return WidgetFactory::getFactory()->create(data);
                 }
             }
+            ImGui::TreePop();
+        }
+
+        return NULL;
+    }
+};
+
+class ParamExporter : public MenuDrawer {
+public:
+
+    bool accept(core::BaseNode::SPtr node) override { return true; }
+
+    const char * getName() override { return "ParamExporter"; }
+
+    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        if (ImGui::TreeNode(getName())) {
+//            core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
+
+//            for (auto it=task->getOutputData().cbegin();it!=task->getOutputData().cend();it++) {
+//                auto data = *it;
+
+//                if (ImGui::Selectable(data->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+//                    ImGui::TreePop();
+//                    return WidgetFactory::getFactory()->create(data);
+//                }
+//            }
             ImGui::TreePop();
         }
 
@@ -241,10 +272,13 @@ MenuNodeFactory * MenuNodeFactory::getInstance() {
     return &s_factory;
 }
 
-int m1 = MenuNodeFactory::add_menu<DataValueMenu>();
-int m2 = MenuNodeFactory::add_menu<ParamsMenu>();
-int m3 = MenuNodeFactory::add_menu<TasksMenu>();
-int m4 = MenuNodeFactory::add_menu<InfoMenu>();
-int m5 = MenuNodeFactory::add_menu<DataOutMenu>();
+int menu_node = MenuNodeFactory::MenuNodeCreator()
+.add_menu<DataValueMenu>()
+.add_menu<ParamsMenu>()
+.add_menu<TasksMenu>()
+.add_menu<InfoMenu>()
+.add_menu<DataOutMenu>()
+//.add_menu<ParamExporter>()
+;
 
 }
