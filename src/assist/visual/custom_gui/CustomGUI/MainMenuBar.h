@@ -14,6 +14,9 @@ public:
 
     virtual void draw(MainWindow * mw) = 0;
 
+    virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
+
+    virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
 };
 
 class MainMenuBar {
@@ -42,15 +45,13 @@ public:
 
     void setMainWindow(MainWindow * mw) { m_main_window = mw; }
 
-    core::helper::TreeElement::SPtr & getLoadView() { return m_loaded_view; }
+    const std::vector<MenuBarItem::SPtr> & getMenuItems() { return m_menus; }
 
 private:
     MainMenuBar() : m_main_window(NULL) {}
 
     std::vector<MenuBarItem::SPtr> m_menus;
     MainWindow * m_main_window;
-
-    core::helper::TreeElement::SPtr m_loaded_view;
 };
 
 

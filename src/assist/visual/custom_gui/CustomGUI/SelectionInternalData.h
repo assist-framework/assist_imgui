@@ -35,25 +35,25 @@ public:
         ImGui::Spacing(); ImGui::SameLine();
         ImGui::Text("You have registered %d internal data",nb_intenral_data);
 
-        unsigned count_c = count_context(core::Context::getRootContext(),other_set);
+//        unsigned count_c = count_context(core::Context::getRootContext(),other_set);
 
-        if (count_c) {
-            std::stringstream ss;
-            ss << "Context" << ": " << count_c;
-            if(ImGui::TreeNodeEx(ss.str().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth )) {
-                for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
-                    draw_data_node((*it).get(),other_set);
-                }
+//        if (count_c) {
+//            std::stringstream ss;
+//            ss << "Context" << ": " << count_c;
+//            if(ImGui::TreeNodeEx(ss.str().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth )) {
+//                for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
+//                    draw_data_node((*it).get(),other_set);
+//                }
 
-                for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-                    draw_task_node((*it).get(),other_set);
-                }
+//                for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+//                    draw_task_node((*it).get(),other_set);
+//                }
 
-                other_set.erase(&core::Context::getRootContext()->internalData());
-                drawInternalDatas(core::Context::getRootContext()->internalData());
-                ImGui::TreePop();
-            }
-        }
+////                other_set.erase(&core::Context::getRootContext()->internalData());
+////                drawInternalDatas(core::Context::getRootContext()->internalData());
+//                ImGui::TreePop();
+//            }
+//        }
 
         unsigned  count_o = count_other(other_set);
         if (count_o) {
@@ -220,20 +220,20 @@ public:
         return nb_internal;
     }
 
-    unsigned count_context(core::Context * ctx,std::set<core::InternalDataContainer * > & other) {
-        unsigned nb_internal = ctx->internalData().size();
-        other.erase(&ctx->internalData());
+//    unsigned count_context(core::Context * ctx,std::set<core::InternalDataContainer * > & other) {
+//        unsigned nb_internal = ctx->internalData().size();
+//        other.erase(&ctx->internalData());
 
-        for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
-            nb_internal+=count_data((*it).get(),other);
-        }
+//        for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
+//            nb_internal+=count_data((*it).get(),other);
+//        }
 
-        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-            nb_internal+=count_task((*it).get(),other);
-        }
+//        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+//            nb_internal+=count_task((*it).get(),other);
+//        }
 
-        return nb_internal;
-    }
+//        return nb_internal;
+//    }
 
     unsigned count_other(const std::set<core::InternalDataContainer * > & other) {
         unsigned nb_internal = 0;
