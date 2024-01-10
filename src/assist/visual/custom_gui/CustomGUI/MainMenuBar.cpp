@@ -1,4 +1,7 @@
 #include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
+#include <assist/visual/custom_gui/CustomGUI/CustomGuiContext.h>
+#include <assist/core/helper/PluginRepository.h>
+#include <assist/visual/custom_gui/CustomGUI/Utils.h>
 
 namespace assist::visual {
 
@@ -62,7 +65,7 @@ public:
             {
                 std::cout << " -> Trying view file ...";
 
-                if(core::Context::getRootContext()->loadView(filename + std::string(".view")))
+                if(loadView(filename + std::string(".view")))
                 {
                     std::cout << " -> View file loaded !" << std::endl;
     //                    reinitVisu();
@@ -70,6 +73,118 @@ public:
             }
         }
     }
+
+    bool loadView(const std::string & filename)
+    {
+        core::helper::TreeElement::SPtr rootElement = MainMenuBar::getMenuBar()->getLoadView();
+
+        if (! core::helper::XmlLoader::load_document(rootElement,filename)) {
+            std::cout << "cannot parse view filename = " << filename << std::endl;
+            return false;
+        }
+
+        //Last pass to initialize the datas
+        for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
+            core::helper::TreeElement::SPtr e = *it;
+
+            if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
+
+            if (std::string(e->Value()) == std::string("Context")) //Context
+            {
+                ctx->internalData().setXmlElements(e);
+            }
+            else if (std::string(e->Value()) == std::string("DataNode")) //If it is a DataNode
+            {
+                core::BaseDataNode::SPtr dataNode=NULL;
+                if (e->Attribute("id")) {
+                    size_t id;
+                    std::stringstream ss(e->Attribute("id"));
+                    ss>>id;
+                    dataNode = ctx->getData(id).lock();
+                } else {
+                    std::cerr << "Warning loading object without id. It will not be supported soon" << std::endl;
+                    std::string dataName = std::string( e->Attribute("name"));
+                    dataNode = ctx->getData(dataName).lock();
+                }
+
+                if(dataNode)
+                    dataNode->internalData().setXmlElements(e);
+                else
+                    std::cout<<"XmlLoader ERROR : could not find data with id "<<e->Attribute("id")<<" while loading the view."<<std::endl;
+            }
+            else
+            {//Task node
+
+                TaskNode::SPtr task;
+                if (e->Attribute("id")) {
+                    size_t id;
+                    std::stringstream ss(e->Attribute("id"));
+                    ss>>id;
+                    task = ctx->getTask(id).lock();
+                } else {
+                    std::cerr << "Warning loading object without id. It will not be supported soon" << std::endl;
+                    std::string dataName = std::string( e->Attribute("name"));
+                    task = ctx->getTask(dataName).lock();
+                }
+
+                if(task) task->internalData().setXmlElements(e);
+                else std::cout<<"XmlLoader ERROR : could not find task with id "<<e->Attribute("id")<<" while loading the view."<<std::endl;
+
+            }
+
+        }
+
+        return true;
+
+    }
+
+
+    bool saveView(const std::string & filename)
+    {
+        std::cout << "Saving view in : " << filename << " ... " << std::endl;
+
+        helper::TreeElement::SPtr node = helper::TreeElement::create("Node");
+
+        //Save context
+        helper::TreeElement::SPtr elem = helper::TreeElement::create("Context");
+        saveNodeInternalData(ctx->internalData() ,node,elem);
+        saveContextViewToXML(node,ctx);
+
+        if (! helper::XmlLoader::save_document(node,filename))
+        {
+            std::cout << "WARNING : Failed to save view file ! "<<std::endl;
+            return false;
+        }
+
+        std::cout << "View saving complete ! "<<std::endl;
+
+        return true;
+    }
+
+    void saveContextViewToXML(helper::TreeElement::SPtr node,const  Context *ctx)
+    {
+        const auto & datas = ctx->getDatas();
+        const auto & tasks = ctx->getTasks();
+
+        //First we export datas
+        for (auto it=datas.cbegin();it!=datas.cend();it++)
+        {
+            helper::TreeElement::SPtr _elem = helper::TreeElement::create("DataNode");
+            _elem->setAttribute("id", (*it)->getId());
+
+            saveNodeInternalData((*it)->internalData() ,node,_elem);
+        }
+        //Then we export task
+        for (auto it=tasks.cbegin();it!=tasks.cend();it++)
+        {
+            helper::TreeElement::SPtr _elem = helper::TreeElement::create((*it)->getClassName());
+            _elem->setAttribute("id", (*it)->getId());
+
+            saveNodeInternalData((*it)->internalData() ,node,_elem);
+        }
+    }
+
+
 
     inline void doLoadSave() {
         m_openFileDialog.Display();
@@ -204,19 +319,24 @@ class MenuContext: public MenuBarItem {
 public:
 
     void draw(MainWindow * mw) override {
-        CustomGuiContext::SPtr gui_ctx = core::Context::getRootContext()->internalData().get<CustomGuiContext>().lock();
-        if (gui_ctx) {
-            if (MainWindow::getBackend()->getWindow(gui_ctx.get())) {
+//        CustomGuiContext::SPtr gui_ctx = core::Context::getRootContext()->internalData().get<CustomGuiContext>().lock();
+//        if (gui_ctx) {
+            if (MainWindow::getBackend()->getWindow(&gui_ctx)) {
                 if (ImGui::MenuItem("Hide Window Editor")) {
-                    MainWindow::getBackend()->setWindow(gui_ctx.get(),NULL);
+                    MainWindow::getBackend()->setWindow(&gui_ctx,NULL);
+                    MainMenuBar::getMenuBar()->setMainWindow(NULL);
                 }
             } else {
                 if (ImGui::MenuItem("Show Window Editor")) {
-                    MainWindow::getBackend()->setWindow(gui_ctx.get(),mw);
+                    MainWindow::getBackend()->setWindow(&gui_ctx,mw);
+                    MainMenuBar::getMenuBar()->setMainWindow(mw);
                 }
             }
-        }
+//        }
     }
+
+private:
+    CustomGuiContext gui_ctx;
 };
 
 static void initPlugin(void) __attribute__((constructor));

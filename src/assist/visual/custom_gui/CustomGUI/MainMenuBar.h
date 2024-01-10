@@ -4,9 +4,6 @@
 #include <string>
 #include <assist/visual/MainWindow.h>
 #include <assist/visual/ImguiWindow.h>
-#include <assist/visual/custom_gui/CustomGUI/CustomGuiContext.h>
-#include <assist/core/helper/PluginRepository.h>
-#include <assist/visual/custom_gui/CustomGUI/Utils.h>
 
 namespace assist::visual {
 
@@ -41,10 +38,19 @@ public:
         m_menus.push_back(std::shared_ptr<MenuBarItem>(new MENU(args...)));
     }
 
+    MainWindow * getMainWindow() { return m_main_window; }
+
+    void setMainWindow(MainWindow * mw) { m_main_window = mw; }
+
+    core::helper::TreeElement::SPtr & getLoadView() { return m_loaded_view; }
+
 private:
-    MainMenuBar() {}
+    MainMenuBar() : m_main_window(NULL) {}
 
     std::vector<MenuBarItem::SPtr> m_menus;
+    MainWindow * m_main_window;
+
+    core::helper::TreeElement::SPtr m_loaded_view;
 };
 
 

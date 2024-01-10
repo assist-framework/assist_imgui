@@ -8,15 +8,14 @@
 
 namespace assist::visual {
 
-class BaseCustomGUI : public virtual core::InternalDataContainer::InternalDataWithParams {
+class BaseCustomGUI : public core::ParametricObject {
 public :
 	typedef std::shared_ptr<BaseCustomGUI> SPtr;
 
     Params<std::string> p_window;
 
-    BaseCustomGUI();
-
-    virtual ~BaseCustomGUI();
+    BaseCustomGUI()
+    : p_window(initParams(&p_window,"window","name of attached window")) {}
 
     virtual void setDefaultName() {
         m_name = getClassName() + std::to_string((size_t) this);
@@ -43,7 +42,7 @@ public :
 
     inline void setName(const std::string name) { m_name = name; }
 
-    virtual const std::string & getName() const override final { return m_name; }
+    const std::string & getName() const { return m_name; }
 
 	virtual std::string getClassName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 
@@ -54,6 +53,7 @@ public :
     }
 
 protected:
+    std::string m_name;
 
     virtual void draw() = 0;
 

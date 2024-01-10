@@ -167,6 +167,17 @@ public:
         ImGui::PopID();
     }
 
+
+//    CustomGuiContext::SPtr gui_ctx = core::Context::getRootContext()->internalData().get<CustomGuiContext>().lock();
+//    if (gui_ctx == NULL) return;
+
+//    for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
+//        if ((*it)->p_window.getValue() == name) {
+//            MainWindow::getBackend()->setWindow(*it,window);
+//        }
+//    }
+
+
     void draw() {
         ImGui::PushID(this);
         ImGui::Text("Info:");
