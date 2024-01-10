@@ -8,15 +8,15 @@ namespace assist::visual {
 class MainWindow;
 class BaseCustomGUI;
 
-class MenuBar {
-public:
-    virtual void draw_menu(MainWindow * mw) = 0;
-};
+//class MenuBar {
+//public:
+//    virtual void draw_menu(MainWindow * mw) = 0;
+//};
 
 class WindowBackend {
 public:
 
-    WindowBackend() : m_menu(NULL) {}
+//    WindowBackend() : m_menu(NULL) {}
 
     virtual std::pair<int,int> getWindowPos(MainWindow * mw) = 0;
 
@@ -52,18 +52,18 @@ public:
 
     virtual void getMainWindows(std::vector<MainWindow *> & mw) = 0;
 
-    template<class MENU>
-    void setMenu() {
-        m_menu = std::shared_ptr<MenuBar>(new MENU());
-    }
+//    template<class MENU>
+//    void setMenu() {
+//        m_menu = std::shared_ptr<MenuBar>(new MENU());
+//    }
 
-    MenuBar * getMenu() {
-        if (m_menu==NULL) return NULL;
-        return m_menu.get();
-    }
+//    MenuBar * getMenu() {
+//        if (m_menu==NULL) return NULL;
+//        return m_menu.get();
+//    }
 
-protected:
-    std::shared_ptr<MenuBar> m_menu;
+//protected:
+//    std::shared_ptr<MenuBar> m_menu;
 };
 
 }

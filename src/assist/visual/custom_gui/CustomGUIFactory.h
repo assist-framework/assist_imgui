@@ -49,7 +49,7 @@ public:
 		, m_creator(creator)
 		{
 //		 	m_typeInfo = typeInfo;
-		};
+        }
 
 		const std::string & getClassName() const { return m_className; }
 		const std::string & getClassNamespace() const { return m_classNamespace; }

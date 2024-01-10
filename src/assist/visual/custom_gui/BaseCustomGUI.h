@@ -8,7 +8,7 @@
 
 namespace assist::visual {
 
-class BaseCustomGUI : public core::InternalDataContainer::InternalDataWithParams {
+class BaseCustomGUI : public virtual core::InternalDataContainer::InternalDataWithParams {
 public :
 	typedef std::shared_ptr<BaseCustomGUI> SPtr;
 
