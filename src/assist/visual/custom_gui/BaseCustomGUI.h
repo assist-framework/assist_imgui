@@ -8,15 +8,22 @@
 
 namespace assist::visual {
 
-class BaseCustomGUI : public virtual core::InternalDataContainer::InternalDataWithParams {
+class BaseCustomGUI : public core::ParametricObject {
 public :
 	typedef std::shared_ptr<BaseCustomGUI> SPtr;
 
     Params<std::string> p_window;
 
-    BaseCustomGUI();
+    BaseCustomGUI()
+    : p_window(initParams(&p_window,"window","name of attached window")) {
+        setDefaultName();
+    }
 
-    virtual ~BaseCustomGUI();
+    virtual ~BaseCustomGUI() {
+//        clearCustomGui();
+        MainWindow::getBackend()->del_custom_gui_from_windows(this);
+        MainWindow::getBackend()->del_custom_gui(this);
+    }
 
     virtual void setDefaultName() {
         m_name = getClassName() + std::to_string((size_t) this);
@@ -33,31 +40,39 @@ public :
     }
 
     virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
-        currXmlElem->setAttribute("name", getName().c_str());
+        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(getClassName());
+
+        component->setAttribute("name", getName().c_str());
 
         for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
             auto d = (*itd);
-            currXmlElem->setAttribute(d->getName(), d->getValueString());
+            component->setAttribute(d->getName(), d->getValueString());
         }
+
+        currXmlElem->insertEndChild(component);
+    }
+
+    virtual void notifySetWindow(MainWindow* mw) {
+        if (mw) p_window.setValue(mw->getName());
     }
 
     inline void setName(const std::string name) { m_name = name; }
 
-    virtual const std::string & getName() const override final { return m_name; }
+    const std::string & getName() const { return m_name; }
 
 	virtual std::string getClassName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 
     virtual void draw_from_window() final {
-        ImGui::BeginChild(getName().c_str(), ImVec2(0, 0),false );
+        ImGuiID id((long) this);
+        ImGui::BeginChild(id, ImVec2(0, 0),false );
         draw();
         ImGui::EndChild();
     }
 
 protected:
+    std::string m_name;
 
     virtual void draw() = 0;
-
-//    MainWindow * m_window;
 };
 
 }

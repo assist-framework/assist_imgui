@@ -4,9 +4,6 @@
 #include <string>
 #include <assist/visual/MainWindow.h>
 #include <assist/visual/ImguiWindow.h>
-#include <assist/visual/custom_gui/CustomGUI/CustomGuiContext.h>
-#include <assist/core/helper/PluginRepository.h>
-#include <assist/visual/custom_gui/CustomGUI/Utils.h>
 
 namespace assist::visual {
 
@@ -17,6 +14,11 @@ public:
 
     virtual void draw(MainWindow * mw) = 0;
 
+    virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
+
+    virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
+
+    const std::string getClassName() { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 };
 
 class MainMenuBar {
@@ -41,10 +43,17 @@ public:
         m_menus.push_back(std::shared_ptr<MenuBarItem>(new MENU(args...)));
     }
 
+    MainWindow * getMainWindow() { return m_main_window; }
+
+    void setMainWindow(MainWindow * mw) { m_main_window = mw; }
+
+    const std::vector<MenuBarItem::SPtr> & getMenuItems() { return m_menus; }
+
 private:
-    MainMenuBar() {}
+    MainMenuBar() : m_main_window(NULL) {}
 
     std::vector<MenuBarItem::SPtr> m_menus;
+    MainWindow * m_main_window;
 };
 
 

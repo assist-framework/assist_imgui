@@ -7,12 +7,11 @@
 #include <assist/visual/ImguiWindow.h>
 #include <assist/visual/MainWindow.h>
 #include <assist/core/helper/FileRepository.h>
+#include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
 
 namespace assist::visual {
 
 class CustomGuiContext : public visual::BaseCustomGUI {
-    friend class core::InternalDataContainer;
-
 public:
 
     typedef std::shared_ptr<CustomGuiContext> SPtr;
@@ -28,62 +27,18 @@ public:
 
 //    const std::string & getName() const { return "CustomGuiContext"; }
 
-    virtual ~CustomGuiContext() {
-        clearCustomGui();
-        MainWindow::getBackend()->del_custom_gui_from_windows(this);
-    }
+//    virtual ~CustomGuiContext() {
 
-    void clearCustomGui() {
-        for (auto it=m_custom_gui.begin();it!=m_custom_gui.cend();it++) {
-            delete *it;
+//    }
+
+
+    void notifySetWindow(MainWindow* mw) override {
+        if (mw) {
+            p_window.setValue(mw->getName());
+            MainMenuBar::getMenuBar()->setMainWindow(mw);
         }
-        m_custom_gui.clear();
     }
 
-    virtual void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
-        clearCustomGui();
-
-        //CREATE CUSTOM GUI
-        for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-            core::helper::TreeElement::SPtr e = *it;
-
-            if (e->Value() == std::string("ExternalWindow")) continue; // we will do that later
-
-            BaseCustomGUI * CGUI = CustomGUIFactory::getFactory()->createCustomGUI(e->Value());
-            if (CGUI) {
-                CGUI->loadFromXml(e);
-
-                m_custom_gui.insert(CGUI);
-            } else {
-                std::cerr << "Error cannot create custom GUI with type " << e->Value() << std::endl;
-            }
-        }
-
-        MainWindow::getBackend()->loadFromXml(loadedInternalData);
-
-    }
-
-    virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
-        core::helper::TreeElement::SPtr internalDataXml = core::helper::TreeElement::create(this->getName());
-
-        for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
-            internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
-//        internalDataXml.SetAttribute((*itdp)->getName(), (*itdp)->getValueString());
-
-        for (auto it=m_custom_gui.cbegin();it!=m_custom_gui.cend();it++) {
-            BaseCustomGUI * object = (*it);
-            if (object == this) continue; // the object params are stored in the parameters
-
-            core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(object->getClassName());
-
-            object->saveToXml(component);
-            internalDataXml->insertEndChild(component);
-        }
-
-        MainWindow::getBackend()->saveToXml(internalDataXml);
-
-        currXmlElem->insertEndChild(internalDataXml);
-    }
 
 //    void draw_parametrize(BaseCustomGUI* gui) {
 //        bool continue_parametrize = true;
@@ -167,6 +122,17 @@ public:
         ImGui::PopID();
     }
 
+
+//    CustomGuiContext::SPtr gui_ctx = core::Context::getRootContext()->internalData().get<CustomGuiContext>().lock();
+//    if (gui_ctx == NULL) return;
+
+//    for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
+//        if ((*it)->p_window.getValue() == name) {
+//            MainWindow::getBackend()->setWindow(*it,window);
+//        }
+//    }
+
+
     void draw() {
         ImGui::PushID(this);
         ImGui::Text("Info:");
@@ -224,18 +190,17 @@ public:
         for( auto & el : CustomGUIFactory::getEntries() ) {
             custom_gui.push_back(el.first);
         }
+
         ImGui::PushItemWidth(200);
-
         visual::comboSelection(custom_gui,m_custom_create_idx,"");
-
         ImGui::PopItemWidth();
-
         ImGui::SameLine();
+
         if (ImGui::Button("Create")) {
             if (m_custom_create_idx<custom_gui.size()) {
                 auto gui = CustomGUIFactory::createCustomGUI(custom_gui[m_custom_create_idx]);
                 if (gui) {
-                    m_custom_gui.insert(gui);
+                    MainWindow::getBackend()->add_custom_gui(gui);
                     auto curw = MainWindow::getBackend()->getWindow(this);
                     if (curw) MainWindow::getBackend()->setWindow(gui,curw);
                 }
@@ -247,7 +212,7 @@ public:
 
         m_open_popup = false;
         draw_custom_gui(this);
-        for (auto it=m_custom_gui.begin();it!=m_custom_gui.cend();it++) {
+        for (auto it=MainWindow::getBackend()->getCustomGui().begin();it!=MainWindow::getBackend()->getCustomGui().cend();it++) {
             auto * custom_gui = (*it);
             draw_custom_gui(custom_gui);
         }
@@ -365,25 +330,12 @@ public:
         return typeid(*this);
     }
 
-    void add_custom_gui(BaseCustomGUI* c) {
-        if (c == this) return;
-        m_custom_gui.insert(c);
+    virtual void setWindow(MainWindow* mw) {
+        p_window.setValue(mw->getName());
     }
-
-    void del_custom_gui(BaseCustomGUI* c) {
-        if (c==m_text_flow) m_text_flow = NULL;
-        if (c==m_text_flow_view) m_text_flow_view = NULL;
-        if (c==this) return;
-
-        MainWindow::getBackend()->del_custom_gui_from_windows(c);
-
-        m_custom_gui.erase(c);
-    }
-
-    const std::set<BaseCustomGUI*> & getCustomGui() { return m_custom_gui; }
 
 private:
-    std::set<BaseCustomGUI*> m_custom_gui;
+
     BaseCustomGUI* m_text_flow;
     BaseCustomGUI* m_text_flow_view;
     BaseCustomGUI* m_move_custom; // custom_gui_to_move from menu
