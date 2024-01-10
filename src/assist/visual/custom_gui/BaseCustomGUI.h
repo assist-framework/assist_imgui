@@ -40,12 +40,16 @@ public :
     }
 
     virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
-        currXmlElem->setAttribute("name", getName().c_str());
+        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(getClassName());
+
+        component->setAttribute("name", getName().c_str());
 
         for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
             auto d = (*itd);
-            currXmlElem->setAttribute(d->getName(), d->getValueString());
+            component->setAttribute(d->getName(), d->getValueString());
         }
+
+        currXmlElem->insertEndChild(component);
     }
 
     virtual void notifySetWindow(MainWindow* mw) {

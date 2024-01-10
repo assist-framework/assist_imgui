@@ -79,9 +79,18 @@ public:
         }
 
         MainWindow::getBackend()->loadFromXml(rootElement);
-        for (unsigned i=0; i<MainMenuBar::getMenuBar()->getMenuItems().size();i++) {
-            MainMenuBar::getMenuBar()->getMenuItems()[i]->loadFromXml(rootElement);
+
+        for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
+            core::helper::TreeElement::SPtr e = *it;
+
+            for (unsigned i=0; i<MainMenuBar::getMenuBar()->getMenuItems().size();i++) {
+                if (e->Value() == std::string(MainMenuBar::getMenuBar()->getMenuItems()[i]->getClassName())) {
+                    MainMenuBar::getMenuBar()->getMenuItems()[i]->loadFromXml(e);
+                }
+            }
         }
+
+
         loadNodeInternalData(rootElement);
 
         return true;

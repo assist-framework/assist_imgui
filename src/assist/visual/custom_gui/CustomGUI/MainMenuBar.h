@@ -17,6 +17,8 @@ public:
     virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
 
     virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
+
+    const std::string getClassName() { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 };
 
 class MainMenuBar {
