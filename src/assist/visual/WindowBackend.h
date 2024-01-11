@@ -62,6 +62,8 @@ public:
 
     virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) = 0;
 
+    virtual void openWindows() {}
+
 protected:
     std::set<BaseCustomGUI*> m_custom_gui;
 };
