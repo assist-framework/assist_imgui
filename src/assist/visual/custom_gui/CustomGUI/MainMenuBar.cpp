@@ -6,8 +6,9 @@
 namespace assist::visual {
 
 MainMenuBar * MainMenuBar::getMenuBar() {
-    static MainMenuBar m_menu;
-    return & m_menu;
+    static MainMenuBar * m_menu = NULL;
+    if (m_menu==NULL) m_menu = new MainMenuBar();
+    return m_menu;
 }
 
 class MenuFile : public MenuBarItem, public core::Context::SaveLoadCallback {
