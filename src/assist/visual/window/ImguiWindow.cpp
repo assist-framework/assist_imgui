@@ -1,4 +1,4 @@
-#include <assist/visual/ImguiWindow.h>
+#include <assist/visual/window/ImguiWindow.h>
 #include <assist/visual/imgui.h>
 
 namespace assist::visual {

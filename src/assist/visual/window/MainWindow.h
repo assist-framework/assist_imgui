@@ -2,7 +2,7 @@
 
 #include <memory>
 #include <assist/core/Context.h>
-#include <assist/visual/WindowBackend.h>
+#include <assist/visual/window/WindowBackend.h>
 
 namespace assist::visual {
 

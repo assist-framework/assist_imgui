@@ -10,7 +10,7 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
-#include <assist/visual/custom_gui/CustomGUI/Utils.h>
+#include <assist/visual/Utils.h>
 
 #include <assist/visual/widget/WidgetFactory.h>
 #include <assist/core/helper/BackTrace.h>

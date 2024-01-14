@@ -1,10 +1,10 @@
 #pragma once
 
 #include <assist/core/helper/NameDecoder.h>
-#include <assist/visual/utils/Utils.h>
+#include <assist/visual/Utils.h>
 #include <assist/visual/widget/WidgetData.h>
 #include <assist/visual/widget/WidgetFactory.h>
-#include <assist/visual/MainWindow.h>
+#include <assist/visual/window/MainWindow.h>
 
 namespace assist::visual {
 

@@ -1,4 +1,4 @@
-#include <assist/visual/utils/MenuNodeFactory.h>
+#include <assist/visual/MenuNodeFactory.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 
 namespace assist::visual {

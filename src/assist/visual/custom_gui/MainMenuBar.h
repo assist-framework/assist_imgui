@@ -2,8 +2,8 @@
 
 #include <memory>
 #include <string>
-#include <assist/visual/MainWindow.h>
-#include <assist/visual/ImguiWindow.h>
+#include <assist/visual/window/MainWindow.h>
+#include <assist/visual/window/ImguiWindow.h>
 
 namespace assist::visual {
 

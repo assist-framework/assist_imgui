@@ -1,7 +1,7 @@
-#include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
+#include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/visual/custom_gui/CustomGUI/CustomGuiContext.h>
 #include <assist/core/helper/PluginRepository.h>
-#include <assist/visual/custom_gui/CustomGUI/Utils.h>
+#include <assist/visual/Utils.h>
 
 namespace assist::visual {
 

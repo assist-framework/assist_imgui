@@ -1,4 +1,4 @@
-#include <assist/visual/MainWindow.h>
+#include <assist/visual/window/MainWindow.h>
 
 namespace assist::visual {
 
