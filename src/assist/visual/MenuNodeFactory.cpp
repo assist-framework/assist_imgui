@@ -202,7 +202,7 @@ public:
                 ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_ReadOnly;
                 ImVec2 size(ImGui::GetContentRegionAvail().x,
                             ImGui::GetContentRegionAvail().y);
-                ImGui::InputTextMultiline(" ", (char*) task->getInternalStream().str().c_str(), task->getInternalStream().str().size(), size, input_text_flags);
+                ImGui::InputTextMultiline("##Stream", (char*) task->getInternalStream().str().c_str(), task->getInternalStream().str().size(), size, input_text_flags);
             }
         }
 

@@ -202,4 +202,15 @@ static inline bool testCtrl_plus_Key(ImGuiKey imKey)
     return false;
 }
 
+static inline int InputTextCallback(ImGuiInputTextCallbackData* data) {
+    if (data->EventFlag == ImGuiInputTextFlags_CallbackResize) {
+        // Resize string callback
+        std::string* str = (std::string*)data->UserData;
+        IM_ASSERT(data->Buf == str->c_str());
+        str->resize(data->BufTextLen);
+        data->Buf = (char*)str->c_str();
+    }
+    return 0;
+}
+
 }
