@@ -36,34 +36,34 @@ public:
 };
 
 
-class DataOutMenu : public MenuDrawer {
-public:
+//class DataOutMenu : public MenuDrawer {
+//public:
 
-    bool accept(core::BaseNode::SPtr node) override {
-        auto t = std::dynamic_pointer_cast<core::TaskNode>(node);
-        if (t == NULL) return false;
-        if (t->getOutputData().empty()) return false;
-        return true;
-    }
+//    bool accept(core::BaseNode::SPtr node) override {
+//        auto t = std::dynamic_pointer_cast<core::TaskNode>(node);
+//        if (t == NULL) return false;
+//        if (t->getOutputData().empty()) return false;
+//        return true;
+//    }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
-        if (ImGui::TreeNode("DataOut")) {
-            core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
+//    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+//        if (ImGui::TreeNode("DataOut")) {
+//            core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
 
-            for (auto it=task->getOutputData().cbegin();it!=task->getOutputData().cend();it++) {
-                auto data = *it;
+//            for (auto it=task->getOutputData().cbegin();it!=task->getOutputData().cend();it++) {
+//                auto data = *it;
 
-                if (ImGui::Selectable(data->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-                    ImGui::TreePop();
-                    return WidgetFactory::getFactory()->create(data);
-                }
-            }
-            ImGui::TreePop();
-        }
+//                if (ImGui::Selectable(data->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+//                    ImGui::TreePop();
+//                    return WidgetFactory::getFactory()->create(data);
+//                }
+//            }
+//            ImGui::TreePop();
+//        }
 
-        return NULL;
-    }
-};
+//        return NULL;
+//    }
+//};
 
 class ParamExporter : public MenuDrawer {
 public:
@@ -318,7 +318,7 @@ int menu_node = MenuNodeFactory::MenuNodeCreator()
 .add_menu<ParamsMenu>()
 .add_menu<TasksMenu>()
 .add_menu<InfoMenu>()
-.add_menu<DataOutMenu>()
+//.add_menu<DataOutMenu>()
 .add_menu<ParamExporter>()
 ;
 

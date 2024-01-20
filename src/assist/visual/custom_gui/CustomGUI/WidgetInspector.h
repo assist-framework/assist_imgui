@@ -167,23 +167,23 @@ public:
                         }
                     }
 
-                    for (auto itp = tn->getOutputData().cbegin(); itp != tn->getOutputData().cend();  itp++) {
-                        if (ImGui::MenuItem((*itp)->getName().c_str())) {
-                            auto widget = WidgetFactory::getFactory()->create(*itp);
-                            if (widget == NULL) continue;
+//                    for (auto itp = tn->getOutputData().cbegin(); itp != tn->getOutputData().cend();  itp++) {
+//                        if (ImGui::MenuItem((*itp)->getName().c_str())) {
+//                            auto widget = WidgetFactory::getFactory()->create(*itp);
+//                            if (widget == NULL) continue;
 
-                            WidgetInspectorInfo info;
-                            info.m_data = *itp;
-                            info.m_name = (*itp)->getName();
-                            info.m_owner_name = name;
-                            info.m_type = "TaskData";
-                            info.m_owner_id = tn->getId();
-                            info.m_height = 100;
-                            info.m_show = true;
-                            info.m_widget = std::shared_ptr<WidgetData>(widget);
-                            m_widgets.push_back(info);
-                        }
-                    }
+//                            WidgetInspectorInfo info;
+//                            info.m_data = *itp;
+//                            info.m_name = (*itp)->getName();
+//                            info.m_owner_name = name;
+//                            info.m_type = "TaskData";
+//                            info.m_owner_id = tn->getId();
+//                            info.m_height = 100;
+//                            info.m_show = true;
+//                            info.m_widget = std::shared_ptr<WidgetData>(widget);
+//                            m_widgets.push_back(info);
+//                        }
+//                    }
 
                     ImGui::EndMenu();
                 }
@@ -317,7 +317,7 @@ public:
                     std::cerr << "Cannot find task with ID " << id << std::endl;
                     continue;
                 }
-                auto p = taskNode->getOutputData(name).lock();
+                auto p = taskNode->getParam(name).lock();
                 if (p == NULL) {
                     std::cerr << "Cannot find task param with name " << name << std::endl;
                     continue;
