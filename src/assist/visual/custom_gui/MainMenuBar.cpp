@@ -14,7 +14,8 @@ MainMenuBar * MainMenuBar::getMenuBar() {
 class MenuFile : public MenuBarItem, public core::Context::SaveLoadCallback {
 public:
 
-    MenuFile() {
+    MenuFile()
+    : m_saveAsFileDialog(ImGuiFileBrowserFlags_EnterNewFilename|ImGuiFileBrowserFlags_CloseOnEsc|ImGuiFileBrowserFlags_CreateNewDir){
         core::Context::getRootContext()->setSaveLoadCallback(this);
     }
 

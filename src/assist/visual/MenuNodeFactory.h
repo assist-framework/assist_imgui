@@ -17,8 +17,6 @@ public:
 
     virtual bool accept(core::BaseNode::SPtr node) = 0;
 
-    virtual const char * getName() = 0;
-
     virtual BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) = 0;
 };
 

@@ -3,6 +3,39 @@
 
 namespace assist::visual {
 
+class MenuOption : public MenuDrawer {
+public:
+
+    bool accept(core::BaseNode::SPtr node) override {
+        return std::dynamic_pointer_cast<core::BaseDataNode>(node) != NULL;
+
+//        return true;
+    }
+
+    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        if (ImGui::BeginMenu("Option")) {
+
+//            bool show_gui = node_gui->getShowWidget(getContextId());
+//            if (ImGui::Checkbox("Show Widget",&show_gui)) {
+//                node_gui->setShowWidget(getContextId(),show_gui);
+//            }
+
+            core::BaseDataNode::SPtr n = std::dynamic_pointer_cast<core::BaseDataNode>(node);
+            if (n!=NULL) {
+                bool save = n->saveValue();
+                if (ImGui::Checkbox("Save",&save)) {
+                    n->setSaveValue(save);
+                }
+            }
+
+            ImGui::EndMenu();
+        }
+
+        return NULL;
+    }
+};
+
+
 class DataOutMenu : public MenuDrawer {
 public:
 
@@ -12,8 +45,6 @@ public:
         if (t->getOutputData().empty()) return false;
         return true;
     }
-
-    const char * getName() override { return "DataOut"; }
 
     BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::TreeNode("DataOut")) {
@@ -37,23 +68,37 @@ public:
 class ParamExporter : public MenuDrawer {
 public:
 
-    bool accept(core::BaseNode::SPtr node) override { return true; }
-
-    const char * getName() override { return "ParamExporter"; }
+    bool accept(core::BaseNode::SPtr /*node*/) override { return true; }
 
     BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
-        if (ImGui::TreeNode(getName())) {
-//            core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
+        if (ImGui::BeginMenu("ParamExporter")) {
+//            if (ImGui::BeginMenu("Params")) {
+            ImGui::PushID((long) node.get());
+            for (auto it = node->getParams().cbegin();it!=node->getParams().cend();it++) {
+                core::BaseParameter::SPtr p = *it;
 
-//            for (auto it=task->getOutputData().cbegin();it!=task->getOutputData().cend();it++) {
-//                auto data = *it;
+                bool in = p->hasFlag(core::BaseParameter::EXPORT_IN);
+                if (ImGui::Checkbox((std::string("##in__") + p->getName()).c_str(),&in)) {
+                    if (in) p->addFlag(core::BaseParameter::EXPORT_IN);
+                    else p->delFlag(core::BaseParameter::EXPORT_IN);
+                }
 
-//                if (ImGui::Selectable(data->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-//                    ImGui::TreePop();
-//                    return WidgetFactory::getFactory()->create(data);
+                ImGui::SameLine();
+
+                bool out = p->hasFlag(core::BaseParameter::EXPORT_OUT);
+                if (ImGui::Checkbox((std::string("##out__") + p->getName()).c_str(),&out)) {
+                    if (out) p->addFlag(core::BaseParameter::EXPORT_OUT);
+                    else p->delFlag(core::BaseParameter::EXPORT_OUT);
+                }
+
+                ImGui::SameLine();
+                ImGui::Text("%s",(*it)->getName().c_str());
 //                }
-//            }
-            ImGui::TreePop();
+//                ImGui::EndMenu();
+            }
+
+            ImGui::PopID();
+            ImGui::EndMenu();
         }
 
         return NULL;
@@ -157,8 +202,6 @@ public:
 
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL; }
 
-    const char * getName() override { return "TasksMenu"; }
-
     BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
 
@@ -212,8 +255,6 @@ public:
 
     bool accept(core::BaseNode::SPtr ) override { return true; }
 
-    const char * getName() override { return "InfoMenu"; }
-
     BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::Selectable("Info", false, ImGuiSelectableFlags_AllowDoubleClick)) {
             return BaseWidgetData::SPtr(new InfoMenuElement(node));
@@ -228,21 +269,22 @@ public:
 
     bool accept(core::BaseNode::SPtr ) override { return true; }
 
-    const char * getName() override { return "ParamsMenu"; }
-
     BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
-        if (ImGui::TreeNode("Params")) {
+//        if (ImGui::TreeNode("Params")) {
+        if (ImGui::BeginMenu("Params")) {
             for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
                 auto params = *it;
 
                 if (ImGui::Selectable(params->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-                    ImGui::TreePop();
+//                    ImGui::TreePop();
+                    ImGui::EndMenu();
                     return WidgetFactory::getFactory()->create(params);
                 }
 
 
             }
-            ImGui::TreePop();
+//            ImGui::TreePop();
+            ImGui::EndMenu();
         }
 
         return NULL;
@@ -253,8 +295,6 @@ class DataValueMenu : public MenuDrawer {
 public:
 
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::BaseDataContainer>(node)!=NULL; }
-
-    const char * getName() override { return "DataValueMenu"; }
 
     BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         core::BaseDataContainer::SPtr data = std::dynamic_pointer_cast<core::BaseDataContainer>(node);
@@ -273,12 +313,13 @@ MenuNodeFactory * MenuNodeFactory::getInstance() {
 }
 
 int menu_node = MenuNodeFactory::MenuNodeCreator()
+.add_menu<MenuOption>()
 .add_menu<DataValueMenu>()
 .add_menu<ParamsMenu>()
 .add_menu<TasksMenu>()
 .add_menu<InfoMenu>()
 .add_menu<DataOutMenu>()
-//.add_menu<ParamExporter>()
+.add_menu<ParamExporter>()
 ;
 
 }
