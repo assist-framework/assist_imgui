@@ -71,6 +71,7 @@ public:
     bool accept(core::BaseNode::SPtr /*node*/) override { return true; }
 
     BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        BaseWidgetData::SPtr res = NULL;
         if (ImGui::BeginMenu("ParamExporter")) {
 //            if (ImGui::BeginMenu("Params")) {
             ImGui::PushID((long) node.get());
@@ -92,16 +93,17 @@ public:
                 }
 
                 ImGui::SameLine();
-                ImGui::Text("%s",(*it)->getName().c_str());
-//                }
-//                ImGui::EndMenu();
+                if (ImGui::Selectable(p->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+                  res = WidgetFactory::getFactory()->create(p);
+                }
+
             }
 
             ImGui::PopID();
             ImGui::EndMenu();
         }
 
-        return NULL;
+        return res;
     }
 };
 
@@ -315,7 +317,7 @@ MenuNodeFactory * MenuNodeFactory::getInstance() {
 int menu_node = MenuNodeFactory::MenuNodeCreator()
 .add_menu<MenuOption>()
 .add_menu<DataValueMenu>()
-.add_menu<ParamsMenu>()
+//.add_menu<ParamsMenu>()
 .add_menu<TasksMenu>()
 .add_menu<InfoMenu>()
 //.add_menu<DataOutMenu>()
