@@ -183,25 +183,25 @@ public:
     void saveContextViewToXML(core::helper::TreeElement::SPtr node, core::Context * ctx) {
         core::helper::TreeElement::SPtr context = core::helper::TreeElement::create("Context");
 
-        const auto & datas = ctx->getDatas();
-        const auto & tasks = ctx->getTasks();
+//        const auto & datas = ctx->getDatas();
+//        const auto & tasks = ctx->getTasks();
 
         //First we export datas
-        for (auto it=datas.cbegin();it!=datas.cend();it++)
+        for (auto it=ctx->getNodes().cbegin();it!=ctx->getNodes().cend();it++)
         {
-            core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("DataNode");
+            core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Node");
             _elem->setAttribute("id", (*it)->getId());
 
             saveNodeInternalData((*it)->internalData() ,context,_elem);
         }
-        //Then we export task
-        for (auto it=tasks.cbegin();it!=tasks.cend();it++)
-        {
-            core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("TaskNode");
-            _elem->setAttribute("id", (*it)->getId());
+//        //Then we export task
+//        for (auto it=tasks.cbegin();it!=tasks.cend();it++)
+//        {
+//            core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("TaskNode");
+//            _elem->setAttribute("id", (*it)->getId());
 
-            saveNodeInternalData((*it)->internalData() ,context,_elem);
-        }
+//            saveNodeInternalData((*it)->internalData() ,context,_elem);
+//        }
 
 
         node->insertEndChild(context);
