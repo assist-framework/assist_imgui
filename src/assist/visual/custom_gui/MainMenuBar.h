@@ -12,7 +12,7 @@ public:
 
     typedef std::shared_ptr<MenuBarItem> SPtr;
 
-    virtual void draw(MainWindow * mw) = 0;
+    virtual void draw_menu(MainWindow * mw) = 0;
 
     virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
 
@@ -27,7 +27,7 @@ public:
     void draw_menu(MainWindow * mw) {
         if (ImGui::BeginMainMenuBar()) {
             for (unsigned i=0;i<m_menus.size();i++) {
-                m_menus[i]->draw(mw);
+                m_menus[i]->draw_menu(mw);
             }
 
             ImGui::EndMainMenuBar();

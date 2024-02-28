@@ -3,6 +3,7 @@
 #include <memory>
 #include <assist/core/Context.h>
 #include <assist/visual/window/WindowBackend.h>
+#include <assist/visual/widget/WidgetData.h>
 
 namespace assist::visual {
 
@@ -71,6 +72,8 @@ public:
     virtual bool init() = 0;
 
     virtual void setContext() = 0;
+
+    virtual void addPopupWidget(visual::BaseWidgetData::SPtr w) = 0;
 
 //    virtual void doOpen() = 0;
 

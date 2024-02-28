@@ -62,17 +62,17 @@ public :
 
 	virtual std::string getClassName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 
-    virtual void draw_from_window() final {
+    virtual void draw_from_window(MainWindow * mw) final {
         ImGuiID id((long) this);
         ImGui::BeginChild(id, ImVec2(0, 0),false );
-        draw();
+        draw(mw);
         ImGui::EndChild();
     }
 
 protected:
     std::string m_name;
 
-    virtual void draw() = 0;
+    virtual void draw(MainWindow *) = 0;
 };
 
 }

@@ -15,6 +15,7 @@
 #include <assist/core/helper/XmlLoader.h>
 #include <assist/visual/window/MainWindow.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/visual/widget/WidgetData.h>
 
 namespace assist::visual {
 
@@ -70,6 +71,7 @@ public:
 
     void draw_content() override {
         draw_window();
+        showPopup();
     }
 
     void draw_end() override {
@@ -81,9 +83,36 @@ public:
 
     virtual void draw_window() = 0;
 
+    void addPopupWidget(BaseWidgetData::SPtr w) {
+        m_popup_widget.push_back(w);
+    }
+
 private:
     ImGuiContext* m_imguicontext;
+    std::vector<BaseWidgetData::SPtr> m_popup_widget;
 
+    void showPopup() {
+        std::vector<unsigned> toErase;
+
+        for (unsigned it=0;it<m_popup_widget.size();it++) {
+            if (! m_popup_widget[it]->isValid()) {
+                toErase.push_back(it);
+                continue;
+            }
+
+            ImGui::PushID(m_popup_widget[it].get());
+            bool open = true;
+            if (ImGui::Begin(m_popup_widget[it]->getPathName().c_str(), &open)) {
+                m_popup_widget[it]->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+            }
+            ImGui::End();
+            ImGui::PopID();
+
+            if (!open) toErase.push_back(it);
+        }
+
+        for (int i=toErase.size()-1;i>=0;i--) m_popup_widget.erase(m_popup_widget.begin()+toErase[i]);
+    }
 };
 
 class ImguiWindow : public BaseImguiWindow {
@@ -101,7 +130,7 @@ public:
             for (auto it = gui.cbegin(); it != gui.cend(); ++it) {
                 bool open = true;
                 if (ImGui::BeginTabItem(((*it)->getName()).c_str(), &open)) {
-                    (*it)->draw_from_window();
+                    (*it)->draw_from_window(this);
                     ImGui::EndTabItem();
                 }
 
@@ -115,7 +144,7 @@ public:
 
             ImGui::EndTabBar();
         } else if (gui.size()==1) {
-            (*gui.begin())->draw_from_window();
+            (*gui.begin())->draw_from_window(this);
         }
     }
 

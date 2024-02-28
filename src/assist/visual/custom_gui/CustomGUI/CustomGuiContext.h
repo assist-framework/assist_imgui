@@ -133,7 +133,7 @@ public:
 //    }
 
 
-    void draw() {
+    void draw(MainWindow *) {
         ImGui::PushID(this);
         ImGui::Text("Info:");
 

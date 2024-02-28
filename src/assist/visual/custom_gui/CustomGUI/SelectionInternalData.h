@@ -19,7 +19,7 @@ namespace assist::visual {
 class InternalDataViewer: public BaseCustomGUI {
 public:
 
-    void draw() override {
+    void draw(MainWindow *) override {
         ImGui::GetWindowDrawList()->AddRectFilled(
                 ImGui::GetCursorScreenPos(),
                 ImGui::GetCursorScreenPos() + ImVec2(ImGui::GetWindowSize().x, ImGui::GetTextLineHeight()),

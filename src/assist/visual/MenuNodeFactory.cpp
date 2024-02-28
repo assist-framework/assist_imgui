@@ -3,7 +3,7 @@
 
 namespace assist::visual {
 
-class MenuOption : public MenuDrawer {
+class MenuOption : public ActionMenuNodeDrawer {
 public:
 
     bool accept(core::BaseNode::SPtr node) override {
@@ -35,37 +35,7 @@ public:
     }
 };
 
-
-//class DataOutMenu : public MenuDrawer {
-//public:
-
-//    bool accept(core::BaseNode::SPtr node) override {
-//        auto t = std::dynamic_pointer_cast<core::TaskNode>(node);
-//        if (t == NULL) return false;
-//        if (t->getOutputData().empty()) return false;
-//        return true;
-//    }
-
-//    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
-//        if (ImGui::TreeNode("DataOut")) {
-//            core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
-
-//            for (auto it=task->getOutputData().cbegin();it!=task->getOutputData().cend();it++) {
-//                auto data = *it;
-
-//                if (ImGui::Selectable(data->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-//                    ImGui::TreePop();
-//                    return WidgetFactory::getFactory()->create(data);
-//                }
-//            }
-//            ImGui::TreePop();
-//        }
-
-//        return NULL;
-//    }
-//};
-
-class ParamExporter : public MenuDrawer {
+class ParamExporter : public ActionMenuNodeDrawer {
 public:
 
     bool accept(core::BaseNode::SPtr /*node*/) override { return true; }
@@ -107,7 +77,7 @@ public:
     }
 };
 
-class TasksMenu : public MenuDrawer {
+class TasksMenu : public ActionMenuNodeDrawer {
 public:
 
     class TasksMenuElement : public BaseWidgetData {
@@ -215,7 +185,7 @@ public:
     }
 };
 
-class InfoMenu : public MenuDrawer {
+class InfoMenu : public ActionMenuNodeDrawer {
 public:
 
     class InfoMenuElement : public BaseWidgetData {
@@ -266,7 +236,7 @@ public:
     }
 };
 
-class ParamsMenu : public MenuDrawer {
+class ParamsMenu : public ActionMenuNodeDrawer {
 public:
 
     bool accept(core::BaseNode::SPtr ) override { return true; }
@@ -282,8 +252,6 @@ public:
                     ImGui::EndMenu();
                     return WidgetFactory::getFactory()->create(params);
                 }
-
-
             }
 //            ImGui::TreePop();
             ImGui::EndMenu();
@@ -293,7 +261,7 @@ public:
     }
 };
 
-class DataValueMenu : public MenuDrawer {
+class DataValueMenu : public ActionMenuNodeDrawer {
 public:
 
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::BaseDataContainer>(node)!=NULL; }
@@ -309,19 +277,128 @@ public:
     }
 };
 
-MenuNodeFactory * MenuNodeFactory::getInstance() {
-    static MenuNodeFactory s_factory;
+class SignalHandler : public ActionMenuNodeDrawer {
+public:
+
+    bool accept(core::BaseNode::SPtr /*node*/) override { return true; }
+
+    void showSignalMenu(core::BaseSignalOut * sig) {
+        if (ImGui::BeginMenu(sig->getName().c_str())) {
+            if (sig->getRequirements().size()) {
+                if (ImGui::BeginMenu("Test Requirement")) {
+                    for (auto req: sig->getRequirements()) {
+                        ImGui::MenuItem(req->getClassName().c_str());
+                    }
+                    ImGui::EndMenu();
+                }
+            }
+
+            if (sig->getInputs().size()) {
+                if (ImGui::BeginMenu("Notify Inputs")) {
+                    for (auto req: sig->getInputs()) {
+                        ImGui::MenuItem(req->getClassName().c_str());
+                    }
+                    ImGui::EndMenu();
+                }
+            }
+
+            if (sig->getExecMap().size()) {
+                if (ImGui::BeginMenu("Exec Task")) {
+                    for (auto in: sig->getExecMap()) {
+                        for (auto t : in.second) {
+                            ImGui::MenuItem(t->getName().c_str());
+                        }
+                    }
+                    ImGui::EndMenu();
+                }
+            }
+
+            ImGui::EndMenu();
+        }
+    }
+
+    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        BaseWidgetData::SPtr res = NULL;
+        if (ImGui::BeginMenu("SignalHandler")) {
+            ImGui::PushID((long) node.get());
+
+            if (core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node)) {
+                if (ImGui::BeginMenu("Signals")) {
+                    for (auto it = task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
+                        showSignalMenu((*it).get());
+                    }
+                    ImGui::EndMenu();
+                }
+
+//                showSignalMenu(task->signal_connection.get());
+//                showSignalMenu(task->signal_disconnection.get());
+            }
+
+//            for (auto it = node->getParams().cbegin();it!=node->getParams().cend();it++) {
+//                core::BaseParameter::SPtr p = *it;
+
+//                bool in = p->hasFlag(core::BaseParameter::EXPORT_IN);
+//                if (ImGui::Checkbox((std::string("##in__") + p->getName()).c_str(),&in)) {
+//                    if (in) p->addFlag(core::BaseParameter::EXPORT_IN);
+//                    else p->delFlag(core::BaseParameter::EXPORT_IN);
+//                }
+
+//                ImGui::SameLine();
+
+//                bool out = p->hasFlag(core::BaseParameter::EXPORT_OUT);
+//                if (ImGui::Checkbox((std::string("##out__") + p->getName()).c_str(),&out)) {
+//                    if (out) p->addFlag(core::BaseParameter::EXPORT_OUT);
+//                    else p->delFlag(core::BaseParameter::EXPORT_OUT);
+//                }
+
+//                ImGui::SameLine();
+//                if (ImGui::Selectable(p->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+//                  res = WidgetFactory::getFactory()->create(p);
+//                }
+
+//            }
+
+            ImGui::PopID();
+            ImGui::EndMenu();
+        }
+
+        return res;
+    }
+};
+
+
+
+class PinWidget : public ActionMenuPinDrawer {
+public:
+
+    bool accept(core::BaseConnectable::SPtr pin) override {
+        return std::dynamic_pointer_cast<core::BaseDataContainer>(pin)!=NULL;
+    }
+
+    BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
+        if (ImGui::Selectable("Show Widget")) {
+            auto d = std::dynamic_pointer_cast<core::BaseDataContainer>(pin);
+            return WidgetFactory::getFactory()->create(d);
+        }
+
+        return NULL;
+    }
+};
+
+ActionMenuFactory * ActionMenuFactory::getInstance() {
+    static ActionMenuFactory s_factory;
     return &s_factory;
 }
 
-int menu_node = MenuNodeFactory::MenuNodeCreator()
-.add_menu<MenuOption>()
-.add_menu<DataValueMenu>()
+int menu_node = ActionMenuFactory::ActionMenuCreator()
+.add_menu_node<MenuOption>()
+.add_menu_node<DataValueMenu>()
 //.add_menu<ParamsMenu>()
-.add_menu<TasksMenu>()
-.add_menu<InfoMenu>()
-//.add_menu<DataOutMenu>()
-.add_menu<ParamExporter>()
+.add_menu_node<TasksMenu>()
+.add_menu_node<InfoMenu>()
+//.add_menu_node<SignalHandler>()
+.add_menu_node<ParamExporter>()
+.add_menu_pin<PinWidget>()
 ;
 
 }

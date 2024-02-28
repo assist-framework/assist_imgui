@@ -19,7 +19,7 @@ public:
         core::Context::getRootContext()->setSaveLoadCallback(this);
     }
 
-    void draw(MainWindow * /*mw*/) override {
+    void draw_menu(MainWindow * /*mw*/) override {
         testKeys();
 
         doLoadSave();
@@ -273,7 +273,7 @@ public:
             m_pluginFileDialog.Open();
     }
 
-    void draw(MainWindow * /*mw*/) override {
+    void draw_menu(MainWindow * /*mw*/) override {
 
         m_pluginFileDialog.Display();
 
@@ -336,7 +336,7 @@ private:
 class MenuContext: public MenuBarItem {
 public:
 
-    void draw(MainWindow * mw) override {
+    void draw_menu(MainWindow * mw) override {
         if (MainWindow::getBackend()->getWindow(&gui_ctx)) {
             if (ImGui::MenuItem("Hide Window Editor")) {
 //                core::helper::Scheduler::executeLater([this,mw](){

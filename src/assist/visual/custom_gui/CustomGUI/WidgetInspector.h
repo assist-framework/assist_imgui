@@ -40,7 +40,7 @@ public:
         m_menu_displayed = false;
     }
 
-    virtual void draw() override{
+    virtual void draw(MainWindow *) override{
         if (ImGui::Button("Add")) {
             m_open_popup = true;
             m_menu_displayed= true;

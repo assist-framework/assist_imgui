@@ -11,23 +11,32 @@
 
 namespace assist::visual {
 
-class MenuDrawer {
+class ActionMenuNodeDrawer {
 public:
-    typedef std::shared_ptr<MenuDrawer> SPtr;
+    typedef std::shared_ptr<ActionMenuNodeDrawer> SPtr;
 
     virtual bool accept(core::BaseNode::SPtr node) = 0;
 
     virtual BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) = 0;
 };
 
-class MenuNodeFactory {
+class ActionMenuPinDrawer {
+public:
+    typedef std::shared_ptr<ActionMenuPinDrawer> SPtr;
+
+    virtual bool accept(core::BaseConnectable::SPtr node) = 0;
+
+    virtual BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr node) = 0;
+};
+
+class ActionMenuFactory {
 public:
 
     static BaseWidgetData::SPtr draw_as_tree(core::BaseNode::WPtr node_wptr) {
         auto n = node_wptr.lock();
         if (!n) return NULL;
 
-        for(auto it=getInstance()->m_menu_drawer.cbegin();it!=getInstance()->m_menu_drawer.cend();it++) {
+        for(auto it=getInstance()->m_menu_node_drawer.cbegin();it!=getInstance()->m_menu_node_drawer.cend();it++) {
             if (! (*it)->accept(n)) continue;
 
             if (auto w = (*it)->draw_tree(n)) return w;
@@ -36,30 +45,45 @@ public:
         return NULL;
     }
 
-    static MenuNodeFactory * getInstance();
+    static BaseWidgetData::SPtr draw_as_tree(core::BaseConnectable::WPtr pin_wptr) {
+        auto n = pin_wptr.lock();
+        if (!n) return NULL;
 
-    class MenuNodeCreator {
+        for(auto it=getInstance()->m_menu_pin_drawer.cbegin();it!=getInstance()->m_menu_pin_drawer.cend();it++) {
+            if (! (*it)->accept(n)) continue;
+
+            if (auto w = (*it)->draw_tree(n)) return w;
+        }
+
+        return NULL;
+    }
+
+    static ActionMenuFactory * getInstance();
+
+    class ActionMenuCreator {
     public:
 
-        MenuNodeCreator() {}
+        ActionMenuCreator() {}
 
         template<class DRAWER>
-        MenuNodeCreator & add_menu() {
-            MenuNodeFactory::getInstance()->m_menu_drawer.insert(MenuDrawer::SPtr(new DRAWER()));
+        ActionMenuCreator & add_menu_node() {
+            ActionMenuFactory::getInstance()->m_menu_node_drawer.insert(ActionMenuNodeDrawer::SPtr(new DRAWER()));
             return *this;
         }
+
+        template<class DRAWER>
+        ActionMenuCreator & add_menu_pin() {
+            ActionMenuFactory::getInstance()->m_menu_pin_drawer.insert(ActionMenuPinDrawer::SPtr(new DRAWER()));
+            return *this;
+        }
+
 
         operator int() { return 0; }
     };
 
-//    template<class DRAWER>
-//    static int add_menu() {
-//        getInstance()->m_menu_drawer.insert(MenuDrawer::SPtr(new DRAWER()));
-//        return 0;
-//    }
-
 private:
-    std::set<MenuDrawer::SPtr > m_menu_drawer;
+    std::set<ActionMenuNodeDrawer::SPtr > m_menu_node_drawer;
+    std::set<ActionMenuPinDrawer::SPtr > m_menu_pin_drawer;
 
 };
 
