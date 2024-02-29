@@ -12,6 +12,12 @@ class BaseCustomGUI;
 
 class MainWindow {
 public:
+
+    class WindowBackendCallback {
+    public:
+        virtual bool callback_backend(WindowBackend *) = 0;
+    };
+
     template<class WINDOW, class... Vargs>
     static WINDOW * create(const char * name, double freq, unsigned x, unsigned y, unsigned w, unsigned h, Vargs... args) {
         WINDOW * mw = new WINDOW(args...);
@@ -75,12 +81,6 @@ public:
 
     virtual void addPopupWidget(visual::BaseWidgetData::SPtr w) = 0;
 
-//    virtual void doOpen() = 0;
-
-//    virtual void doSave(const std::string & scene) = 0;
-
-//    virtual void doSaveAs() = 0;
-
     const std::string getName() {
         return getBackend()->getWindowName(this);
     }
@@ -113,6 +113,8 @@ public:
     static WindowBackend * getBackend();
 
     static void setBackend(WindowBackend * b);
+
+    static void setWindowBackendCallback(WindowBackendCallback * l);
 
 protected:
     bool m_want_to_close;

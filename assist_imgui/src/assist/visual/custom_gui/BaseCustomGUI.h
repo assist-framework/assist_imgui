@@ -9,52 +9,28 @@
 namespace assist::visual {
 
 class BaseCustomGUI : public core::ParametricObject {
+    friend class CustomGUIFactory;
+
 public :
 	typedef std::shared_ptr<BaseCustomGUI> SPtr;
 
-    Params<std::string> p_window;
-
     BaseCustomGUI()
-    : p_window(initParams(&p_window,"window","name of attached window")) {
+    : m_id((long) this) {
         setDefaultName();
     }
 
     virtual ~BaseCustomGUI() {
-//        clearCustomGui();
-        MainWindow::getBackend()->del_custom_gui_from_windows(this);
-        MainWindow::getBackend()->del_custom_gui(this);
+        if (MainWindow::getBackend() == NULL) return;
+        MainWindow::getBackend()->remove_from_all_windows(this);
     }
 
     virtual void setDefaultName() {
         m_name = getClassName() + std::to_string((size_t) this);
     }
 
-    virtual void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
-        if (loadedInternalData->Attribute("name")){
-            m_name = loadedInternalData->Attribute("name");
-        }
+    virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
 
-        for (auto it=loadedInternalData->attributes().cbegin();it!=loadedInternalData->attributes().cend();it++) {
-            setAttribute(it->first,it->second);
-        }
-    }
-
-    virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
-        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(getClassName());
-
-        component->setAttribute("name", getName().c_str());
-
-        for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
-            auto d = (*itd);
-            component->setAttribute(d->getName(), d->getValueString());
-        }
-
-        currXmlElem->insertEndChild(component);
-    }
-
-    virtual void notifySetWindow(MainWindow* mw) {
-        if (mw) p_window.setValue(mw->getName());
-    }
+    virtual void saveToXml(core::helper::TreeElement::SPtr) {}
 
     inline void setName(const std::string name) { m_name = name; }
 
@@ -69,10 +45,25 @@ public :
         ImGui::EndChild();
     }
 
+    void setId(long l) { m_id = l; }
+
+    long getId() const { return m_id; }
+
+    static const std::vector<std::shared_ptr<BaseCustomGUI> > & getCustomGui();
+
+    static void del_custom_gui(BaseCustomGUI* g);
+
+    static void clear_custom_gui();
+
+    static BaseCustomGUI * getCustomGuiFromId(long id);
+
 protected:
     std::string m_name;
-
+    long m_id;
     virtual void draw(MainWindow *) = 0;
+
+private:
+    static void addCustomGui(BaseCustomGUI::SPtr g);
 };
 
 }

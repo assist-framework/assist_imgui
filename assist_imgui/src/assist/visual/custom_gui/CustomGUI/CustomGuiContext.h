@@ -25,55 +25,6 @@ public:
     , m_custom_create_idx(0)
     {}
 
-//    const std::string & getName() const { return "CustomGuiContext"; }
-
-//    virtual ~CustomGuiContext() {
-
-//    }
-
-
-    void notifySetWindow(MainWindow* mw) override {
-        if (mw) {
-            p_window.setValue(mw->getName());
-            MainMenuBar::getMenuBar()->setMainWindow(mw);
-        }
-    }
-
-
-//    void draw_parametrize(BaseCustomGUI* gui) {
-//        bool continue_parametrize = true;
-//        if (ImGui::Begin(gui->getName().c_str(),&continue_parametrize)) {
-//            for (auto it = gui->getParams().cbegin(); it != gui->getParams().cend(); it++)
-//            {
-//                auto params = *it;
-
-//                if (ImGui::TreeNode(params->getName().c_str()))
-//                {
-//                    auto data = params->internalData().get<visual::WidgetData>();
-
-//                    if (data == NULL)
-//                    {
-//                        auto new_data = WidgetFactory::getFactory()->create(params);
-//                        params->internalData().set<WidgetData>(new_data);
-//                        data = new_data;
-//                    }
-
-//                    data->draw(ImGui::GetContentRegionAvail().x, -1);
-
-//                    ImGui::TreePop();
-//                }
-//            }
-
-//            if(gui->getParams().empty())
-//                ImGui::TextWrapped("No parameter available");
-
-//            ImGui::End();
-//        }
-
-//        if (!continue_parametrize)
-//            m_to_parametrize.erase(gui);
-//    }
-
     void draw_custom_gui(BaseCustomGUI * custom_gui) {
         ImGui::PushID(custom_gui);
 //            ImGui::SetCursorPos(ImVec2(50,y));
@@ -121,17 +72,6 @@ public:
         }
         ImGui::PopID();
     }
-
-
-//    CustomGuiContext::SPtr gui_ctx = core::Context::getRootContext()->internalData().get<CustomGuiContext>().lock();
-//    if (gui_ctx == NULL) return;
-
-//    for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
-//        if ((*it)->p_window.getValue() == name) {
-//            MainWindow::getBackend()->setWindow(*it,window);
-//        }
-//    }
-
 
     void draw(MainWindow *) {
         ImGui::PushID(this);
@@ -199,8 +139,7 @@ public:
         if (ImGui::Button("Create")) {
             if (m_custom_create_idx<custom_gui.size()) {
                 auto gui = CustomGUIFactory::createCustomGUI(custom_gui[m_custom_create_idx]);
-                if (gui) {
-                    MainWindow::getBackend()->add_custom_gui(gui);
+                if (gui) {                    
                     auto curw = MainWindow::getBackend()->getWindow(this);
                     if (curw) MainWindow::getBackend()->setWindow(gui,curw);
                 }
@@ -212,13 +151,12 @@ public:
 
         m_open_popup = false;
         draw_custom_gui(this);
-        for (auto it=MainWindow::getBackend()->getCustomGui().begin();it!=MainWindow::getBackend()->getCustomGui().cend();it++) {
-            auto * custom_gui = (*it);
-            draw_custom_gui(custom_gui);
+        for (auto it=BaseCustomGUI::getCustomGui().cbegin();it!=BaseCustomGUI::getCustomGui().cend();it++) {
+            draw_custom_gui((*it).get());
         }
 
         //the destructor will notify -> the customgui and the delete function -> notify backend to remove from windows
-        if (m_delete_custom) delete m_delete_custom;
+        if (m_delete_custom) BaseCustomGUI::del_custom_gui(m_delete_custom);
         m_delete_custom = NULL;
 
         std::vector<MainWindow*> windows;
@@ -330,12 +268,7 @@ public:
         return typeid(*this);
     }
 
-    virtual void setWindow(MainWindow* mw) {
-        p_window.setValue(mw->getName());
-    }
-
 private:
-
     BaseCustomGUI* m_text_flow;
     BaseCustomGUI* m_text_flow_view;
     BaseCustomGUI* m_move_custom; // custom_gui_to_move from menu

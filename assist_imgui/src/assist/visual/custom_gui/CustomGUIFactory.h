@@ -95,6 +95,9 @@ public:
         for (auto it=params.cbegin();it!=params.cend();it++) {
             res->setAttribute(it->first.c_str(),it->second.c_str());
         }
+
+        BaseCustomGUI::addCustomGui(BaseCustomGUI::SPtr(res));
+
         return res;
 	}
 
