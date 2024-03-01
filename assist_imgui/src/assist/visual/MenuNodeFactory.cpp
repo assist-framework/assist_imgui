@@ -366,8 +366,6 @@ public:
     }
 };
 
-
-
 class PinWidget : public ActionMenuPinDrawer {
 public:
 
