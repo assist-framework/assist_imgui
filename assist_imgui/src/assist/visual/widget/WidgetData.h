@@ -139,7 +139,7 @@ public:
 
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll;
         ImVec2 size(width,height);
-        if (ImGui::InputTextMultiline(" ", m_buf.data(), m_buf.size(), size, input_text_flags)) {
+        if (ImGui::InputTextMultiline("##GenericDataWidget", m_buf.data(), m_buf.size(), size, input_text_flags)) {
             data->setValueString(m_buf.data());
 		}
     }

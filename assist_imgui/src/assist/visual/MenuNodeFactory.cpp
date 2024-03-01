@@ -374,9 +374,51 @@ public:
     }
 
     BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
-        if (ImGui::Selectable("Show Widget")) {
+        if (ImGui::Selectable("Widget")) {
             auto d = std::dynamic_pointer_cast<core::BaseDataContainer>(pin);
             return WidgetFactory::getFactory()->create(d);
+        }
+
+        return NULL;
+    }
+};
+
+class PinValue : public ActionMenuPinDrawer {
+public:
+
+    bool accept(core::BaseConnectable::SPtr pin) override {
+        return std::dynamic_pointer_cast<core::BaseDataContainer>(pin)!=NULL;
+    }
+
+    BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
+        auto d = std::dynamic_pointer_cast<core::BaseDataContainer>(pin);
+        if (ImGui::BeginMenu("Value")) {
+            const std::string & value = d->getValueString();
+            ImGui::InputTextMultiline("##ValueDataPin",(char*) value.c_str(),value.size(),ImVec2(400,400),ImGuiInputTextFlags_ReadOnly);
+
+            ImGui::EndMenu();
+        }
+
+        return NULL;
+    }
+};
+
+
+class PinLinkValue : public ActionMenuPinDrawer {
+public:
+
+    bool accept(core::BaseConnectable::SPtr pin) override {
+        return std::dynamic_pointer_cast<core::BaseDataLink>(pin)!=NULL;
+    }
+
+    BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
+        auto l = std::dynamic_pointer_cast<core::BaseDataLink>(pin);
+        if (l->isConnected()) {
+            if (ImGui::BeginMenu("Value")) {
+                const std::string & value = l->getLinked()->getValueString();
+                ImGui::InputTextMultiline("##ValueLinkPin",(char*) value.c_str(),value.size(),ImVec2(400,400), ImGuiInputTextFlags_ReadOnly);
+                ImGui::EndMenu();
+            }
         }
 
         return NULL;
@@ -397,6 +439,8 @@ int menu_node = ActionMenuFactory::ActionMenuCreator()
 //.add_menu_node<SignalHandler>()
 .add_menu_node<ParamExporter>()
 .add_menu_pin<PinWidget>()
+.add_menu_pin<PinValue>()
+.add_menu_pin<PinLinkValue>()
 ;
 
 }
