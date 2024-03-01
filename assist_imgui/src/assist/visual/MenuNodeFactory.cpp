@@ -69,6 +69,16 @@ public:
 
             }
 
+            if (core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node)) {
+                for (auto it = task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
+                    ImGui::Indent();ImGui::Indent();ImGui::Indent();
+
+                    if (ImGui::Selectable((*it)->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+                        res = WidgetFactory::getFactory()->create((*it));
+                    }
+                }
+            }
+
             ImGui::PopID();
             ImGui::EndMenu();
         }

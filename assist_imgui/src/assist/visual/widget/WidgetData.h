@@ -78,7 +78,7 @@ public:
         auto d = m_data.lock();
         if (!d) return NULL;
         T * ptr = NULL;
-        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d->getValueVoid());
+        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d->beginEditVoid());
         return ptr;
     }
 
@@ -93,7 +93,7 @@ public:
         if (!d) return;
 
         T * ptr = NULL;
-        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d->getValueVoid());
+        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d->beginEditVoid());
         (*ptr) = v;
         d->endEdit();
     }
@@ -262,7 +262,7 @@ public:
 		ImGui::PushID(this);
 
         bool imBool = *data;
-        if (ImGui::Checkbox(" ",&imBool)) {
+        if (ImGui::Checkbox("##BoolValue",&imBool)) {
             setValue(imBool);
 		}
 		ImGui::PopID();
