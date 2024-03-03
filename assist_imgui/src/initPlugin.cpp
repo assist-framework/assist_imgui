@@ -154,21 +154,21 @@ public:
         return true;
     }
 
-    void loadContextInternalData(core::helper::TreeElement::SPtr rootElement) {
-        //Last pass to initialize the datas
+    void setNodeInternalData(core::helper::TreeElement::SPtr rootElement) {
         for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
             core::helper::TreeElement::SPtr e = *it;
+            size_t id;
 
-            if (std::string(e->Value()) == std::string("Context")) {
-                core::Context::getRootContext()->loadInternalData(e);
-            }
-#ifndef COMPATIBILITY
-            //Temporary load for compatibility
-            else if (e->Attribute("id")) {
-                core::Context::getRootContext()->setNodeInternalData(e);
-            }
-#endif
+            e->getAttribute("id",id);
+
+            if(core::TaskNode::SPtr taskNode=core::Context::getRootContext()->getTask(id).lock()) taskNode->internalData().setXmlElements(e);
+            else if(core::BaseDataNode::SPtr dataNode=core::Context::getRootContext()->getData(id).lock()) dataNode->internalData().setXmlElements(e);
+            else std::cout<<"XmlLoader ERROR : could not find data with id "<<e->Attribute("id")<<" while loading the view."<<std::endl;
         }
+    }
+
+    void loadContextInternalData(core::helper::TreeElement::SPtr rootElement) {
+        setNodeInternalData(rootElement);
     }
 
     bool saveNodeInternalData(const core::InternalDataContainer&  IDC ,core::helper::TreeElement::SPtr globalXmlElem,core::helper::TreeElement::SPtr currXmlElem)

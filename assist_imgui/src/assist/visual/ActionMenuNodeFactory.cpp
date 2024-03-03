@@ -445,23 +445,29 @@ public:
 
     bool accept(core::BaseNode::SPtr ) override { return true; }
 
+    static inline int InputDataCallback(ImGuiInputTextCallbackData* data) {
+        // Resize string callback
+        core::BaseNode * node = (core::BaseNode*)data->UserData;
+
+        if (data->BufTextLen <= 0) {
+            node->internalData().clear<core::InternalDataHelp>();
+            node->internalData().clear_from_xml<core::InternalDataHelp>();
+        } else {
+            node->internalData().get_or_create<core::InternalDataHelp>()->d_help.setValue(data->Buf);
+        }
+        return 0;
+    }
+
     BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::BeginMenu("Note")) {
-            auto help = node->internalData().get<core::InternalDataHelp>().lock();
+            auto help = node->internalData().get_from_xml<core::InternalDataHelp>();
 
-            if (help) {
-                m_buf.resize(help->d_help.getValue().size()+BUFFER_REDRAW_SIZE);
-                strcpy(m_buf.data(),help->d_help.getValue().c_str());
-            } else {
-                m_buf.resize(BUFFER_REDRAW_SIZE);
-            }
+            std::string buf;
+            if (help) buf = help->d_help.getValue();
+            buf.resize(buf.size()+256);
 
-            if (ImGui::InputTextMultiline("##NodeNote",m_buf.data(),m_buf.size(),ImVec2(400,400))) {
-                std::string msg(m_buf.data());
-                if (msg.empty())  node->internalData().clear<core::InternalDataHelp>();
-                else if (help) help->d_help.setValue(m_buf.data());
-                else node->internalData().get_or_create<core::InternalDataHelp>()->d_help.setValue(m_buf.data());
-            }
+            ImGui::InputTextMultiline("##NodeNote",buf.data(),buf.size(),ImVec2(400,400),
+                                      ImGuiInputTextFlags_AllowTabInput|ImGuiInputTextFlags_CallbackAlways,InputDataCallback,node.get());
 
             ImGui::EndMenu();
         }
@@ -469,8 +475,6 @@ public:
         return NULL;
     }
 
-private:
-    std::vector<char> m_buf;
 };
 
 
