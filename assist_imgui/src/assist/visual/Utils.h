@@ -12,7 +12,6 @@
 #include <assist/visual/widget/WidgetFactory.h>
 #include <imfilebrowser.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
-#include <assist/visual/MenuNodeFactory.h>
 
 namespace assist::visual {
 

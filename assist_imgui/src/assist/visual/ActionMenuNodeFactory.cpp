@@ -1,7 +1,13 @@
-#include <assist/visual/MenuNodeFactory.h>
+#include <assist/visual/ActionMenuNodeFactory.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/core/model/internaldata/InternalDataHelp.h>
 
 namespace assist::visual {
+
+ActionMenuFactory * ActionMenuFactory::getInstance() {
+    static ActionMenuFactory s_factory;
+    return &s_factory;
+}
 
 class MenuOption : public ActionMenuNodeDrawer {
 public:
@@ -413,7 +419,6 @@ public:
     }
 };
 
-
 class PinLinkValue : public ActionMenuPinDrawer {
 public:
 
@@ -435,10 +440,72 @@ public:
     }
 };
 
-ActionMenuFactory * ActionMenuFactory::getInstance() {
-    static ActionMenuFactory s_factory;
-    return &s_factory;
-}
+class NodeNote : public ActionMenuNodeDrawer {
+public:
+
+    bool accept(core::BaseNode::SPtr ) override { return true; }
+
+    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        if (ImGui::BeginMenu("Note")) {
+            auto help = node->internalData().get<core::InternalDataHelp>().lock();
+
+            if (help) {
+                m_buf.resize(help->d_help.getValue().size()+BUFFER_REDRAW_SIZE);
+                strcpy(m_buf.data(),help->d_help.getValue().c_str());
+            } else {
+                m_buf.resize(BUFFER_REDRAW_SIZE);
+            }
+
+            if (ImGui::InputTextMultiline("##NodeNote",m_buf.data(),m_buf.size(),ImVec2(400,400))) {
+                std::string msg(m_buf.data());
+                if (msg.empty())  node->internalData().clear<core::InternalDataHelp>();
+                else if (help) help->d_help.setValue(m_buf.data());
+                else node->internalData().get_or_create<core::InternalDataHelp>()->d_help.setValue(m_buf.data());
+            }
+
+            ImGui::EndMenu();
+        }
+
+        return NULL;
+    }
+
+private:
+    std::vector<char> m_buf;
+};
+
+
+//class PinHelp : public ActionMenuPinDrawer {
+//public:
+
+//    bool accept(core::BaseConnectable::SPtr ) override { return true; }
+
+//    BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
+//        if (ImGui::BeginMenu("Help")) {
+//            auto help = pin->internalData().get<core::InternalDataHelp>().lock();
+
+//            if (help) {
+//                m_buf.resize(help->d_help.getValue().size()+BUFFER_REDRAW_SIZE);
+//                strcpy(m_buf.data(),help->d_help.getValue().c_str());
+//            } else {
+//                m_buf.resize(BUFFER_REDRAW_SIZE);
+//            }
+
+//            if (ImGui::InputTextMultiline("##HelpLinkPin",m_buf.data(),m_buf.size(),ImVec2(400,400))) {
+//                std::string msg(m_buf.data());
+//                if (msg.empty())  pin->internalData().clear<core::InternalDataHelp>();
+//                else if (help) help->d_help.setValue(m_buf.data());
+//                else pin->internalData().get_or_create<core::InternalDataHelp>()->d_help.setValue(m_buf.data());
+//            }
+
+//            ImGui::EndMenu();
+//        }
+
+//        return NULL;
+//    }
+
+//private:
+//    std::vector<char> m_buf;
+//};
 
 int menu_node = ActionMenuFactory::ActionMenuCreator()
 .add_menu_node<MenuOption>()
@@ -451,6 +518,8 @@ int menu_node = ActionMenuFactory::ActionMenuCreator()
 .add_menu_pin<PinWidget>()
 .add_menu_pin<PinValue>()
 .add_menu_pin<PinLinkValue>()
+.add_menu_node<NodeNote>()
+//.add_menu_pin<PinHelp>()
 ;
 
 }
