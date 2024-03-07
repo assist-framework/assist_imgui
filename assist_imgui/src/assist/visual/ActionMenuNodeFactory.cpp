@@ -382,6 +382,38 @@ public:
     }
 };
 
+
+class SignalExporter : public ActionMenuNodeDrawer {
+public:
+
+    bool accept(core::BaseNode::SPtr node) override {
+        return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL;
+    }
+
+    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        if (ImGui::BeginMenu("SignalHandler")) {
+            ImGui::PushID((long) node.get());
+
+            if (core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node)) {
+                if (ImGui::BeginMenu("Signals")) {
+                    for (auto it = task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
+                        bool exp = (*it)->isExported();
+                        if (ImGui::Checkbox((*it)->getName().c_str(),&exp)) {
+                            (*it)->setExported(exp);
+                        }
+                    }
+                    ImGui::EndMenu();
+                }
+            }
+
+            ImGui::PopID();
+            ImGui::EndMenu();
+        }
+
+        return NULL;
+    }
+};
+
 class PinWidget : public ActionMenuPinDrawer {
 public:
 
@@ -523,6 +555,7 @@ int menu_node = ActionMenuFactory::ActionMenuCreator()
 .add_menu_pin<PinValue>()
 .add_menu_pin<PinLinkValue>()
 .add_menu_node<NodeNote>()
+.add_menu_node<SignalExporter>()
 //.add_menu_pin<PinHelp>()
 ;
 
