@@ -7,8 +7,11 @@
 
 namespace assist::visual {
 
-class SaveLoadViewImgui : public core::Context::SaveLoadCallback, public MainWindow::WindowBackendCallback {
+class SaveLoadViewImgui : public core::Context::SaveLoadCallback, public MainWindow::WindowBackendCallback, public core::Context::ContextModificationCallback {
 public:
+
+    SaveLoadViewImgui()
+    : m_rootElement(NULL) {}
 
     bool callback_backend(WindowBackend * b) override {
         if (b==NULL) return false;
@@ -16,16 +19,58 @@ public:
         return true;
     }
 
-    bool callback_load(const std::string & filename) override {
-        if(! loadView(filename + std::string(".view"))) return false;
-        std::cout << " -> View file loaded !" << std::endl;
-        return true;
+    void node_created(core::BaseNode::SPtr obj,size_t obj_id) override {
+        if (m_rootElement==NULL) return;
+        for (auto it=m_rootElement->childs().cbegin();it!=m_rootElement->childs().cend();it++) {
+            core::helper::TreeElement::SPtr e = *it;
+
+            if (e->Value() == "Context") {
+                for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
+                    core::helper::TreeElement::SPtr c = *it;
+                    size_t id;
+
+                    if (c->Attribute("id")) {
+                        c->getAttribute("id",id);
+                        if (id == obj_id) {
+                            obj->internalData().setXmlElements(c);
+                        }
+                    }
+                }
+            }
+        }
     }
 
-    bool callback_save(const std::string & filename) override {
-        if(! saveView(filename + std::string(".view"))) return false;
-        std::cout << " -> View file saved !" << std::endl;
-        return true;
+    void node_id_changed(core::BaseNode::SPtr obj,size_t new_id,size_t /*prev_id*/) override {
+        if (m_rootElement==NULL) return;
+        for (auto it=m_rootElement->childs().cbegin();it!=m_rootElement->childs().cend();it++) {
+            core::helper::TreeElement::SPtr e = *it;
+
+            if (e->Value() == "Context") {
+                for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
+                    core::helper::TreeElement::SPtr c = *it;
+                    size_t id;
+
+                    if (c->Attribute("id")) {
+                        c->getAttribute("id",new_id);
+                        if (id == new_id) {
+                            obj->internalData().setXmlElements(c);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    void node_delete(core::BaseNode::SPtr ) override {}
+
+    void callback_load(const std::string & filename) override {
+        if(loadView(filename + std::string(".view")))
+            std::cout << " -> View file loaded !" << std::endl;
+    }
+
+    void callback_save(const std::string & filename) override {
+        if(saveView(filename + std::string(".view")))
+            std::cout << " -> View file saved !" << std::endl;
     }
 
 
@@ -155,15 +200,19 @@ public:
     }
 
     void setNodeInternalData(core::helper::TreeElement::SPtr rootElement) {
+
         for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
             core::helper::TreeElement::SPtr e = *it;
             size_t id;
 
-            e->getAttribute("id",id);
-
-            if(core::TaskNode::SPtr taskNode=core::Context::getRootContext()->getTask(id).lock()) taskNode->internalData().setXmlElements(e);
-            else if(core::BaseDataNode::SPtr dataNode=core::Context::getRootContext()->getData(id).lock()) dataNode->internalData().setXmlElements(e);
-            else std::cout<<"XmlLoader ERROR : could not find data with id "<<e->Attribute("id")<<" while loading the view."<<std::endl;
+            if (e->Attribute("id")) {
+                e->getAttribute("id",id);
+                auto n = core::Context::getRootContext()->getNode(id).lock();
+                if (n!=NULL) n->internalData().setXmlElements(e);
+            }
+//            if(core::TaskNode::SPtr taskNode=core::Context::getRootContext()->getTask(id).lock()) taskNode->internalData().setXmlElements(e);
+//            else if(core::BaseDataNode::SPtr dataNode=core::Context::getRootContext()->getData(id).lock()) dataNode->internalData().setXmlElements(e);
+//            else std::cout<<"XmlLoader ERROR : could not find data with id "<<e->Attribute("id")<<" while loading the view."<<std::endl;
         }
     }
 
@@ -212,9 +261,9 @@ public:
         for (auto it=ctx->getNodes().cbegin();it!=ctx->getNodes().cend();it++)
         {
             core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Node");
-            _elem->setAttribute("id", (*it)->getId());
+            _elem->setAttribute("id", it->first);
 
-            saveNodeInternalData((*it)->internalData() ,context,_elem);
+            saveNodeInternalData(it->second->internalData() ,context,_elem);
         }
 
         node->insertEndChild(context);
@@ -229,7 +278,7 @@ static SaveLoadViewImgui s_callback_imgui;
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    core::Context::getRootContext()->setSaveLoadCallback(&s_callback_imgui);
+//    core::Context::getRootContext()->setSaveLoadCallback(&s_callback_imgui);
     MainWindow::setWindowBackendCallback(&s_callback_imgui);
 }
 
