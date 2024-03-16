@@ -48,13 +48,12 @@ public:
             if (e->Value() == "Context") {
                 for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
                     core::helper::TreeElement::SPtr c = *it;
-                    size_t id;
+                    if (! c->Attribute("id")) continue;
 
-                    if (c->Attribute("id")) {
-                        c->getAttribute("id",new_id);
-                        if (id == new_id) {
-                            obj->internalData().setXmlElements(c);
-                        }
+                    size_t id = 0;
+                    c->getAttribute("id",new_id);
+                    if (id == new_id) {
+                        obj->internalData().setXmlElements(c);
                     }
                 }
             }
