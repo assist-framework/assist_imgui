@@ -203,12 +203,18 @@ public:
         for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
             core::helper::TreeElement::SPtr e = *it;
             size_t id;
+            e->getAttribute("id",id);
 
-            if (e->Attribute("id")) {
-                e->getAttribute("id",id);
+            if (e->Value() == std::string("Node")) {
                 auto n = core::Context::getRootContext()->getNode(id).lock();
                 if (n!=NULL) n->internalData().setXmlElements(e);
+            } else if (e->Value() == std::string("Group")) {
+                auto n = core::Context::getRootContext()->getGroup(id);
+                if (n!=NULL) n->internalData().setXmlElements(e);
+            } else {
+                std::cerr << "Cannot read object type " << e->Value() << std::endl;
             }
+
 //            if(core::TaskNode::SPtr taskNode=core::Context::getRootContext()->getTask(id).lock()) taskNode->internalData().setXmlElements(e);
 //            else if(core::BaseDataNode::SPtr dataNode=core::Context::getRootContext()->getData(id).lock()) dataNode->internalData().setXmlElements(e);
 //            else std::cout<<"XmlLoader ERROR : could not find data with id "<<e->Attribute("id")<<" while loading the view."<<std::endl;
@@ -263,6 +269,13 @@ public:
             _elem->setAttribute("id", it->first);
 
             saveNodeInternalData(it->second->internalData() ,context,_elem);
+        }
+
+        for (auto it=ctx->getGroups().cbegin();it!=ctx->getGroups().cend();it++)
+        {
+            core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Group");
+            _elem->setAttribute("id", (*it)->getId());
+            saveNodeInternalData((*it)->internalData() ,context,_elem);
         }
 
         node->insertEndChild(context);
