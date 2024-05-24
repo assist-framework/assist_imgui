@@ -69,11 +69,7 @@ public:
         }
     }
 
-    virtual void draw_begin() = 0;
-
-    virtual void draw_content() = 0;
-
-    virtual void draw_end() = 0;
+    void draw_window();
 
     virtual bool init() = 0;
 
@@ -116,8 +112,17 @@ public:
 
     static void setWindowBackendCallback(WindowBackendCallback * l);
 
+    static MainWindow * getActiveWindow();
+
 protected:
     bool m_want_to_close;
+
+    virtual void draw_begin() = 0;
+
+    virtual void draw_content() = 0;
+
+    virtual void draw_end() = 0;
+
 };
 
 }
