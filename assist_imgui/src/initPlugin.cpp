@@ -271,12 +271,12 @@ public:
             saveNodeInternalData(it->second->internalData() ,context,_elem);
         }
 
-        for (auto it=ctx->getGroups().cbegin();it!=ctx->getGroups().cend();it++)
-        {
-            core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Group");
-            _elem->setAttribute("id", (*it)->getId());
-            saveNodeInternalData((*it)->internalData() ,context,_elem);
-        }
+//        for (auto it=ctx->getGroups().cbegin();it!=ctx->getGroups().cend();it++)
+//        {
+//            core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Group");
+//            _elem->setAttribute("id", (*it)->getId());
+//            saveNodeInternalData((*it)->internalData() ,context,_elem);
+//        }
 
         node->insertEndChild(context);
     }
