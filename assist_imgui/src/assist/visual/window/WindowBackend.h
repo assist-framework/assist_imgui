@@ -51,6 +51,8 @@ public:
 
     virtual unsigned getNbMainWindows() = 0;
 
+    virtual void loadWindowsFomXML() = 0;
+
 };
 
 }
