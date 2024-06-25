@@ -130,6 +130,14 @@ public:
     GenericDataWidget(core::BaseDataContainer::WPtr d)
     : WidgetData(d) {}
 
+    unsigned getNbLines() {
+        unsigned res = 0;
+        for (unsigned i=0;i<m_buf.size();i++) {
+            if (m_buf[i] == '\n') res++;
+        }
+        return res+1;
+    }
+
     void draw(float width, float height) override {
         auto data = m_data.lock();
         if (!data) return;
@@ -137,11 +145,14 @@ public:
         m_buf.resize(data->getValueString().size()+BUFFER_REDRAW_SIZE);
         strcpy(m_buf.data(),data->getValueString().c_str());
 
+        float h = (ImGui::GetTextLineHeightWithSpacing()+5) * getNbLines();
+        if (height > 0 && h>height) h = height;
+
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll;
-        ImVec2 size(width,height);
+        ImVec2 size(width,h);
         if (ImGui::InputTextMultiline("##GenericDataWidget", m_buf.data(), m_buf.size(), size, input_text_flags)) {
             data->setValueString(m_buf.data());
-		}
+        }
     }
 
 private:
