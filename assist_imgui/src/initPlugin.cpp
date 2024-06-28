@@ -211,6 +211,7 @@ public:
                     n->internalData().setXmlElements(e);
 
                     //Load params
+                    std::vector<core::helper::TreeElement::SPtr> toRemove;
                     for (auto itp=e->childs().cbegin();itp!=e->childs().cend();itp++) {
                         if ((*itp)->Value()=="Params") {
                             std::string name;
@@ -218,7 +219,13 @@ public:
 
                             auto p = n->getParam(name).lock();
                             if (p) p->internalData().loadFromXml(*itp);
+
+                            toRemove.push_back(*itp);
                         }
+                    }
+
+                    for (unsigned i=0;i<toRemove.size();i++) {
+                        e->removeChild(toRemove[i]);
                     }
                 }
             } else if (e->Value() == std::string("Group")) {
