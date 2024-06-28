@@ -207,7 +207,20 @@ public:
 
             if (e->Value() == std::string("Node")) {
                 auto n = core::Context::getRootContext()->getNode(id).lock();
-                if (n!=NULL) n->internalData().setXmlElements(e);
+                if (n!=NULL) {
+                    n->internalData().setXmlElements(e);
+
+                    //Load params
+                    for (auto itp=e->childs().cbegin();itp!=e->childs().cend();itp++) {
+                        if ((*itp)->Value()=="Params") {
+                            std::string name;
+                            (*itp)->getAttribute("name",name);
+
+                            auto p = n->getParam(name).lock();
+                            if (p) p->internalData().loadFromXml(*itp);
+                        }
+                    }
+                }
             } else if (e->Value() == std::string("Group")) {
                 auto n = core::Context::getRootContext()->getGroup(id);
                 if (n!=NULL) n->internalData().setXmlElements(e);
@@ -225,40 +238,6 @@ public:
         setNodeInternalData(rootElement);
     }
 
-    bool saveNodeInternalData(const core::InternalDataContainer&  IDC ,core::helper::TreeElement::SPtr globalXmlElem,core::helper::TreeElement::SPtr currXmlElem)
-    {
-        bool hasParametricInternalData = false;
-
-        for (auto itd=IDC.cbegin();itd!=IDC.cend();itd++)
-        {
-            std::shared_ptr<core::InternalDataContainer::InternalData> d = (*itd).second;
-
-            core::InternalDataContainer::InternalDataWithParams *intDataWithParams = dynamic_cast<core::InternalDataContainer::InternalDataWithParams *>(d.get());
-
-            //If internal data is parametric, then it is meaningful to save it;
-            if (intDataWithParams)
-            {
-                intDataWithParams->saveToXml(currXmlElem);
-                hasParametricInternalData = true;
-            }
-
-        }
-
-        //Save back all the unused XML elements
-        for (auto it=IDC.getXmlElements()->childs().cbegin();it!=IDC.getXmlElements()->childs().cend();it++) {
-            core::helper::TreeElement::SPtr e = *it;
-            hasParametricInternalData  = true;
-            currXmlElem->insertEndChild(e);
-        }
-
-        //If there have been parametrincInternalData, push the node
-        if(hasParametricInternalData)
-        {
-            globalXmlElem->insertEndChild(currXmlElem);
-        }
-        return hasParametricInternalData;
-    }
-
     void saveContextViewToXML(core::helper::TreeElement::SPtr node, core::Context * ctx) {
         core::helper::TreeElement::SPtr context = core::helper::TreeElement::create("Context");
 
@@ -267,8 +246,23 @@ public:
         {
             core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Node");
             _elem->setAttribute("id", it->first);
+            _elem->setAttribute("class", it->second->getClassName());
 
-            saveNodeInternalData(it->second->internalData() ,context,_elem);
+            it->second->internalData().saveToXml(_elem);
+
+            //Save params
+            for (auto itp=it->second->getParams().cbegin();itp!=it->second->getParams().cend();itp++) {
+                core::helper::TreeElement::SPtr params = core::helper::TreeElement::create("Params");
+                params->setAttribute("name",(*itp)->getName());
+
+                (*itp)->internalData().saveToXml(params);
+
+                if (params->childs().size())
+                    _elem->insertEndChild(params);
+            }
+
+
+            context->insertEndChild(_elem);
         }
 
 //        for (auto it=ctx->getGroups().cbegin();it!=ctx->getGroups().cend();it++)
@@ -291,7 +285,7 @@ static SaveLoadViewImgui s_callback_imgui;
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
 //    core::Context::getRootContext()->setSaveLoadCallback(&s_callback_imgui);
-    MainWindow::setWindowBackendCallback(&s_callback_imgui);
+    MainWindow::addWindowBackendCallback(&s_callback_imgui);
 }
 
 }

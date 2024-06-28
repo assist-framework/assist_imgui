@@ -110,7 +110,7 @@ public:
 
     static void setBackend(WindowBackend * b);
 
-    static void setWindowBackendCallback(WindowBackendCallback * l);
+    static void addWindowBackendCallback(WindowBackendCallback * l);
 
     static MainWindow * getActiveWindow();
 

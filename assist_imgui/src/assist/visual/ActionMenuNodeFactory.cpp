@@ -1,6 +1,7 @@
 #include <assist/visual/ActionMenuNodeFactory.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/model/internaldata/InternalDataHelp.h>
+#include <assist/visual/ParamInternalData.h>
 
 namespace assist::visual {
 
@@ -54,18 +55,18 @@ public:
             for (auto it = node->getParams().cbegin();it!=node->getParams().cend();it++) {
                 core::BaseParameter::SPtr p = *it;
 
-                bool in = p->hasFlag(core::BaseParameter::EXPORT_IN);
+                bool in = p->internalData().has<ParamExportIn>();
                 if (ImGui::Checkbox((std::string("##in__") + p->getName()).c_str(),&in)) {
-                    if (in) p->addFlag(core::BaseParameter::EXPORT_IN);
-                    else p->delFlag(core::BaseParameter::EXPORT_IN);
+                    if (in) p->internalData().get_or_create<ParamExportIn>();
+                    else p->internalData().clear<ParamExportIn>();
                 }
 
                 ImGui::SameLine();
 
-                bool out = p->hasFlag(core::BaseParameter::EXPORT_OUT);
+                bool out = p->internalData().has<ParamExportOut>();
                 if (ImGui::Checkbox((std::string("##out__") + p->getName()).c_str(),&out)) {
-                    if (out) p->addFlag(core::BaseParameter::EXPORT_OUT);
-                    else p->delFlag(core::BaseParameter::EXPORT_OUT);
+                    if (out) p->internalData().get_or_create<ParamExportOut>();
+                    else p->internalData().clear<ParamExportIn>();
                 }
 
                 ImGui::SameLine();
@@ -397,9 +398,10 @@ public:
             if (core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node)) {
                 if (ImGui::BeginMenu("Signals")) {
                     for (auto it = task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
-                        bool exp = (*it)->isExported();
+                        bool exp = (*it)->internalData().has<ParamExportOut>();
                         if (ImGui::Checkbox((*it)->getName().c_str(),&exp)) {
-                            (*it)->setExported(exp);
+                            if (exp) (*it)->internalData().get_or_create<ParamExportOut>();
+                            else (*it)->internalData().clear<ParamExportOut>();
                         }
                     }
                     ImGui::EndMenu();

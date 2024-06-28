@@ -4,18 +4,20 @@
 namespace assist::visual {
 
 static WindowBackend * s_backend = NULL;
-static MainWindow::WindowBackendCallback * s_callback = NULL;
+static std::set<MainWindow::WindowBackendCallback *> s_callback;
 static MainWindow * s_active_window = NULL;
 
 WindowBackend * MainWindow::getBackend() { return s_backend; }
 
 void MainWindow::setBackend(WindowBackend * b) {
     s_backend = b;
-    if (s_callback) s_callback->callback_backend(s_backend);
+
+    for (auto it=s_callback.cbegin();it!=s_callback.cend();it++)
+        (*it)->callback_backend(s_backend);
 }
 
-void MainWindow::setWindowBackendCallback(WindowBackendCallback * l) {
-    s_callback = l;
+void MainWindow::addWindowBackendCallback(WindowBackendCallback * l) {
+    s_callback.insert(l);
 }
 
 MainWindow * MainWindow::getActiveWindow() {
