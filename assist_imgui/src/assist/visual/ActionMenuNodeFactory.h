@@ -8,6 +8,7 @@
 #include <assist/core/type/vector.h>
 #include <assist/core/helper/Cast.h>
 #include <assist/visual/widget/WidgetData.h>
+#include <assist/visual/ActionMenuNodeFactory.h>
 
 namespace assist::visual {
 

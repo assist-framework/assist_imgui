@@ -260,15 +260,15 @@ public:
     BooleanDataWidget(core::BaseDataContainer::WPtr d)
     : WidgetData(d) {}
 
-    void draw(float width, float height) override {
+    void draw(float /*width*/, float /*height*/) override {
         const bool * data = getValue<bool>();
         if (!data) return;
 
-		float originalPosX = ImGui::GetCursorPosX();
-		float originalPosy = ImGui::GetCursorPosY();
-		ImGui::SetCursorPosX(originalPosX + (width - ImGui::GetFrameHeight())/2);
-		if(height>0)
-			ImGui::SetCursorPosY(originalPosy + (height - ImGui::GetFrameHeight())/2);
+//		float originalPosX = ImGui::GetCursorPosX();
+//		float originalPosy = ImGui::GetCursorPosY();
+//		ImGui::SetCursorPosX(originalPosX + (width - ImGui::GetFrameHeight())/2);
+//		if(height>0)
+//			ImGui::SetCursorPosY(originalPosy + (height - ImGui::GetFrameHeight())/2);
 
 		ImGui::PushID(this);
 
@@ -277,9 +277,9 @@ public:
             setValue(imBool);
 		}
 		ImGui::PopID();
-		ImGui::SetCursorPosX(originalPosX);
-		if(height>0)
-			ImGui::SetCursorPosY(originalPosy);
+//		ImGui::SetCursorPosX(originalPosX);
+//		if(height>0)
+//			ImGui::SetCursorPosY(originalPosy);
 	}
 
 };
