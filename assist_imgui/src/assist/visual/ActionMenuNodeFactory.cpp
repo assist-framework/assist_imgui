@@ -462,11 +462,17 @@ public:
 
     BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
         auto l = std::dynamic_pointer_cast<core::BaseDataLink>(pin);
-        if (l->isConnected()) {
+        if (l->hasInput() || l->hasOutput()) {
+            std::vector<core::BaseDataContainer*> c;
+            l->getDataInputs(c);
+            l->getDataOutputs(c);
+
             if (ImGui::BeginMenu("Value")) {
-                const std::string & value = l->getLinked()->getValueString();
-                ImGui::InputTextMultiline("##ValueLinkPin",(char*) value.c_str(),value.size(),ImVec2(400,400), ImGuiInputTextFlags_ReadOnly);
-                ImGui::EndMenu();
+                for (unsigned i=0;i<c.size();i++) {
+                    const std::string & value = c[i]->getValueString();
+                    ImGui::InputTextMultiline("##ValueLinkPin",(char*) value.c_str(),value.size(),ImVec2(400,400), ImGuiInputTextFlags_ReadOnly);
+                    ImGui::EndMenu();
+                }
             }
         }
 
