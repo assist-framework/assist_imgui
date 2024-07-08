@@ -44,6 +44,7 @@ protected:
     virtual void update_widget() {}
 };
 
+template<class T>
 class WidgetData : public BaseWidgetData {
 public:
 
@@ -64,7 +65,6 @@ public:
         }
     }
 
-    template<class T>
     inline const T * getValue() {
         auto d = m_data.lock();
         if (!d) return NULL;
@@ -73,7 +73,6 @@ public:
         return ptr;
     }
 
-    template<class T>
     inline T * beginEdit() {
         auto d = m_data.lock();
         if (!d) return NULL;
@@ -87,7 +86,6 @@ public:
         if (d) return d->endEdit();
     }
 
-    template<class T>
     inline void setValue(const T & v) {
         auto d = m_data.lock();
         if (!d) return;
@@ -124,11 +122,11 @@ protected:
 
 };
 
-class GenericDataWidget : public WidgetData {
+class GenericDataWidget : public BaseWidgetData {
 public:
 
     GenericDataWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d) {}
+    : m_data(d) {}
 
     unsigned getNbLines() {
         unsigned res = 0;
@@ -136,6 +134,14 @@ public:
             if (m_buf[i] == '\n') res++;
         }
         return res+1;
+    }
+
+    bool isValid() { return m_data.lock() != NULL; }
+
+    std::string getPathName() const {
+        auto d = m_data.lock();
+        if (d) return d->getName();
+        return "Error name";
     }
 
     void draw(float width, float height) override {
@@ -157,18 +163,17 @@ public:
 
 private:
     std::vector<char> m_buf;
+    core::BaseDataContainer::WPtr m_data;
 };
 
-class FilenameWidget : public WidgetData {
+class FilenameWidget : public WidgetData<core::Filename> {
 public:
 
     FilenameWidget(core::BaseDataContainer::WPtr d)
     : WidgetData(d) {}
 
-
-
     void draw(float, float) override {
-        const core::Filename * data = getValue<core::Filename>();
+        const core::Filename * data = getValue();
         if (!data) return;
 
         m_buf.resize(getValueString().size()+BUFFER_REDRAW_SIZE);
@@ -205,14 +210,14 @@ private:
 };
 
 template<class T>
-class DataListOptionWidget : public WidgetData {
+class DataListOptionWidget : public WidgetData<core::ListOption<T>> {
 public:
 
     DataListOptionWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d) {}
+    : WidgetData<core::ListOption<T>>(d) {}
 
     void draw(float, float) override {
-        const core::ListOption<std::string> * data = getValue<core::ListOption<std::string>>();
+        const core::ListOption<T> * data = this->getValue();
         if (!data) return;
 
         ImGuiComboFlags flags = 0;
@@ -247,21 +252,21 @@ public:
 		}
         if(hasSelected && (data->getSelectedIndex() != item_current_idx))
 		{
-            beginEdit<core::ListOption<std::string>>()->setSelectedIndex(item_current_idx);
-            endEdit();
+            this->beginEdit()->setSelectedIndex(item_current_idx);
+            this->endEdit();
 		}
 	}
 
 };
 
-class BooleanDataWidget : public WidgetData {
+class BooleanDataWidget : public WidgetData<bool> {
 public:
 
     BooleanDataWidget(core::BaseDataContainer::WPtr d)
     : WidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
-        const bool * data = getValue<bool>();
+        const bool * data = getValue();
         if (!data) return;
 
 //		float originalPosX = ImGui::GetCursorPosX();
@@ -285,14 +290,14 @@ public:
 };
 
 template <int C, class T>
-class RangeDataWidget : public WidgetData {
+class RangeDataWidget : public WidgetData<core::TRange<C,T>> {
 public:
 
     RangeDataWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d) {}
+    : WidgetData<core::TRange<C,T>>(d) {}
 
     void draw(float width, float /*height*/) override {
-        const core::TRange<C,T> * data = getValue<core::TRange<C,T>>();
+        const core::TRange<C,T> * data = this->getValue();
         if (!data) return;
 
         ImGui::PushItemWidth(width);
@@ -310,8 +315,8 @@ public:
 		{
             if(abs(m_internalValues[i] - (*data)[i])>std::numeric_limits<T>::epsilon())
 			{
-                beginEdit<core::TRange<C,T>>()->setVal(i,m_internalValues[i]);
-                endEdit();
+                this->beginEdit()->setVal(i,m_internalValues[i]);
+                this->endEdit();
 			}
 		}
 	}
@@ -320,16 +325,15 @@ private:
 	fixed_array<T, C> m_internalValues;
 };
 
-
 template <int C, class T>
-class VectorVecDataTextWidget : public WidgetData {
+class VectorVecDataTextWidget : public WidgetData<std::vector<core::Vec<C,T> >> {
 public:
 
     VectorVecDataTextWidget(core::BaseDataContainer::WPtr d)
-        : WidgetData(d) {}
+    : WidgetData<std::vector<core::Vec<C,T> >>(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
-        const std::vector<core::Vec<C,T> > * data = getValue<std::vector<core::Vec<C,T> >>();
+        const std::vector<core::Vec<C,T> > * data = this->getValue();
         if (!data) return;
 
         int width = ImGui::CalcTextSize("0.000000000").x;
@@ -348,18 +352,18 @@ public:
 };
 
 template <int C, class T>
-class VectorVecDataWidget : public WidgetData {
+class VectorVecDataWidget : public WidgetData<std::vector<core::Vec<C,T> > > {
 public:
 
     VectorVecDataWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d)
+    : WidgetData<std::vector<core::Vec<C,T> > >(d)
     , m_nbElem(0)
 	, m_insertId(0)
 	, m_delIdMax(0)
     , m_delIdMin(0) {}
 
     void draw(float width, float height) override {
-        const std::vector<core::Vec<C,T> > * data = getValue<std::vector<core::Vec<C,T> > >();
+        const std::vector<core::Vec<C,T> > * data = this->getValue();
         if (!data) return;
 //        if (height < 0) //Draw real widget
 //        {
@@ -423,9 +427,9 @@ public:
         if (ImGui::InputInt("Size",&size)) {
             if (size<0) size=0;
 
-            if (auto d = beginEdit<std::vector<core::Vec<C,T> > >()) {
+            if (auto d = this->beginEdit()) {
                 d->resize(size);
-                endEdit();
+                this->endEdit();
             }
         }
 
@@ -459,33 +463,33 @@ public:
                 if(std::is_same_v<double,T>) {
                     double v = vec_data[i][j];
                     if (ImGui::InputDouble("##v", (double *) &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = beginEdit<std::vector<core::Vec<C,T> > >()) {
+                        if (auto d = this->beginEdit()) {
                             (*d)[i][j] = v;
-                            endEdit();
+                            this->endEdit();
                         }
                     }
                 } else if(std::is_same_v<float,T>) {
                     float v = vec_data[i][j];
                     if(ImGui::InputFloat("##v", (float*)  &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = beginEdit<std::vector<core::Vec<C,T> > >()) {
+                        if (auto d = this->beginEdit()) {
                             (*d)[i][j] = v;
-                            endEdit();
+                            this->endEdit();
                         }
                     }
                 } else if(std::is_same_v<int,T> ) {
                     int v = vec_data[i][j];
                     if(ImGui::InputInt("##v", (int*) &v,0,0,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = beginEdit<std::vector<core::Vec<C,T> > >()) {
+                        if (auto d = this->beginEdit()) {
                             (*d)[i][j] = v;
-                            endEdit();
+                            this->endEdit();
                         }
                     }
                 } else if(std::is_same_v<unsigned,T> ) {
                     unsigned v = vec_data[i][j];
                     if(ImGui::InputScalar("##v", ImGuiDataType_U32, &v, NULL, NULL, "%u",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = beginEdit<std::vector<core::Vec<C,T> > >()) {
+                        if (auto d = this->beginEdit()) {
                             (*d)[i][j] = v;
-                            endEdit();
+                            this->endEdit();
                         }
                     }
                 }
@@ -508,11 +512,11 @@ private:
 };
 
 template <class T>
-class VectorDataWidget : public WidgetData {
+class VectorDataWidget : public WidgetData<std::vector<T> > {
 public:
 
     VectorDataWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d)
+    : WidgetData<std::vector<T> >(d)
 	, m_nbElem(0)
 	, m_insertId(0)
 	, m_delIdMax(0)
@@ -520,7 +524,7 @@ public:
     {}
 
     bool draw(float /*width*/, float /*height*/) override {
-        const std::vector<T> * data = getValue<std::vector<T> >();
+        const std::vector<T> * data = this->getValue();
         if (!data) return false;
 
 //        if (height < 0) //Draw real widget

@@ -111,7 +111,7 @@ public:
                         info.m_owner_id = dn->getId();
                         info.m_height = 100;
                         info.m_show = true;
-                        info.m_widget = std::shared_ptr<WidgetData>(widget);
+                        info.m_widget = std::shared_ptr<BaseWidgetData>(widget);
                         m_widgets.push_back(info);
                     }
 
@@ -128,7 +128,7 @@ public:
                             info.m_owner_id = dn->getId();
                             info.m_height = 100;
                             info.m_show = true;
-                            info.m_widget = std::shared_ptr<WidgetData>(widget);
+                            info.m_widget = std::shared_ptr<BaseWidgetData>(widget);
                             m_widgets.push_back(info);
                         }
                     }
@@ -162,7 +162,7 @@ public:
                             info.m_owner_id = tn->getId();
                             info.m_height = 100;
                             info.m_show = true;
-                            info.m_widget = std::shared_ptr<WidgetData>(widget);
+                            info.m_widget = std::shared_ptr<BaseWidgetData>(widget);
                             m_widgets.push_back(info);
                         }
                     }
@@ -180,7 +180,7 @@ public:
 //                            info.m_owner_id = tn->getId();
 //                            info.m_height = 100;
 //                            info.m_show = true;
-//                            info.m_widget = std::shared_ptr<WidgetData>(widget);
+//                            info.m_widget = std::shared_ptr<BaseWidgetData>(widget);
 //                            m_widgets.push_back(info);
 //                        }
 //                    }
@@ -309,7 +309,7 @@ public:
                 info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
-                info.m_widget = std::shared_ptr<WidgetData>(WidgetFactory::getFactory()->create(p));
+                info.m_widget = WidgetFactory::getFactory()->create(p);
                 m_widgets.push_back(info);
             } else if (widget->Value() == "TaskData") {
                 auto taskNode = core::Context::getRootContext()->getTask(id).lock();
@@ -330,7 +330,7 @@ public:
                 info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
-                info.m_widget = std::shared_ptr<WidgetData>(WidgetFactory::getFactory()->create(p));
+                info.m_widget = WidgetFactory::getFactory()->create(p);
                 m_widgets.push_back(info);
             } else if (widget->Value() == "DataValue") {
                 auto dataNode = core::Context::getRootContext()->getData(id).lock();
@@ -346,7 +346,7 @@ public:
                 info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
-                info.m_widget = std::shared_ptr<WidgetData>(WidgetFactory::getFactory()->create(dataNode));
+                info.m_widget = WidgetFactory::getFactory()->create(dataNode);
                 m_widgets.push_back(info);
             } else if (widget->Value() == "DataParam") {
                 auto dataNode = core::Context::getRootContext()->getData(id).lock();
@@ -368,7 +368,7 @@ public:
                 info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
-                info.m_widget = std::shared_ptr<WidgetData>(WidgetFactory::getFactory()->create(p));
+                info.m_widget = WidgetFactory::getFactory()->create(p);
                 m_widgets.push_back(info);
             } else {
                 std::cerr << "Cannot load widget with value " << widget->Value() << std::endl;

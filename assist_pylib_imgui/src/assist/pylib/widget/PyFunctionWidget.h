@@ -9,21 +9,21 @@
 
 namespace assist::pylib {
 
-class PyFunctionWidget : public assist::visual::WidgetData {
+class PyFunctionWidget : public assist::visual::WidgetData<DataPyFunction> {
 public:
 
     PyFunctionWidget(core::BaseDataContainer::WPtr d)
-    : assist::visual::WidgetData(d) {
+    : assist::visual::WidgetData<DataPyFunction>(d) {
         m_buf.resize(500);
     }
 
     void draw(float /*width*/, float /*height*/) override {
-        const DataPyFunction * data = getValue<DataPyFunction>();
+        const DataPyFunction * data = this->getValue();
         if (! data) return;
 
         strncpy(m_buf.data(),data->getModule().c_str(),m_buf.size());
         if (ImGui::InputText("Module", m_buf.data(), m_buf.size(), ImGuiInputTextFlags_EnterReturnsTrue)) {
-            if (auto d = beginEdit<DataPyFunction>()) {
+            if (auto d = beginEdit()) {
                 d->setModule(m_buf.data());
                 endEdit();
             }
@@ -35,9 +35,9 @@ public:
             std::vector<assist::pylib::ModuleCommand> functions = assist::pylib::AssistPython::listPyCommands(data->getModule().c_str());
             for (unsigned n = 0; n < functions.size(); n++) {
                 if (ImGui::Selectable(functions[n].toString(), functions[n].toString() == data->getFunctionName())) {
-                    if (auto d = beginEdit<DataPyFunction>()) {
+                    if (auto d = this->beginEdit()) {
                         d->setFunction(functions[n].toString());
-                        endEdit();
+                        this->endEdit();
                     }
                 }
             }

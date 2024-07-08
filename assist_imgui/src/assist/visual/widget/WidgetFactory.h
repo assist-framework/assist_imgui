@@ -19,9 +19,16 @@ public:
 
     static WidgetFactory * getFactory();
 
-    template<class DATA,class WIDGET>
-    static WidgetData * create(core::BaseDataContainer::WPtr d) {
-        return new WIDGET(d);
+    template<class WIDGET>
+    static BaseWidgetData * create_widget_for_data(core::Base::SPtr base) {
+        if (auto data = std::dynamic_pointer_cast<core::BaseDataContainer>(base))
+            return new WIDGET(data);
+        return NULL;
+    }
+
+    template<class WIDGET>
+    static BaseWidgetData * create_widget_for_base(core::Base::SPtr base) {
+        return NULL;
     }
 
     class RegisterClass {
@@ -30,25 +37,35 @@ public:
         RegisterClass() {}
 
         template<class DATA,class WIDGET>
-        RegisterClass add_widget() {
-            getFactory()->m_creators[&typeid(DATA)] = std::bind(&WidgetFactory::create<DATA,WIDGET>,std::placeholders::_1);
+        RegisterClass add_data_widget() {
+            getFactory()->m_creators[&typeid(DATA)] = std::bind(&WidgetFactory::create_widget_for_data<WIDGET>,std::placeholders::_1);
+            return RegisterClass();
+        }
+
+        template<class BASE,class WIDGET>
+        RegisterClass add_base_widget() {
+            getFactory()->m_creators[&typeid(BASE)] = std::bind(&WidgetFactory::create_widget_for_base<WIDGET>,std::placeholders::_1);
             return RegisterClass();
         }
 
         operator int() { return 0; }
     };
 
-    std::shared_ptr<WidgetData> create(core::BaseDataContainer::WPtr d) {
-        auto data = d.lock();
-        if (! data) return NULL;
+    BaseWidgetData::SPtr create(core::Base::WPtr d) {
+        auto base = d.lock();
+        if (! base) return NULL;
 
-        auto it = m_creators.find(&data->getTypeInfo());
-        if (it == m_creators.cend()) return std::shared_ptr<WidgetData>(new GenericDataWidget(d));
-        else return std::shared_ptr<WidgetData>(it->second(d));
+        auto it = m_creators.find(&base->getTypeInfo());
+        if (it != m_creators.cend()) return BaseWidgetData::SPtr(it->second(base));
+
+        if (auto data = std::dynamic_pointer_cast<core::BaseDataContainer>(base))
+            return BaseWidgetData::SPtr(new GenericDataWidget(data));
+
+        return NULL;
     }
 
 private:
-    std::map<const std::type_info*, std::function<WidgetData*(core::BaseDataContainer::WPtr)> > m_creators;
+    std::map<const std::type_info*, std::function<BaseWidgetData*(core::Base::SPtr)> > m_creators;
 
     WidgetFactory() {}
 };
