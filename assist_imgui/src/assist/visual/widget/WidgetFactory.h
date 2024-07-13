@@ -18,7 +18,7 @@ class WidgetFactory {
 public:
 
     static WidgetFactory * getFactory();
-
+private:
     template<class WIDGET>
     static BaseWidgetData * create_widget_for_data(core::Base::SPtr base) {
         if (auto data = std::dynamic_pointer_cast<core::BaseDataContainer>(base))
@@ -31,6 +31,7 @@ public:
         return NULL;
     }
 
+public:
     class RegisterClass {
     public:
 
