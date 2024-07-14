@@ -28,7 +28,7 @@ private:
 
     template<class WIDGET>
     static BaseWidgetData * create_widget_for_base(core::Base::SPtr base) {
-        return NULL;
+        return new WIDGET(base);
     }
 
 public:
