@@ -25,6 +25,7 @@ namespace assist::visual {
 
 class BaseWidget : public core::InternalDataContainer::InternalData {
 public:
+
     typedef std::shared_ptr<BaseWidget> SPtr;
 
     virtual bool isValid() = 0;

@@ -100,9 +100,10 @@ private:
                 continue;
             }
 
-            ImGui::PushID(m_popup_widget[it].get());
-            bool open = true;            
-            if (ImGui::Begin(m_popup_widget[it]->getName().c_str(), &open)) {
+            ImGui::PushID(m_popup_widget.data()+it);
+            bool open = true;
+            std::string widgetName = std::string("Widget") + std::to_string(it);
+            if (ImGui::Begin(widgetName.c_str(), &open)) {
                 m_popup_widget[it]->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
             }
             ImGui::End();
