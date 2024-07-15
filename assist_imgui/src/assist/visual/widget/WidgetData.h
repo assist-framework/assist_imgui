@@ -23,13 +23,11 @@ namespace assist::visual {
 
 #define BUFFER_REDRAW_SIZE 50
 
-class BaseWidgetData : public core::InternalDataContainer::InternalData {
+class BaseWidget : public core::InternalDataContainer::InternalData {
 public:
-    typedef std::shared_ptr<BaseWidgetData> SPtr;
+    typedef std::shared_ptr<BaseWidget> SPtr;
 
     virtual bool isValid() = 0;
-
-    virtual std::string getPathName() const = 0;
 
     virtual unsigned getMinimumHeight() { return 0; }
 
@@ -45,13 +43,36 @@ protected:
 };
 
 template<class T>
-class WidgetData : public BaseWidgetData {
+class TBaseWidget : public BaseWidget {
+public:
+    TBaseWidget(core::Base::SPtr d) {
+        m_data = std::dynamic_pointer_cast<T>(d);
+//        m_caster = assist::core::helper::CanCast::create(d->getTypeInfo());
+    }
+
+    bool isValid() final { return m_data.lock() != NULL; }
+
+    T * getThis() {
+        auto d = m_data.lock();
+        if (!d) return NULL;
+        return d.get();
+//        T * ptr = NULL;
+//        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d.get());
+//        return ptr;
+    }
+
+protected:
+    std::weak_ptr<T> m_data;
+//    assist::core::helper::CanCast::UPtr m_caster;
+};
+
+template<class T>
+class TBaseWidgetData : public BaseWidget {
 public:
 
-    WidgetData(core::BaseDataContainer::WPtr d)
-    : m_data(d) {
-        core::BaseDataContainer::SPtr data = d.lock();
-        m_caster = assist::core::helper::CanCast::create(data->getTypeInfo());
+    TBaseWidgetData(core::Base::SPtr d) {
+        m_data = std::dynamic_pointer_cast<core::BaseDataContainer>(d);
+        m_caster = assist::core::helper::CanCast::create(d->getTypeInfo());
 
     }
 
@@ -113,7 +134,7 @@ public:
         return "Error name";
     }
 
-    bool isValid() { return m_data.lock() != NULL; }
+    bool isValid() final { return m_data.lock() != NULL; }
 
 protected:
     core::BaseDataContainer::WPtr m_data;
@@ -122,11 +143,12 @@ protected:
 
 };
 
-class GenericDataWidget : public BaseWidgetData {
+class GenericDataWidget : public BaseWidget {
 public:
 
-    GenericDataWidget(core::BaseDataContainer::WPtr d)
-    : m_data(d) {}
+    GenericDataWidget(core::Base::SPtr d) {
+        m_data = std::dynamic_pointer_cast<core::BaseDataContainer>(d);
+    }
 
     unsigned getNbLines() {
         unsigned res = 0;
@@ -166,11 +188,11 @@ private:
     core::BaseDataContainer::WPtr m_data;
 };
 
-class FilenameWidget : public WidgetData<core::Filename> {
+class FilenameWidget : public TBaseWidgetData<core::Filename> {
 public:
 
-    FilenameWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d) {}
+    FilenameWidget(core::Base::SPtr d)
+    : TBaseWidgetData(d) {}
 
     void draw(float, float) override {
         const core::Filename * data = getValue();
@@ -210,11 +232,11 @@ private:
 };
 
 template<class T>
-class DataListOptionWidget : public WidgetData<core::ListOption<T>> {
+class DataListOptionWidget : public TBaseWidgetData<core::ListOption<T>> {
 public:
 
-    DataListOptionWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData<core::ListOption<T>>(d) {}
+    DataListOptionWidget(core::Base::SPtr d)
+    : TBaseWidgetData<core::ListOption<T>>(d) {}
 
     void draw(float, float) override {
         const core::ListOption<T> * data = this->getValue();
@@ -259,11 +281,11 @@ public:
 
 };
 
-class BooleanDataWidget : public WidgetData<bool> {
+class BooleanDataWidget : public TBaseWidgetData<bool> {
 public:
 
-    BooleanDataWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d) {}
+    BooleanDataWidget(core::Base::SPtr d)
+    : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
         const bool * data = getValue();
@@ -290,11 +312,11 @@ public:
 };
 
 template <int C, class T>
-class RangeDataWidget : public WidgetData<core::TRange<C,T>> {
+class RangeDataWidget : public TBaseWidgetData<core::TRange<C,T>> {
 public:
 
-    RangeDataWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData<core::TRange<C,T>>(d) {}
+    RangeDataWidget(core::Base::SPtr d)
+    : TBaseWidgetData<core::TRange<C,T>>(d) {}
 
     void draw(float width, float /*height*/) override {
         const core::TRange<C,T> * data = this->getValue();
@@ -326,11 +348,11 @@ private:
 };
 
 template <int C, class T>
-class VectorVecDataTextWidget : public WidgetData<std::vector<core::Vec<C,T> >> {
+class VectorVecDataTextWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> >> {
 public:
 
-    VectorVecDataTextWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData<std::vector<core::Vec<C,T> >>(d) {}
+    VectorVecDataTextWidget(core::Base::SPtr d)
+    : TBaseWidgetData<std::vector<core::Vec<C,T> >>(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
         const std::vector<core::Vec<C,T> > * data = this->getValue();
@@ -352,11 +374,11 @@ public:
 };
 
 template <int C, class T>
-class VectorVecDataWidget : public WidgetData<std::vector<core::Vec<C,T> > > {
+class VectorVecDataWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> > > {
 public:
 
-    VectorVecDataWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData<std::vector<core::Vec<C,T> > >(d)
+    VectorVecDataWidget(core::Base::SPtr d)
+    : TBaseWidgetData<std::vector<core::Vec<C,T> > >(d)
     , m_nbElem(0)
 	, m_insertId(0)
 	, m_delIdMax(0)
@@ -512,11 +534,11 @@ private:
 };
 
 template <class T>
-class VectorDataWidget : public WidgetData<std::vector<T> > {
+class VectorDataWidget : public TBaseWidgetData<std::vector<T> > {
 public:
 
-    VectorDataWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData<std::vector<T> >(d)
+    VectorDataWidget(core::Base::SPtr d)
+    : TBaseWidgetData<std::vector<T> >(d)
 	, m_nbElem(0)
 	, m_insertId(0)
 	, m_delIdMax(0)

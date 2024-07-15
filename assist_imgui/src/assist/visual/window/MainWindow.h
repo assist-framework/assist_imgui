@@ -75,7 +75,7 @@ public:
 
     virtual void setContext() = 0;
 
-    virtual void addPopupWidget(visual::BaseWidgetData::SPtr w) = 0;
+    virtual void addPopupWidget(visual::BaseWidget::SPtr w) = 0;
 
     const std::string getName() {
         return getBackend()->getWindowName(this);

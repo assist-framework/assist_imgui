@@ -9,11 +9,11 @@
 
 namespace assist::pylib {
 
-class PyFunctionWidget : public assist::visual::WidgetData<DataPyFunction> {
+class PyFunctionWidget : public assist::visual::TBaseWidgetData<DataPyFunction> {
 public:
 
-    PyFunctionWidget(core::BaseDataContainer::WPtr d)
-    : assist::visual::WidgetData<DataPyFunction>(d) {
+    PyFunctionWidget(core::Base::SPtr d)
+    : assist::visual::TBaseWidgetData<DataPyFunction>(d) {
         m_buf.resize(500);
     }
 

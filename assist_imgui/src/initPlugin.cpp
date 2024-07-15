@@ -63,12 +63,19 @@ public:
     void node_delete(core::BaseNode::SPtr ) override {}
 
     void callback_load(const std::string & filename) override {
-        if(loadView(filename + std::string(".view")))
+        std::string viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
+                               core::helper::FileRepository::fileName(filename) + std::string(".view");
+
+        if(loadView(viewfile) ||
+           loadView(filename + std::string(".view"))) // for compatibility ... should be removed
             std::cout << " -> View file loaded !" << std::endl;
     }
 
     void callback_save(const std::string & filename) override {
-        if(saveView(filename + std::string(".view")))
+        std::string viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
+                               core::helper::FileRepository::fileName(filename) + std::string(".view");
+
+        if(saveView(viewfile))
             std::cout << " -> View file saved !" << std::endl;
     }
 

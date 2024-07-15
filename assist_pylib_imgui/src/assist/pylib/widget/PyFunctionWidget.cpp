@@ -4,7 +4,7 @@
 namespace assist::pylib {
 
 int PyFunctionWidgetClass = visual::WidgetFactory::RegisterClass()
-.add_data_widget<DataPyFunction, PyFunctionWidget >()
+.add_widget<DataPyFunction, PyFunctionWidget >()
 ;
 
 }

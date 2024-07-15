@@ -18,7 +18,7 @@ public:
 
     virtual bool accept(core::BaseNode::SPtr node) = 0;
 
-    virtual BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) = 0;
+    virtual BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) = 0;
 };
 
 class ActionMenuPinDrawer {
@@ -27,13 +27,13 @@ public:
 
     virtual bool accept(core::BaseConnectable::SPtr node) = 0;
 
-    virtual BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr node) = 0;
+    virtual BaseWidget::SPtr draw_tree(core::BaseConnectable::SPtr node) = 0;
 };
 
 class ActionMenuFactory {
 public:
 
-    static BaseWidgetData::SPtr draw_as_tree(core::BaseNode::WPtr node_wptr) {
+    static BaseWidget::SPtr draw_as_tree(core::BaseNode::WPtr node_wptr) {
         auto n = node_wptr.lock();
         if (!n) return NULL;
 
@@ -46,7 +46,7 @@ public:
         return NULL;
     }
 
-    static BaseWidgetData::SPtr draw_as_tree(core::BaseConnectable::WPtr pin_wptr) {
+    static BaseWidget::SPtr draw_as_tree(core::BaseConnectable::WPtr pin_wptr) {
         auto n = pin_wptr.lock();
         if (!n) return NULL;
 

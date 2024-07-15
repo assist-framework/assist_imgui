@@ -30,7 +30,7 @@ public:
         bool m_show;
         size_t m_owner_id;
         core::BaseDataContainer::WPtr m_data;
-        BaseWidgetData::SPtr m_widget;
+        BaseWidget::SPtr m_widget;
     } WidgetInspectorInfo;
 
     WidgetInspector() {
@@ -111,7 +111,7 @@ public:
                         info.m_owner_id = dn->getId();
                         info.m_height = 100;
                         info.m_show = true;
-                        info.m_widget = std::shared_ptr<BaseWidgetData>(widget);
+                        info.m_widget = std::shared_ptr<BaseWidget>(widget);
                         m_widgets.push_back(info);
                     }
 
@@ -128,7 +128,7 @@ public:
                             info.m_owner_id = dn->getId();
                             info.m_height = 100;
                             info.m_show = true;
-                            info.m_widget = std::shared_ptr<BaseWidgetData>(widget);
+                            info.m_widget = std::shared_ptr<BaseWidget>(widget);
                             m_widgets.push_back(info);
                         }
                     }
@@ -162,7 +162,7 @@ public:
                             info.m_owner_id = tn->getId();
                             info.m_height = 100;
                             info.m_show = true;
-                            info.m_widget = std::shared_ptr<BaseWidgetData>(widget);
+                            info.m_widget = std::shared_ptr<BaseWidget>(widget);
                             m_widgets.push_back(info);
                         }
                     }

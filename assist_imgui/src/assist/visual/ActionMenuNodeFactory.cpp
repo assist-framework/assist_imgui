@@ -19,7 +19,7 @@ public:
 //        return true;
     }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::BeginMenu("Option")) {
 
 //            bool show_gui = node_gui->getShowWidget(getContextId());
@@ -47,8 +47,8 @@ public:
 
     bool accept(core::BaseNode::SPtr /*node*/) override { return true; }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
-        BaseWidgetData::SPtr res = NULL;
+    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        BaseWidget::SPtr res = NULL;
         if (ImGui::BeginMenu("ParamExporter")) {
 //            if (ImGui::BeginMenu("Params")) {
             ImGui::PushID((long) node.get());
@@ -97,20 +97,13 @@ public:
 class TasksMenu : public ActionMenuNodeDrawer {
 public:
 
-    class TasksMenuElement : public BaseWidgetData {
+    class TasksMenuElement : public BaseWidget {
     public:
 
         TasksMenuElement(core::TaskNode::WPtr t)
         : m_task(t) {}
 
         bool isValid() override { return m_task.lock()!=NULL; }
-
-        std::string getPathName() const override {
-            auto t = m_task.lock();
-            if (! t) return "Error";
-
-            return t->getName() + "::" + "Tasks";
-        }
 
         void draw(float /*w*/,float /*h*/) override {
             auto t = m_task.lock();
@@ -191,11 +184,11 @@ public:
 
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL; }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
         core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
 
         if (ImGui::Selectable("Tasks", false, ImGuiSelectableFlags_AllowDoubleClick)) {
-            return BaseWidgetData::SPtr(new TasksMenuElement(task));
+            return BaseWidget::SPtr(new TasksMenuElement(task));
         }
 
         return NULL;
@@ -205,18 +198,11 @@ public:
 class InfoMenu : public ActionMenuNodeDrawer {
 public:
 
-    class InfoMenuElement : public BaseWidgetData {
+    class InfoMenuElement : public BaseWidget {
     public:
 
         InfoMenuElement(core::BaseNode::WPtr t)
         : m_node(t) {}
-
-        std::string getPathName() const override {
-            auto t = m_node.lock();
-            if (! t) return "Error";
-
-            return t->getName() + "::" + "Info";
-        }
 
         bool isValid() { return m_node.lock()!=NULL; }
 
@@ -244,9 +230,9 @@ public:
 
     bool accept(core::BaseNode::SPtr ) override { return true; }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::Selectable("Info", false, ImGuiSelectableFlags_AllowDoubleClick)) {
-            return BaseWidgetData::SPtr(new InfoMenuElement(node));
+            return BaseWidget::SPtr(new InfoMenuElement(node));
         }
 
         return NULL;
@@ -258,7 +244,7 @@ public:
 
     bool accept(core::BaseNode::SPtr ) override { return true; }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
 //        if (ImGui::TreeNode("Params")) {
         if (ImGui::BeginMenu("Params")) {
             for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
@@ -283,7 +269,7 @@ public:
 
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::BaseDataContainer>(node)!=NULL; }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
         core::BaseDataContainer::SPtr data = std::dynamic_pointer_cast<core::BaseDataContainer>(node);
 
         if (ImGui::Selectable("Value", false, ImGuiSelectableFlags_AllowDoubleClick)) {
@@ -334,8 +320,8 @@ public:
         }
     }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
-        BaseWidgetData::SPtr res = NULL;
+    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        BaseWidget::SPtr res = NULL;
         if (ImGui::BeginMenu("SignalHandler")) {
             ImGui::PushID((long) node.get());
 
@@ -391,7 +377,7 @@ public:
         return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL;
     }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::BeginMenu("SignalHandler")) {
             ImGui::PushID((long) node.get());
 
@@ -423,7 +409,7 @@ public:
         return std::dynamic_pointer_cast<core::BaseDataContainer>(pin)!=NULL;
     }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
+    BaseWidget::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
         if (ImGui::Selectable("Widget")) {
             auto d = std::dynamic_pointer_cast<core::BaseDataContainer>(pin);
             return WidgetFactory::getFactory()->create(d);
@@ -440,7 +426,7 @@ public:
         return std::dynamic_pointer_cast<core::BaseDataContainer>(pin)!=NULL;
     }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
+    BaseWidget::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
         auto d = std::dynamic_pointer_cast<core::BaseDataContainer>(pin);
         if (ImGui::BeginMenu("Value")) {
             const std::string & value = d->getValueString();
@@ -460,7 +446,7 @@ public:
         return std::dynamic_pointer_cast<core::BaseDataLink>(pin)!=NULL;
     }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
+    BaseWidget::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
         auto l = std::dynamic_pointer_cast<core::BaseDataLink>(pin);
         if (l->hasInput() || l->hasOutput()) {
             std::vector<core::BaseDataContainer*> c;
@@ -498,7 +484,7 @@ public:
         return 0;
     }
 
-    BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::BeginMenu("Note")) {
             auto help = node->internalData().get_from_xml<core::InternalDataHelp>();
 

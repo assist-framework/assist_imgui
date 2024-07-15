@@ -275,11 +275,11 @@ public:
                         auto params = *it;
 
                         if (ImGui::TreeNode(params->getName().c_str())) {
-                            auto data = params->internalData().get<BaseWidgetData>();
+                            auto data = params->internalData().get<BaseWidget>();
 
                             if (data == NULL) {
                                 auto new_data = WidgetFactory::getFactory()->create(params);
-                                params->internalData().set<BaseWidgetData>(new_data);
+                                params->internalData().set<BaseWidget>(new_data);
                                 data = new_data;
                             }
 

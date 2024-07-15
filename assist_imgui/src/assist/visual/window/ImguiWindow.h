@@ -83,13 +83,13 @@ public:
 
     virtual void draw_window() = 0;
 
-    void addPopupWidget(BaseWidgetData::SPtr w) {
+    void addPopupWidget(BaseWidget::SPtr w) {
         m_popup_widget.push_back(w);
     }
 
 private:
     ImGuiContext* m_imguicontext;
-    std::vector<BaseWidgetData::SPtr> m_popup_widget;
+    std::vector<BaseWidget::SPtr> m_popup_widget;
 
     void showPopup() {
         std::vector<unsigned> toErase;
@@ -101,8 +101,8 @@ private:
             }
 
             ImGui::PushID(m_popup_widget[it].get());
-            bool open = true;
-            if (ImGui::Begin(m_popup_widget[it]->getPathName().c_str(), &open)) {
+            bool open = true;            
+            if (ImGui::Begin(m_popup_widget[it]->getName().c_str(), &open)) {
                 m_popup_widget[it]->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
             }
             ImGui::End();
