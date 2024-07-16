@@ -66,9 +66,14 @@ public:
         std::string viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
                                core::helper::FileRepository::fileName(filename) + std::string(".view");
 
-        if(loadView(viewfile) ||
-           loadView(filename + std::string(".view"))) // for compatibility ... should be removed
+        if(loadView(viewfile))
+        {
             std::cout << " -> View file loaded !" << std::endl;
+        }
+        else if(loadView(filename + std::string(".view"))) // for compatibility ... should be removed
+        {
+            std::cerr << " -> Old view file loaded for compatibility !" << std::endl;
+        }
     }
 
     void callback_save(const std::string & filename) override {
