@@ -268,13 +268,13 @@ public:
         for (auto it=ctx->getNodes().cbegin();it!=ctx->getNodes().cend();it++)
         {
             core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Node");
-            _elem->setAttribute("id", it->first);
-            _elem->setAttribute("class", it->second->getClassName());
+            _elem->setAttribute("id", (*it)->getId());
+            _elem->setAttribute("class", (*it)->getClassName());
 
-            it->second->internalData().saveToXml(_elem);
+            (*it)->internalData().saveToXml(_elem);
 
             //Save params
-            for (auto itp=it->second->getParams().cbegin();itp!=it->second->getParams().cend();itp++) {
+            for (auto itp=(*it)->getParams().cbegin();itp!=(*it)->getParams().cend();itp++) {
                 core::helper::TreeElement::SPtr params = core::helper::TreeElement::create("Params");
                 params->setAttribute("name",(*itp)->getName());
 
