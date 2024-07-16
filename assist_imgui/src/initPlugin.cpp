@@ -63,23 +63,27 @@ public:
     void node_delete(core::BaseNode::SPtr ) override {}
 
     void callback_load(const std::string & filename) override {
-        std::string viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
-                               core::helper::FileRepository::fileName(filename) + std::string(".view");
+        std::string viewfile;
+        if(core::helper::FileRepository::getParentDirectory(filename) == "") //if empty, no / at start
+        {
+            viewfile = "." + core::helper::FileRepository::fileName(filename) + std::string(".view");
+        }
+        else
+        {
+            viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
+                                   core::helper::FileRepository::fileName(filename) + std::string(".view");
+        }
 
-        if(loadView(viewfile))
+        if(loadView(viewfile) ||
+            loadView(filename + std::string(".view")))
         {
             std::cout << " -> View file loaded !" << std::endl;
-        }
-        else if(loadView(filename + std::string(".view"))) // for compatibility ... should be removed
-        {
-            std::cerr << " -> Old view file loaded for compatibility !" << std::endl;
         }
     }
 
     void callback_save(const std::string & filename) override {
         std::string viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
                                core::helper::FileRepository::fileName(filename) + std::string(".view");
-
         if(saveView(viewfile))
             std::cout << " -> View file saved !" << std::endl;
     }
