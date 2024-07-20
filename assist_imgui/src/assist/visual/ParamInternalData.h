@@ -15,5 +15,17 @@ public:
 
 };
 
+class LinkHideIn : public core::InternalDataContainer::InternalDataWithParams {
+public:
+
+};
+
+
+class LinkHideOut : public core::InternalDataContainer::InternalDataWithParams {
+public:
+
+};
+
+
 
 }

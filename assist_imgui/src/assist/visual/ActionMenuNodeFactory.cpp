@@ -66,7 +66,7 @@ public:
                 bool out = p->internalData().has<ParamExportOut>();
                 if (ImGui::Checkbox((std::string("##out__") + p->getName()).c_str(),&out)) {
                     if (out) p->internalData().get_or_create<ParamExportOut>();
-                    else p->internalData().clear<ParamExportIn>();
+                    else p->internalData().clear<ParamExportOut>();
                 }
 
                 ImGui::SameLine();
@@ -77,13 +77,95 @@ public:
             }
 
             if (core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node)) {
+                ImGui::Separator();
+
+                for (auto it = task->getInputLinks().cbegin();it!=task->getInputLinks().cend();it++) {
+                    auto p = *it;
+
+                    bool in = ! p->internalData().has<LinkHideIn>();
+                    if (ImGui::Checkbox((std::string("##in__") + p->getName()).c_str(),&in)) {
+                        if (in) p->internalData().clear<LinkHideIn>();
+                        else p->internalData().get_or_create<LinkHideIn>();
+                    }
+
+                    ImGui::SameLine();
+                    ImGui::Text("%s",p->getName().c_str());
+                }
+
+                for (auto it = task->getDataListInput().cbegin();it!=task->getDataListInput().cend();it++) {
+                    auto p = *it;
+
+                    bool in = ! p->internalData().has<LinkHideIn>();
+                    if (ImGui::Checkbox((std::string("##in__") + p->getName()).c_str(),&in)) {
+                        if (in) p->internalData().clear<LinkHideIn>();
+                        else p->internalData().get_or_create<LinkHideIn>();
+                    }
+
+                    ImGui::SameLine();
+                    ImGui::Text("%s",p->getName().c_str());
+                }
+
+                for (auto it = task->getOutputLinks().cbegin();it!=task->getOutputLinks().cend();it++) {
+                    auto p = *it;
+
+                    bool out = ! p->internalData().has<LinkHideOut>();
+                    if (ImGui::Checkbox((std::string("##out__") + p->getName()).c_str(),&out)) {
+                        if (out) p->internalData().clear<LinkHideOut>();
+                        else p->internalData().get_or_create<LinkHideOut>();
+                    }
+
+                    ImGui::SameLine();
+                    ImGui::Text("%s",p->getName().c_str());
+                }
+
+
                 for (auto it = task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
-                    ImGui::Indent();ImGui::Indent();ImGui::Indent();
+                    auto p = *it;
+
+                    bool in = ! p->internalData().has<LinkHideIn>();
+                    if (ImGui::Checkbox((std::string("##in__") + p->getName()).c_str(),&in)) {
+                        if (in) p->internalData().clear<LinkHideIn>();
+                        else p->internalData().get_or_create<LinkHideIn>();
+                    }
+
+                    bool out = ! p->internalData().has<LinkHideOut>();
+                    if (ImGui::Checkbox((std::string("##in__") + p->getName()).c_str(),&out)) {
+                        if (out) p->internalData().clear<LinkHideOut>();
+                        else p->internalData().get_or_create<LinkHideOut>();
+                    }
 
                     if (ImGui::Selectable((*it)->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
                         res = WidgetFactory::getFactory()->create((*it));
                     }
                 }
+
+//                ImGui::Separator();
+
+//                for (auto it = task->getInputSignals().cbegin();it!=task->getInputSignals().cend();it++) {
+//                    auto p = *it;
+
+//                    bool in = p->internalData().has<ParamExportIn>();
+//                    if (ImGui::Checkbox((std::string("##in__") + p->getName()).c_str(),&in)) {
+//                        if (in) p->internalData().get_or_create<ParamExportIn>();
+//                        else p->internalData().clear<ParamExportIn>();
+//                    }
+
+//                    ImGui::SameLine();
+//                    ImGui::Text("%s",p->getName().c_str());
+//                }
+
+//                for (auto it = task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
+//                    auto p = *it;
+
+//                    bool out = p->internalData().has<ParamExportOut>();
+//                    if (ImGui::Checkbox((std::string("##out__") + p->getName()).c_str(),&out)) {
+//                        if (out) p->internalData().get_or_create<ParamExportOut>();
+//                        else p->internalData().clear<ParamExportOut>();
+//                    }
+
+//                    ImGui::SameLine();
+//                    ImGui::Text("%s",p->getName().c_str());
+//                }
             }
 
             ImGui::PopID();
