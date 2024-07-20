@@ -110,6 +110,8 @@ public:
                 }
             } else if (e->Value() == "Context") {
                 loadContextInternalData(e);
+            } else if (e->Value() == "Root") {
+                core::Context::getRootContext()->internalData().loadFromXml(e);
             }
         }
 
@@ -262,6 +264,10 @@ public:
     }
 
     void saveContextViewToXML(core::helper::TreeElement::SPtr node, core::Context * ctx) {
+        core::helper::TreeElement::SPtr root = core::helper::TreeElement::create("Root");
+        ctx->internalData().saveToXml(root);
+        node->insertEndChild(root);
+
         core::helper::TreeElement::SPtr context = core::helper::TreeElement::create("Context");
 
         //First we export datas
