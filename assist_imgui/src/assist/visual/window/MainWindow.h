@@ -9,7 +9,6 @@ namespace assist::visual {
 
 class BaseCustomGUI;
 
-
 class MainWindow {
 public:
 

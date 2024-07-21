@@ -10,8 +10,8 @@ namespace assist::visual
 
 class BaseCustomGUI;
 
-class CustomGUIFactory
-{
+class CustomGUIFactory {
+    friend class CustomGui;
 public:
 
 	class BaseCreator
@@ -82,24 +82,7 @@ public:
 		{ return 0; }
 	};
 
-    static BaseCustomGUI* createCustomGUI(const std::string & cam_type,const std::map<std::string,std::string> & params = std::map<std::string,std::string>())
-    {
-		auto it = getFactory()->m_classEntry.find(cam_type);
-		if (it == getFactory()->m_classEntry.end())
-		{
-			std::cerr << "Cannot create GUI of type " << cam_type << " is not registered in the GUI factory !!! "
-					  << std::endl;
-			return NULL;
-		}
-        auto res = it->second.getCreator()->createCustomGUI();
-        for (auto it=params.cbegin();it!=params.cend();it++) {
-            res->setAttribute(it->first.c_str(),it->second.c_str());
-        }
 
-        BaseCustomGUI::addCustomGui(BaseCustomGUI::SPtr(res));
-
-        return res;
-	}
 
 	static const std::vector <std::string> &getRegisteredKeys()
 	{

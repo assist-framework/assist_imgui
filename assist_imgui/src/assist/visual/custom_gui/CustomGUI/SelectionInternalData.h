@@ -259,7 +259,7 @@ public:
 
         for (auto it = idc.cbegin(); it != idc.cend(); it++)
         {
-            float size = ImGui::CalcTextSize(it->second->getName().c_str()).x + 30;
+            float size = ImGui::CalcTextSize(it->second->getClassName().c_str()).x + 30;
             ImGui::GetWindowDrawList()->AddRectFilled(
                 ImGui::GetCursorScreenPos(),
                 ImGui::GetCursorScreenPos() + ImVec2(size, ImGui::GetTextLineHeight()),
@@ -268,7 +268,7 @@ public:
             core::InternalDataContainer::InternalDataWithParams *IDWP;
             if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams *>(it->second.get())))
             {
-                if (ImGui::TreeNode(it->second->getName().c_str()))
+                if (ImGui::TreeNode(it->second->getClassName().c_str()))
                 {
                     for (auto it = IDWP->getParams().cbegin();it != IDWP->getParams().cend(); it++)
                     {
@@ -291,7 +291,7 @@ public:
                     ImGui::TreePop();
                 }
             } else {
-                ImGui::MenuItem(it->second.get()->getName().c_str());
+                ImGui::MenuItem(it->second.get()->getClassName().c_str());
             }
         }
     }

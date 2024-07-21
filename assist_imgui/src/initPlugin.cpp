@@ -74,8 +74,11 @@ public:
                                    core::helper::FileRepository::fileName(filename) + std::string(".view");
         }
 
-        if(loadView(viewfile) ||
-            loadView(filename + std::string(".view")))
+        if(loadView(viewfile)
+#ifdef ASSIST_COMPATIBILITY
+                || loadView(filename + std::string(".view"))
+#endif
+           )
         {
             std::cout << " -> View file loaded !" << std::endl;
         }
@@ -95,29 +98,24 @@ public:
             return false;
         }
 
+
         for (auto it=m_rootElement->childs().cbegin();it!=m_rootElement->childs().cend();it++) {
             core::helper::TreeElement::SPtr e = *it;
 
-            if (e->Value() == "CustomGui") {
-                BaseCustomGUI::clear_custom_gui();
-
-                for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
-                    createCustomGuiFromXml(*it);
-                }
-            } else if (e->Value() == "Menu") {
-                for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
-                    createMenuFromXml(*it);
-                }
+#ifdef ASSIST_COMPATIBILITY
+            if (e->Value() == "Menu") {
+                e->setValue("MenuBar");
             } else if (e->Value() == "Context") {
-                loadContextInternalData(e);
-            } else if (e->Value() == "Root") {
-                core::Context::getRootContext()->internalData().loadFromXml(e);
+                e->setValue("NodeEditor");
             }
+#endif
         }
 
         if (MainWindow::getBackend()) {
             loadBackend(MainWindow::getBackend());
         }
+
+        core::Context::getRootContext()->internalData().loadFromXml(m_rootElement);
 
         return true;
     }
@@ -125,61 +123,18 @@ public:
     void loadBackend(WindowBackend * b) {
         if (m_rootElement==NULL) return;
 
+        std::vector<core::helper::TreeElement::SPtr> toRemove;
         for (auto it=m_rootElement->childs().cbegin();it!=m_rootElement->childs().cend();it++) {
             core::helper::TreeElement::SPtr e = *it;
-            if (e->Value() == b->getClassName()) b->loadFromXml(e);
-        }
-    }
-
-    void createMenuFromXml(core::helper::TreeElement::SPtr e) {
-        for (unsigned i=0; i<MainMenuBar::getMenuBar()->getMenuItems().size();i++) {
-            if (MainMenuBar::getMenuBar()->getMenuItems()[i]->getClassName() == e->Value()) {
-                MainMenuBar::getMenuBar()->getMenuItems()[i]->loadFromXml(e);
+            if (e->Value() == b->getClassName()) {
+                b->loadFromXml(e);
+                toRemove.push_back(e);
             }
         }
-    }
 
-    void createCustomGuiFromXml(core::helper::TreeElement::SPtr e) {
-        std::map<std::string,std::string> params;
-        for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
-            if (it->first == "name") continue;
-            if (it->first == "id") continue;
-
-            params[it->first] = it->second;
+        for (unsigned i=0;i<toRemove.size();i++) {
+            m_rootElement->removeChild(toRemove[i]);
         }
-
-        BaseCustomGUI * CGUI = CustomGUIFactory::getFactory()->createCustomGUI(e->Value(),params);
-        if (CGUI)  {
-            if (e->Attribute("id")) {
-                long id;
-                e->getAttribute("id",id);
-                CGUI->setId(id);
-            }
-            if (e->Attribute("name")) {
-                std::string name;
-                e->getAttribute("name",name);
-                CGUI->setName(name);
-            }
-
-            CGUI->loadFromXml(e);
-
-        } else std::cerr << "Error cannot create custom GUI with type " << e->Value() << std::endl;
-    }
-
-    void saveCustomGui(BaseCustomGUI::SPtr gui, core::helper::TreeElement::SPtr currXmlElem) {
-        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(gui->getClassName());
-
-        component->setAttribute("name", gui->getName().c_str());
-        component->setAttribute("id", gui->getId());
-
-        for (auto itd=gui->getParams().cbegin();itd!=gui->getParams().cend();itd++) {
-            auto d = (*itd);
-            component->setAttribute(d->getName(), d->getValueString());
-        }
-
-        gui->saveToXml(component);
-
-        currXmlElem->insertEndChild(component);
     }
 
     bool saveView(const std::string & filename) {
@@ -187,23 +142,10 @@ public:
 
         core::helper::TreeElement::SPtr node = core::helper::TreeElement::create("Node");
 
-        core::helper::TreeElement::SPtr custom_gui = core::helper::TreeElement::create("CustomGui");
-        for (auto it = BaseCustomGUI::getCustomGui().cbegin();it != BaseCustomGUI::getCustomGui().cend();it++) {
-            saveCustomGui(*it, custom_gui);
-        }
-        if (custom_gui->childs().size()) node->insertEndChild(custom_gui);
-
-        core::helper::TreeElement::SPtr menu_gui = core::helper::TreeElement::create("Menu");
-        for (unsigned i=0; i<MainMenuBar::getMenuBar()->getMenuItems().size();i++) {
-            MainMenuBar::getMenuBar()->getMenuItems()[i]->saveToXml(menu_gui);
-        }
-        if (menu_gui->childs().size()) node->insertEndChild(menu_gui);
+        core::Context::getRootContext()->internalData().saveToXml(node);
 
         //Save context
         if (MainWindow::getBackend()) MainWindow::getBackend()->saveToXml(node);
-
-        //Save context
-        saveContextViewToXML(node,core::Context::getRootContext());
 
         if (! core::helper::XmlLoader::save_document(node,filename))
         {
@@ -216,94 +158,6 @@ public:
         return true;
     }
 
-    void setNodeInternalData(core::helper::TreeElement::SPtr rootElement) {
-
-        for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
-            core::helper::TreeElement::SPtr e = *it;
-            size_t id;
-            e->getAttribute("id",id);
-
-            if (e->Value() == std::string("Node")) {
-                auto n = core::Context::getRootContext()->getNode(id).lock();
-                if (n!=NULL) {
-                    n->internalData().setXmlElements(e);
-
-                    //Load params
-                    std::vector<core::helper::TreeElement::SPtr> toRemove;
-                    for (auto itp=e->childs().cbegin();itp!=e->childs().cend();itp++) {
-                        if ((*itp)->Value()=="Params") {
-                            std::string name;
-                            (*itp)->getAttribute("name",name);
-
-                            auto p = n->getParam(name).lock();
-                            if (p) p->internalData().loadFromXml(*itp);
-
-                            toRemove.push_back(*itp);
-                        }
-                    }
-
-                    for (unsigned i=0;i<toRemove.size();i++) {
-                        e->removeChild(toRemove[i]);
-                    }
-                }
-            } else if (e->Value() == std::string("Group")) {
-                auto n = core::Context::getRootContext()->getGroup(id);
-                if (n!=NULL) n->internalData().setXmlElements(e);
-            } else {
-                std::cerr << "Cannot read object type " << e->Value() << std::endl;
-            }
-
-//            if(core::TaskNode::SPtr taskNode=core::Context::getRootContext()->getTask(id).lock()) taskNode->internalData().setXmlElements(e);
-//            else if(core::BaseDataNode::SPtr dataNode=core::Context::getRootContext()->getData(id).lock()) dataNode->internalData().setXmlElements(e);
-//            else std::cout<<"XmlLoader ERROR : could not find data with id "<<e->Attribute("id")<<" while loading the view."<<std::endl;
-        }
-    }
-
-    void loadContextInternalData(core::helper::TreeElement::SPtr rootElement) {
-        setNodeInternalData(rootElement);
-    }
-
-    void saveContextViewToXML(core::helper::TreeElement::SPtr node, core::Context * ctx) {
-        core::helper::TreeElement::SPtr root = core::helper::TreeElement::create("Root");
-        ctx->internalData().saveToXml(root);
-        node->insertEndChild(root);
-
-        core::helper::TreeElement::SPtr context = core::helper::TreeElement::create("Context");
-
-        //First we export datas
-        for (auto it=ctx->getNodes().cbegin();it!=ctx->getNodes().cend();it++)
-        {
-            core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Node");
-            _elem->setAttribute("id", (*it)->getId());
-            _elem->setAttribute("class", (*it)->getClassName());
-
-            (*it)->internalData().saveToXml(_elem);
-
-            //Save params
-            for (auto itp=(*it)->getParams().cbegin();itp!=(*it)->getParams().cend();itp++) {
-                core::helper::TreeElement::SPtr params = core::helper::TreeElement::create("Params");
-                params->setAttribute("name",(*itp)->getName());
-
-                (*itp)->internalData().saveToXml(params);
-
-                if (params->childs().size())
-                    _elem->insertEndChild(params);
-            }
-
-
-            context->insertEndChild(_elem);
-        }
-
-//        for (auto it=ctx->getGroups().cbegin();it!=ctx->getGroups().cend();it++)
-//        {
-//            core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Group");
-//            _elem->setAttribute("id", (*it)->getId());
-//            saveNodeInternalData((*it)->internalData() ,context,_elem);
-//        }
-
-        node->insertEndChild(context);
-    }
-
 private:
     core::helper::TreeElement::SPtr m_rootElement;
 };
@@ -313,6 +167,7 @@ static SaveLoadViewImgui s_callback_imgui;
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
+    core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
 //    core::Context::getRootContext()->setSaveLoadCallback(&s_callback_imgui);
     MainWindow::addWindowBackendCallback(&s_callback_imgui);
 }

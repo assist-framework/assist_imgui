@@ -89,7 +89,8 @@ public:
                     std::map<std::string,std::string> params;
                     params["filename"] = core::helper::FileRepository::getScenePath();
 
-                    auto gui = CustomGUIFactory::createCustomGUI("GuiTextEditor",params);
+                    CustomGui::SPtr c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+                    auto gui = c_gui->createCustomGUI("GuiTextEditor",params);
                     if (gui) {
                         m_text_flow = gui;
                         auto curw = MainWindow::getBackend()->getWindow(this);
@@ -105,7 +106,8 @@ public:
                     std::map<std::string,std::string> params;
                     params["filename"] = core::helper::FileRepository::getScenePath() + ".view";
 
-                    auto gui = CustomGUIFactory::createCustomGUI("GuiTextEditor",params);
+                    auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+                    auto gui = c_gui->createCustomGUI("GuiTextEditor",params);
                     if (gui) {
                         m_text_flow_view = gui;
                         auto curw = MainWindow::getBackend()->getWindow(this);
@@ -138,7 +140,8 @@ public:
 
         if (ImGui::Button("Create")) {
             if (m_custom_create_idx<custom_gui.size()) {
-                auto gui = CustomGUIFactory::createCustomGUI(custom_gui[m_custom_create_idx]);
+                auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+                auto gui = c_gui->createCustomGUI(custom_gui[m_custom_create_idx]);
                 if (gui) {                    
                     auto curw = MainWindow::getBackend()->getWindow(this);
                     if (curw) MainWindow::getBackend()->setWindow(gui,curw);
@@ -151,12 +154,13 @@ public:
 
         m_open_popup = false;
         draw_custom_gui(this);
-        for (auto it=BaseCustomGUI::getCustomGui().cbegin();it!=BaseCustomGUI::getCustomGui().cend();it++) {
+        auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+        for (auto it=c_gui->getCustomGui().cbegin();it!=c_gui->getCustomGui().cend();it++) {
             draw_custom_gui((*it).get());
         }
 
         //the destructor will notify -> the customgui and the delete function -> notify backend to remove from windows
-        if (m_delete_custom) BaseCustomGUI::del_custom_gui(m_delete_custom);
+        if (m_delete_custom) c_gui->del_custom_gui(m_delete_custom);
         m_delete_custom = NULL;
 
         std::vector<MainWindow*> windows;

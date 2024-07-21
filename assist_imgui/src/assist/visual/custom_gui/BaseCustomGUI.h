@@ -5,6 +5,7 @@
 #include <assist/visual/widget/WidgetData.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <assist/visual/window/MainWindow.h>
+#include <assist/core/model/InternalData.h>
 
 namespace assist::visual {
 
@@ -28,10 +29,6 @@ public :
         m_name = getClassName() + std::to_string((size_t) this);
     }
 
-    virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
-
-    virtual void saveToXml(core::helper::TreeElement::SPtr) {}
-
     inline void setName(const std::string name) { m_name = name; }
 
     const std::string & getName() const { return m_name; }
@@ -49,21 +46,43 @@ public :
 
     long getId() const { return m_id; }
 
-    static const std::vector<std::shared_ptr<BaseCustomGUI> > & getCustomGui();
+    virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
 
-    static void del_custom_gui(BaseCustomGUI* g);
-
-    static void clear_custom_gui();
-
-    static BaseCustomGUI * getCustomGuiFromId(long id);
+    virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
 
 protected:
     std::string m_name;
     long m_id;
     virtual void draw(MainWindow *) = 0;
 
+};
+
+class CustomGui : public core::InternalDataContainer::InternalData {
+public:
+    typedef std::shared_ptr<CustomGui> SPtr;
+
+    const std::vector<std::shared_ptr<BaseCustomGUI> > & getCustomGui();
+
+    void del_custom_gui(BaseCustomGUI* g);
+
+    void clear_custom_gui();
+
+    BaseCustomGUI * getCustomGuiFromId(long id);
+
+    virtual void loadFromXml(core::helper::TreeElement::SPtr );
+
+    virtual void saveToXml(core::helper::TreeElement::SPtr);
+
+    BaseCustomGUI* createCustomGUI(const std::string & cam_type,const std::map<std::string,std::string> & params = std::map<std::string,std::string>());
+
 private:
-    static void addCustomGui(BaseCustomGUI::SPtr g);
+    std::vector<std::shared_ptr<BaseCustomGUI> > m_custom_gui;
+
+    void addCustomGui(BaseCustomGUI::SPtr g);
+
+    void createCustomGuiFromXml(core::helper::TreeElement::SPtr e);
+
+    void saveCustomGui(BaseCustomGUI::SPtr gui, core::helper::TreeElement::SPtr currXmlElem);
 };
 
 }

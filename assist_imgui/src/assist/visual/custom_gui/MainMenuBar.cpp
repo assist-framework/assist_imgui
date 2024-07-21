@@ -5,12 +5,6 @@
 
 namespace assist::visual {
 
-MainMenuBar * MainMenuBar::getMenuBar() {
-    static MainMenuBar * m_menu = NULL;
-    if (m_menu==NULL) m_menu = new MainMenuBar();
-    return m_menu;
-}
-
 class MenuFile : public MenuBarItem {
 public:
 
@@ -208,9 +202,10 @@ private:
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    MainMenuBar::getMenuBar()->addMenu<MenuFile>();
-    MainMenuBar::getMenuBar()->addMenu<MenuPlugin>();
-    MainMenuBar::getMenuBar()->addMenu<MenuContext>();
+    auto menu = core::Context::getRootContext()->internalData().get_or_create<MenuBar>();
+    menu->addMenu<MenuFile>();
+    menu->addMenu<MenuPlugin>();
+    menu->addMenu<MenuContext>();
 }
 
 }

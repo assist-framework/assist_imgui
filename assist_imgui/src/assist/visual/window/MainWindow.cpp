@@ -27,7 +27,8 @@ MainWindow * MainWindow::getActiveWindow() {
 void MainWindow::draw_window() {
     s_active_window = this;
     draw_begin();
-        visual::MainMenuBar::getMenuBar()->draw_menu(s_active_window);
+        auto menu = core::Context::getRootContext()->internalData().get_or_create<visual::MenuBar>();
+        menu->draw_menu(s_active_window);
         draw_content();
     draw_end();
     s_active_window = NULL;
