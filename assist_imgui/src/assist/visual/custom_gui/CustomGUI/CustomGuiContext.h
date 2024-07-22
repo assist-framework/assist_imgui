@@ -73,6 +73,33 @@ public:
         ImGui::PopID();
     }
 
+    void openFlow() {
+        std::map<std::string,std::string> params;
+        params["filename"] = core::helper::FileRepository::getScenePath();
+
+        CustomGui::SPtr c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+        auto gui = c_gui->createCustomGUI("GuiTextEditor",params);
+        if (gui) {
+            m_text_flow = gui;
+            auto curw = MainWindow::getBackend()->getWindow(this);
+            if (curw) MainWindow::getBackend()->setWindow(gui,curw);
+        }
+    }
+
+    void openView() {
+        std::map<std::string,std::string> params;
+        params["filename"] = core::helper::FileRepository::getParentDirectory(core::helper::FileRepository::getScenePath()) + "/." + core::helper::FileRepository::fileName(core::helper::FileRepository::getScenePath()) + ".view";
+
+        auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+        auto gui = c_gui->createCustomGUI("GuiTextEditor",params);
+        if (gui) {
+            m_text_flow_view = gui;
+            auto curw = MainWindow::getBackend()->getWindow(this);
+            if (curw) MainWindow::getBackend()->setWindow(gui,curw);
+        }
+    }
+
+
     void draw(MainWindow *) {
         ImGui::PushID(this);
         ImGui::Text("Info:");
@@ -86,33 +113,14 @@ public:
             if (m_text_flow == NULL) {
                 ImGui::SameLine();
                 if (ImGui::Button("Open.flow")) {
-                    std::map<std::string,std::string> params;
-                    params["filename"] = core::helper::FileRepository::getScenePath();
-
-                    CustomGui::SPtr c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
-                    auto gui = c_gui->createCustomGUI("GuiTextEditor",params);
-                    if (gui) {
-                        m_text_flow = gui;
-                        auto curw = MainWindow::getBackend()->getWindow(this);
-                        if (curw) MainWindow::getBackend()->setWindow(gui,curw);
-                    }
+                    openFlow();
                 }
             }
 
             if (m_text_flow_view == NULL) {
                 ImGui::SameLine();
                 if (ImGui::Button("Open.vew")) {
-                    ImGui::SameLine();
-                    std::map<std::string,std::string> params;
-                    params["filename"] = core::helper::FileRepository::getScenePath() + ".view";
 
-                    auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
-                    auto gui = c_gui->createCustomGUI("GuiTextEditor",params);
-                    if (gui) {
-                        m_text_flow_view = gui;
-                        auto curw = MainWindow::getBackend()->getWindow(this);
-                        if (curw) MainWindow::getBackend()->setWindow(gui,curw);
-                    }
                 }
             }
         }
