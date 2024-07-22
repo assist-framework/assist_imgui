@@ -6,6 +6,7 @@
 #include <assist/visual/widget/WidgetFactory.h>
 #include <assist/visual/window/MainWindow.h>
 #include <assist/core/model/InternalData.h>
+#include <assist/visual/Utils.h>
 
 namespace assist::visual {
 
@@ -39,6 +40,7 @@ public :
         ImGuiID id((long) this);
         ImGui::BeginChild(id, ImVec2(0, 0),false );
         draw(mw);
+        testKeys();
         ImGui::EndChild();
     }
 
@@ -50,10 +52,24 @@ public :
 
     virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
 
+    virtual void testKeys() {
+        //Save
+        if(testCtrl_plus_Key(ImGuiKey_S))
+        {
+            if (! assist::core::helper::FileRepository::getScenePath().empty())
+                doSave(assist::core::helper::FileRepository::getScenePath());
+        }
+    }
+
 protected:
     std::string m_name;
     long m_id;
     virtual void draw(MainWindow *) = 0;
+
+
+    inline void doSave(const std::string & scene) {
+        assist::core::Context::getRootContext()->saveXML(scene);
+    }
 
 };
 

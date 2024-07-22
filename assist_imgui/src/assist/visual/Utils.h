@@ -11,7 +11,6 @@
 #include <assist/core/type/vector.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <imfilebrowser.h>
-#include <assist/visual/custom_gui/BaseCustomGUI.h>
 
 namespace assist::visual {
 

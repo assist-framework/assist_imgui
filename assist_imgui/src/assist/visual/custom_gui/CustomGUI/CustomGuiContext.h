@@ -120,7 +120,7 @@ public:
             if (m_text_flow_view == NULL) {
                 ImGui::SameLine();
                 if (ImGui::Button("Open.vew")) {
-
+                    openView();
                 }
             }
         }

@@ -12,8 +12,6 @@ public:
     : m_saveAsFileDialog(ImGuiFileBrowserFlags_EnterNewFilename|ImGuiFileBrowserFlags_CloseOnEsc|ImGuiFileBrowserFlags_CreateNewDir){}
 
     void draw_menu(MainWindow * /*mw*/) override {
-        testKeys();
-
         doLoadSave();
 
         if (ImGui::BeginMenu("File")) {
@@ -36,20 +34,18 @@ public:
                 doSaveAs();
             }
 
+
+            if (ImGui::MenuItem("Reload"))
+            {
+                core::Context::getRootContext()->clear();
+                core::Context::getRootContext()->loadXML(scene);
+            }
+
             ImGui::EndMenu();
         }
     }
 
-    void testKeys() {
-        //Save
-        if(testCtrl_plus_Key(ImGuiKey_S))
-        {
-            if (assist::core::helper::FileRepository::getScenePath().empty())
-                doSaveAs();
-            else
-                doSave(assist::core::helper::FileRepository::getScenePath());
-        }
-    }
+
 
     inline void doLoadSave() {
         m_openFileDialog.Display();
@@ -94,7 +90,6 @@ public:
             m_saveAsFileDialog.Open();
 
         // (optional) set browser properties
-
     }
 
 private:
