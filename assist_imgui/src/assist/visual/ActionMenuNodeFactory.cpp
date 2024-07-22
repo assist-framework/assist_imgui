@@ -468,10 +468,10 @@ public:
             if (core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node)) {
                 if (ImGui::BeginMenu("Signals")) {
                     for (auto it = task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
-                        bool exp = (*it)->internalData().has<ParamExportOut>();
+                        bool exp = ! (*it)->internalData().has<LinkHideOut>();
                         if (ImGui::Checkbox((*it)->getName().c_str(),&exp)) {
-                            if (exp) (*it)->internalData().get_or_create<ParamExportOut>();
-                            else (*it)->internalData().clear<ParamExportOut>();
+                            if (exp) (*it)->internalData().clear<LinkHideOut>();
+                            else (*it)->internalData().get_or_create<LinkHideOut>();
                         }
                     }
                     ImGui::EndMenu();
