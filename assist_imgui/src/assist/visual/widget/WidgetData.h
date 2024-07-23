@@ -464,7 +464,7 @@ public:
         float column_width = (width-15)/C;
         if (column_width<10) return;
 
-        ImGui::BeginTable((char*) this, C,
+        bool ret = ImGui::BeginTable((char*) this, C,
                           ImGuiTableFlags_SizingFixedSame |
                           ImGuiTableFlags_NoClip |
 //                          ImGuiTableFlags_ScrollX |
@@ -473,56 +473,57 @@ public:
                           ImGuiTableFlags_BordersInnerV |
                           ImGuiTableFlags_BordersOuterV,
                           ImVec2(width,height-15));
+        if (ret){
+            for (unsigned i = 0; i < data->size(); ++i) {
+                ImGui::TableNextRow();
 
-        for (unsigned i = 0; i < data->size(); ++i) {
-            ImGui::TableNextRow();
+                for (int j = 0; j < C; ++j) {
+                    ImGui::TableSetColumnIndex(j);
 
-            for (int j = 0; j < C; ++j) {
-                ImGui::TableSetColumnIndex(j);
+                    ImGui::PushID(&vec_data[i][j]);
+                    ImGui::PushItemWidth(column_width);
 
-                ImGui::PushID(&vec_data[i][j]);
-                ImGui::PushItemWidth(column_width);
-
-                if(std::is_same_v<double,T>) {
-                    double v = vec_data[i][j];
-                    if (ImGui::InputDouble("##v", (double *) &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = this->beginEdit()) {
-                            (*d)[i][j] = v;
-                            this->endEdit();
+                    if(std::is_same_v<double,T>) {
+                        double v = vec_data[i][j];
+                        if (ImGui::InputDouble("##v", (double *) &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
+                            if (auto d = this->beginEdit()) {
+                                (*d)[i][j] = v;
+                                this->endEdit();
+                            }
+                        }
+                    } else if(std::is_same_v<float,T>) {
+                        float v = vec_data[i][j];
+                        if(ImGui::InputFloat("##v", (float*)  &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
+                            if (auto d = this->beginEdit()) {
+                                (*d)[i][j] = v;
+                                this->endEdit();
+                            }
+                        }
+                    } else if(std::is_same_v<int,T> ) {
+                        int v = vec_data[i][j];
+                        if(ImGui::InputInt("##v", (int*) &v,0,0,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                            if (auto d = this->beginEdit()) {
+                                (*d)[i][j] = v;
+                                this->endEdit();
+                            }
+                        }
+                    } else if(std::is_same_v<unsigned,T> ) {
+                        unsigned v = vec_data[i][j];
+                        if(ImGui::InputScalar("##v", ImGuiDataType_U32, &v, NULL, NULL, "%u",ImGuiInputTextFlags_EnterReturnsTrue)) {
+                            if (auto d = this->beginEdit()) {
+                                (*d)[i][j] = v;
+                                this->endEdit();
+                            }
                         }
                     }
-                } else if(std::is_same_v<float,T>) {
-                    float v = vec_data[i][j];
-                    if(ImGui::InputFloat("##v", (float*)  &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = this->beginEdit()) {
-                            (*d)[i][j] = v;
-                            this->endEdit();
-                        }
-                    }
-                } else if(std::is_same_v<int,T> ) {
-                    int v = vec_data[i][j];
-                    if(ImGui::InputInt("##v", (int*) &v,0,0,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = this->beginEdit()) {
-                            (*d)[i][j] = v;
-                            this->endEdit();
-                        }
-                    }
-                } else if(std::is_same_v<unsigned,T> ) {
-                    unsigned v = vec_data[i][j];
-                    if(ImGui::InputScalar("##v", ImGuiDataType_U32, &v, NULL, NULL, "%u",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = this->beginEdit()) {
-                            (*d)[i][j] = v;
-                            this->endEdit();
-                        }
-                    }
+
+                    ImGui::PopItemWidth();
+                    ImGui::PopID();
                 }
-
-                ImGui::PopItemWidth();
-                ImGui::PopID();
             }
-        }
 
-        ImGui::EndTable();
+            ImGui::EndTable();
+        }
     }
 
 
