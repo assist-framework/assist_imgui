@@ -33,6 +33,13 @@ public:
                 if (ImGui::Checkbox("Save",&save)) {
                     n->setSaveValue(save);
                 }
+
+                bool xml = n->hasFlag(core::BaseDataContainer::SAVE_XML);
+                if (ImGui::Checkbox("Save Xml",&xml)) {
+                    if (xml) n->addFlag(core::BaseDataContainer::SAVE_XML);
+                    else n->delFlag(core::BaseDataContainer::SAVE_XML);
+                }
+
             }
 
             ImGui::EndMenu();
