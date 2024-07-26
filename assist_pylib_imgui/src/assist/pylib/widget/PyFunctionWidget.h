@@ -3,30 +3,28 @@
 #include <assist/visual/widget/WidgetData.h>
 #include <assist/core/model/DataNode.h>
 #include <assist/pylib/task/PyExecuteFunction.h>
+#include <assist/pylib/task/PyRunFunction.h>
 #include <assist/core/model/links/Params.h>
 #include <imgui_internal.h>
 #include <GLFW/glfw3.h>
 
 namespace assist::pylib {
 
-class PyFunctionWidget : public assist::visual::TBaseWidgetData<DataPyFunction> {
+class BasePyFunctionWidget {
 public:
 
-    PyFunctionWidget(core::Base::SPtr d)
-    : assist::visual::TBaseWidgetData<DataPyFunction>(d) {
+    BasePyFunctionWidget() {
         m_buf.resize(500);
     }
 
-    void draw(float /*width*/, float /*height*/) override {
-        const DataPyFunction * data = this->getValue();
-        if (! data) return;
+    virtual void setModule(const char * module) = 0;
 
+    virtual void setFunction(const char * fct) = 0;
+
+    inline void draw_widget_function(const DataPyFunction * data) {
         strncpy(m_buf.data(),data->getModule().c_str(),m_buf.size());
         if (ImGui::InputText("Module", m_buf.data(), m_buf.size(), ImGuiInputTextFlags_EnterReturnsTrue)) {
-            if (auto d = beginEdit()) {
-                d->setModule(m_buf.data());
-                endEdit();
-            }
+            setModule(m_buf.data());
         }
 
         if (data->getModule().empty()) return;
@@ -35,35 +33,70 @@ public:
             std::vector<assist::pylib::ModuleCommand> functions = assist::pylib::AssistPython::listPyCommands(data->getModule().c_str());
             for (unsigned n = 0; n < functions.size(); n++) {
                 if (ImGui::Selectable(functions[n].toString(), functions[n].toString() == data->getFunctionName())) {
-                    if (auto d = this->beginEdit()) {
-                        d->setFunction(functions[n].toString());
-                        this->endEdit();
-                    }
+                    setFunction(functions[n].toString());
                 }
             }
 
             ImGui::EndCombo();
         }
-
-
-
-
-//        std::cout << "THERE IS " << functions.size() << " function found" << std::endl;
-//        for (unsigned i=0;i<functions.size();i++) {
-
-//            std::cout << "FUNCTION = " << functions[i].toString() << std::endl;
-//            functions[i].execute();
-
-//            PyRun_SimpleString("sys.stdout.flush()");
-//            PyRun_SimpleString("sys.stderr.flush()");
-//        }
-
-//        std::vector<assist::pylib::ModuleCommand> functions = assist::pylib::AssistPython::listPyCommands(d_module.getValue().c_str());
     }
 
 private:
     unsigned m_item_current_idx_resolution;
     std::vector<char> m_buf;
+
+};
+
+class PyFunctionWidget : public assist::visual::TBaseWidgetData<DataPyFunction>, public BasePyFunctionWidget {
+public:
+
+    PyFunctionWidget(core::Base::SPtr d)
+    : assist::visual::TBaseWidgetData<DataPyFunction>(d) {}
+
+    void setModule(const char * module) override {
+        if (auto d = beginEdit()) {
+            d->setModule(module);
+            endEdit();
+        }
+    }
+
+    void setFunction(const char * fct) override {
+        if (auto d = this->beginEdit()) {
+            d->setFunction(fct);
+            this->endEdit();
+        }
+    }
+
+    void draw(float /*width*/, float /*height*/) override {
+        const DataPyFunction * data = this->getValue();
+        if (! data) return;
+        draw_widget_function(data);
+    }
+
+};
+
+class PyRunFunctionWidget : public assist::visual::TBaseWidget<PyRunFunction>, public BasePyFunctionWidget {
+public:
+
+    PyRunFunctionWidget(core::Base::SPtr d)
+    : assist::visual::TBaseWidget<PyRunFunction>(d) {}
+
+    void setModule(const char * module) override {
+        getThis()->d_function.beginEdit().setModule(module);
+        getThis()->d_function.endEdit();
+    }
+
+    void setFunction(const char * fct) override {
+        getThis()->d_function.beginEdit().setFunction(fct);
+        getThis()->d_function.endEdit();
+    }
+
+    void draw(float /*width*/, float /*height*/) override {
+        const PyRunFunction * node = this->getThis();
+        if (! node) return;
+
+        draw_widget_function(&node->d_function.getValue());
+    }
 
 };
 
