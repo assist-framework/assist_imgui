@@ -26,6 +26,9 @@ public:
 
 };
 
+class HideWidget : public core::InternalDataContainer::InternalDataWithParams {
+public:
 
+};
 
 }

@@ -15,8 +15,6 @@ public:
 
     bool accept(core::BaseNode::SPtr node) override {
         return std::dynamic_pointer_cast<core::BaseDataNode>(node) != NULL;
-
-//        return true;
     }
 
     BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
