@@ -63,7 +63,9 @@ public:
 
         //Need to be outside of push/pop id
         std::string win("No window >");
-        auto win_diwplay = MainWindow::getBackend()->getWindow(custom_gui);
+
+        auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+        auto win_diwplay = backend->getWindow(custom_gui);
         if (win_diwplay) win = win_diwplay->getName() + " >";
 
         if (ImGui::Button(win.c_str())) {
@@ -81,8 +83,9 @@ public:
         auto gui = c_gui->createCustomGUI("GuiTextEditor",params);
         if (gui) {
             m_text_flow = gui;
-            auto curw = MainWindow::getBackend()->getWindow(this);
-            if (curw) MainWindow::getBackend()->setWindow(gui,curw);
+            auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+            auto curw = backend->getWindow(this);
+            if (curw) backend->setWindow(gui,curw);
         }
     }
 
@@ -94,8 +97,9 @@ public:
         auto gui = c_gui->createCustomGUI("GuiTextEditor",params);
         if (gui) {
             m_text_flow_view = gui;
-            auto curw = MainWindow::getBackend()->getWindow(this);
-            if (curw) MainWindow::getBackend()->setWindow(gui,curw);
+            auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+            auto curw = backend->getWindow(this);
+            if (curw) backend->setWindow(gui,curw);
         }
     }
 
@@ -150,9 +154,10 @@ public:
             if (m_custom_create_idx<custom_gui.size()) {
                 auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
                 auto gui = c_gui->createCustomGUI(custom_gui[m_custom_create_idx]);
-                if (gui) {                    
-                    auto curw = MainWindow::getBackend()->getWindow(this);
-                    if (curw) MainWindow::getBackend()->setWindow(gui,curw);
+                if (gui) {
+                    auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+                    auto curw = backend->getWindow(this);
+                    if (curw) backend->setWindow(gui,curw);
                 }
             }
         }
@@ -171,20 +176,22 @@ public:
         if (m_delete_custom) c_gui->del_custom_gui(m_delete_custom);
         m_delete_custom = NULL;
 
+        auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+
         std::vector<MainWindow*> windows;
-        MainWindow::getBackend()->getMainWindows(windows);
+        backend->getMainWindows(windows);
 
         if (m_open_popup)
             ImGui::OpenPopup("MoveToWindow");
 
         if (m_move_custom && ImGui::BeginPopup("MoveToWindow")) {
-            auto displayw = MainWindow::getBackend()->getWindow(m_move_custom);
+            auto displayw = backend->getWindow(m_move_custom);
 
             for (unsigned i=0;i<windows.size();i++) {
                 if (displayw == windows[i]) continue;
 
                 if (ImGui::MenuItem(windows[i]->getName().c_str())) {
-                    MainWindow::getBackend()->setWindow(m_move_custom,windows[i]);
+                    backend->setWindow(m_move_custom,windows[i]);
                 }
             }
             if (ImGui::MenuItem("New window")) {
@@ -196,7 +203,8 @@ public:
                         std::cerr << "Cannot create external glfw window" << std::endl;
                         return;
                     }
-                    MainWindow::getBackend()->setWindow(m_move_custom,window);
+                    auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+                    backend->setWindow(m_move_custom,window);
                 });
             }
             ImGui::EndPopup();

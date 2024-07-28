@@ -121,7 +121,8 @@ class ImguiWindow : public BaseImguiWindow {
 public:
 
     void draw_window() override {
-        auto gui = MainWindow::getBackend()->getCustomGui(this);
+        auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+        auto gui = backend->getCustomGui(this);
 
         if (gui.size()>1) {
             ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable);
@@ -140,7 +141,7 @@ public:
             }
 
             for (auto it=toClose.cbegin();it!=toClose.cend();it++) {
-                MainWindow::getBackend()->setWindow(*it,NULL);
+                backend->setWindow(*it,NULL);
             }
 
             ImGui::EndTabBar();

@@ -22,8 +22,8 @@ public :
     }
 
     virtual ~BaseCustomGUI() {
-        if (MainWindow::getBackend() == NULL) return;
-        MainWindow::getBackend()->remove_from_all_windows(this);
+        auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+        backend->remove_from_all_windows(this);
     }
 
     virtual void setDefaultName() {

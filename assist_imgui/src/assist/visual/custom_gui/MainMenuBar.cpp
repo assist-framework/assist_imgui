@@ -176,16 +176,17 @@ class MenuContext: public MenuBarItem {
 public:
 
     void draw_menu(MainWindow * mw) override {
-        if (MainWindow::getBackend()->getWindow(&gui_ctx)) {
+        auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+        if (backend->getWindow(&gui_ctx)) {
             if (ImGui::MenuItem("Hide Window Editor")) {
 //                core::helper::Scheduler::executeLater([this,mw](){
-                    MainWindow::getBackend()->setWindow(&gui_ctx,NULL);
+                    backend->setWindow(&gui_ctx,NULL);
 //                });
             }
         } else {
             if (ImGui::MenuItem("Show Window Editor")) {
 //                core::helper::Scheduler::executeLater([this,mw](){
-                    MainWindow::getBackend()->setWindow(&gui_ctx,mw);
+                    backend->setWindow(&gui_ctx,mw);
 //                });
             }
         }

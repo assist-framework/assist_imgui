@@ -11,6 +11,8 @@ class BaseCustomGUI;
 class WindowBackend {
 public:
 
+    WindowBackend() : m_active_window(NULL) {}
+
     virtual std::pair<int,int> getWindowPos(MainWindow * mw) = 0;
 
     virtual std::pair<int,int> getWindowSize(MainWindow * mw) = 0;
@@ -21,9 +23,9 @@ public:
 
     virtual double getFrequency(MainWindow * mw) = 0;
 
-    virtual void setWindowPos(MainWindow * mw, std::pair<int,int> pos) = 0;
+    virtual void setWindowPos(MainWindow * mw, const std::pair<int,int> & pos) = 0;
 
-    virtual void setWindowSize(MainWindow * mw, std::pair<int,int> size) = 0;
+    virtual void setWindowSize(MainWindow * mw, const std::pair<int,int> & size) = 0;
 
     virtual void setWindowName(MainWindow * mw, const std::string & name) = 0;
 
@@ -53,6 +55,14 @@ public:
 
     virtual void loadWindowsFomXML() = 0;
 
+    void beginWindow(MainWindow * m) { m_active_window = m; }
+
+    void endWindow() { m_active_window = NULL; }
+
+    MainWindow * getActiveWindow() { return m_active_window; }
+
+protected:
+    MainWindow * m_active_window;
 };
 
 }
