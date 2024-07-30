@@ -18,7 +18,7 @@ public:
 
     virtual bool accept(core::BaseNode::SPtr node) = 0;
 
-    virtual BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) = 0;
+    virtual void draw_tree(core::BaseNode::SPtr node) = 0;
 };
 
 class ActionMenuPinDrawer {
@@ -33,30 +33,26 @@ public:
 class ActionMenuFactory {
 public:
 
-    static BaseWidget::SPtr draw_as_tree(core::BaseNode::WPtr node_wptr) {
+    static void draw_as_tree(core::BaseNode::WPtr node_wptr) {
         auto n = node_wptr.lock();
-        if (!n) return NULL;
+        if (!n) return;
 
         for(auto it=getInstance()->m_menu_node_drawer.cbegin();it!=getInstance()->m_menu_node_drawer.cend();it++) {
             if (! (*it)->accept(n)) continue;
 
-            if (auto w = (*it)->draw_tree(n)) return w;
+            (*it)->draw_tree(n);
         }
-
-        return NULL;
     }
 
-    static BaseWidget::SPtr draw_as_tree(core::BaseConnectable::WPtr pin_wptr) {
+    static void draw_as_tree(core::BaseConnectable::WPtr pin_wptr) {
         auto n = pin_wptr.lock();
-        if (!n) return NULL;
+        if (!n) return;
 
         for(auto it=getInstance()->m_menu_pin_drawer.cbegin();it!=getInstance()->m_menu_pin_drawer.cend();it++) {
             if (! (*it)->accept(n)) continue;
 
-            if (auto w = (*it)->draw_tree(n)) return w;
+            (*it)->draw_tree(n);
         }
-
-        return NULL;
     }
 
     static ActionMenuFactory * getInstance();

@@ -5,6 +5,8 @@
 
 namespace assist::visual {
 
+
+
 ActionMenuFactory * ActionMenuFactory::getInstance() {
     static ActionMenuFactory s_factory;
     return &s_factory;
@@ -17,7 +19,7 @@ public:
         return std::dynamic_pointer_cast<core::BaseDataNode>(node) != NULL;
     }
 
-    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    void draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::BeginMenu("Option")) {
 
 //            bool show_gui = node_gui->getShowWidget(getContextId());
@@ -42,8 +44,6 @@ public:
 
             ImGui::EndMenu();
         }
-
-        return NULL;
     }
 };
 
@@ -52,8 +52,7 @@ public:
 
     bool accept(core::BaseNode::SPtr /*node*/) override { return true; }
 
-    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
-        BaseWidget::SPtr res = NULL;
+    void draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::BeginMenu("ParamExporter")) {
 //            if (ImGui::BeginMenu("Params")) {
             ImGui::PushID((long) node.get());
@@ -76,7 +75,10 @@ public:
 
                 ImGui::SameLine();
                 if (ImGui::Selectable(p->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-                  res = WidgetFactory::getFactory()->create(p);
+                  auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
+                  auto window = backend->getActiveWindow();
+                  if (window) window->addPopupWidget(WidgetFactory::getFactory()->create(p),
+                                                     node->getName() + ":" + p->getName());
                 }
 
             }
@@ -140,7 +142,11 @@ public:
                     }
 
                     if (ImGui::Selectable((*it)->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-                        res = WidgetFactory::getFactory()->create((*it));
+                        auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
+                        auto window = backend->getActiveWindow();
+                        if (window) window->addPopupWidget(WidgetFactory::getFactory()->create((*it)),
+                                                           node->getName() + ":" + (*it)->getName());
+
                     }
                 }
 
@@ -176,8 +182,6 @@ public:
             ImGui::PopID();
             ImGui::EndMenu();
         }
-
-        return res;
     }
 };
 
@@ -271,14 +275,14 @@ public:
 
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL; }
 
-    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    void draw_tree(core::BaseNode::SPtr node) override {
         core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(node);
 
         if (ImGui::Selectable("Tasks", false, ImGuiSelectableFlags_AllowDoubleClick)) {
-            return BaseWidget::SPtr(new TasksMenuElement(task));
+            auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
+            auto window = backend->getActiveWindow();
+            if (window) window->addPopupWidget(BaseWidget::SPtr(new TasksMenuElement(task)), task->getName() + ":tasks");
         }
-
-        return NULL;
     }
 };
 
@@ -319,12 +323,12 @@ public:
 
     bool accept(core::BaseNode::SPtr ) override { return true; }
 
-    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    void draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::Selectable("Info", false, ImGuiSelectableFlags_AllowDoubleClick)) {
-            return BaseWidget::SPtr(new InfoMenuElement(node));
+            auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
+            auto window = backend->getActiveWindow();
+            if (window) window->addPopupWidget(BaseWidget::SPtr(new InfoMenuElement(node)), node->getName() + ":info");
         }
-
-        return NULL;
     }
 };
 
@@ -333,23 +337,22 @@ public:
 
     bool accept(core::BaseNode::SPtr ) override { return true; }
 
-    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
-//        if (ImGui::TreeNode("Params")) {
+    void draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::BeginMenu("Params")) {
             for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
                 auto params = *it;
 
                 if (ImGui::Selectable(params->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-//                    ImGui::TreePop();
+                    auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
+                    auto window = backend->getActiveWindow();
+                    if (window) window->addPopupWidget(WidgetFactory::getFactory()->create(params),
+                                                       node->getName() + ":" + params->getName());
+
                     ImGui::EndMenu();
-                    return WidgetFactory::getFactory()->create(params);
                 }
             }
-//            ImGui::TreePop();
             ImGui::EndMenu();
         }
-
-        return NULL;
     }
 };
 
@@ -358,14 +361,15 @@ public:
 
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<core::BaseDataContainer>(node)!=NULL; }
 
-    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    void draw_tree(core::BaseNode::SPtr node) override {
         core::BaseDataContainer::SPtr data = std::dynamic_pointer_cast<core::BaseDataContainer>(node);
 
         if (ImGui::Selectable("Value", false, ImGuiSelectableFlags_AllowDoubleClick)) {
-            return WidgetFactory::getFactory()->create(data);
+            auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
+            auto window = backend->getActiveWindow();
+            if (window) window->addPopupWidget(WidgetFactory::getFactory()->create(data),
+                                               node->getName() + ":value");
         }
-
-        return NULL;
     }
 };
 
@@ -409,8 +413,7 @@ public:
         }
     }
 
-    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
-        BaseWidget::SPtr res = NULL;
+    void draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::BeginMenu("SignalHandler")) {
             ImGui::PushID((long) node.get());
 
@@ -453,8 +456,6 @@ public:
             ImGui::PopID();
             ImGui::EndMenu();
         }
-
-        return res;
     }
 };
 
@@ -466,7 +467,7 @@ public:
         return std::dynamic_pointer_cast<core::TaskNode>(node)!=NULL;
     }
 
-    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    void draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::BeginMenu("SignalHandler")) {
             ImGui::PushID((long) node.get());
 
@@ -486,8 +487,6 @@ public:
             ImGui::PopID();
             ImGui::EndMenu();
         }
-
-        return NULL;
     }
 };
 
@@ -573,7 +572,7 @@ public:
         return 0;
     }
 
-    BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    void draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::BeginMenu("Note")) {
             auto help = node->internalData().get_from_xml<core::InternalDataHelp>();
 
@@ -586,8 +585,6 @@ public:
 
             ImGui::EndMenu();
         }
-
-        return NULL;
     }
 
 };

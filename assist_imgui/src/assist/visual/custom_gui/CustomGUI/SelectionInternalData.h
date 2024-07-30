@@ -278,12 +278,12 @@ public:
                             auto data = params->internalData().get<BaseWidget>();
 
                             if (data == NULL) {
-                                auto new_data = WidgetFactory::getFactory()->create(params);
-                                params->internalData().set<BaseWidget>(new_data);
-                                data = new_data;
+                                data = WidgetFactory::getFactory()->create(params);
+                                params->internalData().set<BaseWidget>(data);
                             }
 
-                            data->draw_widget(-1, -1);
+                            if (data)
+                                data->draw_widget(-1, -1);
 
                             ImGui::TreePop();
                         }

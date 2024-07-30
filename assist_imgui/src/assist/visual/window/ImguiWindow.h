@@ -83,36 +83,38 @@ public:
 
     virtual void draw_window() = 0;
 
-    void addPopupWidget(BaseWidget::SPtr w) {
-        m_popup_widget.push_back(w);
+    void addPopupWidget(BaseWidget::SPtr w,const std::string & name) {
+        std::string widgetName = name + std::string("##") + std::to_string((long) w.get());
+        m_popup_widget[w] = widgetName;
     }
 
 private:
     ImGuiContext* m_imguicontext;
-    std::vector<BaseWidget::SPtr> m_popup_widget;
+    std::map<BaseWidget::SPtr,std::string> m_popup_widget;
 
     void showPopup() {
-        std::vector<unsigned> toErase;
+        std::vector<BaseWidget::SPtr> toErase;
 
-        for (unsigned it=0;it<m_popup_widget.size();it++) {
-            if (! m_popup_widget[it]->isValid()) {
-                toErase.push_back(it);
+        for (auto it=m_popup_widget.cbegin();it!=m_popup_widget.cend();it++) {
+            if (! it->first->isValid()) {
+                toErase.push_back(it->first);
                 continue;
             }
 
-            ImGui::PushID(m_popup_widget.data()+it);
+            ImGui::PushID(it->first.get());
             bool open = true;
-            std::string widgetName = std::string("Widget") + std::to_string(it);
-            if (ImGui::Begin(widgetName.c_str(), &open)) {
-                m_popup_widget[it]->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+
+            if (ImGui::Begin(it->second.c_str(), &open)) {
+                it->first->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
             }
             ImGui::End();
             ImGui::PopID();
 
-            if (!open) toErase.push_back(it);
+            if (!open) toErase.push_back(it->first);
         }
 
-        for (int i=toErase.size()-1;i>=0;i--) m_popup_widget.erase(m_popup_widget.begin()+toErase[i]);
+        for (auto it=toErase.cbegin();it!=toErase.cend();it++)
+            m_popup_widget.erase(*it);
     }
 };
 
