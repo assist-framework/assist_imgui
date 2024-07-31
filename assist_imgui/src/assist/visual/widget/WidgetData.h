@@ -81,8 +81,8 @@ public:
 
     void update_widget() override {
         core::BaseDataContainer::SPtr data = m_data.lock();
-        if (m_last_modif != data->getNumberOfModification()) {
-            m_last_modif = data->getNumberOfModification();
+        if (m_last_modif != data->getNbModification()) {
+            m_last_modif = data->getNbModification();
             update();
         }
     }
