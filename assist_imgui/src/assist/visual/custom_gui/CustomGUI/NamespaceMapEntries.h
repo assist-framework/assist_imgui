@@ -1,7 +1,6 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <imgui.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <assist/core/Context.h>
 #include <assist/visual/Utils.h>

@@ -5,7 +5,7 @@
 #include <assist/pylib/task/PyExecuteFunction.h>
 #include <assist/pylib/task/PyRunFunction.h>
 #include <assist/core/model/links/Params.h>
-#include <imgui_internal.h>
+#include <assist/visual/imgui.h>
 #include <GLFW/glfw3.h>
 
 namespace assist::pylib {
