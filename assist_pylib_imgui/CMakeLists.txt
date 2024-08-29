@@ -24,4 +24,9 @@ add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core assist_imgui assist_pylib assist_pylib_core)
 #set_target_properties(${PROJECT_NAME} PROPERTIES LINKER_LANGUAGE CXX)
 
-create_package()
+assist_create_autoload(${PROJECT_NAME}
+    assist_imgui
+    assist_pylib
+    assist_pylib_core
+)
+            
