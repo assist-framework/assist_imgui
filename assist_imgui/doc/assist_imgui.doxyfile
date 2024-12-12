@@ -1,6 +1,5 @@
 PROJECT_NAME = assist_imgui
-INPUT = src assist_imgui/doc README.md 
-USE_MDFILE_AS_MAINPAGE = README.md 
+INPUT = assist_imgui/src assist_imgui/doc
 OUTPUT_DIRECTORY = public/assist_imgui
 GENERATE_TAGFILE = public/assist_imgui.tag 
 

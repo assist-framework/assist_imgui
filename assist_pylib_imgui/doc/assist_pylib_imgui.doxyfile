@@ -1,5 +1,5 @@
 PROJECT_NAME = assist_pylib_imgui
-INPUT = src assist_pylib_imgui/doc
+INPUT = assist_pylib_imgui/src assist_pylib_imgui/doc
 OUTPUT_DIRECTORY = public/assist_pylib_imgui
 GENERATE_TAGFILE = public/assist_pylib_imgui.tag 
 
