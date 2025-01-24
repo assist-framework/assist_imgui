@@ -34,7 +34,6 @@ public:
         ImGui::DestroyContext(m_imguicontext);
     }
 
-
     void setContext() override {
         ImGui::SetCurrentContext(m_imguicontext);
     }
