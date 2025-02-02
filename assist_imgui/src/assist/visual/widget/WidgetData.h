@@ -48,7 +48,6 @@ class TBaseWidget : public BaseWidget {
 public:
     TBaseWidget(core::Base::SPtr d) {
         m_data = std::dynamic_pointer_cast<T>(d);
-//        m_caster = assist::core::helper::CanCast::create(d->getTypeInfo());
     }
 
     bool isValid() final { return m_data.lock() != NULL; }
@@ -64,7 +63,6 @@ public:
 
 protected:
     std::weak_ptr<T> m_data;
-//    assist::core::helper::CanCast::UPtr m_caster;
 };
 
 template<class T>
@@ -73,8 +71,6 @@ public:
 
     TBaseWidgetData(core::Base::SPtr d) {
         m_data = std::dynamic_pointer_cast<core::BaseDataContainer>(d);
-        m_caster = assist::core::helper::CanCast::create(d->getTypeInfo());
-
     }
 
     virtual void update() {}
@@ -90,16 +86,14 @@ public:
     inline const T * getValue() {
         auto d = m_data.lock();
         if (!d) return NULL;
-        T * ptr = NULL;
-        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d->getValueVoid());
+        const T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(d->getValueVoid(),d->getTypeInfo());
         return ptr;
     }
 
     inline T * beginEdit() {
         auto d = m_data.lock();
         if (!d) return NULL;
-        T * ptr = NULL;
-        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d->beginEditVoid());
+        T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(d->beginEditVoid(),d->getTypeInfo());
         return ptr;
     }
 
@@ -112,9 +106,8 @@ public:
         auto d = m_data.lock();
         if (!d) return;
 
-        T * ptr = NULL;
-        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d->beginEditVoid());
-        (*ptr) = v;
+        T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(d->beginEditVoid(),d->getTypeInfo());
+        if (ptr) (*ptr) = v;
         d->endEdit();
     }
 
@@ -139,7 +132,6 @@ public:
 
 protected:
     core::BaseDataContainer::WPtr m_data;
-    assist::core::helper::CanCast::UPtr m_caster;
     long m_last_modif;
 
 };
