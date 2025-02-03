@@ -28,9 +28,7 @@ public:
 
     void draw(MainWindow *) override {
 
-        int flags = ImGuiTableFlags_SizingFixedSame |
-                    ImGuiTableFlags_NoClip |
-                    //                          ImGuiTableFlags_ScrollX |
+        int flags = ImGuiTableFlags_Resizable|
                     ImGuiTableFlags_BordersInnerH |
                     ImGuiTableFlags_BordersOuterH |
                     ImGuiTableFlags_BordersInnerV |
@@ -38,20 +36,33 @@ public:
 
         ImGui::BeginTable("##typeconvInspector", 3,flags, ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y));
 
+//        double w_colomn = ImGui::GetContentRegionAvail().x/3;
+
+        ImGui::TableSetupColumn("input");
+        ImGui::TableSetupColumn("output");
+        ImGui::TableSetupColumn("plugin");
+        ImGui::TableHeadersRow();
 
         ImGui::TableNextRow();
-        ImGui::TableSetColumnIndex(0);
+
+
+        ImGui::TableSetColumnIndex(0);        
+//        ImGui::PushItemWidth(w_colomn);
         ImGui::InputText("##typeconveditInput", m_buffer_input, 256);
+//        ImGui::PopItemWidth();
         auto filter_input = to_lower(m_buffer_input);
 
         ImGui::TableSetColumnIndex(1);
+//        ImGui::PushItemWidth(w_colomn);
         ImGui::InputText("##typeconveditOutput", m_buffer_output, 256);
+//        ImGui::PopItemWidth();
         auto filter_output = to_lower(m_buffer_output);
 
         ImGui::TableSetColumnIndex(2);
-        ImGui::InputText("##typeconveditPlugin", m_buffer_input, 256);
+//        ImGui::PushItemWidth(w_colomn);
+        ImGui::InputText("##typeconveditPlugin", m_buffer_plugin, 256);
+//        ImGui::PopItemWidth();
         auto filter_plugin = to_lower(m_buffer_plugin);
-
 
         for (auto it=core::TypeConvFactory::getInstance()->getEntries().cbegin();it!=core::TypeConvFactory::getInstance()->getEntries().cend();it++) {
             core::TypeConvFactory::TypeConvEntry::SPtr entry = *it;
@@ -59,7 +70,7 @@ public:
 
             std::string from = core::helper::NameDecoder::decodeFullName(entry->getFromType());
             std::string dst = core::helper::NameDecoder::decodeFullName(entry->getDstType());
-            std::string plugin = core::helper::PluginRepository::getPluginName(&entry->getFunc());
+            std::string plugin = core::helper::PluginRepository::getPluginName((const void*) entry->getFunc());
 
             if (!filter_input.empty()) {
                 auto match = to_lower(from).find(filter_input);
@@ -77,12 +88,21 @@ public:
             }
 
             ImGui::TableNextRow();
+
             ImGui::TableSetColumnIndex(0);
+//            ImGui::PushItemWidth(w_colomn);
             ImGui::Text("%s",from.c_str());
+//            ImGui::PopItemWidth();
+
             ImGui::TableSetColumnIndex(1);
+//            ImGui::PushItemWidth(w_colomn);
             ImGui::Text("%s",dst.c_str());
+//            ImGui::PopItemWidth();
+
             ImGui::TableSetColumnIndex(2);
+//            ImGui::PushItemWidth(w_colomn);
             ImGui::Text("%s",plugin.c_str());
+//            ImGui::PopItemWidth();
         }
         ImGui::EndTable();
    }
