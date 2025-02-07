@@ -10,7 +10,7 @@
 #include <memory>
 #include <assist/core/model/Base.h>
 #include <assist/visual/widget/WidgetData.h>
-#include <assist/core/model/links/Params.h>
+#include <assist/core/model/links/DataLinks.h>
 
 namespace assist::visual {
 

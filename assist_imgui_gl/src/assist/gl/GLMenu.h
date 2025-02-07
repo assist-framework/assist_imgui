@@ -4,7 +4,7 @@
 #include <map>
 #include <functional>
 #include <assist/core/model/Base.h>
-#include <assist/core/model/links/Params.h>
+#include <assist/core/model/links/DataLinks.h>
 
 namespace assist::gl {
 
