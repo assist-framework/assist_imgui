@@ -219,6 +219,8 @@ public:
 
     virtual void addPopupWidget(visual::BaseWidget::SPtr w,const std::string & name) = 0;
 
+    virtual bool hasPopupWidget(const std::string & name) = 0;
+
     const std::string getName() {
         return getBackend()->getWindowName(this);
     }
@@ -250,7 +252,9 @@ public:
 
     void draw_window();
 
-    Backend * getBackend();
+    static Backend * getBackend();
+
+    static MainWindow * getActiveWindow();
 
 protected:
     bool m_want_to_close;

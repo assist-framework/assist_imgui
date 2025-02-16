@@ -17,4 +17,8 @@ Backend * MainWindow::getBackend() {
     return core::Context::getRootContext()->internalData().get_or_create<Backend>().get();
 }
 
+MainWindow * MainWindow::getActiveWindow() {
+    return getBackend()->getActiveWindow();
+}
+
 }

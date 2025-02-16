@@ -84,27 +84,32 @@ public:
 
     void addPopupWidget(BaseWidget::SPtr w,const std::string & name) {
         std::string widgetName = name + std::string("##") + std::to_string((long) w.get());
-        m_popup_widget[w] = widgetName;
+        m_popup_widget[widgetName] = w;
+    }
+
+    bool hasPopupWidget(const std::string & name) {
+        auto it = m_popup_widget.find(name);
+        return it!=m_popup_widget.cend();
     }
 
 private:
     ImGuiContext* m_imguicontext;
-    std::map<BaseWidget::SPtr,std::string> m_popup_widget;
+    std::map<std::string,BaseWidget::SPtr> m_popup_widget;
 
     void showPopup() {
-        std::vector<BaseWidget::SPtr> toErase;
+        std::vector<std::string> toErase;
 
         for (auto it=m_popup_widget.cbegin();it!=m_popup_widget.cend();it++) {
-            if (! it->first->isValid()) {
+            if (! it->second->isValid()) {
                 toErase.push_back(it->first);
                 continue;
             }
 
-            ImGui::PushID(it->first.get());
+            ImGui::PushID(it->second.get());
             bool open = true;
 
-            if (ImGui::Begin(it->second.c_str(), &open)) {
-                it->first->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+            if (ImGui::Begin(it->first.c_str(), &open)) {
+                it->second->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
             }
             ImGui::End();
             ImGui::PopID();
