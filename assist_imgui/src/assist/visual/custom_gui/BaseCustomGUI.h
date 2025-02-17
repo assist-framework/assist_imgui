@@ -10,7 +10,7 @@
 
 namespace assist::visual {
 
-class BaseCustomGUI : public core::ParametricObject {
+class BaseCustomGUI : public core::ParametricContainer {
     friend class CustomGUIFactory;
 
 public :

@@ -62,7 +62,7 @@ public:
                 menu->m_loadedXMLElements = e;
                 m_loadedXMLElements->removeChild(e);
 
-                if (core::ParametricObject* p = dynamic_cast<core::ParametricObject*>(menu)) {
+                if (core::ParametricContainer* p = dynamic_cast<core::ParametricContainer*>(menu)) {
                     for (auto it=e->attributes().cbegin(); it!=e->attributes().cend(); it++) {
                         if (it->first == "id") continue;
                         if (it->first == "name") continue;

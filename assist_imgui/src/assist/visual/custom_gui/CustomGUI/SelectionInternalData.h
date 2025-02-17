@@ -265,8 +265,8 @@ public:
                 ImGui::GetCursorScreenPos() + ImVec2(size, ImGui::GetTextLineHeight()),
                 ImColor(ImGui::GetStyle().Colors[ImGuiCol_HeaderActive]), ImGui::GetTextLineHeight() * 0.25f);
 
-            core::InternalDataContainer::InternalDataWithParams *IDWP;
-            if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalDataWithParams *>(it->second.get())))
+            core::InternalDataContainer::InternalData *IDWP;
+            if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalData *>(it->second.get())))
             {
                 if (ImGui::TreeNode(it->second->getClassName().c_str()))
                 {

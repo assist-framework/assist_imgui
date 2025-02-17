@@ -4,29 +4,29 @@
 
 namespace assist::visual {
 
-class ParamExportIn : public core::InternalDataContainer::InternalDataWithParams {
+class ParamExportIn : public core::InternalDataContainer::InternalData {
 public:
 
 };
 
 
-class ParamExportOut : public core::InternalDataContainer::InternalDataWithParams {
+class ParamExportOut : public core::InternalDataContainer::InternalData {
 public:
 
 };
 
-class LinkHideIn : public core::InternalDataContainer::InternalDataWithParams {
+class LinkHideIn : public core::InternalDataContainer::InternalData {
 public:
 
 };
 
 
-class LinkHideOut : public core::InternalDataContainer::InternalDataWithParams {
+class LinkHideOut : public core::InternalDataContainer::InternalData {
 public:
 
 };
 
-class HideWidget : public core::InternalDataContainer::InternalDataWithParams {
+class HideWidget : public core::InternalDataContainer::InternalData {
 public:
 
 };
