@@ -51,7 +51,7 @@ void CustomGui::saveToXml(core::helper::TreeElement::SPtr node) {
 
 //        saveCustomGui(*it, component);
 
-        for (auto itd=(*it)->getParams().cbegin();itd!=(*it)->getParams().cend();itd++) {
+        for (auto itd=(*it)->getData().cbegin();itd!=(*it)->getData().cend();itd++) {
             auto d = (*itd);
             component->setAttribute(d->getName(), d->getValueString());
         }
@@ -121,7 +121,7 @@ void CustomGui::saveCustomGui(BaseCustomGUI::SPtr gui, core::helper::TreeElement
     component->setAttribute("name", gui->getName().c_str());
     component->setAttribute("id", gui->getId());
 
-    for (auto itd=gui->getParams().cbegin();itd!=gui->getParams().cend();itd++) {
+    for (auto itd=gui->getData().cbegin();itd!=gui->getData().cend();itd++) {
         auto d = (*itd);
         component->setAttribute(d->getName(), d->getValueString());
     }

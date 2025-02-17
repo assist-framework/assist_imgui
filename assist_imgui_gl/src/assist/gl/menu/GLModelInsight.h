@@ -154,7 +154,7 @@ public:
             ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
             ImGui::Text("VisualParams");
             ImGui::Separator();
-            for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
+            for (auto it=node->getData().cbegin();it!=node->getData().cend();it++) {
                 drawParam(node, *it);
             }
             ImGui::EndChild();
@@ -203,8 +203,8 @@ public:
 //    }
 
 
-    template<class NODE>
-    void drawParam(std::shared_ptr<NODE> node, core::BaseParameter::SPtr params) {
+    template<class NODE, class DATA>
+    inline void drawParam(std::shared_ptr<NODE> node, std::shared_ptr<DATA> params) {
         ImGuiID id = (size_t) params.get();
     //    ImGui::PushID(params.get());
         ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
@@ -222,14 +222,14 @@ public:
                 }
             }
 
-            visual::BaseWidget::SPtr widget = params->internalData().get<visual::BaseWidget>();
+            visual::BaseWidget::SPtr widget = params->internalData().template get<visual::BaseWidget>();
             if (widget) {
                 ImGui::Separator();
                 widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
             } else {
                 visual::BaseWidget::SPtr widget = visual::WidgetFactory::getFactory()->create(params);
                 if (widget) {
-                    params->internalData().set<visual::BaseWidget>(widget);
+                    params->internalData().template set<visual::BaseWidget>(widget);
                     ImGui::Separator();
                     widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
                 }

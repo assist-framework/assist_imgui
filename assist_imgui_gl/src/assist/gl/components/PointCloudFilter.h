@@ -14,9 +14,9 @@ public:
     core::DataLinkIn<std::vector<Vector3>> d_inputPointCloud;
     core::DataLinkOut<std::vector<Vector3>> d_filteredPointCloud;
 
-    core::Params<bool> d_bypass;
-    core::Params<Vec3d> d_centerPoint;
-    core::Params<double> d_distance;
+    Params<bool> d_bypass;
+    Params<Vec3d> d_centerPoint;
+    Params<double> d_distance;
 
     PointCloudFilter()
         : d_inputPointCloud(initLink(&d_inputPointCloud, "d_inputPointCloud",  "d_inputPointCloud"))
@@ -28,11 +28,11 @@ public:
 
         installTask("Filter Point Cloud", [this](core::TaskEvent*) { execute(); })
         .addRequirements(core::TaskRequirement_Connected::create({&d_inputPointCloud,&d_filteredPointCloud}))
-        .addInputs(core::TaskInput_OnModification::create({&d_inputPointCloud}));
+        .addInputs(core::TaskInput_OnModification::create({&d_inputPointCloud,&d_bypass,&d_centerPoint,&d_distance}));
 
-        d_bypass.addCallback(std::bind(&PointCloudFilter::execute,this));
-        d_centerPoint.addCallback(std::bind(&PointCloudFilter::execute,this));
-        d_distance.addCallback(std::bind(&PointCloudFilter::execute,this));
+//        d_bypass.addCallback(std::bind(&PointCloudFilter::execute,this));
+//        d_centerPoint.addCallback(std::bind(&PointCloudFilter::execute,this));
+//        d_distance.addCallback(std::bind(&PointCloudFilter::execute,this));
     }
 
     virtual void execute()

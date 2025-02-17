@@ -62,7 +62,7 @@ public:
                 menu->m_loadedXMLElements = e;
                 m_loadedXMLElements->removeChild(e);
 
-                if (core::ParametricContainer* p = dynamic_cast<core::ParametricContainer*>(menu)) {
+                if (core::DataContainer* p = dynamic_cast<core::DataContainer*>(menu)) {
                     for (auto it=e->attributes().cbegin(); it!=e->attributes().cend(); it++) {
                         if (it->first == "id") continue;
                         if (it->first == "name") continue;
@@ -88,8 +88,8 @@ public:
         for (auto it = m_menus.cbegin();it!=m_menus.cend();it ++) {
             core::helper::TreeElement::SPtr component = core::helper::TreeElement::create((*it)->getClassName());
 
-            if (auto p = std::dynamic_pointer_cast<core::ParametricContainer>(*it)) {
-                for (auto itd=p->getParams().cbegin();itd!=p->getParams().cend();itd++) {
+            if (auto p = std::dynamic_pointer_cast<core::DataContainer>(*it)) {
+                for (auto itd=p->getData().cbegin();itd!=p->getData().cend();itd++) {
                     auto d = (*itd);
                     component->setAttribute(d->getName(), d->getValueString());
                 }

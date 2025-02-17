@@ -270,7 +270,7 @@ public:
             {
                 if (ImGui::TreeNode(it->second->getClassName().c_str()))
                 {
-                    for (auto it = IDWP->getParams().cbegin();it != IDWP->getParams().cend(); it++)
+                    for (auto it = IDWP->getData().cbegin();it != IDWP->getData().cend(); it++)
                     {
                         auto params = *it;
 
@@ -291,7 +291,7 @@ public:
                     ImGui::TreePop();
                 }
             } else {
-                ImGui::MenuItem(it->second.get()->getClassName().c_str());
+                ImGui::MenuItem(it->second->getClassName().c_str());
             }
         }
     }
