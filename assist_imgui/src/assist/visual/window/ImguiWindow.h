@@ -83,13 +83,12 @@ public:
     virtual void draw_window() = 0;
 
     void addPopupWidget(BaseWidget::SPtr w,const std::string & name) {
+        auto it = m_popup_widget.find(name);
+        if (it!=m_popup_widget.cend()) return;
+
+
         std::string widgetName = name + std::string("##") + std::to_string((long) w.get());
         m_popup_widget[widgetName] = w;
-    }
-
-    bool hasPopupWidget(const std::string & name) {
-        auto it = m_popup_widget.find(name);
-        return it!=m_popup_widget.cend();
     }
 
 private:

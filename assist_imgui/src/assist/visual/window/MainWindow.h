@@ -219,8 +219,6 @@ public:
 
     virtual void addPopupWidget(visual::BaseWidget::SPtr w,const std::string & name) = 0;
 
-    virtual bool hasPopupWidget(const std::string & name) = 0;
-
     const std::string getName() {
         return getBackend()->getWindowName(this);
     }
