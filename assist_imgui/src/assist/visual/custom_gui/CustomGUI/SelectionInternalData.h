@@ -265,33 +265,28 @@ public:
                 ImGui::GetCursorScreenPos() + ImVec2(size, ImGui::GetTextLineHeight()),
                 ImColor(ImGui::GetStyle().Colors[ImGuiCol_HeaderActive]), ImGui::GetTextLineHeight() * 0.25f);
 
-            core::InternalDataContainer::InternalData *IDWP;
-            if ((IDWP = dynamic_cast<core::InternalDataContainer::InternalData *>(it->second.get())))
+            core::InternalDataContainer::InternalData *IDWP = it->second.get();
+            if (ImGui::TreeNode(it->second->getClassName().c_str()))
             {
-                if (ImGui::TreeNode(it->second->getClassName().c_str()))
+                for (auto it = IDWP->getData().cbegin();it != IDWP->getData().cend(); it++)
                 {
-                    for (auto it = IDWP->getData().cbegin();it != IDWP->getData().cend(); it++)
-                    {
-                        auto params = *it;
+                    auto params = *it;
 
-                        if (ImGui::TreeNode(params->getName().c_str())) {
-                            auto data = params->internalData().get<BaseWidget>();
+                    if (ImGui::TreeNode(params->getName().c_str())) {
+                        auto data = params->internalData().get<BaseWidget>();
 
-                            if (data == NULL) {
-                                data = WidgetFactory::getFactory()->create(params);
-                                params->internalData().set<BaseWidget>(data);
-                            }
-
-                            if (data)
-                                data->draw_widget(-1, -1);
-
-                            ImGui::TreePop();
+                        if (data == NULL) {
+                            data = WidgetFactory::getFactory()->create(params);
+                            params->internalData().set<BaseWidget>(data);
                         }
+
+                        if (data)
+                            data->draw_widget(-1, -1);
+
+                        ImGui::TreePop();
                     }
-                    ImGui::TreePop();
                 }
-            } else {
-                ImGui::MenuItem(it->second->getClassName().c_str());
+                ImGui::TreePop();
             }
         }
     }

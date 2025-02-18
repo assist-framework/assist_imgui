@@ -531,22 +531,24 @@ class PinLinkValue : public ActionMenuPinDrawer {
 public:
 
     bool accept(core::BaseConnectable::SPtr pin) override {
-        return std::dynamic_pointer_cast<core::BaseDataLink>(pin)!=NULL;
+        return std::dynamic_pointer_cast<core::BaseDataContainer>(pin)!=NULL;
     }
 
     BaseWidget::SPtr draw_tree(core::BaseConnectable::SPtr pin) override {
-        auto l = std::dynamic_pointer_cast<core::BaseDataLink>(pin);
+        auto l = std::dynamic_pointer_cast<core::BaseDataContainer>(pin);
         if (l->hasInput() || l->hasOutput()) {
-            std::vector<core::BaseDataContainer*> c;
-            l->getDataInputs(c);
-            l->getDataOutputs(c);
+            std::vector<core::BaseConnectable*> c;
+            l->getInputs(c);
+            l->getOutputs(c);
 
             if (ImGui::BeginMenu("Value")) {
                 for (unsigned i=0;i<c.size();i++) {
-                    const std::string & value = c[i]->getValueString();
-                    ImGui::InputTextMultiline("##ValueLinkPin",(char*) value.c_str(),value.size(),ImVec2(400,400), ImGuiInputTextFlags_ReadOnly);
-                    ImGui::EndMenu();
+                    if (auto data = dynamic_cast<core::BaseDataContainer*>(c[i])) {
+                        const std::string & value = data->getValueString();
+                        ImGui::InputTextMultiline("##ValueLinkPin",(char*) value.c_str(),value.size(),ImVec2(400,400), ImGuiInputTextFlags_ReadOnly);
+                    }
                 }
+                ImGui::EndMenu();
             }
         }
 
