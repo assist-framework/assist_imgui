@@ -151,31 +151,33 @@ public:
 //            ImGui::Separator();
             if(ImGui::Button("ResetView")) camera->resetCamera();
 
-            for (auto it=camera->getCameraParams().cbegin();it!=camera->getCameraParams().cend();it++) {
-                ImGui::PushID((*it).get());
+            auto params = camera->getCameraParams();
+            for (unsigned i=0;i<params->size();i++) {
+                auto p = params->get(i);
+                ImGui::PushID(p.get());
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
 
-                ImGui::Text("%s",(*it)->getName().c_str());
+                ImGui::Text("%s",p->getName().c_str());
 
 
                 ImGui::SameLine();
                 if (ImGui::Button("[]")) {
-                    auto widget = visual::WidgetFactory::getFactory()->create(*it);
+                    auto widget = visual::WidgetFactory::getFactory()->create(p);
                     if (widget) {
                         auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
-                        backend->getActiveWindow()->addPopupWidget(widget,camera->getName() + ":" + (*it)->getName());
+                        backend->getActiveWindow()->addPopupWidget(widget,camera->getName() + ":" + p->getName());
                     }
                 }
 
 
-                visual::BaseWidget::SPtr widget = (*it)->internalData().get<visual::BaseWidget>();
+                visual::BaseWidget::SPtr widget = p->internalData().get<visual::BaseWidget>();
                 if (widget) {
                     ImGui::Separator();
                     widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
                 } else {
-                    widget = visual::WidgetFactory::getFactory()->create(*it);
+                    widget = visual::WidgetFactory::getFactory()->create(p);
                     if (widget) {
-                        (*it)->internalData().set<visual::BaseWidget>(widget);
+                        p->internalData().set<visual::BaseWidget>(widget);
                         ImGui::Separator();
                         widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
                     }
@@ -266,12 +268,14 @@ public:
                     return;
                 }
 
-                for (auto it=m_camera->getCameraParams().cbegin();it!=m_camera->getCameraParams().cend();it++) {
-                    if (! xml->Attribute((*it)->getName())) continue;
+                auto params=m_camera->getCameraParams();
+                for (unsigned i=0;i<params->size();i++) {
+                    auto param = params->get(i);
+                    if (! xml->Attribute(param->getName())) continue;
 
                     std::string p;
-                    xml->getAttribute((*it)->getName(),p);
-                    (*it)->setValueString(p.c_str());
+                    xml->getAttribute(param->getName(),p);
+                    param->setValueString(p.c_str());
                 }
             } else if (xml->Value() == "Interaction") {
                 bool dynamic;
@@ -319,8 +323,10 @@ public:
             c->setAttribute("id",m_camera->getCameraId());
             c->setAttribute("dynamic",m_local_camera!=NULL);
 
-            for (auto it=m_camera->getCameraParams().cbegin();it!=m_camera->getCameraParams().cend();it++) {
-                (*it)->save(c);
+            auto params=m_camera->getCameraParams();
+            for (unsigned i=0;i<params->size();i++) {
+                auto param = params->get(i);
+                param->save(c);
             }
 
             menu->insertEndChild(c);
