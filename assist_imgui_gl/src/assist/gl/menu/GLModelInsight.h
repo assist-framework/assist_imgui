@@ -168,7 +168,6 @@ public:
 
                 if (core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(assist)) draw_task(task);
                 else if (core::BaseDataNode::SPtr data = std::dynamic_pointer_cast<core::BaseDataNode>(assist)) draw_data(data);
-                else if (core::GroupNode::SPtr data = std::dynamic_pointer_cast<core::GroupNode>(assist)) draw_group(data);
 
                 ImGui::EndChild();
             }
@@ -284,12 +283,6 @@ public:
 
         for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
             drawParam(data, *it);
-        }
-    }
-
-    void draw_group(core::GroupNode::SPtr group) {
-        for (auto it=group->getParams().cbegin();it!=group->getParams().cend();it++) {
-            drawParam(group, *it);
         }
     }
 

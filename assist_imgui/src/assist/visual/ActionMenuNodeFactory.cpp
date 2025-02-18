@@ -307,7 +307,6 @@ public:
             ImGui::Text("Template = %s", n->getTemplateName().c_str());
             ImGui::Text("Namespace = %s", n->getNamespaceName().c_str());
             ImGui::Text("Id = %lu", n->getId());
-            ImGui::Text("Group = %lu", n->getGroupId());
 
             if (auto task = std::dynamic_pointer_cast<core::TaskNode>(n)) {
                 ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_ReadOnly;
