@@ -30,6 +30,10 @@ public:
     std::map<std::string, std::pair<std::string,std::vector<std::string> > > m_class_template;
     std::map<std::string, SPtr > m_childs;
 
+    bool empty() {
+        return m_class_template.empty() && m_childs.empty();
+    }
+
 private:
     void add(const std::string & split_name_space,const std::string & class_name, const std::string & template_name, const std::string & full_namespace) {
         if (split_name_space.empty()) {
@@ -148,6 +152,8 @@ inline bool is_empty_child(const char * name, NamespaceMapEntries::SPtr map,cons
 }
 
 static inline bool draw_menu_tree(const char * name, NamespaceMapEntries::SPtr map,core::BaseObjectDescription & arg,const char * filter) {
+    if (map->empty()) return false;
+
     if (std::string(filter).size() &&
         is_empty_child(name,map,filter)) return false;
 
