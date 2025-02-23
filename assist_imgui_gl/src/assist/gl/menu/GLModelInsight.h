@@ -6,7 +6,6 @@
 #include <assist/visual/Utils.h>
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/gl/GLRenderingFrame.h>
-#include <assist/visual/ActionMenuNodeFactory.h>
 
 namespace assist::gl {
 
