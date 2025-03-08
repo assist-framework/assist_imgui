@@ -268,7 +268,7 @@ public:
             core::InternalDataContainer::InternalData *IDWP = it->second.get();
             if (ImGui::TreeNode(it->second->getClassName().c_str()))
             {
-                for (auto it = IDWP->getData().cbegin();it != IDWP->getData().cend(); it++)
+                for (auto it = IDWP->getParams().cbegin();it != IDWP->getParams().cend(); it++)
                 {
                     auto params = *it;
 

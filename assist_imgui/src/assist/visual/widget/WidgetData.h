@@ -70,13 +70,13 @@ class TBaseWidgetData : public BaseWidget {
 public:
 
     TBaseWidgetData(core::Base::SPtr d) {
-        m_data = std::dynamic_pointer_cast<core::BaseData>(d);
+        m_data = std::dynamic_pointer_cast<core::BaseParams>(d);
     }
 
     virtual void update() {}
 
     void update_widget() override {
-        core::BaseData::SPtr data = m_data.lock();
+        core::BaseParams::SPtr data = m_data.lock();
         if (m_last_modif != data->getNbModification()) {
             m_last_modif = data->getNbModification();
             update();
@@ -131,7 +131,7 @@ public:
     bool isValid() final { return m_data.lock() != NULL; }
 
 protected:
-    core::BaseData::WPtr m_data;
+    core::BaseParams::WPtr m_data;
     long m_last_modif;
 
 };
@@ -140,7 +140,7 @@ class GenericDataWidget : public BaseWidget {
 public:
 
     GenericDataWidget(core::Base::SPtr d) {
-        m_data = std::dynamic_pointer_cast<core::BaseData>(d);
+        m_data = std::dynamic_pointer_cast<core::BaseParams>(d);
     }
 
     unsigned getNbLines() {
@@ -178,7 +178,7 @@ public:
 
 private:
     std::vector<char> m_buf;
-    core::BaseData::WPtr m_data;
+    core::BaseParams::WPtr m_data;
 };
 
 class FilenameWidget : public TBaseWidgetData<core::Filename> {

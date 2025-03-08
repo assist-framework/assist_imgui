@@ -29,7 +29,7 @@ public:
         float m_height,m_bottom_height;
         bool m_show;
         size_t m_owner_id;
-        core::BaseDataContainer::WPtr m_data;
+        core::BaseParams::WPtr m_data;
         BaseWidget::SPtr m_widget;
     } WidgetInspectorInfo;
 

@@ -153,7 +153,7 @@ public:
             ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
             ImGui::Text("VisualParams");
             ImGui::Separator();
-            for (auto it=node->getData().cbegin();it!=node->getData().cend();it++) {
+            for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
                 drawParam(node, *it);
             }
             ImGui::EndChild();

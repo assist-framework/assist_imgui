@@ -89,7 +89,7 @@ public:
             core::helper::TreeElement::SPtr component = core::helper::TreeElement::create((*it)->getClassName());
 
             if (auto p = std::dynamic_pointer_cast<core::DataContainer>(*it)) {
-                for (auto itd=p->getData().cbegin();itd!=p->getData().cend();itd++) {
+                for (auto itd=p->getParams().cbegin();itd!=p->getParams().cend();itd++) {
                     auto d = (*itd);
                     component->setAttribute(d->getName(), d->getValueString());
                 }

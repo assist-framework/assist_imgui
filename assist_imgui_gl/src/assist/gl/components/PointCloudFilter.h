@@ -28,11 +28,11 @@ public:
 
         installTask("Filter Point Cloud", [this](core::TaskEvent*) { execute(); })
         .addRequirements(core::TaskRequirement_Connected::create({&d_inputPointCloud,&d_filteredPointCloud}))
-        .addInputs(core::TaskInput_OnModification::create({&d_inputPointCloud,&d_bypass,&d_centerPoint,&d_distance}));
+        .addInputs(core::TaskInput_OnModification::create({&d_inputPointCloud}));
 
-//        d_bypass.addCallback(std::bind(&PointCloudFilter::execute,this));
-//        d_centerPoint.addCallback(std::bind(&PointCloudFilter::execute,this));
-//        d_distance.addCallback(std::bind(&PointCloudFilter::execute,this));
+       d_bypass.addCallback(std::bind(&PointCloudFilter::execute,this));
+       d_centerPoint.addCallback(std::bind(&PointCloudFilter::execute,this));
+       d_distance.addCallback(std::bind(&PointCloudFilter::execute,this));
     }
 
     virtual void execute()
