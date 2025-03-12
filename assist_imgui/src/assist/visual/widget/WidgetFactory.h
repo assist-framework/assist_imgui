@@ -59,4 +59,21 @@ private:
     WidgetFactory() {}
 };
 
+
+inline static void draw_widget(core::InternalDataOwner::SPtr p) {
+    BaseWidget::SPtr widget = p->internalData().get<BaseWidget>();
+    if (widget==NULL) {
+        widget = WidgetFactory::getFactory()->create(p);
+        if (widget != NULL) {
+            p->internalData().set<BaseWidget>(widget);
+            widget->draw_widget(0,0);
+        } else {
+            auto generix_widget = p->internalData().get_or_create<GenericDataWidget>(p);
+            generix_widget->draw_widget(0,0);
+        }
+    } else {
+        widget->draw_widget(0,0);
+    }
+}
+
 }
