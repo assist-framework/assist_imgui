@@ -32,7 +32,7 @@ public:
 
     virtual unsigned getMinimumHeight() { return 0; }
 
-    inline void draw_widget(float w, float h) {
+    inline void draw_widget(float w = 0, float h = 0) {
         update_widget();
         draw(w,h);
     }
