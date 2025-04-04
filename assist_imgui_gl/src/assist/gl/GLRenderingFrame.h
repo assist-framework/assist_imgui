@@ -25,6 +25,11 @@ public:
         m_imageTexture = 0;
         m_frameBuff = 0;
         m_depthBuff = 0;
+
+        m_interaction = NULL;
+        m_local_camera = CameraFactory::create("AbsoluteCamera");
+        m_camera = m_local_camera.get();
+        m_camera->resetCamera();
 	}
 
 	virtual ~GLRenderingFrame()	{
@@ -46,27 +51,10 @@ public:
         m_frameBuff = 0;
     }
 
-    virtual void loadFromXml(core::helper::TreeElement::SPtr xml) override {
-//        for (auto it=xml->childs().cbegin();it!=xml->childs().cend();it++) {
-//            core::helper::TreeElement::SPtr e = *it;
 
-//            if (e->Value() != std::string("Camera")) {
-//                std::cerr << "GLRendering can only have camera as child, no " << e->Value() << std::endl;
-//                continue;
-//            }
-//            if (!m_context_gl.getCamera()) {
-//                std::cerr << "Try to set camera params but the camera does not exists" << std::endl;
-//                continue;
-//            }
+//    virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
 
-//            m_context_gl.getCamera()->loadFromXml(e);
-//        }
-        m_menu.loadFromXml(xml)    ;
-    }
-
-    virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
-
-        m_menu.saveToXml(currXmlElem)    ;
+//        m_menu.saveToXml(currXmlElem)    ;
 //        if (m_context_gl.getCamera()) {
 //            core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("Camera");
 //            for (auto itd=m_context_gl.getCamera()->getParams().cbegin();itd!=m_context_gl.getCamera()->getParams().cend();itd++) {
@@ -75,7 +63,7 @@ public:
 //            }
 //            currXmlElem->insertEndChild(component);
 //        }
-   }
+//   }
 
     const char* GetGlExtensionsList()
     {
@@ -140,6 +128,9 @@ public:
 
 //        m_context_gl.setViewPort(screenSize.x,screenSize.y);
         m_viewportSize = screenSize;
+
+        if (m_camera)
+            m_camera->resetCamera();
 	}
 
     void doDraw() {
@@ -168,7 +159,19 @@ public:
 
 //        std::cout << "FRAME BUF = " <<  m_frameBuff << " " << m_imageTexture << std::endl;
 
+
+
         m_menu.pre_draw_gl();
+
+        if (m_camera) {
+//            glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+//            glLoadIdentity();                // Reset The Projection Matrix
+//            glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+//            glLoadIdentity();               // Reset The Model View Matrix
+
+            m_camera->renderCamera(getViewPort().x,getViewPort().y);
+        }
+
         GLContext::getGlContext()->clear();
         GLContext::getGlContext()->draw(&m_display_flag);
         m_menu.post_draw_gl();
@@ -199,11 +202,99 @@ public:
 //            ImGui::BeginChild("Render",ImVec2(0,0),false,ImGuiWindowFlags_NoMove);
             doDraw();
 //            ImGui::EndChild();
-
+            handleMouseEvents(ImGui::GetMousePos());
         ImGui::EndChild();
     }
 
+    void handleMouseEvents(const ImVec2 & mouse_pos) {
+//        auto mouse_pos = ImGui::GetMousePos();
 
+        if (mouse_pos.x<getViewPortTopLeft().x) return;
+        if (mouse_pos.y<getViewPortTopLeft().y) return;
+
+        //Capture mouse event for GL camera settings
+        // ImGui::SetItemUsingMouseWheel();
+        ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
+
+        if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            mouseLeftPressed(mouse_pos.x,mouse_pos.y);
+        } else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+            mouseRightPressed(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
+            mouseMoveEvent(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
+            mouseMoveEvent(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+            mouseLeftReleased();
+        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+            mouseRightReleased();
+        }
+
+        float MW = ImGui::GetIO().MouseWheel;
+        if(MW != 0.0) wheelEvent(ImGui::GetIO().MouseWheel);
+    }
+
+
+
+    inline void mouseLeftPressed(int x, int y) {
+        if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+            if (m_interaction)
+                m_interaction->mouseLeftPressed(x,y);
+        } else {
+            if (m_camera)
+                m_camera->mouseLeftPressed(x,y);
+        }
+    }
+
+    void wheelEvent(double delta) {
+        if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+            if (m_interaction)
+                m_interaction->wheelEvent(delta,true);
+        } else {
+            if (m_camera)
+                m_camera->wheelEvent(delta,false);
+        }
+    }
+
+    void mouseRightPressed(int x, int y) {
+        if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+            if (m_interaction)
+                m_interaction->mouseRightPressed(x,y);
+        } else {
+            if (m_camera)
+                m_camera->mouseRightPressed(x,y);
+        }
+    }
+
+    void mouseLeftReleased() {
+        if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+            if (m_interaction)
+                m_interaction->mouseLeftReleased();
+        } else {
+            if (m_camera)
+                m_camera->mouseLeftReleased();
+        }
+    }
+
+    void mouseRightReleased() {
+        if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+            if (m_interaction)
+                m_interaction->mouseRightReleased();
+        } else {
+            if (m_camera)
+                m_camera->mouseRightReleased();
+        }
+    }
+
+    void mouseMoveEvent(int x, int y) {
+        if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+            if (m_interaction)
+                m_interaction->mouseMoveEvent(x,y);
+        } else {
+            if (m_camera)
+                m_camera->mouseMoveEvent(x,y);
+        }
+    }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
@@ -217,6 +308,141 @@ public:
 
     core::InternalDataContainer & internalData() override { return m_display_flag; }
 
+    BaseCamera * getCamera() { return m_camera; }
+
+    BaseInteraction * getInteraction() { return m_interaction;}
+
+    void saveToXml(core::helper::TreeElement::SPtr e) {
+        m_menu.saveToXml(e)    ;
+
+        auto menu = core::helper::TreeElement::create("Camera");
+        auto camera = getCamera();
+        auto interaction = getInteraction();
+
+        if (camera) {
+            auto c = core::helper::TreeElement::create("Camera");
+            c->setAttribute("className",camera->getClassName());
+            c->setAttribute("id",camera->getCameraId());
+            c->setAttribute("dynamic",m_local_camera!=NULL);
+
+            auto params=m_camera->getCameraParams();
+            for (unsigned i=0;i<params->size();i++) {
+                auto param = params->get(i);
+                param->save(c);
+            }
+
+            menu->insertEndChild(c);
+        }
+        if (interaction) {
+            auto c = core::helper::TreeElement::create("Interaction");
+            c->setAttribute("className", interaction->getClassName());
+            c->setAttribute("id",interaction->getInteractionId());
+            c->setAttribute("dynamic",m_local_interaction!=NULL);
+
+            for (auto it=interaction->getInteractionParams().cbegin();it!=interaction->getInteractionParams().cend();it++) {
+                (*it)->save(c);
+            }
+
+            menu->insertEndChild(c);
+        }
+
+        if (menu->attributes().size() || menu->childs().size())
+            e->insertEndChild(menu);
+    }
+
+
+    void loadFromXml(core::helper::TreeElement::SPtr menu) {
+        m_menu.loadFromXml(menu)    ;
+
+        for (unsigned i=0;i<menu->childs().size();i++) {
+            auto xml = menu->childs()[i];
+
+            if (xml->Value() == "Camera") {
+                bool dynamic;
+                xml->getAttribute("dynamic",dynamic);
+
+                if (dynamic) {
+                    std::string className;
+                    xml->getAttribute("className",className);
+                    m_local_camera = CameraFactory::create(className);
+                    m_camera = m_local_camera.get();
+                } else {
+                    size_t id;
+                    xml->getAttribute("id",id);
+
+                    for (auto it = GLContext::getGlContext()->getAvailCamera().cbegin();it!=GLContext::getGlContext()->getAvailCamera().cend(); it++) {
+                        if ((*it)->getCameraId() == id) {
+                            m_camera = (*it);
+                        }
+                    }
+                }
+
+                if (m_camera == NULL) {
+                    std::cerr << "Cannot load or create camera" << std::endl;
+                    return;
+                }
+
+                auto params=m_camera->getCameraParams();
+                for (unsigned i=0;i<params->size();i++) {
+                    auto param = params->get(i);
+                    if (! xml->Attribute(param->getName())) continue;
+
+                    std::string p;
+                    xml->getAttribute(param->getName(),p);
+                    param->setValueString(p.c_str());
+                }
+            } else if (xml->Value() == "Interaction") {
+                bool dynamic;
+                xml->getAttribute("dynamic",dynamic);
+
+                if (dynamic) {
+                    std::string className;
+                    xml->getAttribute("className",className);
+                    m_local_interaction = InteractionFactory::create(className);
+                    m_interaction = m_local_interaction.get();
+                } else {
+                    size_t id;
+                    xml->getAttribute("id",id);
+
+                    for (auto it = GLContext::getGlContext()->getAvailInteraction().cbegin();it!=GLContext::getGlContext()->getAvailInteraction().cend(); it++) {
+                        if ((*it)->getInteractionId() == id) {
+                            m_interaction = (*it);
+                        }
+                    }
+                }
+
+                if (m_interaction == NULL) {
+                    std::cerr << "Cannot load or create interaction" << std::endl;
+                    return;
+                }
+
+                for (auto it=m_interaction->getInteractionParams().cbegin();it!=m_interaction->getInteractionParams().cend();it++) {
+                    if (! xml->Attribute((*it)->getName())) continue;
+
+                    std::string p;
+                    xml->getAttribute((*it)->getName(),p);
+                    (*it)->setValueString(p.c_str());
+                }
+            }
+        }
+
+//        }
+
+        if (m_camera)
+            m_camera->resetCamera();
+    }
+
+    void setCamera(std::shared_ptr<BaseCamera> lc,BaseCamera * c) {
+        m_local_camera = lc;
+        m_camera = c;
+    }
+
+    void setInteraction(std::shared_ptr<BaseInteraction> li,BaseInteraction * i) {
+        m_local_interaction = li;
+        m_interaction = i;
+    }
+
+
 private:
     GLuint m_frameBuff;
 	GLuint m_depthBuff;
@@ -226,6 +452,12 @@ private:
     double m_rendering_factor;
     GLMenu m_menu;
     DisplayFlag m_display_flag;
+
+    BaseCamera * m_camera;
+    BaseInteraction * m_interaction;
+    std::shared_ptr<BaseCamera> m_local_camera; //in cast the camera was created by the factory --> keep the pointer
+    std::shared_ptr<BaseInteraction> m_local_interaction; //in cast the camera was created by the factory
+
 };
 
 }
