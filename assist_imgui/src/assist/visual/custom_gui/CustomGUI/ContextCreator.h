@@ -67,6 +67,13 @@ public:
         if (!node) return;
 
         ImGui::Text(node->getName().c_str());
+
+        auto it = node->getConnectableIterator();
+        while (! it->end()) {
+            core::BaseConnectable * c = it->get();
+            ImGui::Text(c->getName().c_str());
+            it->next();
+        }
     }
 
     void draw(MainWindow *) {
