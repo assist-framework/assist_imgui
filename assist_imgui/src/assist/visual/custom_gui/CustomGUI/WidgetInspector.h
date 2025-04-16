@@ -28,7 +28,6 @@ public:
         std::string m_type;
         float m_height,m_bottom_height;
         bool m_show;
-        size_t m_owner_id;
         core::BaseParams::WPtr m_data;
         BaseWidget::SPtr m_widget;
     } WidgetInspectorInfo;
@@ -90,7 +89,7 @@ public:
 #else
             for (auto it = core::Context::getRootContext()->getDatas().cbegin(); it != core::Context::getRootContext()->getDatas().cend(); it++) {
                 auto dn = (*it);
-                std::string name = "Data<" + dn->getClassName() + ">::" + dn->getName();
+                std::string name = dn->getName();
                 if (!filter.empty()) {
                     auto match = to_lower(name).find(filter);
                     if (match == std::string::npos) continue;
@@ -107,8 +106,7 @@ public:
                         info.m_data = dn;
                         info.m_name = "Value";
                         info.m_owner_name = name;
-                        info.m_type = "DataValue";
-                        info.m_owner_id = dn->getId();
+                        info.m_type = "Data<" + dn->getClassName() + ">::" + "DataValue";
                         info.m_height = 100;
                         info.m_show = true;
                         info.m_widget = std::shared_ptr<BaseWidget>(widget);
@@ -124,8 +122,7 @@ public:
                             info.m_data = *itp;
                             info.m_name = (*itp)->getName();
                             info.m_owner_name = name;
-                            info.m_type = "DataParam";
-                            info.m_owner_id = dn->getId();
+                            info.m_type = "Data<" + dn->getClassName() + ">::" + "DataParam";
                             info.m_height = 100;
                             info.m_show = true;
                             info.m_widget = std::shared_ptr<BaseWidget>(widget);
@@ -140,7 +137,7 @@ public:
 
             for (auto it = core::Context::getRootContext()->getTasks().cbegin(); it != core::Context::getRootContext()->getTasks().cend(); it++) {
                 core::TaskNode::SPtr tn = (*it);
-                std::string name = tn->getClassName() + "::" + tn->getName();
+                std::string name = tn->getName();
                 if (!filter.empty()) {
                     auto match = to_lower(name).find(filter);
                     if (match == std::string::npos) continue;
@@ -158,8 +155,7 @@ public:
                             info.m_data = *itp;
                             info.m_name = (*itp)->getName();
                             info.m_owner_name = name;
-                            info.m_type = "TaskParam";
-                            info.m_owner_id = tn->getId();
+                            info.m_type = tn->getClassName() + "::" + "TaskParam";
                             info.m_height = 100;
                             info.m_show = true;
                             info.m_widget = std::shared_ptr<BaseWidget>(widget);
@@ -263,14 +259,11 @@ public:
         for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
             core::helper::TreeElement::SPtr widget = loadedInternalData->childs()[i];
 
-            size_t id;
             if (! widget->Attribute("owner")) {
                 std::cerr << "Cannot find attribute 'owner' in Widget " << std::endl;
                 continue;
-            } else {
-                std::stringstream ss(widget->Attribute("owner"));
-                ss >> id;
             }
+            std::string owner(widget->Attribute("owner"));
 
             if (! widget->Attribute("name")) {
                 std::cerr << "Cannot find attribute 'name' in Widget " << std::endl;
@@ -291,9 +284,9 @@ public:
             }
 
             if (widget->Value() == "TaskParam") {
-                auto taskNode = core::Context::getRootContext()->getTask(id).lock();
+                auto taskNode = core::Context::getRootContext()->getTask(owner).lock();
                 if (taskNode == NULL) {
-                    std::cerr << "Cannot find task with ID " << id << std::endl;
+                    std::cerr << "Cannot find task with name " << owner << std::endl;
                     continue;
                 }
                 auto p = taskNode->getParam(name).lock();
@@ -306,15 +299,14 @@ public:
                 info.m_name = name;
                 info.m_owner_name = taskNode->getName();
                 info.m_type = "TaskParam";
-                info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
                 info.m_widget = WidgetFactory::getFactory()->create(p);
                 m_widgets.push_back(info);
             } else if (widget->Value() == "TaskData") {
-                auto taskNode = core::Context::getRootContext()->getTask(id).lock();
+                auto taskNode = core::Context::getRootContext()->getTask(owner).lock();
                 if (taskNode == NULL) {
-                    std::cerr << "Cannot find task with ID " << id << std::endl;
+                    std::cerr << "Cannot find task with ID " << owner << std::endl;
                     continue;
                 }
                 auto p = taskNode->getParam(name).lock();
@@ -327,15 +319,14 @@ public:
                 info.m_name = name;
                 info.m_owner_name = taskNode->getName();
                 info.m_type = "TaskData";
-                info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
                 info.m_widget = WidgetFactory::getFactory()->create(p);
                 m_widgets.push_back(info);
             } else if (widget->Value() == "DataValue") {
-                auto dataNode = core::Context::getRootContext()->getData(id).lock();
+                auto dataNode = core::Context::getRootContext()->getData(owner).lock();
                 if (dataNode == NULL) {
-                    std::cerr << "Cannot find task with ID " << id << std::endl;
+                    std::cerr << "Cannot find task with ID " << owner << std::endl;
                     continue;
                 }
                 WidgetInspectorInfo info;
@@ -343,15 +334,14 @@ public:
                 info.m_name = name;
                 info.m_owner_name = dataNode->getName();
                 info.m_type = "DataValue";
-                info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
                 info.m_widget = WidgetFactory::getFactory()->create(dataNode);
                 m_widgets.push_back(info);
             } else if (widget->Value() == "DataParam") {
-                auto dataNode = core::Context::getRootContext()->getData(id).lock();
+                auto dataNode = core::Context::getRootContext()->getData(owner).lock();
                 if (dataNode == NULL) {
-                    std::cerr << "Cannot find task with ID " << id << std::endl;
+                    std::cerr << "Cannot find task with ID " << owner << std::endl;
                     continue;
                 }
                 auto p = dataNode->getParam(name).lock();
@@ -365,7 +355,6 @@ public:
                 info.m_name = name;
                 info.m_owner_name = dataNode->getName();
                 info.m_type = "DataParam";
-                info.m_owner_id = id;
                 info.m_height = height;
                 info.m_show = show;
                 info.m_widget = WidgetFactory::getFactory()->create(p);
@@ -382,7 +371,7 @@ public:
         for (unsigned i=0;i<m_widgets.size();i++) {
             core::helper::TreeElement::SPtr widget = core::helper::TreeElement::create(m_widgets[i].m_type);
             widget->setAttribute("height",m_widgets[i].m_height);
-            widget->setAttribute("owner",m_widgets[i].m_owner_id);
+            widget->setAttribute("owner",m_widgets[i].m_owner_name);
             widget->setAttribute("name",m_widgets[i].m_name);
             widget->setAttribute("show",m_widgets[i].m_show);
             currXmlElem->insertEndChild(widget);
