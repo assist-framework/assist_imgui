@@ -6,8 +6,7 @@ namespace assist::visual {
 void MainWindow::draw_window() {
     getBackend()->beginWindow(this);
     draw_begin();
-        auto menu = core::Context::getRootContext()->internalData().get_or_create<visual::MenuBar>();
-        menu->draw_menu(this);
+        visual::MenuBar::draw_menu();
         draw_content();
     draw_end();
     getBackend()->endWindow();

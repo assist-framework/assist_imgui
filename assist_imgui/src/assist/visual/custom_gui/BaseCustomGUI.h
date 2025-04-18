@@ -7,6 +7,7 @@
 #include <assist/visual/window/MainWindow.h>
 #include <assist/core/model/InternalData.h>
 #include <assist/visual/Utils.h>
+#include <assist/visual/custom_gui/MainMenuBar.h>
 
 namespace assist::visual {
 
@@ -53,11 +54,15 @@ public :
     virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
 
     virtual void testKeys() {
-        //Save
-        if(testCtrl_plus_Key(ImGuiKey_S))
-        {
-            if (! assist::core::helper::FileRepository::getScenePath().empty())
-                doSave(assist::core::helper::FileRepository::getScenePath());
+        // //Save
+        // if(testCtrl_plus_Key(ImGuiKey_S))
+        // {
+        //     if (! assist::core::helper::FileRepository::getScenePath().empty())
+        //         doSave(assist::core::helper::FileRepository::getScenePath());
+        // }
+        auto & s = MenuBar::getShortCut();
+        for (auto it=s.cbegin();it!=s.cend();it++) {
+            if(testCtrl_plus_Key(it->first)) it->second();
         }
     }
 
@@ -67,9 +72,9 @@ protected:
     virtual void draw(MainWindow *) = 0;
 
 
-    inline void doSave(const std::string & scene) {
-        assist::core::Context::getRootContext()->saveXML(scene);
-    }
+    // inline void doSave(const std::string & scene) {
+    //     assist::core::Context::getRootContext()->saveXML(scene);
+    // }
 
 };
 

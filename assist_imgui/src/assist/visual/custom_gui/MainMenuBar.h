@@ -2,114 +2,122 @@
 
 #include <memory>
 #include <string>
-#include <assist/visual/window/MainWindow.h>
-#include <assist/visual/window/ImguiWindow.h>
+#include <functional>
+#include <map>
+#include <iostream>
+#include <assist/visual/imgui.h>
 
 namespace assist::visual {
 
-class MenuBarItem {
-    friend class MenuBar;
+class BaseMenuBar {
 public:
+    typedef std::shared_ptr<BaseMenuBar>SPtr;
 
-    MenuBarItem()
-    : m_loadedXMLElements(NULL) {}
+    virtual void draw() = 0;
 
-    typedef std::shared_ptr<MenuBarItem> SPtr;
+    virtual void update() {}
 
-    virtual void draw_menu(MainWindow * mw) = 0;
-
-    virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
-
-    virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
-
-    virtual const std::string getClassName() { return core::helper::NameDecoder::decodeClassName(typeid(*this)); }
-
-private:
-    core::helper::TreeElement::SPtr m_loadedXMLElements;
 };
 
-class MenuBar : public core::InternalDataContainer::InternalData {
+class MenuBarItem : public BaseMenuBar {
+public:
+    typedef std::shared_ptr<MenuBarItem>SPtr;
+
+    MenuBarItem(std::string n,std::function<void()> f)
+    : m_name(n)
+    , m_function(f) {}
+
+    virtual void draw() {
+        if (ImGui::MenuItem(m_name.c_str())) {
+            m_function();
+        }
+    }
+
+private:
+    const std::string m_name;
+    const std::function<void()> m_function;
+};
+
+class SubMenuBar : public BaseMenuBar {
+    friend class MenuBar;
+public:
+    typedef std::shared_ptr<SubMenuBar>SPtr;
+
+    SubMenuBar(std::string n) : m_name(n) {}
+
+    virtual void draw() {
+        if (ImGui::BeginMenu(m_name.c_str())) {
+            draw_child();
+            ImGui::EndMenu();
+        }
+    }
+
+    void addItem(BaseMenuBar::SPtr m) {
+        m_childs.push_back(m);
+    }
+
+    void addItem(std::string s,std::function<void()> f) {
+        m_childs.push_back(MenuBarItem::SPtr(new MenuBarItem(s,f)));
+    }
+
+    SubMenuBar::SPtr childMenu(std::string s) {
+        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
+            if (auto sub_menu = std::dynamic_pointer_cast<SubMenuBar>(*it)) {
+                if (sub_menu->m_name == s)
+                    return sub_menu;
+            }
+        }
+
+        SubMenuBar::SPtr menu(new SubMenuBar(s));
+        m_childs.push_back(menu);
+        return menu;
+    }
+
+    void update() override {
+        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
+            (*it)->update();
+        }
+    }
+
+private:
+    const std::string m_name;
+    std::vector<BaseMenuBar::SPtr> m_childs;
+
+    SubMenuBar() {}
+
+    void draw_child() {
+        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
+            (*it)->draw();
+        }
+    }
+};
+
+
+class MenuBar {
 public:
 
     typedef std::shared_ptr<MenuBar> SPtr;
 
-    void draw_menu(MainWindow * mw) {
-        if (ImGui::BeginMainMenuBar()) {
-            for (unsigned i=0;i<m_menus.size();i++) {
-                m_menus[i]->draw_menu(mw);
-            }
+    static void draw_menu() {
+        getMenu().update();
 
+        if (ImGui::BeginMainMenuBar()) {
+            getMenu().draw_child();
             ImGui::EndMainMenuBar();
         }
 
         ImGui::SetCursorPosY(20);
     }
 
-    template<class MENU, class... Args>
-    void addMenu(Args... args) {
-        auto menu = std::shared_ptr<MenuBarItem>(new MENU(args...));
-        m_menus.push_back(menu);
-        initFromXML(menu.get());
+    static SubMenuBar & getMenu() {
+        static SubMenuBar s_menus;
+        return s_menus;
     }
 
-    inline void initFromXML(MenuBarItem * menu) {
-        if (m_loadedXMLElements==NULL) return;
-
-        //Find if internal data has already been loaded from view file
-        for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
-            if (m_loadedXMLElements->childs()[i]->Value() == menu->getClassName()) {
-                auto e = m_loadedXMLElements->childs()[i];
-                menu->m_loadedXMLElements = e;
-                m_loadedXMLElements->removeChild(e);
-
-                if (core::DataContainer* p = dynamic_cast<core::DataContainer*>(menu)) {
-                    for (auto it=e->attributes().cbegin(); it!=e->attributes().cend(); it++) {
-                        if (it->first == "id") continue;
-                        if (it->first == "name") continue;
-
-                        p->setAttribute(it->first, it->second);
-                    }
-                }
-
-                menu->loadFromXml(e);
-                return;
-            }
-        }
+    static std::map<ImGuiKey,std::function<void()> > & getShortCut() {
+        static std::map<ImGuiKey,std::function<void()> > s_shortcut;
+        return s_shortcut;
     }
-
-    void loadFromXml(core::helper::TreeElement::SPtr /*currXmlElem*/) override {
-        for (unsigned i=0;i<m_menus.size();i++)
-            initFromXML(m_menus[i].get());
-    }
-
-    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
-        auto menu = core::helper::TreeElement::create(getClassName());
-
-        for (auto it = m_menus.cbegin();it!=m_menus.cend();it ++) {
-            core::helper::TreeElement::SPtr component = core::helper::TreeElement::create((*it)->getClassName());
-
-            if (auto p = std::dynamic_pointer_cast<core::DataContainer>(*it)) {
-                for (auto itd=p->getParams().cbegin();itd!=p->getParams().cend();itd++) {
-                    auto d = (*itd);
-                    component->setAttribute(d->getName(), d->getValueString());
-                }
-            }
-
-            (*it)->saveToXml(component);
-
-            if (! component->childs().empty() || ! component->attributes().empty())
-                menu->insertEndChild(component);
-        }
-
-        if (! menu->childs().empty()) {
-            currXmlElem->insertEndChild(menu);
-        }
-    }
-
-    const std::vector<MenuBarItem::SPtr> & getMenuItems() { return m_menus; }
-
-private:
-    std::vector<MenuBarItem::SPtr> m_menus;
 };
 
 
