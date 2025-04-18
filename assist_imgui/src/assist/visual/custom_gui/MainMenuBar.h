@@ -23,19 +23,19 @@ class MenuBarItem : public BaseMenuBar {
 public:
     typedef std::shared_ptr<MenuBarItem>SPtr;
 
-    MenuBarItem(std::string n,std::function<void()> f)
-    : m_name(n)
-    , m_function(f) {}
+    MenuBarItem(std::string n)
+    : m_name(n) {}
 
     virtual void draw() {
         if (ImGui::MenuItem(m_name.c_str())) {
-            m_function();
+            select();
         }
     }
 
+    virtual void select() = 0;
+
 private:
     const std::string m_name;
-    const std::function<void()> m_function;
 };
 
 class SubMenuBar : public BaseMenuBar {
@@ -54,10 +54,6 @@ public:
 
     void addItem(BaseMenuBar::SPtr m) {
         m_childs.push_back(m);
-    }
-
-    void addItem(std::string s,std::function<void()> f) {
-        m_childs.push_back(MenuBarItem::SPtr(new MenuBarItem(s,f)));
     }
 
     SubMenuBar::SPtr childMenu(std::string s) {
