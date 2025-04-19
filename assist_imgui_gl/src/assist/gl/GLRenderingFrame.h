@@ -313,6 +313,7 @@ public:
     BaseInteraction * getInteraction() { return m_interaction;}
 
     void saveToXml(core::helper::TreeElement::SPtr e) {
+#if 0
         m_menu.saveToXml(e)    ;
 
         auto menu = core::helper::TreeElement::create("Camera");
@@ -348,6 +349,7 @@ public:
 
         if (menu->attributes().size() || menu->childs().size())
             e->insertEndChild(menu);
+#endif
     }
 
 
