@@ -28,8 +28,8 @@ public:
     inline void setBackend(WindowBackend * b) {
         m_backend = b;
 
-        if (m_loadedXMLElements)
-            loadBackendFromXML(m_loadedXMLElements);
+        // if (m_loadedXMLElements)
+            // loadBackendFromXML(m_loadedXMLElements);
 
         for (auto it=m_callback.cbegin();it!=m_callback.cend();it++)
             (*it)->callback_backend(m_backend);
