@@ -113,7 +113,7 @@ static inline bool draw_selection_tree(const char * name,typename NamespaceMapEn
 }
 
 template<class CREATOR>
-static inline std::shared_ptr<CREATOR> draw_class_template(const std::string & className, const std::string & namespaceName,  const std::vector<typename NamespaceMapEntries<CREATOR>::EntryInfo> & info) {
+static inline std::shared_ptr<CREATOR> draw_class_template(const std::string & className, const std::string & /*namespaceName*/,  const std::vector<typename NamespaceMapEntries<CREATOR>::EntryInfo> & info) {
     if (info.size()==1 && info[0].m_template.empty()) {
         std::string name = className;
 //            if (templateName[0].size())
