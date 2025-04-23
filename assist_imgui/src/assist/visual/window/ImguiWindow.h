@@ -12,7 +12,7 @@
 #include <assist/core/type/vector.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <imfilebrowser.h>
-#include <assist/core/helper/XmlLoader.h>
+// #include <assist/core/helper/XmlLoader.h>
 #include <assist/visual/window/MainWindow.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/widget/WidgetData.h>

@@ -124,37 +124,37 @@ public:
     }
 
 
-    void loadFromXml(core::helper::TreeElement::SPtr currXmlElem) override {
-        if (currXmlElem == NULL) return;
-        loadBackendFromXML(currXmlElem);
-    }
+    // void loadFromXml(core::helper::TreeElement::SPtr currXmlElem) override {
+    //     if (currXmlElem == NULL) return;
+    //     loadBackendFromXML(currXmlElem);
+    // }
 
-    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
-        auto backend = core::helper::TreeElement::create("Backend");
+    // void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
+    //     auto backend = core::helper::TreeElement::create("Backend");
 
-        if (m_backend)
-            m_backend->saveToXml(backend);
+    //     if (m_backend)
+    //         m_backend->saveToXml(backend);
 
-        if (! backend->childs().empty()) {
-            currXmlElem->insertEndChild(backend);
-        }
-    }
+    //     if (! backend->childs().empty()) {
+    //         currXmlElem->insertEndChild(backend);
+    //     }
+    // }
 
 protected:
     WindowBackend * m_backend;
     std::set<WindowBackendCallback *> m_callback;
 
-    void loadBackendFromXML(core::helper::TreeElement::SPtr currXmlElem) {
-        if (m_backend == NULL) return;
+    // void loadBackendFromXML(core::helper::TreeElement::SPtr currXmlElem) {
+    //     if (m_backend == NULL) return;
 
-        for (unsigned i=0;i<currXmlElem->childs().size();i++) {
-            if (currXmlElem->childs()[i]->Value() == m_backend->getClassName()) {
-                m_backend->loadFromXml(currXmlElem->childs()[i]);
-                currXmlElem->removeChild(currXmlElem->childs()[i]);
-                return;
-            }
-        }
-    }
+    //     for (unsigned i=0;i<currXmlElem->childs().size();i++) {
+    //         if (currXmlElem->childs()[i]->Value() == m_backend->getClassName()) {
+    //             m_backend->loadFromXml(currXmlElem->childs()[i]);
+    //             currXmlElem->removeChild(currXmlElem->childs()[i]);
+    //             return;
+    //         }
+    //     }
+    // }
 
 };
 
