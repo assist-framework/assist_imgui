@@ -18,7 +18,6 @@ int GLMenu::addMenu(size_t id, std::function<BaseMenuGL::SPtr()> f) {
 
 GLMenu::GLMenu(GLRenderingFrame *f)
 : m_menuWidth(200.0)
-, m_shareLoad(NULL)
 , m_frame(f)
 {}
 
@@ -30,7 +29,7 @@ void GLMenu::draw_menu() {
             auto menu = it->second();
             menu->m_menu = this;
             menu->init();
-            initFromXml(menu.get());
+//            initFromXml(menu.get());
             m_menu[it->first] = menu;
         }
     }

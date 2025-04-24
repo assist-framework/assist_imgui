@@ -90,20 +90,12 @@ public:
 
     BaseCustomGUI * getCustomGuiFromId(long id);
 
-    // virtual void loadFromXml(core::helper::TreeElement::SPtr );
-
-    // virtual void saveToXml(core::helper::TreeElement::SPtr);
-
     BaseCustomGUI* createCustomGUI(const std::string & cam_type,const std::map<std::string,std::string> & params = std::map<std::string,std::string>());
 
 private:
     std::vector<std::shared_ptr<BaseCustomGUI> > m_custom_gui;
 
     void addCustomGui(BaseCustomGUI::SPtr g);
-
-    // void createCustomGuiFromXml(core::helper::TreeElement::SPtr e);
-
-    // void saveCustomGui(BaseCustomGUI::SPtr gui, core::helper::TreeElement::SPtr currXmlElem);
 };
 
 }

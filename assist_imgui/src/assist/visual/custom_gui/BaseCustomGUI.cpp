@@ -33,36 +33,6 @@ BaseCustomGUI * CustomGui::getCustomGuiFromId(long id) {
     return NULL;
 }
 
-// void CustomGui::loadFromXml(core::helper::TreeElement::SPtr e) {
-//     clear_custom_gui();
-
-//     for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
-//         createCustomGuiFromXml(*it);
-//     }
-// }
-
-// void CustomGui::saveToXml(core::helper::TreeElement::SPtr node) {
-//     core::helper::TreeElement::SPtr menu_gui = core::helper::TreeElement::create("CustomGui");
-//     for (auto it = m_custom_gui.cbegin();it != m_custom_gui.cend();it++) {
-//         core::helper::TreeElement::SPtr component = core::helper::TreeElement::create((*it)->getClassName());
-
-//         component->setAttribute("name", (*it)->getName().c_str());
-//         component->setAttribute("id", (*it)->getId());
-
-// //        saveCustomGui(*it, component);
-
-//         for (auto itd=(*it)->getParams().cbegin();itd!=(*it)->getParams().cend();itd++) {
-//             auto d = (*itd);
-//             component->setAttribute(d->getName(), d->getValueString());
-//         }
-
-//         (*it)->saveToXml(component);
-
-//         menu_gui->insertEndChild(component);
-//     }
-//     node->insertEndChild(menu_gui);
-// }
-
 BaseCustomGUI* CustomGui::createCustomGUI(const std::string & cam_type,const std::map<std::string,std::string> & params) {
     auto it = CustomGUIFactory::getFactory()->m_classEntry.find(cam_type);
     if (it == CustomGUIFactory::getFactory()->m_classEntry.end())
