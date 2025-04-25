@@ -10,7 +10,7 @@ namespace assist::visual {
 class BaseCustomGUI;
 class MainWindow;
 
-class Backend : public core::InternalData, public core::InternalLoadingOwner {
+class Backend : public core::InternalData {
 public:
 
     class WindowBackendCallback {
@@ -25,8 +25,6 @@ public:
 
     inline void setBackend(WindowBackend * b) {
         m_backend = b;
-
-        componentCreated(m_backend,typeid(*m_backend));
 
         for (auto it=m_callback.cbegin();it!=m_callback.cend();it++)
             (*it)->callback_backend(m_backend);
