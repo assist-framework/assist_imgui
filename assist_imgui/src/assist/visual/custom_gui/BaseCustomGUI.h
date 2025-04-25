@@ -64,7 +64,7 @@ protected:
 
 class CustomGuiContext;
 
-class CustomGui : public core::InternalData, public core::InternalLoadingOwner {
+class CustomGui : public core::InternalData, public core::CreationNotifyer {
 public:
     typedef std::shared_ptr<CustomGui> SPtr;
 
