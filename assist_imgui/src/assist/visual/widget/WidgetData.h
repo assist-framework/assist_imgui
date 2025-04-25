@@ -23,7 +23,7 @@ namespace assist::visual {
 
 #define BUFFER_REDRAW_SIZE 50
 
-class BaseWidget : public core::InternalDataContainer::InternalData {
+class BaseWidget : public core::InternalData {
 public:
 
     typedef std::shared_ptr<BaseWidget> SPtr;

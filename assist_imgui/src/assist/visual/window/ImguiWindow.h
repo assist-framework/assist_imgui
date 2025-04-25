@@ -126,8 +126,12 @@ class ImguiWindow : public BaseImguiWindow {
 public:
 
     void draw_window() override {
-        auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
-        auto gui = backend->getCustomGui(this);
+        std::vector<BaseCustomGUI*> gui;
+        auto custom_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+        for (auto it=custom_gui->getCustomGui().cbegin();it!=custom_gui->getCustomGui().cend();it++) {
+            auto cgui = (*it);
+            if (cgui->getWindowId() == getId()) gui.push_back(cgui.get());
+        }
 
         if (gui.size()>1) {
             ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable);
@@ -146,7 +150,7 @@ public:
             }
 
             for (auto it=toClose.cbegin();it!=toClose.cend();it++) {
-                backend->setWindow(*it,NULL);
+                (*it)->setWindowId(0);
             }
 
             ImGui::EndTabBar();

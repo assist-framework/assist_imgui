@@ -10,20 +10,22 @@ public:
 
     void draw() override {
         auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+        auto custom_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
 
-        if (backend->getWindow(&gui_ctx)) {
+        auto gui_ctx = custom_gui->getContext();
+        if (gui_ctx == NULL) return;
+
+        if (gui_ctx->getWindowId()) {
             if (ImGui::MenuItem("Hide Window Editor")) {
-                backend->setWindow(&gui_ctx,NULL);
+                gui_ctx->setWindowId(0);
             }
         } else {
             if (ImGui::MenuItem("Show Window Editor")) {
-                backend->setWindow(&gui_ctx,backend->getActiveWindow());
+                gui_ctx->setWindowId(backend->getActiveWindow()->getId());
             }
         }
     }
 
-private:
-    CustomGuiContext gui_ctx;
 };
 
 class LoadPluginMenu : public BaseMenuBar {

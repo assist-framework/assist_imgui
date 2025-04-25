@@ -1,5 +1,6 @@
 #include <assist/visual/window/MainWindow.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
+#include <assist/visual/custom_gui/BaseCustomGUI.h>
 
 namespace assist::visual {
 
@@ -19,5 +20,6 @@ Backend * MainWindow::getBackend() {
 MainWindow * MainWindow::getActiveWindow() {
     return getBackend()->getActiveWindow();
 }
+
 
 }

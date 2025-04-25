@@ -95,7 +95,7 @@ private:
 	bool m_draw;
 };
 
-class TemporaryPopUpContainer : public core::InternalDataContainer::InternalData
+class TemporaryPopUpContainer : public core::InternalData
 {
 public:
 	TemporaryPopUpContainer() = default;

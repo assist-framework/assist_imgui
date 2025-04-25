@@ -10,7 +10,7 @@ namespace assist::visual {
 class BaseCustomGUI;
 class MainWindow;
 
-class Backend : public core::InternalDataContainer::InternalData {
+class Backend : public core::InternalData, public core::InternalLoadingOwner {
 public:
 
     class WindowBackendCallback {
@@ -26,20 +26,13 @@ public:
     inline void setBackend(WindowBackend * b) {
         m_backend = b;
 
-        // if (m_loadedXMLElements)
-            // loadBackendFromXML(m_loadedXMLElements);
+        componentCreated(m_backend,typeid(*m_backend));
 
         for (auto it=m_callback.cbegin();it!=m_callback.cend();it++)
             (*it)->callback_backend(m_backend);
     }
 
     inline void addWindowBackendCallback(WindowBackendCallback * l) { m_callback.insert(l); }
-
-    inline const std::set<BaseCustomGUI*> & getCustomGui(MainWindow * mw) {
-        if (m_backend) return m_backend->getCustomGui(mw);
-        static std::set<BaseCustomGUI*> res;
-        return res;
-    }
 
     inline std::pair<int,int> getWindowPos(MainWindow * mw) {
         if (m_backend) return m_backend->getWindowPos(mw);
@@ -54,10 +47,6 @@ public:
     inline std::string getWindowName(MainWindow * mw) {
         if (m_backend) return m_backend->getWindowName(mw);
         else return std::string();
-    }
-
-    inline void remove_from_all_windows(BaseCustomGUI * gui) {
-        if (m_backend) m_backend->remove_from_all_windows(gui);
     }
 
     inline double getFrequency(MainWindow * mw) {
@@ -86,14 +75,6 @@ public:
         return false;
     }
 
-    inline void setWindow(BaseCustomGUI * gui, MainWindow * mw) {
-        if (m_backend) m_backend->setWindow(gui,mw);
-    }
-
-    inline void setWindow(BaseCustomGUI * gui, const std::string & name) {
-        if (m_backend) m_backend->setWindow(gui,name);
-    }
-
     inline void beginWindow(MainWindow * m) {
         if (m_backend) m_backend->beginWindow(m);
     }
@@ -102,13 +83,13 @@ public:
         if (m_backend) m_backend->endWindow();
     }
 
-    inline MainWindow * getWindow(BaseCustomGUI * mw) {
-        if (m_backend) return m_backend->getWindow(mw);
+    inline MainWindow * getWindow(const std::string & name) {
+        if (m_backend) return m_backend->getWindow(name);
         return NULL;
     }
 
-    inline MainWindow * getWindow(const std::string & name) {
-        if (m_backend) return m_backend->getWindow(name);
+    inline MainWindow * getWindow(size_t id) {
+        if (m_backend) return m_backend->getWindow(id);
         return NULL;
     }
 
@@ -172,8 +153,9 @@ public:
     }
 
     MainWindow()
-    : m_want_to_close(false)
-    {}
+    : m_want_to_close(false) {
+        m_id = (long) this;
+    }
 
     virtual ~MainWindow() {
         if (!m_want_to_close) {
@@ -197,6 +179,10 @@ public:
         auto data = assist::core::helper::Scheduler::getSchedulingData(this);
         data->m_name = name;
     }
+
+    size_t getId() { return m_id; }
+
+    void setId(size_t s) { m_id = s; }
 
     std::pair<int,int> getPos() { return getBackend()->getWindowPos(this); }
 
@@ -224,12 +210,14 @@ public:
 
 protected:
     bool m_want_to_close;
+    size_t m_id;
 
     virtual void draw_begin() = 0;
 
     virtual void draw_content() = 0;
 
     virtual void draw_end() = 0;
+
 
 };
 

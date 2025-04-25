@@ -19,6 +19,10 @@ public:
 
     virtual std::string getWindowName(MainWindow * mw) = 0;
 
+    virtual MainWindow * getWindow(const std::string & name) = 0;
+
+    virtual MainWindow * getWindow(size_t id) = 0;
+
     virtual std::string getClassName() = 0;
 
     virtual double getFrequency(MainWindow * mw) = 0;
@@ -33,19 +37,7 @@ public:
 
     virtual bool createWindow(const char * name, MainWindow * mw,double f) = 0;
 
-    virtual MainWindow * getWindow(BaseCustomGUI * mw) = 0;
-
-    virtual MainWindow * getWindow(const std::string & name) = 0;
-
-    virtual void setWindow(BaseCustomGUI * gui, MainWindow * mw) = 0;
-
-    virtual void setWindow(BaseCustomGUI * gui, const std::string & name) = 0;
-
-    virtual const std::set<BaseCustomGUI*> & getCustomGui(MainWindow * ) = 0;
-
     virtual void getMainWindows(std::vector<MainWindow *> & mw) = 0;
-
-    virtual void remove_from_all_windows(BaseCustomGUI * gui) = 0;
 
     virtual unsigned getNbMainWindows() = 0;
 

@@ -22,9 +22,7 @@ public:
         memset(m_buffer_input,0,256);
         memset(m_buffer_output,0,256);
         memset(m_buffer_input,0,256);
-
     }
-
 
     void draw(MainWindow *) override {
 

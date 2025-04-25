@@ -11,21 +11,22 @@
 
 namespace assist::visual {
 
+
+
 class BaseCustomGUI : public core::ParamsContainer {
     friend class CustomGUIFactory;
 
 public :
 	typedef std::shared_ptr<BaseCustomGUI> SPtr;
 
+    Params<size_t> d_window_id;
+
     BaseCustomGUI()
-    : m_id((long) this) {
+    : d_window_id(initParams(&d_window_id,"window", "Window id")) {
         setDefaultName();
     }
 
-    virtual ~BaseCustomGUI() {
-        auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
-        backend->remove_from_all_windows(this);
-    }
+    virtual ~BaseCustomGUI() {}
 
     virtual void setDefaultName() {
         m_name = getClassName() + std::to_string((size_t) this);
@@ -45,21 +46,11 @@ public :
         ImGui::EndChild();
     }
 
-    void setId(long l) { m_id = l; }
+    void setWindowId(size_t l) { d_window_id.setValue(l); }
 
-    long getId() const { return m_id; }
-
-    // virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
-
-    // virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
+    size_t getWindowId() const { return d_window_id.getValue(); }
 
     virtual void testKeys() {
-        // //Save
-        // if(testCtrl_plus_Key(ImGuiKey_S))
-        // {
-        //     if (! assist::core::helper::FileRepository::getScenePath().empty())
-        //         doSave(assist::core::helper::FileRepository::getScenePath());
-        // }
         auto & s = MenuBar::getShortCut();
         for (auto it=s.cbegin();it!=s.cend();it++) {
             if(testCtrl_plus_Key(it->first)) it->second();
@@ -68,19 +59,16 @@ public :
 
 protected:
     std::string m_name;
-    long m_id;
     virtual void draw(MainWindow *) = 0;
-
-
-    // inline void doSave(const std::string & scene) {
-    //     assist::core::Context::getRootContext()->saveXML(scene);
-    // }
-
 };
 
-class CustomGui : public core::InternalDataContainer::InternalData {
+class CustomGuiContext;
+
+class CustomGui : public core::InternalData, public core::InternalLoadingOwner {
 public:
     typedef std::shared_ptr<CustomGui> SPtr;
+
+    CustomGui();
 
     const std::vector<std::shared_ptr<BaseCustomGUI> > & getCustomGui();
 
@@ -88,13 +76,20 @@ public:
 
     void clear_custom_gui();
 
-    BaseCustomGUI * getCustomGuiFromId(long id);
+    template<class T>
+    T* createCustomGUI() {
+        std::shared_ptr<T> res(new T());
+        addCustomGui(res);
+        return res.get();
+    }
 
     BaseCustomGUI* createCustomGUI(const std::string & cam_type,const std::map<std::string,std::string> & params = std::map<std::string,std::string>());
 
+    CustomGuiContext * getContext() { return m_context; }
+
 private:
     std::vector<std::shared_ptr<BaseCustomGUI> > m_custom_gui;
-
+    CustomGuiContext * m_context;
     void addCustomGui(BaseCustomGUI::SPtr g);
 };
 
