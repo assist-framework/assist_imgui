@@ -10,7 +10,7 @@ namespace assist::visual {
 class BaseCustomGUI;
 class MainWindow;
 
-class Backend : public core::InternalDataOwner, public core::InternalDataContainer::InternalData {
+class Backend : public core::InternalDataContainer::InternalData {
 public:
 
     class WindowBackendCallback {
@@ -19,12 +19,7 @@ public:
     };
 
     Backend()
-    : m_backend(NULL)
-    , m_internalData(this) {}
-
-    core::InternalDataContainer & internalData() override { return m_internalData; }
-
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
+    : m_backend(NULL) {}
 
     inline WindowBackend * getBackend() { return m_backend; }
 
@@ -129,7 +124,6 @@ public:
 protected:
     WindowBackend * m_backend;
     std::set<WindowBackendCallback *> m_callback;
-    core::InternalDataContainer m_internalData;
 };
 
 

@@ -47,10 +47,6 @@ public:
 
     virtual void remove_from_all_windows(BaseCustomGUI * gui) = 0;
 
-    // virtual void loadFromXml(core::helper::TreeElement::SPtr currXmlElem) = 0;
-
-    // virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) = 0;
-
     virtual unsigned getNbMainWindows() = 0;
 
     void beginWindow(MainWindow * m) { m_active_window = m; }
