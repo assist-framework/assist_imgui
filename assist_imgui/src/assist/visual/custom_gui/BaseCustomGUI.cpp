@@ -28,6 +28,7 @@ void CustomGui::del_custom_gui(BaseCustomGUI* g) {
 }
 
 void CustomGui::addCustomGui(BaseCustomGUI::SPtr g) {
+    callback_created(g.get(),typeid(*g.get()));
     m_custom_gui.push_back(g);
 }
 
