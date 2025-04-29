@@ -66,12 +66,12 @@ public:
         auto node = m_node.lock();
         if (!node) return;
 
-        ImGui::Text(node->getName().c_str());
+        ImGui::Text("%s",node->getName().c_str());
 
         auto it = node->getConnectableIterator();
         while (! it->end()) {
             core::BaseConnectable * c = it->get();
-            ImGui::Text(c->getName().c_str());
+            ImGui::Text("%s",c->getName().c_str());
             it->next();
         }
     }
