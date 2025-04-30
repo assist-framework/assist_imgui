@@ -5,7 +5,7 @@
 #include <assist/core/helper/Scheduler.h>
 #include <assist/visual/Utils.h>
 #include <assist/gl/visual/VisualModel.h>
-#include <assist/gl/GLRenderingFrame.h>
+#include <assist/gl/OpenGlViewer.h>
 
 namespace assist::gl {
 

@@ -1,4 +1,4 @@
-#include <assist/gl/GLRenderingFrame.h>
+#include <assist/gl/OpenGlViewer.h>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
 
 namespace assist::gl {
