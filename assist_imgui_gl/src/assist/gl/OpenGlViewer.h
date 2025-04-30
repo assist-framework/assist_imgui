@@ -34,15 +34,17 @@ public:
 
     void draw(visual::MainWindow * /*mw*/) override {
 
-        float rightPaneWidth = ImGui::GetContentRegionAvail().x-100-m_menuWidth;
+        float rightPaneWidth = ImGui::GetContentRegionAvail().x-m_menuWidth;
+
         visual::Splitter("##Splitter", true, 4.0f, &m_menuWidth, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
+        ImGui::BeginChild("Selection", ImVec2(m_menuWidth, 0), false);
 
         if (m_menuWidth>MINIMUM_SPLITTER_WIDTH) {
-            ImGui::BeginChild("Selection", ImVec2(m_menuWidth, 0), false);
             m_menu.draw_menu();
-            ImGui::EndChild();
-            ImGui::SameLine();
         }
+
+        ImGui::EndChild();
+        ImGui::SameLine();
 
         m_viewportTopLeft = ImGui::GetCursorScreenPos();
 
