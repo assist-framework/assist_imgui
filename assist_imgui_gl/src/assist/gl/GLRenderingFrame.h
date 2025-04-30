@@ -14,6 +14,11 @@
 
 namespace assist::gl {
 
+class OpenGlViewer {
+public:
+
+};
+
 class GLRenderingFrame : public visual::BaseCustomGUI, public core::InternalDataOwner {
 public:
 
