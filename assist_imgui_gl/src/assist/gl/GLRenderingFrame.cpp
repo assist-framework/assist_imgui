@@ -3,7 +3,7 @@
 
 namespace assist::gl {
 
-int GLRenderingFrameInt = visual::CustomGUIFactory::RegisterClass()
-.add<GLRenderingFrame>("GLRenderingFrame");
+int OpenGlViewerInt = visual::CustomGUIFactory::RegisterClass()
+.add<OpenGlViewer>("GLRenderingFrame");
 
 }

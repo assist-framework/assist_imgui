@@ -7,8 +7,8 @@ namespace assist::gl {
 static std::map<size_t,std::function<BaseMenuGL::SPtr()> > s_menu_creator;
 
 
-GLRenderingFrame * BaseMenuGL::getGLRenderingFrame() {
-    return m_menu->getGLRenderingFrame();
+OpenGlViewer * BaseMenuGL::getGLViewer() {
+    return m_menu->getGLViewer();
 }
 
 int GLMenu::addMenu(size_t id, std::function<BaseMenuGL::SPtr()> f) {
@@ -16,7 +16,7 @@ int GLMenu::addMenu(size_t id, std::function<BaseMenuGL::SPtr()> f) {
     return s_menu_creator.size();
 }
 
-GLMenu::GLMenu(GLRenderingFrame *f)
+GLMenu::GLMenu(OpenGlViewer *f)
 : m_menuWidth(200.0)
 , m_frame(f)
 {}

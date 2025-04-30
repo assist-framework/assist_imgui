@@ -142,11 +142,11 @@ public:
                 m_resolution = screenSizes[item_current_idx_resolution];
 
                 if(m_resolution == std::string("Full-size"))
-                    getGLRenderingFrame()->set_rendering_factor(1.0);
+                    getGLViewer()->set_rendering_factor(1.0);
                 else if (m_resolution == std::string("Half-size"))
-                    getGLRenderingFrame()->set_rendering_factor(0.5);
+                    getGLViewer()->set_rendering_factor(0.5);
                 else
-                    getGLRenderingFrame()->set_rendering_factor(0.25);
+                    getGLViewer()->set_rendering_factor(0.25);
             }
         }
         ImGui::PopItemWidth();

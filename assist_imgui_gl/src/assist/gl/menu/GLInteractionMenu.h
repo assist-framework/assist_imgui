@@ -36,7 +36,7 @@ public:
             camera_name.push_back(std::string("Create ") + (*it));
         }
 
-        auto camera = getGLRenderingFrame()->getCamera();
+        auto camera = getGLViewer()->getCamera();
 
         unsigned id=CameraFactory::getCameraKeys().size()+1;
         for (auto it = GLContext::getGlContext()->getAvailCamera().cbegin();it!=GLContext::getGlContext()->getAvailCamera().cend(); it++) {
@@ -50,17 +50,17 @@ public:
         bool hasSelected_camera = visual::comboSelection(camera_name,m_selected_id_camera,std::string("Avalaible Camera"));
         if(hasSelected_camera) {
             if (m_selected_id_camera==0) {
-                getGLRenderingFrame()->setCamera(NULL,NULL);
+                getGLViewer()->setCamera(NULL,NULL);
 //                m_local_camera = NULL;
 //                m_camera = NULL;
             } else if (m_selected_id_camera<=CameraFactory::getCameraKeys().size()) {
                 auto local_camera = CameraFactory::createCamera(m_selected_id_camera-1);
-                getGLRenderingFrame()->setCamera(local_camera,local_camera.get());
+                getGLViewer()->setCamera(local_camera,local_camera.get());
 //                m_local_camera = CameraFactory::createCamera(m_selected_id_camera-1);
 //                m_camera = m_local_camera.get();
             } else {
                 auto camera = camera_ptr[m_selected_id_camera-CameraFactory::getCameraKeys().size()-1];
-                getGLRenderingFrame()->setCamera(NULL,camera);
+                getGLViewer()->setCamera(NULL,camera);
 //                m_local_camera = NULL;
 //                m_camera = camera_ptr[m_selected_id_camera-CameraFactory::getCameraKeys().size()-1];
             }
@@ -80,7 +80,7 @@ public:
             interaction_name.push_back(std::string("Create ") + (*it));
         }
 
-        auto interaction = getGLRenderingFrame()->getInteraction();
+        auto interaction = getGLViewer()->getInteraction();
 
         unsigned id=InteractionFactory::getRegisteredKeys().size()+1;
         for (auto it = GLContext::getGlContext()->getAvailInteraction().cbegin();it!=GLContext::getGlContext()->getAvailInteraction().cend(); it++) {
@@ -94,17 +94,17 @@ public:
         bool hasSelected_interaction = visual::comboSelection(interaction_name,m_selected_id_interaction,std::string("Avalaible Interaction"));
         if(hasSelected_interaction) {
             if (m_selected_id_interaction==0) {
-                getGLRenderingFrame()->setInteraction(NULL,NULL);
+                getGLViewer()->setInteraction(NULL,NULL);
 //                m_local_interaction = NULL;
 //                m_interaction = NULL;
             } else if (m_selected_id_interaction<=InteractionFactory::getRegisteredKeys().size()) {
                 auto interaction = InteractionFactory::createInteraction(m_selected_id_interaction-1);
-                getGLRenderingFrame()->setInteraction(interaction,interaction.get());
+                getGLViewer()->setInteraction(interaction,interaction.get());
 //                m_local_interaction = InteractionFactory::createInteraction(m_selected_id_interaction-1);
 //                m_interaction = m_local_interaction.get();
             } else {
                 auto interaction = interaction_ptr[m_selected_id_interaction-InteractionFactory::getRegisteredKeys().size()-1];
-                getGLRenderingFrame()->setInteraction(NULL,interaction);
+                getGLViewer()->setInteraction(NULL,interaction);
 //                m_local_interaction = NULL;
 //                m_interaction = interaction_ptr[m_selected_id_interaction-InteractionFactory::getRegisteredKeys().size()-1];
             }
@@ -114,7 +114,7 @@ public:
     }
 
     void showCamera() {
-        auto m_camera = getGLRenderingFrame()->getCamera();
+        auto m_camera = getGLViewer()->getCamera();
         if (m_camera == NULL) return;
         BaseCamera * camera = m_camera;
 
@@ -181,7 +181,7 @@ public:
     }
 
     void showInteraction() {
-        auto m_interaction = getGLRenderingFrame()->getInteraction();
+        auto m_interaction = getGLViewer()->getInteraction();
         if (m_interaction == NULL) return;
 
         BaseInteraction * interaction = m_interaction;

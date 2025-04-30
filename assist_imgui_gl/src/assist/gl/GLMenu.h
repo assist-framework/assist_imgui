@@ -8,7 +8,7 @@
 
 namespace assist::gl {
 
-class GLRenderingFrame;
+class OpenGlViewer;
 class GLMenu;
 
 class BaseMenuGL {
@@ -29,7 +29,7 @@ public:
 
     virtual std::string className() const { return core::helper::NameDecoder::decodeClassName(typeid(*this)); }
 
-    GLRenderingFrame * getGLRenderingFrame();
+    OpenGlViewer * getGLViewer();
 
 protected:
     GLMenu * m_menu;
@@ -38,7 +38,7 @@ protected:
 class GLMenu {
 public:
 
-    GLMenu(GLRenderingFrame * f);
+    GLMenu(OpenGlViewer * f);
 
     void draw_menu();
 
@@ -51,12 +51,12 @@ public:
         return addMenu(id,[](){ return BaseMenuGL::SPtr(new T()); });
     }
 
-    inline GLRenderingFrame * getGLRenderingFrame() { return m_frame; }
+    inline OpenGlViewer * getGLViewer() { return m_frame; }
 
 private:
     float m_menuWidth, m_rightPaneWidth;
     std::map<size_t,BaseMenuGL::SPtr> m_menu;
-    GLRenderingFrame * m_frame;
+    OpenGlViewer * m_frame;
 
     void ShowMenu();
 

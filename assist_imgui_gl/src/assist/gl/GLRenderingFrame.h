@@ -14,32 +14,24 @@
 
 namespace assist::gl {
 
-class OpenGlViewer {
+class GLRenderingFrame : public core::InternalDataOwner  {
 public:
 
-};
-
-class GLRenderingFrame : public visual::BaseCustomGUI, public core::InternalDataOwner {
-public:
-
-	GLRenderingFrame()
-    : m_rendering_factor(1.0)
-    , m_menu(this)
-    , m_display_flag(this)
-    {
+    GLRenderingFrame()
+    : m_display_flag(this) {
         m_imageTexture = 0;
         m_frameBuff = 0;
         m_depthBuff = 0;
 
         m_interaction = NULL;
-        m_local_camera = CameraFactory::create("AbsoluteCamera");
-        m_camera = m_local_camera.get();
-        m_camera->resetCamera();
-	}
+        m_camera = NULL;
+    }
 
-	virtual ~GLRenderingFrame()	{
+    virtual ~GLRenderingFrame()	{
         deleteBuffers();
-	}
+    }
+
+    core::InternalDataContainer & internalData() override { return m_display_flag; }
 
     void deleteBuffers() {
         if (m_imageTexture) glDeleteTextures(1,&m_imageTexture);
@@ -56,40 +48,11 @@ public:
         m_frameBuff = 0;
     }
 
-
-//    virtual void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
-
-//        m_menu.saveToXml(currXmlElem)    ;
-//        if (m_context_gl.getCamera()) {
-//            core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("Camera");
-//            for (auto itd=m_context_gl.getCamera()->getParams().cbegin();itd!=m_context_gl.getCamera()->getParams().cend();itd++) {
-//                auto d = (*itd);
-//                component->setAttribute(d->getName(), d->getValueString());
-//            }
-//            currXmlElem->insertEndChild(component);
-//        }
-//   }
-
-    const char* GetGlExtensionsList()
-    {
-        return reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
-    }
-
-
-    bool CanUseGlExtension(const std::string& ext)
-    {
-        const char * extensions = GetGlExtensionsList();
-        if( extensions && std::string(extensions).find( ext ) != std::string::npos )
-            return true;
-        return false;
-    }
-
-
     void initVisual(const ImVec2 & screenSize) {
         deleteBuffers();
 
-//        GLint prev_frame;
-//        glGetIntegerv(GL_FRAMEBUFFER_BLEND, &prev_frame);
+        //        GLint prev_frame;
+        //        glGetIntegerv(GL_FRAMEBUFFER_BLEND, &prev_frame);
 
         glGenFramebuffers(1, &m_frameBuff);
         glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
@@ -126,31 +89,52 @@ public:
 #endif
 
         //restore
-//        glBindTexture(GL_TEXTURE_2D, prev_tex);
-//        glBindFramebuffer(GL_FRAMEBUFFER, prev_frame);
+        //        glBindTexture(GL_TEXTURE_2D, prev_tex);
+        //        glBindFramebuffer(GL_FRAMEBUFFER, prev_frame);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
-//        glBindRenderbuffer(GL_RENDERBUFFER, 0);
+        //        glBindRenderbuffer(GL_RENDERBUFFER, 0);
 
-//        m_context_gl.setViewPort(screenSize.x,screenSize.y);
-        m_viewportSize = screenSize;
+        //        m_context_gl.setViewPort(screenSize.x,screenSize.y);
 
         if (m_camera)
             m_camera->resetCamera();
-	}
+    }
 
-    void doDraw() {
-//        ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
-//        GLint prev_tex;
-//        glGetIntegerv(GL_TEXTURE_BINDING_2D, &prev_tex);
 
-//        GLint prev_frame;
-//        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev_frame);
+    const char* GetGlExtensionsList()
+    {
+        return reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
+    }
 
-        ImVec2 screenSize = ImGui::GetWindowSize() * m_rendering_factor;
 
+    bool CanUseGlExtension(const std::string& ext)
+    {
+        const char * extensions = GetGlExtensionsList();
+        if( extensions && std::string(extensions).find( ext ) != std::string::npos )
+            return true;
+        return false;
+    }
+
+    void resizeViewport(const ImVec2 & screenSize) {
         if (m_viewportSize.x != screenSize.x || m_viewportSize.y != screenSize.y) {
             initVisual(screenSize);
+            m_viewportSize = screenSize;
         }
+    }
+
+    const std::type_info& getTypeInfo() const { return typeid(*this); }
+
+    void draw() {
+        if (! CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) return;
+
+        //        ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
+        //        GLint prev_tex;
+        //        glGetIntegerv(GL_TEXTURE_BINDING_2D, &prev_tex);
+
+        //        GLint prev_frame;
+        //        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev_frame);
+
+        ImGui::BeginChild("OpenGL");
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
         glBindTexture(GL_TEXTURE_2D, m_imageTexture);
@@ -162,17 +146,15 @@ public:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 
-//        std::cout << "FRAME BUF = " <<  m_frameBuff << " " << m_imageTexture << std::endl;
-
-
+        //        std::cout << "FRAME BUF = " <<  m_frameBuff << " " << m_imageTexture << std::endl;
 
         m_menu.pre_draw_gl();
 
         if (m_camera) {
-//            glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
-//            glLoadIdentity();                // Reset The Projection Matrix
-//            glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-//            glLoadIdentity();               // Reset The Model View Matrix
+            //            glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+            //            glLoadIdentity();                // Reset The Projection Matrix
+            //            glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+            //            glLoadIdentity();               // Reset The Model View Matrix
 
             m_camera->renderCamera(getViewPort().x,getViewPort().y);
         }
@@ -190,56 +172,18 @@ public:
 
         ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
         ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
-    }
 
-//    void setBackground(const Vec3f & back) {
-//        m_background = back;
-//    }
-
-    void draw(visual::MainWindow * /*mw*/) override {
-        if (! CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) return;
-
-        m_menu.draw_menu();
-
-        m_viewportTopLeft = ImGui::GetCursorScreenPos();
-
-        ImGui::BeginChild("OpenGL");
-//            ImGui::BeginChild("Render",ImVec2(0,0),false,ImGuiWindowFlags_NoMove);
-            doDraw();
-//            ImGui::EndChild();
-            handleMouseEvents(ImGui::GetMousePos());
         ImGui::EndChild();
+
     }
 
-    void handleMouseEvents(const ImVec2 & mouse_pos) {
-//        auto mouse_pos = ImGui::GetMousePos();
+    void setCamera(BaseCamera * c) { m_camera = c; }
 
-        if (mouse_pos.x<getViewPortTopLeft().x) return;
-        if (mouse_pos.y<getViewPortTopLeft().y) return;
+    void setInteraction(BaseInteraction * c) { m_interaction = c; }
 
-        //Capture mouse event for GL camera settings
-        // ImGui::SetItemUsingMouseWheel();
-        ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
+    BaseCamera * getCamera() { return m_camera; }
 
-        if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-            mouseLeftPressed(mouse_pos.x,mouse_pos.y);
-        } else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
-            mouseRightPressed(mouse_pos.x,mouse_pos.y);
-        } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
-            mouseMoveEvent(mouse_pos.x,mouse_pos.y);
-        } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
-            mouseMoveEvent(mouse_pos.x,mouse_pos.y);
-        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
-            mouseLeftReleased();
-        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
-            mouseRightReleased();
-        }
-
-        float MW = ImGui::GetIO().MouseWheel;
-        if(MW != 0.0) wheelEvent(ImGui::GetIO().MouseWheel);
-    }
-
-
+    BaseInteraction * getInteraction() { return m_interaction; }
 
     inline void mouseLeftPressed(int x, int y) {
         if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
@@ -301,46 +245,107 @@ public:
         }
     }
 
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
-
-    void set_rendering_factor(double d) { m_rendering_factor = d; }
-
     const ImVec2 & getViewPort() { return m_viewportSize; }
-
-    const ImVec2 & getViewPortTopLeft() { return m_viewportTopLeft; }
 
     DisplayFlag & getDisplayFlag() { return m_display_flag; }
 
-    core::InternalDataContainer & internalData() override { return m_display_flag; }
+private:
+    GLuint m_frameBuff;
+    GLuint m_depthBuff;
+    GLuint m_imageTexture;
 
-    BaseCamera * getCamera() { return m_camera; }
+    BaseCamera * m_camera;
+    BaseInteraction * m_interaction;
+    DisplayFlag m_display_flag;
 
-    BaseInteraction * getInteraction() { return m_interaction;}
+    ImVec2 m_viewportSize;
+};
 
+class OpenGlViewer : public visual::BaseCustomGUI {
+public:
+
+    OpenGlViewer()
+    : m_rendering_factor(1.0)
+    , m_menu(this) {
+        m_local_interaction = NULL;
+        m_local_camera = CameraFactory::create("AbsoluteCamera");
+        m_local_camera->resetCamera();
+
+        m_opengl.setCamera(m_local_camera.get());
+    }
+
+
+//    void setBackground(const Vec3f & back) {
+//        m_background = back;
+//    }
+
+    void draw(visual::MainWindow * /*mw*/) override {
+        m_menu.draw_menu();
+
+        m_viewportTopLeft = ImGui::GetCursorScreenPos();        
+
+        m_opengl.resizeViewport(ImGui::GetWindowSize() * m_rendering_factor);
+
+        m_opengl.draw();
+
+        handleMouseEvents(ImGui::GetMousePos());
+    }
+
+    void handleMouseEvents(const ImVec2 & mouse_pos) {
+//        auto mouse_pos = ImGui::GetMousePos();
+
+        if (mouse_pos.x<getViewPortTopLeft().x) return;
+        if (mouse_pos.y<getViewPortTopLeft().y) return;
+
+        //Capture mouse event for GL camera settings
+        // ImGui::SetItemUsingMouseWheel();
+        ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
+
+        if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            m_opengl.mouseLeftPressed(mouse_pos.x,mouse_pos.y);
+        } else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+            m_opengl.mouseRightPressed(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
+            m_opengl.mouseMoveEvent(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
+            m_opengl.mouseMoveEvent(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+            m_opengl.mouseLeftReleased();
+        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+            m_opengl.mouseRightReleased();
+        }
+
+        float MW = ImGui::GetIO().MouseWheel;
+        if(MW != 0.0) m_opengl.wheelEvent(ImGui::GetIO().MouseWheel);
+    }
+
+    void set_rendering_factor(double d) { m_rendering_factor = d; }
+
+    const ImVec2 & getViewPortTopLeft() { return m_viewportTopLeft; }
+
+    BaseCamera * getCamera() { return m_opengl.getCamera(); }
+
+    BaseInteraction * getInteraction() { return m_opengl.getInteraction();}
 
     void setCamera(std::shared_ptr<BaseCamera> lc,BaseCamera * c) {
         m_local_camera = lc;
-        m_camera = c;
+        m_opengl.setCamera(c);
     }
 
     void setInteraction(std::shared_ptr<BaseInteraction> li,BaseInteraction * i) {
         m_local_interaction = li;
-        m_interaction = i;
+        m_opengl.setInteraction(i);
     }
 
+    DisplayFlag & getDisplayFlag() { return m_opengl.getDisplayFlag(); }
 
 private:
-    GLuint m_frameBuff;
-	GLuint m_depthBuff;
-    GLuint m_imageTexture;
-    ImVec2 m_viewportSize;
     ImVec2 m_viewportTopLeft;
     double m_rendering_factor;
-    GLMenu m_menu;
-    DisplayFlag m_display_flag;
 
-    BaseCamera * m_camera;
-    BaseInteraction * m_interaction;
+    GLRenderingFrame m_opengl;
+    GLMenu m_menu;
+
     std::shared_ptr<BaseCamera> m_local_camera; //in cast the camera was created by the factory --> keep the pointer
     std::shared_ptr<BaseInteraction> m_local_interaction; //in cast the camera was created by the factory
 
