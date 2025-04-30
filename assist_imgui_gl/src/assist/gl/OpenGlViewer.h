@@ -19,7 +19,8 @@ public:
 
     OpenGlViewer()
     : m_rendering_factor(1.0)
-    , m_menu(this) {
+    , m_menu(this)
+    , m_menuWidth(200.0) {
         m_local_interaction = NULL;
         m_local_camera = CameraFactory::create("AbsoluteCamera");
         m_local_camera->resetCamera();
@@ -32,17 +33,30 @@ public:
 //    }
 
     void draw(visual::MainWindow * /*mw*/) override {
-        m_menu.draw_menu();
 
-        m_viewportTopLeft = ImGui::GetCursorScreenPos();        
+        float rightPaneWidth = ImGui::GetContentRegionAvail().x-100-m_menuWidth;
+        visual::Splitter("##Splitter", true, 4.0f, &m_menuWidth, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
 
-        m_opengl.resizeViewport(ImGui::GetWindowSize() * m_rendering_factor);
+        if (m_menuWidth>MINIMUM_SPLITTER_WIDTH) {
+            ImGui::BeginChild("Selection", ImVec2(m_menuWidth, 0), false);
+            m_menu.draw_menu();
+            ImGui::EndChild();
+            ImGui::SameLine();
+        }
 
-        m_opengl.preDraw();
+        m_viewportTopLeft = ImGui::GetCursorScreenPos();
+
+        auto screenSize = ImGui::GetWindowSize() * m_rendering_factor;
+
+        ImGui::BeginChild("OpenGL", ImVec2(rightPaneWidth, 0), false);
+
+        m_opengl.preDraw(screenSize.x,screenSize.y);
         m_menu.pre_draw_gl();
         m_opengl.doDraw();
         m_menu.post_draw_gl();
         m_opengl.postDraw();
+
+        ImGui::EndChild();
 
         handleMouseEvents(ImGui::GetMousePos());
     }
@@ -96,6 +110,7 @@ public:
     DisplayFlag & getDisplayFlag() { return m_opengl.getDisplayFlag(); }
 
 private:
+    float m_menuWidth;
     ImVec2 m_viewportTopLeft;
     double m_rendering_factor;
 

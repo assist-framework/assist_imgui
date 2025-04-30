@@ -48,7 +48,7 @@ public:
         m_frameBuff = 0;
     }
 
-    void initVisual(const ImVec2 & screenSize) {
+    void initVisual(double sz_x,double sz_y) {
         deleteBuffers();
 
         //        GLint prev_frame;
@@ -63,7 +63,7 @@ public:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA ,  screenSize.x, screenSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA ,  sz_x, sz_y, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_imageTexture, 0);
 
         // Set the list of draw buffers.
@@ -84,7 +84,7 @@ public:
         glBindTexture(GL_TEXTURE_2D, m_depthBuff);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, screenSize.x, screenSize.y, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, NULL);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, sz_x, sz_y, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, NULL);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, m_depthBuff, 0);
 #endif
 
@@ -95,6 +95,8 @@ public:
         //        glBindRenderbuffer(GL_RENDERBUFFER, 0);
 
         //        m_context_gl.setViewPort(screenSize.x,screenSize.y);
+
+        m_viewportSize = Vec2d(sz_x,sz_y);
 
         if (m_camera)
             m_camera->resetCamera();
@@ -115,16 +117,9 @@ public:
         return false;
     }
 
-    void resizeViewport(const ImVec2 & screenSize) {
-        if (m_viewportSize.x != screenSize.x || m_viewportSize.y != screenSize.y) {
-            initVisual(screenSize);
-            m_viewportSize = screenSize;
-        }
-    }
-
     const std::type_info& getTypeInfo() const { return typeid(*this); }
 
-    void preDraw() {
+    void preDraw(double sz_x,double sz_y) {
         if (! CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) return;
 
         //        ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
@@ -134,12 +129,14 @@ public:
         //        GLint prev_frame;
         //        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev_frame);
 
-        ImGui::BeginChild("OpenGL");
+        if (m_viewportSize[0] != sz_x || m_viewportSize[1] != sz_y) {
+            initVisual(sz_x,sz_y);
+        }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
         glBindTexture(GL_TEXTURE_2D, m_imageTexture);
 
-        glViewport(0, 0, m_viewportSize.x,m_viewportSize.y);
+        glViewport(0, 0, m_viewportSize[0],m_viewportSize[1]);
 
         // Poor filtering. Needed !
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -156,7 +153,7 @@ public:
             //            glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
             //            glLoadIdentity();               // Reset The Model View Matrix
 
-            m_camera->renderCamera(getViewPort().x,getViewPort().y);
+            m_camera->renderCamera(getViewPort()[0],getViewPort()[1]);
         }
 
         GLContext::getGlContext()->clear();
@@ -174,13 +171,10 @@ public:
 
         ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
         ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
-
-        ImGui::EndChild();
-
     }
 
-    void draw() {
-        preDraw();
+    void draw(double sz_x,double sz_y) {
+        preDraw(sz_x,sz_y);
         doDraw();
         postDraw();
     }
@@ -253,7 +247,7 @@ public:
         }
     }
 
-    const ImVec2 & getViewPort() { return m_viewportSize; }
+    const Vec2d & getViewPort() { return m_viewportSize; }
 
     DisplayFlag & getDisplayFlag() { return m_display_flag; }
 
@@ -266,7 +260,7 @@ private:
     BaseInteraction * m_interaction;
     DisplayFlag m_display_flag;
 
-    ImVec2 m_viewportSize;
+    Vec2d m_viewportSize;
 };
 
 

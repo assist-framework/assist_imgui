@@ -17,8 +17,7 @@ int GLMenu::addMenu(size_t id, std::function<BaseMenuGL::SPtr()> f) {
 }
 
 GLMenu::GLMenu(OpenGlViewer *f)
-: m_menuWidth(200.0)
-, m_frame(f)
+: m_frame(f)
 {}
 
 void GLMenu::draw_menu() {
@@ -34,16 +33,7 @@ void GLMenu::draw_menu() {
         }
     }
 
-
-    m_rightPaneWidth = ImGui::GetWindowWidth()-100-m_menuWidth;
-    visual::Splitter("##Splitter", true, 4.0f, &m_menuWidth, &m_rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
-
-    ImGui::BeginChild("Selection", ImVec2(m_menuWidth, 0), false);
-    if (m_menuWidth>MINIMUM_SPLITTER_WIDTH) ShowMenu();
-
-    ImGui::EndChild();
-
-    ImGui::SameLine();
+    ShowMenu();
 }
 
 void GLMenu::pre_draw_gl() {

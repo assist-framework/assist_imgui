@@ -54,7 +54,6 @@ public:
     inline OpenGlViewer * getGLViewer() { return m_frame; }
 
 private:
-    float m_menuWidth, m_rightPaneWidth;
     std::map<size_t,BaseMenuGL::SPtr> m_menu;
     OpenGlViewer * m_frame;
 
