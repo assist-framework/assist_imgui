@@ -76,11 +76,9 @@ public:
     }
 
     void openFlow() {
-        std::map<std::string,std::string> params;
-        params["filename"] = core::helper::FileRepository::getScenePath();
-
         CustomGui::SPtr c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
-        auto gui = c_gui->createCustomGUI("GuiTextEditor",params);
+        auto gui = c_gui->createCustomGUI("GuiTextEditor");
+        gui->setParam("filename",core::helper::FileRepository::getScenePath());
         if (gui) {
             m_text_flow = gui;
             gui->setWindowId(getWindowId());
@@ -88,11 +86,9 @@ public:
     }
 
     void openView() {
-        std::map<std::string,std::string> params;
-        params["filename"] = core::helper::FileRepository::getParentDirectory(core::helper::FileRepository::getScenePath()) + "/." + core::helper::FileRepository::fileName(core::helper::FileRepository::getScenePath()) + ".view";
-
         auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
-        auto gui = c_gui->createCustomGUI("GuiTextEditor",params);
+        auto gui = c_gui->createCustomGUI("GuiTextEditor");
+        gui->setParam("filename",core::helper::FileRepository::getParentDirectory(core::helper::FileRepository::getScenePath()) + "/." + core::helper::FileRepository::fileName(core::helper::FileRepository::getScenePath()) + ".view");
         if (gui) {
             m_text_flow_view = gui;
             gui->setWindowId(getWindowId());

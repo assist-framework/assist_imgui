@@ -84,7 +84,7 @@ public:
         return res.get();
     }
 
-    BaseCustomGUI* createCustomGUI(const std::string & cam_type,const std::map<std::string,std::string> & params = std::map<std::string,std::string>());
+    BaseCustomGUI* createCustomGUI(const std::string & cam_type);
 
     CustomGuiContext * getContext() { return m_context; }
 

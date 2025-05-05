@@ -32,11 +32,8 @@ void CustomGui::addCustomGui(BaseCustomGUI::SPtr g) {
     m_custom_gui.push_back(g);
 }
 
-BaseCustomGUI* CustomGui::createCustomGUI(const std::string & cam_type,const std::map<std::string,std::string> & params) {
+BaseCustomGUI* CustomGui::createCustomGUI(const std::string & cam_type) {
     if (cam_type == "CustomGuiContext") {
-        for (auto it=params.cbegin();it!=params.cend();it++) {
-            m_context->setAttribute(it->first.c_str(),it->second.c_str());
-        }
         return m_context;
     } else {
         auto it = CustomGUIFactory::getFactory()->m_classEntry.find(cam_type);
@@ -47,10 +44,6 @@ BaseCustomGUI* CustomGui::createCustomGUI(const std::string & cam_type,const std
             return NULL;
         }
         auto res = it->second.getCreator()->createCustomGUI();
-        for (auto it=params.cbegin();it!=params.cend();it++) {
-            res->setAttribute(it->first.c_str(),it->second.c_str());
-        }
-
         addCustomGui(BaseCustomGUI::SPtr(res));
 
         return res;
