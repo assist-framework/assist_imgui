@@ -17,10 +17,12 @@ namespace assist::gl {
 class OpenGlViewer : public visual::BaseCustomGUI {
 public:
 
+    Params<float> d_menuWidth;
+
     OpenGlViewer()
-    : m_rendering_factor(1.0)
-    , m_menu(this)
-    , m_menuWidth(200.0) {
+    : d_menuWidth(initParams(&d_menuWidth,200.0f,"menu_width","menu width"))
+    , m_rendering_factor(1.0)
+    , m_menu(this) {
         m_local_interaction = NULL;
         m_local_camera = CameraFactory::create("AbsoluteCamera");
         m_local_camera->resetCamera();
@@ -34,12 +36,15 @@ public:
 
     void draw(visual::MainWindow * /*mw*/) override {
 
-        float rightPaneWidth = ImGui::GetContentRegionAvail().x-m_menuWidth;
+        float rightPaneWidth = ImGui::GetContentRegionAvail().x-d_menuWidth.getValue();
 
-        visual::Splitter("##Splitter", true, 4.0f, &m_menuWidth, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
-        ImGui::BeginChild("Selection", ImVec2(m_menuWidth, 0), false);
+        float menuW = d_menuWidth.getValue();
+        visual::Splitter("##Splitter", true, 4.0f, &menuW, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
+        d_menuWidth.setValue(menuW);
 
-        if (m_menuWidth>MINIMUM_SPLITTER_WIDTH) {
+
+        ImGui::BeginChild("Selection", ImVec2(menuW, 0), false);
+        if (d_menuWidth.getValue()>MINIMUM_SPLITTER_WIDTH) {
             m_menu.draw_menu();
         }
 
@@ -112,7 +117,6 @@ public:
     DisplayFlag & getDisplayFlag() { return m_opengl.getDisplayFlag(); }
 
 private:
-    float m_menuWidth;
     ImVec2 m_viewportTopLeft;
     double m_rendering_factor;
 
