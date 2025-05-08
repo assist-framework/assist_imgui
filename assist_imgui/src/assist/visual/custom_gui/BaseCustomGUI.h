@@ -19,22 +19,24 @@ class BaseCustomGUI : public core::ParamsContainer {
 public :
 	typedef std::shared_ptr<BaseCustomGUI> SPtr;
 
+    Params<std::string > d_name;
     Params<size_t> d_window_id;
 
     BaseCustomGUI()
-    : d_window_id(initParams(&d_window_id,"window", "Window id")) {
+    : d_name(initParams(&d_name,"name", "Name"))
+    , d_window_id(initParams(&d_window_id,"window", "Window id")) {
         setDefaultName();
     }
 
     virtual ~BaseCustomGUI() {}
 
     virtual void setDefaultName() {
-        m_name = getClassName() + std::to_string((size_t) this);
+        setName(getClassName() + "_" + std::to_string((size_t) this));
     }
 
-    inline void setName(const std::string name) { m_name = name; }
+    inline void setName(const std::string name) { d_name.setValue(name); }
 
-    const std::string & getName() const { return m_name; }
+    const std::string & getName() const { return d_name.getValue(); }
 
 	virtual std::string getClassName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 
@@ -58,8 +60,6 @@ public :
     }
 
 protected:
-    std::string m_name;
-
     virtual void draw(MainWindow *) = 0;
 };
 
