@@ -292,9 +292,10 @@ public:
 
 		ImGui::PushID(this);
 
-        bool imBool = *data;
+        bool imBool = (bool) *data;
         if (ImGui::Checkbox("##BoolValue",&imBool)) {
-            setValue(imBool);
+            if (imBool) setValue(true);
+            else setValue(false);
 		}
 		ImGui::PopID();
 //		ImGui::SetCursorPosX(originalPosX);
