@@ -45,10 +45,13 @@ public:
         if (! base) return NULL;
 
         auto it = m_creators.find(&base->getTypeInfo());
-        if (it != m_creators.cend()) return BaseWidget::SPtr(it->second(base));
+        if (it != m_creators.cend()) {
+            return BaseWidget::SPtr(it->second(base));
+        }
 
-        if (auto data = std::dynamic_pointer_cast<core::BaseDataContainer>(base))
+        if (auto data = std::dynamic_pointer_cast<core::BaseParams>(base)) {
             return BaseWidget::SPtr(new GenericDataWidget(data));
+        }
 
         return NULL;
     }
