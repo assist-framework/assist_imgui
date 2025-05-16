@@ -451,22 +451,20 @@ public:
 
         const auto & vec_data = (*data);
         if (vec_data.empty()) return;
-        if (width<5) return;
-        if (height<5) return;
+//        if (width<5) return;
+//        if (height<5) return;
 
-        float column_width = (width-15)/C;
-        if (column_width<10) return;
+//        float column_width = (ImGui::GetContentRegionAvail().x-15)/C;
+//        if (column_width<10) return;
 
-        bool ret = ImGui::BeginTable((char*) this, C,
-                          ImGuiTableFlags_SizingFixedSame |
+        if (ImGui::BeginTable((char*) this, C,
+                          ImGuiTableFlags_SizingStretchSame |
                           ImGuiTableFlags_NoClip |
 //                          ImGuiTableFlags_ScrollX |
                           ImGuiTableFlags_BordersInnerH |
                           ImGuiTableFlags_BordersOuterH |
                           ImGuiTableFlags_BordersInnerV |
-                          ImGuiTableFlags_BordersOuterV,
-                          ImVec2(width,height-15));
-        if (ret){
+                          ImGuiTableFlags_BordersOuterV)) {
             for (unsigned i = 0; i < data->size(); ++i) {
                 ImGui::TableNextRow();
 
@@ -474,7 +472,7 @@ public:
                     ImGui::TableSetColumnIndex(j);
 
                     ImGui::PushID(&vec_data[i][j]);
-                    ImGui::PushItemWidth(column_width);
+//                    ImGui::PushItemWidth(column_width);
 
                     if(std::is_same_v<double,T>) {
                         double v = vec_data[i][j];
@@ -510,7 +508,7 @@ public:
                         }
                     }
 
-                    ImGui::PopItemWidth();
+//                    ImGui::PopItemWidth();
                     ImGui::PopID();
                 }
             }
@@ -546,8 +544,8 @@ public:
 
 //        if (height < 0) //Draw real widget
 //        {
-            ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
-                                                    fmin(ImGui::GetContentRegionAvail().y,(data->beginEdit().size() + 2)*ImGui::GetTextLineHeightWithSpacing()*1.5)));
+//            ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
+//                                                    fmin(ImGui::GetContentRegionAvail().y,(data->beginEdit().size() + 2)*ImGui::GetTextLineHeightWithSpacing()*1.5)));
 
             ImGui::Text("Input");
             ImGui::SameLine();
@@ -655,7 +653,7 @@ public:
 
 
             ImGui::EndTable();
-            ImGui::EndChild();
+//            ImGui::EndChild();
 //		}
 //		else
 //		{
