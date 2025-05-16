@@ -47,6 +47,7 @@ public:
 
     virtual void draw() {
         if (ImGui::BeginMenu(m_name.c_str())) {
+            draw_menu();
             draw_child();
             ImGui::EndMenu();
         }
@@ -55,6 +56,8 @@ public:
     void addItem(BaseMenuBar::SPtr m) {
         m_childs.push_back(m);
     }
+
+    virtual void draw_menu() {}
 
     SubMenuBar::SPtr childMenu(std::string s) {
         for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
