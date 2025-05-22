@@ -11,8 +11,7 @@
 #include <assist/core/type/vector.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <imfilebrowser.h>
-// #include <assist/visual/window/MainWindow.h>
-// #include <assist/visual/window/ImguiWindow.h>
+#include <assist/visual/internaldata/InternalDataSaveStatus.h>
 
 namespace assist::visual {
 
@@ -60,111 +59,6 @@ inline static bool comboSelection(const std::vector<std::string> & input, unsign
     return hasSelected;
 }
 
-class TemporaryPopUp
-{
-public:
-
-	typedef std::shared_ptr<TemporaryPopUp> SPtr;
-
-	TemporaryPopUp(std::function<bool()> drawFunc, std::string name) : m_drawFunction(drawFunc), m_name(name), m_draw(true) {}
-	~TemporaryPopUp()
-	{ std::cout<<"POPUP "<<getName()<<" deleting..."<<std::endl; };
-
-
-
-	void draw()
-	{
-		if (!ImGui::Begin(m_name.c_str(), &m_draw))
-		{
-			ImGui::End();
-			return;
-		}
-		m_draw &= m_drawFunction();
-		ImGui::End();
-	}
-
-    const std::string & getName() const { return m_name; }
-
-	bool closed() const { return !m_draw; }
-
-	static SPtr create(std::function<bool()> drawFunc, std::string name) {return SPtr(new TemporaryPopUp(drawFunc,name));}
-
-private:
-	std::function<bool()> m_drawFunction;
-	std::string m_name;
-	bool m_draw;
-};
-
-class TemporaryPopUpContainer : public core::InternalData
-{
-public:
-	TemporaryPopUpContainer() = default;
-	~TemporaryPopUpContainer() = default;
-
-	void doCycle()
-	{
-		deletePopups();
-		drawPopups();
-	}
-
-	void addPopup(std::function<bool()> drawFunc, std::string name)
-	{
-		for(auto popups : m_popups)
-		{
-			if (popups->getName() == name)
-			{
-				std::cout << "Popup wih name " << name << " already exists" << std::endl;
-				return;
-			}
-		}
-		std::cout << "Adding popup wih name " << name << std::endl;
-
-		m_popups.insert(TemporaryPopUp::create(drawFunc,name));
-	}
-
-	void addPopup(TemporaryPopUp::SPtr popup)
-	{
-		for(auto popups : m_popups)
-		{
-			if (popups->getName() == popup->getName())
-			{
-				std::cout << "Popup wih name " << popup->getName() << " already exists" << std::endl;
-				return;
-			}
-		}
-		std::cout << "Adding popup wih name " << popup->getName() << std::endl;
-
-		m_popups.insert(popup);
-	}
-
-	void removePopup(TemporaryPopUp::SPtr popup)
-	{
-		m_popups.erase(popup);
-	}
-
-private:
-
-	void drawPopups() const
-	{
-		for(auto popup : m_popups)
-			popup->draw();
-	}
-
-	void deletePopups()
-	{
-		std::set<TemporaryPopUp::SPtr> livingPopups;
-		for(auto popup : m_popups)
-		{
-			if(!popup->closed())
-				livingPopups.insert(popup);
-		}
-		m_popups = livingPopups;
-	}
-
-	std::set<TemporaryPopUp::SPtr> m_popups;
-
-};
-
 static inline bool Splitter(const char * splitter_name, bool split_vertically, float thickness, float* size1, float* size2, float min_size1, float min_size2, float splitter_long_axis_size = -1.0f)
 {
     using namespace ImGui;
@@ -211,6 +105,66 @@ static inline int InputTextCallback(ImGuiInputTextCallbackData* data) {
         data->Buf = (char*)str->c_str();
     }
     return 0;
+}
+
+static visual::BaseWidget::SPtr get_widget(core::BaseParams::SPtr d) {
+    auto w = d->internalData().get<visual::BaseWidget>();
+    if (w!=NULL) return w;
+
+    auto widget = visual::WidgetFactory::getFactory()->create(d);
+    if (widget != NULL) {
+        d->internalData().set<visual::BaseWidget>(widget);
+        return widget;
+    } else {
+        auto widget = visual::BaseWidget::SPtr(new visual::GenericDataWidget(d));
+        d->internalData().set<visual::BaseWidget>(widget);
+        return widget;
+    }
+}
+
+static inline void draw_selection(core::BaseParams::SPtr d,const char * label = NULL) {
+    ImGuiID id = (size_t) (long) d.get();
+
+    ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
+
+    bool show_widget = false;
+    ImGui::PushItemWidth(10);
+    if (ImGui::TreeNodeEx("",0)) {
+        show_widget = true;
+    }
+    ImGui::PopItemWidth();
+    ImGui::SameLine();
+
+    auto save = d->internalData().get<visual::SaveStatus>();
+    if(save == NULL) save = d->internalData().create<visual::SaveStatus,visual::DefaultLoadedSaveStatus>();
+
+    if (save->mode() == 0) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
+    else if (save->mode() == 1) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
+    else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
+
+    if (label) {
+        if (ImGui::Button(label)) {
+            save->change_mode();
+        }
+    } else {
+        if (ImGui::Button(d->getName().c_str())) {
+            save->change_mode();
+        }
+    }
+
+    ImGui::PopStyleColor() ;
+
+    ImGui::Separator();
+
+    if (show_widget) {
+        auto widget = get_widget(d);
+        if (widget) widget->draw_widget(0,0);
+
+        ImGui::TreePop(); // for the hidden tree push above
+    }
+
+
+    ImGui::EndChild();
 }
 
 }

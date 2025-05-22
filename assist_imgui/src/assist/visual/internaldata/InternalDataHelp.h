@@ -1,0 +1,19 @@
+#pragma once
+
+#include <assist/core/model/InternalData.h>
+
+namespace assist::visual {
+
+/// Internal data containing the help of the component
+class InternalDataHelp : public core::InternalData {
+public:
+    typedef std::shared_ptr<InternalDataHelp> SPtr;
+    typedef std::weak_ptr<InternalDataHelp> WPtr;
+
+    Params<std::string> d_help;
+
+    InternalDataHelp()
+    : d_help(initParams(&d_help,"help","Help of the owner ofject")) {}
+};
+
+}
