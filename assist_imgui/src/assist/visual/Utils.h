@@ -142,7 +142,7 @@ static inline void draw_selection(core::BaseParams::SPtr d,const char * label = 
     if (auto s = std::dynamic_pointer_cast<visual::VisualSaveStatus>(save))  {
         s->draw(text);
     } else if (ImGui::Button(text)) {
-        d->internalData().create<core::SaveStatus,visual::DefaultLoadedSaveStatus>(1);
+        d->internalData().create<core::SaveStatus,visual::DefaultLoadedSaveStatus>(0);
     }
 
     ImGui::Separator();
