@@ -135,24 +135,15 @@ static inline void draw_selection(core::BaseParams::SPtr d,const char * label = 
     ImGui::PopItemWidth();
     ImGui::SameLine();
 
-    auto save = d->internalData().get<visual::SaveStatus>();
-    if(save == NULL) save = d->internalData().create<visual::SaveStatus,visual::DefaultLoadedSaveStatus>();
+    const char * text = (label == NULL) ? d->getName().c_str() : label;
 
-    if (save->mode() == 0) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
-    else if (save->mode() == 1) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
-    else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
+    auto save = (d->internalData().get<core::SaveStatus>());
 
-    if (label) {
-        if (ImGui::Button(label)) {
-            save->change_mode();
-        }
-    } else {
-        if (ImGui::Button(d->getName().c_str())) {
-            save->change_mode();
-        }
+    if (auto s = std::dynamic_pointer_cast<visual::VisualSaveStatus>(save))  {
+        s->draw(text);
+    } else if (ImGui::Button(text)) {
+        d->internalData().create<core::SaveStatus,visual::DefaultLoadedSaveStatus>(1);
     }
-
-    ImGui::PopStyleColor() ;
 
     ImGui::Separator();
 
