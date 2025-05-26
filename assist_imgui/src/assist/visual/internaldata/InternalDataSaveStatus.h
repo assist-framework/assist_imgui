@@ -40,18 +40,18 @@ public:
         ImGui::PopStyleColor() ;
     }
 
-    bool save(core::BaseParams * c, std::ostringstream & os) override {
+    bool save(core::BaseParams * c, std::ostream & os) override {
         if (m_mode == 0) return false;
 
         if (m_mode == 1) {
-            os << c->getName();
+            os << c->getValueString();
             return true;
         } else if (m_mode == 2) {
             if (c->getNbModification() == 0) return false;
             std::string value = c->getValueString();
             if (value == c->getDefaultValueString()) return false;
 
-            os << c->getName();
+            os << c->getValueString();
             return true;
         }
 
