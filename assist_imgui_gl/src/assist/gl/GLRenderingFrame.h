@@ -110,7 +110,7 @@ public:
     Params<Vec4f> d_lmodel_ambient;
     Params<float> d_lmodel_twoside;
     Params<float> d_lmodel_local;
-    Params<Vec4f> d_lmodel_specref;
+//    Params<Vec4f> d_lmodel_specref;
 
     Params<SceneLights> d_scene_lights;
 
@@ -136,7 +136,7 @@ public:
     , d_lmodel_ambient(initParams(&d_lmodel_ambient, Vec4f(0.f, 0.f, 0.f, 1.f), "lmodel_ambient", "Global ambient light color"))
     , d_lmodel_twoside(initParams(&d_lmodel_twoside, 0.0f, "lmodel_twoside", "Whether to apply lighting to both sides of surfaces"))
     , d_lmodel_local(initParams(&d_lmodel_local, 0.0f, "lmodel_local", "Use local viewer model for specular reflection"))
-    , d_lmodel_specref(initParams(&d_lmodel_specref, Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_specref", "Global specular reflection color"))
+//    , d_lmodel_specref(initParams(&d_lmodel_specref, Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_specref", "Global specular reflection color"))
 
     , d_scene_lights(initParams(&d_scene_lights, "scene_lights", "Lighting configuration for the scene"))
     {
@@ -297,7 +297,10 @@ public:
         (d_GL_LIGHT_MODEL_TWO_SIDE.getValue()) ? glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
         if (d_GL_LIGHT_MODEL_AMBIENT.getValue()) {
             glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
-            glLightModelfv(GL_LIGHT_MODEL_SPECULAR_VECTOR_APPLE, d_lmodel_specref.getValue().data());
+//            glLightModelfv(GL_LIGHT_MODEL_SPECULAR_VECTOR_APPLE, d_lmodel_specref.getValue().data());
+        } else {
+            GLfloat black_ambient[] = {1.0f, 1.0f, 1.0f, 1.0f};
+            glLightModelfv(GL_LIGHT_MODEL_AMBIENT, black_ambient);
         }
     }
 
@@ -315,32 +318,35 @@ public:
         }
 
 
+//        if (d_GL_LIGHT.getValue()) {
 //        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-        bool active_light = false;
+//        bool active_light = false;
+        glEnable(GL_LIGHTING);
         for (unsigned i=0;i<8;i++) {
             auto light = d_scene_lights.getValue().getLights(i).lightnum;
 
             if (! d_scene_lights.getValue().getLights(i).use) {
                 glDisable(light);
                 continue;
+            } else {
+                glEnable(light);
             }
 
-            active_light = true;
+//            active_light = true;
 
             auto & specular = d_scene_lights.getValue().getLights(i).specular;
             auto & ambientLight = d_scene_lights.getValue().getLights(i).ambientLight;
             auto & diffuseLight = d_scene_lights.getValue().getLights(i).diffuseLight;
             auto & lightPosition = d_scene_lights.getValue().getLights(i).lightPosition;
     //         Setup 'light 0'
-            glEnable(light);
             glLightfv(light, GL_AMBIENT, ambientLight.data());
             glLightfv(light, GL_DIFFUSE, diffuseLight.data());
             glLightfv(light, GL_SPECULAR, specular.data());
             glLightfv(light, GL_POSITION, lightPosition.data());
         }
 
-        if (active_light) glEnable(GL_LIGHTING);
-        else glDisable(GL_LIGHTING);
+//        if (active_light)
+//        else glDisable(GL_LIGHTING);
     }
 
     void drawDebug() {

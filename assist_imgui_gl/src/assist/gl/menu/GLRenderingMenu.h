@@ -93,6 +93,11 @@ public:
                 frame->d_lmodel_ambient.setValue(lmodel_ambient);
             }
 
+//            auto lmodel_specular = frame->d_lmodel_specref.getValue();
+//            if (ImGui::ColorEdit3("Specular", lmodel_specular.data(), ImGuiColorEditFlags_NoInputs)) {
+//                frame->d_lmodel_specref.setValue(lmodel_specular);
+//            }
+
             auto gl_light_model_two_side = frame->d_GL_LIGHT_MODEL_TWO_SIDE.getValue();
             if (ImGui::Checkbox("LIGHT_MODEL_TWO_SIDE", &gl_light_model_two_side)) {
                 frame->d_GL_LIGHT_MODEL_TWO_SIDE.setValue(gl_light_model_two_side);
