@@ -116,6 +116,8 @@ public:
 
     DisplayFlag & getDisplayFlag() { return m_opengl.getDisplayFlag(); }
 
+    GLRenderingFrame * getFrame() { return &m_opengl; }
+
 private:
     ImVec2 m_viewportTopLeft;
     double m_rendering_factor;

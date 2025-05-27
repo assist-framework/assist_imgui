@@ -7,12 +7,12 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 include_directories(src/)
 
 file(GLOB_RECURSE HEADER_FILES
-    "src/assist/*.h"
-    "src/assist/*.inl"
+    "src/*.h"
+    "src/*.inl"
 )
 
 file(GLOB_RECURSE SOURCE_FILES
-    "src/assist/*.cpp"
+    "src/*.cpp"
 )
 
 find_package(assist_core REQUIRED)
