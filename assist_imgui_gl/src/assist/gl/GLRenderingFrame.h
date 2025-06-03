@@ -87,7 +87,7 @@ private:
     LighParams m_lights[8];
 };
 
-class GLRenderingFrame : public core::InternalDataOwner, public core::ParamsContainer  {
+class GLRenderingFrame : public core::ParamsContainer, public core::InternalDataOwner  {
 public:
 
     Params<bool> d_show_axis;
@@ -115,8 +115,7 @@ public:
     Params<SceneLights> d_scene_lights;
 
     GLRenderingFrame()
-    : m_display_flag(this)
-    , d_show_axis(initParams(&d_show_axis, false, "show_axis", "Display coordinate axes in the scene"))
+    : d_show_axis(initParams(&d_show_axis, false, "show_axis", "Display coordinate axes in the scene"))
     , d_show_bbox(initParams(&d_show_bbox, false, "show_bbox", "Display bounding boxes around scene objects"))
 
     , d_backgroundColor(initParams(&d_backgroundColor, Vec3f(0.2f, 0.2f, 0.2f), "backgroundColor", "Background color of the scene"))
@@ -139,6 +138,7 @@ public:
 //    , d_lmodel_specref(initParams(&d_lmodel_specref, Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_specref", "Global specular reflection color"))
 
     , d_scene_lights(initParams(&d_scene_lights, "scene_lights", "Lighting configuration for the scene"))
+    , m_display_flag(this)
     {
         m_imageTexture = 0;
         m_frameBuff = 0;
@@ -238,7 +238,7 @@ public:
         return false;
     }
 
-    const std::type_info& getTypeInfo() const { return typeid(*this); }
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void activateGlOptions() {
 //        glEnable(GL_LIGHT0);
