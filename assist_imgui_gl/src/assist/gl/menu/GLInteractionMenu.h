@@ -140,9 +140,9 @@ public:
 //            ImGui::Separator();
             if(ImGui::Button("ResetView")) camera->resetCamera();
 
-            auto params = camera->getCameraParams();
-            for (unsigned i=0;i<params->size();i++) {
-                auto p = params->get(i);
+            const auto & params = camera->getParams();
+            for (auto it=params.cbegin();it!=params.cend();it++) {
+                auto p = *it;
                 ImGui::PushID(p.get());
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
 
