@@ -23,7 +23,7 @@ public:
             }
         }
 
-        void draw(DisplayFlag * /*c*/) override {
+        void draw(const DisplayFlag * /*c*/) override {
             if(!this->getThis()->d_data.isConnected()) return;
 
             auto & point_cloud = this->getThis()->d_data.getValue();

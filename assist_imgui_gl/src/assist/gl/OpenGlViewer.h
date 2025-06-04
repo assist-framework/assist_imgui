@@ -114,8 +114,6 @@ public:
         m_opengl.setInteraction(i);
     }
 
-    DisplayFlag & getDisplayFlag() { return m_opengl.getDisplayFlag(); }
-
     GLRenderingFrame * getFrame() { return &m_opengl; }
 
 private:

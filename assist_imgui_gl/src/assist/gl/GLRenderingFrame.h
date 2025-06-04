@@ -87,7 +87,7 @@ private:
     LighParams m_lights[8];
 };
 
-class GLRenderingFrame : public core::ParamsContainer, public core::InternalDataOwner  {
+class GLRenderingFrame : public core::ParamsContainer {
 public:
 
     Params<bool> d_show_axis;
@@ -114,6 +114,8 @@ public:
 
     Params<SceneLights> d_scene_lights;
 
+    Params<DisplayFlag> d_display_flags;
+
     GLRenderingFrame()
     : d_show_axis(initParams(&d_show_axis, false, "show_axis", "Display coordinate axes in the scene"))
     , d_show_bbox(initParams(&d_show_bbox, false, "show_bbox", "Display bounding boxes around scene objects"))
@@ -138,7 +140,7 @@ public:
 //    , d_lmodel_specref(initParams(&d_lmodel_specref, Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_specref", "Global specular reflection color"))
 
     , d_scene_lights(initParams(&d_scene_lights, "scene_lights", "Lighting configuration for the scene"))
-    , m_display_flag(this)
+    , d_display_flags(initParams(&d_display_flags, "display_flag", "Display flag for opengl rendering"))
     {
         m_imageTexture = 0;
         m_frameBuff = 0;
@@ -151,8 +153,6 @@ public:
     virtual ~GLRenderingFrame()	{
         deleteBuffers();
     }
-
-    core::InternalDataContainer & internalData() override { return m_display_flag; }
 
     void deleteBuffers() {
         if (m_imageTexture) glDeleteTextures(1,&m_imageTexture);
@@ -237,8 +237,6 @@ public:
             return true;
         return false;
     }
-
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void activateGlOptions() {
 //        glEnable(GL_LIGHT0);
@@ -487,7 +485,7 @@ public:
         }
 
         GLContext::getGlContext()->clear();
-        GLContext::getGlContext()->draw(&m_display_flag);
+        GLContext::getGlContext()->draw(&d_display_flags.getValue());
     }
 
 
@@ -581,8 +579,6 @@ public:
 
     const Vec2d & getViewPort() { return m_viewportSize; }
 
-    DisplayFlag & getDisplayFlag() { return m_display_flag; }
-
 private:
     GLuint m_frameBuff;
     GLuint m_depthBuff;
@@ -590,7 +586,6 @@ private:
 
     BaseCamera * m_camera;
     BaseInteraction * m_interaction;
-    DisplayFlag m_display_flag;
 
     Vec2d m_viewportSize;
 };
