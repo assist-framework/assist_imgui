@@ -89,7 +89,7 @@ public:
             }
 
             auto lmodel_ambient = frame->d_lmodel_ambient.getValue();
-            if (ImGui::ColorEdit3("Ambient", lmodel_ambient.data(), ImGuiColorEditFlags_NoInputs)) {
+            if (ImGui::ColorEdit4("Ambient", lmodel_ambient.data(), ImGuiColorEditFlags_NoInputs)) {
                 frame->d_lmodel_ambient.setValue(lmodel_ambient);
             }
 
@@ -202,15 +202,15 @@ public:
                     frame->d_scene_lights.endEdit();
                 }
 
-                if (ImGui::ColorEdit3("Ambient", ambientLight.data(), ImGuiColorEditFlags_NoInputs)) {
+                if (ImGui::ColorEdit4("Ambient", ambientLight.data(), ImGuiColorEditFlags_NoInputs)) {
                     frame->d_scene_lights.beginEdit().getLights(i).ambientLight = ambientLight;
                     frame->d_scene_lights.endEdit();
                 }
-                if (ImGui::ColorEdit3("Diffuse", diffuseLight.data(), ImGuiColorEditFlags_NoInputs)) {
+                if (ImGui::ColorEdit4("Diffuse", diffuseLight.data(), ImGuiColorEditFlags_NoInputs)) {
                     frame->d_scene_lights.beginEdit().getLights(i).diffuseLight = diffuseLight;
                     frame->d_scene_lights.endEdit();
                 }
-                if (ImGui::ColorEdit3("Specular", specular.data(), ImGuiColorEditFlags_NoInputs)) {
+                if (ImGui::ColorEdit4("Specular", specular.data(), ImGuiColorEditFlags_NoInputs)) {
                     frame->d_scene_lights.beginEdit().getLights(i).specular = specular;
                     frame->d_scene_lights.endEdit();
                 }

@@ -240,55 +240,27 @@ public:
     }
 
     void activateGlOptions() {
-//        glEnable(GL_LIGHT0);
-//        glEnable(GL_LIGHT1);
-//        glEnable(GL_LIGHT2);
-//        glEnable(GL_LIGHT3);
-//        glEnable(GL_LIGHT4);
-//        glEnable(GL_LIGHT5);
-//        glEnable(GL_LIGHT6);
-
         (d_GL_CULL_FACE.getValue()) ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
         (d_GL_NORMALIZE.getValue()) ? glEnable(GL_NORMALIZE) : glDisable(GL_NORMALIZE);
         (d_GL_BLEND.getValue()) ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
         (d_GL_DEPTH_TEST.getValue()) ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
-        (d_GL_COLOR_MATERIAL.getValue()) ? glEnable(GL_COLOR_MATERIAL) : glDisable(GL_COLOR_MATERIAL);
         (d_GL_LINE_SMOOTH.getValue()) ? glEnable(GL_LINE_SMOOTH) : glDisable(GL_LINE_SMOOTH);
         (d_GL_MULTISAMPLE.getValue()) ? glEnable(GL_MULTISAMPLE) : glDisable(GL_MULTISAMPLE);
 
-
-//        glEnable(GL_DEPTH_TEST);
-//        glEnable(GL_COLOR_MATERIAL);
-//        glEnable(GL_LINE_SMOOTH);
-//        glEnable(GL_MULTISAMPLE);
-//        glEnable(GL_LIGHTING);
-
-//        glDepthMask(GL_TRUE);
-//        glDepthFunc(GL_LEQUAL);
-//        glStencilFunc(GL_NOTEQUAL, 0x1, 0x1);
-//        glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-
-        // Enable color tracking
-//        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-
-        // All materials hereafter have full specular reflectivity with a high shine
+        if (d_GL_COLOR_MATERIAL.getValue()) {
+            glEnable(GL_COLOR_MATERIAL);
+            glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+        } else {
+            glDisable(GL_COLOR_MATERIAL);
+        }
 
         glShadeModel(GL_SMOOTH);
 
-//        glEnableClientState(GL_VERTEX_ARRAY);
         glEnableClientState(GL_VERTEX_ARRAY);
         glEnableClientState(GL_TEXTURE_COORD_ARRAY);
         glEnableClientState(GL_NORMAL_ARRAY);
         glEnableClientState(GL_INDEX_ARRAY);
 
-//        glEnable(GL_LIGHT0);
-//        glEnable(GL_NORMALIZE);
-//        glEnable(GL_BLEND);
-//        glEnable(GL_DEPTH_TEST);
-//        glDepthMask(GL_TRUE);
-//        glDepthFunc(GL_LEQUAL);
-
-//        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
         // Set light model
@@ -296,7 +268,6 @@ public:
         (d_GL_LIGHT_MODEL_TWO_SIDE.getValue()) ? glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
         if (d_GL_LIGHT_MODEL_AMBIENT.getValue()) {
             glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
-//            glLightModelfv(GL_LIGHT_MODEL_SPECULAR_VECTOR_APPLE, d_lmodel_specref.getValue().data());
         } else {
             GLfloat black_ambient[] = {1.0f, 1.0f, 1.0f, 1.0f};
             glLightModelfv(GL_LIGHT_MODEL_AMBIENT, black_ambient);
@@ -305,21 +276,6 @@ public:
 
 
     void drawLights() {
-        glDisable(GL_LIGHTING);
-        for (unsigned i=0;i<8;i++) {
-            if (d_scene_lights.getValue().getLights(i).draw) {
-                glPointSize(10.0);
-                glColor4f(1.0f,0.0f,0.0f,1.0f);
-                glBegin(GL_POINTS);
-                glVertex3fv(d_scene_lights.getValue().getLights(i).lightPosition.data());
-                glEnd();
-            }
-        }
-
-
-//        if (d_GL_LIGHT.getValue()) {
-//        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-//        bool active_light = false;
         glEnable(GL_LIGHTING);
         for (unsigned i=0;i<8;i++) {
             auto light = d_scene_lights.getValue().getLights(i).lightnum;
@@ -327,30 +283,23 @@ public:
             if (! d_scene_lights.getValue().getLights(i).use) {
                 glDisable(light);
                 continue;
-            } else {
-                glEnable(light);
             }
 
-//            active_light = true;
+            glEnable(light);
 
             auto & specular = d_scene_lights.getValue().getLights(i).specular;
             auto & ambientLight = d_scene_lights.getValue().getLights(i).ambientLight;
             auto & diffuseLight = d_scene_lights.getValue().getLights(i).diffuseLight;
             auto & lightPosition = d_scene_lights.getValue().getLights(i).lightPosition;
-    //         Setup 'light 0'
+
             glLightfv(light, GL_AMBIENT, ambientLight.data());
             glLightfv(light, GL_DIFFUSE, diffuseLight.data());
             glLightfv(light, GL_SPECULAR, specular.data());
             glLightfv(light, GL_POSITION, lightPosition.data());
         }
-
-//        if (active_light)
-//        else glDisable(GL_LIGHTING);
     }
 
     void drawDebug() {
-        drawLights();
-
         glDisable(GL_LIGHTING);
 //        for (unsigned i=0;i<8;i++) {
 //            if (m_scene_lights.getLights(i).draw) {
@@ -361,6 +310,16 @@ public:
 //                glEnd();
 //            }
 //        }
+
+        for (unsigned i=0;i<8;i++) {
+            if (d_scene_lights.getValue().getLights(i).draw) {
+                glPointSize(10.0);
+                glColor4f(1.0f,0.0f,0.0f,1.0f);
+                glBegin(GL_POINTS);
+                glVertex3fv(d_scene_lights.getValue().getLights(i).lightPosition.data());
+                glEnd();
+            }
+        }
 
         if (d_show_axis.getValue()) {
             Vector3 center(0,0,0);
@@ -444,8 +403,6 @@ public:
     }
 
     void preDraw(double sz_x,double sz_y) {
-        if (! CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) return;
-
         //        ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
         //        GLint prev_tex;
         //        glGetIntegerv(GL_TEXTURE_BINDING_2D, &prev_tex);
@@ -477,15 +434,11 @@ public:
 
     void doDraw() {
         if (m_camera) {
-            //            glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
-            //            glLoadIdentity();                // Reset The Projection Matrix
-            //            glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-            //            glLoadIdentity();               // Reset The Model View Matrix
-
             m_camera->renderCamera(getViewPort()[0],getViewPort()[1]);
         }
 
         GLContext::getGlContext()->clear();
+        drawLights();
         GLContext::getGlContext()->draw(&d_display_flags.getValue());
     }
 
@@ -505,6 +458,8 @@ public:
     }
 
     void draw(double sz_x,double sz_y) {
+        if (! CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) return;
+
         preDraw(sz_x,sz_y);
         doDraw();
         postDraw();
