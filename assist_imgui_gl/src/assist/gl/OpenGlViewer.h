@@ -104,17 +104,43 @@ public:
 
     BaseInteraction * getInteraction() { return m_opengl.getInteraction();}
 
-    void setCamera(std::shared_ptr<BaseCamera> lc,BaseCamera * c) {
-        m_local_camera = lc;
-        m_opengl.setCamera(c);
+    void clearCamera() {
+        m_local_camera = NULL;
+        m_opengl.setCamera(NULL);
     }
 
-    void setInteraction(std::shared_ptr<BaseInteraction> li,BaseInteraction * i) {
-        m_local_interaction = li;
-        m_opengl.setInteraction(i);
+    void setDynamicCamera(std::shared_ptr<BaseCamera> lc) {
+        m_local_camera = lc;
+        m_opengl.setCamera(lc.get());
     }
+
+    void setModelCamera(BaseCamera * lc) {
+        m_local_camera = NULL;
+        m_opengl.setCamera(lc);
+    }
+
+    void clearInteraction() {
+        m_local_interaction = NULL;
+        m_opengl.setInteraction(NULL);
+    }
+
+    void setDynamicInteraction(std::shared_ptr<BaseInteraction> li) {
+        m_local_interaction = li;
+        m_opengl.setInteraction(li.get());
+    }
+
+    void setModelInteraction(BaseInteraction * li) {
+        m_local_interaction = NULL;
+        m_opengl.setInteraction(li);
+    }
+
+    bool isDynamicCamera() { return m_local_camera != NULL; }
+
+    bool isDynamicInteraction() { return m_local_interaction != NULL; }
 
     GLRenderingFrame * getFrame() { return &m_opengl; }
+
+    GLMenu * getMenu() { return &m_menu; }
 
 private:
     ImVec2 m_viewportTopLeft;

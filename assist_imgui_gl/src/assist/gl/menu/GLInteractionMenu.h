@@ -51,17 +51,17 @@ public:
         bool hasSelected_camera = visual::comboSelection(camera_name,m_selected_id_camera,std::string("Avalaible Camera"));
         if(hasSelected_camera) {
             if (m_selected_id_camera==0) {
-                getGLViewer()->setCamera(NULL,NULL);
+                getGLViewer()->clearCamera();
 //                m_local_camera = NULL;
 //                m_camera = NULL;
             } else if (m_selected_id_camera<=CameraFactory::getCameraKeys().size()) {
                 auto local_camera = CameraFactory::createCamera(m_selected_id_camera-1);
-                getGLViewer()->setCamera(local_camera,local_camera.get());
+                getGLViewer()->setDynamicCamera(local_camera);
 //                m_local_camera = CameraFactory::createCamera(m_selected_id_camera-1);
 //                m_camera = m_local_camera.get();
             } else {
                 auto camera = camera_ptr[m_selected_id_camera-CameraFactory::getCameraKeys().size()-1];
-                getGLViewer()->setCamera(NULL,camera);
+                getGLViewer()->setModelCamera(camera);
 //                m_local_camera = NULL;
 //                m_camera = camera_ptr[m_selected_id_camera-CameraFactory::getCameraKeys().size()-1];
             }
@@ -95,17 +95,17 @@ public:
         bool hasSelected_interaction = visual::comboSelection(interaction_name,m_selected_id_interaction,std::string("Avalaible Interaction"));
         if(hasSelected_interaction) {
             if (m_selected_id_interaction==0) {
-                getGLViewer()->setInteraction(NULL,NULL);
+                getGLViewer()->clearInteraction();
 //                m_local_interaction = NULL;
 //                m_interaction = NULL;
             } else if (m_selected_id_interaction<=InteractionFactory::getRegisteredKeys().size()) {
                 auto interaction = InteractionFactory::createInteraction(m_selected_id_interaction-1);
-                getGLViewer()->setInteraction(interaction,interaction.get());
+                getGLViewer()->setDynamicInteraction(interaction);
 //                m_local_interaction = InteractionFactory::createInteraction(m_selected_id_interaction-1);
 //                m_interaction = m_local_interaction.get();
             } else {
                 auto interaction = interaction_ptr[m_selected_id_interaction-InteractionFactory::getRegisteredKeys().size()-1];
-                getGLViewer()->setInteraction(NULL,interaction);
+                getGLViewer()->setModelInteraction(interaction);
 //                m_local_interaction = NULL;
 //                m_interaction = interaction_ptr[m_selected_id_interaction-InteractionFactory::getRegisteredKeys().size()-1];
             }

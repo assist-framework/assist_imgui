@@ -219,8 +219,10 @@ public:
 
         m_viewportSize = Vec2d(sz_x,sz_y);
 
-        if (m_camera)
-            m_camera->resetCamera();
+        if (m_camera) {
+            std::cout << "RESET" << std::endl;
+            m_camera->window_size_changed(sz_x,sz_y);
+        }
     }
 
 
