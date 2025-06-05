@@ -81,146 +81,155 @@ public:
 
         ImGui::Separator();
 
-        if (ImGui::TreeNode("Rendering")) {
-
-            auto gl_light_model_ambient = frame->d_GL_LIGHT_MODEL_AMBIENT.getValue();
-            if (ImGui::Checkbox("AmbientSelect", &gl_light_model_ambient)) {
-                frame->d_GL_LIGHT_MODEL_AMBIENT.setValue(gl_light_model_ambient);
-            }
-
-            auto lmodel_ambient = frame->d_lmodel_ambient.getValue();
-            if (ImGui::ColorEdit4("Ambient", lmodel_ambient.data(), ImGuiColorEditFlags_NoInputs)) {
-                frame->d_lmodel_ambient.setValue(lmodel_ambient);
-            }
-
-//            auto lmodel_specular = frame->d_lmodel_specref.getValue();
-//            if (ImGui::ColorEdit3("Specular", lmodel_specular.data(), ImGuiColorEditFlags_NoInputs)) {
-//                frame->d_lmodel_specref.setValue(lmodel_specular);
-//            }
-
-            auto gl_light_model_two_side = frame->d_GL_LIGHT_MODEL_TWO_SIDE.getValue();
-            if (ImGui::Checkbox("LIGHT_MODEL_TWO_SIDE", &gl_light_model_two_side)) {
-                frame->d_GL_LIGHT_MODEL_TWO_SIDE.setValue(gl_light_model_two_side);
-            }
-
-            auto gl_light_model_local_viewer = frame->d_GL_LIGHT_MODEL_LOCAL_VIEWER.getValue();
-            if (ImGui::Checkbox("GL_LIGHT_MODEL_LOCAL_VIEWER", &gl_light_model_local_viewer)) {
-                frame->d_GL_LIGHT_MODEL_LOCAL_VIEWER.setValue(gl_light_model_local_viewer);
-            }
-
-            auto gl_cull_face = frame->d_GL_CULL_FACE.getValue();
-            if (ImGui::Checkbox("GL_CULL_FACE", &gl_cull_face)) {
-                frame->d_GL_CULL_FACE.setValue(gl_cull_face);
-            }
-
-            auto gl_normalize = frame->d_GL_NORMALIZE.getValue();
-            if (ImGui::Checkbox("GL_NORMALIZE", &gl_normalize)) {
-                frame->d_GL_NORMALIZE.setValue(gl_normalize);
-            }
-
-            auto gl_blend = frame->d_GL_BLEND.getValue();
-            if (ImGui::Checkbox("GL_BLEND", &gl_blend)) {
-                frame->d_GL_BLEND.setValue(gl_blend);
-            }
-
-            auto gl_depth_test = frame->d_GL_DEPTH_TEST.getValue();
-            if (ImGui::Checkbox("GL_DEPTH_TEST", &gl_depth_test)) {
-                frame->d_GL_DEPTH_TEST.setValue(gl_depth_test);
-            }
-
-            auto gl_color_material = frame->d_GL_COLOR_MATERIAL.getValue();
-            if (ImGui::Checkbox("GL_COLOR_MATERIAL", &gl_color_material)) {
-                frame->d_GL_COLOR_MATERIAL.setValue(gl_color_material);
-            }
-
-            auto gl_line_smooth = frame->d_GL_LINE_SMOOTH.getValue();
-            if (ImGui::Checkbox("GL_LINE_SMOOTH", &gl_line_smooth)) {
-                frame->d_GL_LINE_SMOOTH.setValue(gl_line_smooth);
-            }
-
-            auto gl_multisample = frame->d_GL_MULTISAMPLE.getValue();
-            if (ImGui::Checkbox("GL_MULTISAMPLE", &gl_multisample)) {
-                frame->d_GL_MULTISAMPLE.setValue(gl_multisample);
-            }
-
-            ImGui::TreePop();
+        auto gl_cull_face = frame->d_GL_CULL_FACE.getValue();
+        if (ImGui::Checkbox("GL_CULL_FACE", &gl_cull_face)) {
+            frame->d_GL_CULL_FACE.setValue(gl_cull_face);
         }
 
-        if (ImGui::TreeNode("Light")) {
+        auto gl_blend = frame->d_GL_BLEND.getValue();
+        if (ImGui::Checkbox("GL_BLEND", &gl_blend)) {
+            frame->d_GL_BLEND.setValue(gl_blend);
+        }
 
-    //            ImGui::SameLine();
-    //            ImGui::ColorEdit3("Spec", context->getSceneLights().m_specref, ImGuiColorEditFlags_NoInputs);
-    //            ImGui::SliderFloat("Twoside", & context->getSceneLights().m_lmodel_twoside[0],0,1);
-    //            ImGui::SliderFloat("Local", & context->getSceneLights().m_lmodel_local[0],0,1);
+        auto gl_depth_test = frame->d_GL_DEPTH_TEST.getValue();
+        if (ImGui::Checkbox("GL_DEPTH_TEST", &gl_depth_test)) {
+            frame->d_GL_DEPTH_TEST.setValue(gl_depth_test);
+        }
 
+        auto gl_line_smooth = frame->d_GL_LINE_SMOOTH.getValue();
+        if (ImGui::Checkbox("GL_LINE_SMOOTH", &gl_line_smooth)) {
+            frame->d_GL_LINE_SMOOTH.setValue(gl_line_smooth);
+        }
 
-//        ImGui::Text("Light:");
-//        ImGui::SameLine();
-            if (ImGui::Button("Add")) {
-                frame->d_scene_lights.beginEdit().add_light();
-                frame->d_scene_lights.endEdit();
+        auto gl_multisample = frame->d_GL_MULTISAMPLE.getValue();
+        if (ImGui::Checkbox("GL_MULTISAMPLE", &gl_multisample)) {
+            frame->d_GL_MULTISAMPLE.setValue(gl_multisample);
+        }
+
+//        if (ImGui::TreeNode("Rendering")) {
+            bool light = frame->d_lighting.getValue();
+            if (ImGui::Checkbox("lighting", &light)) {
+                frame->d_lighting.setValue(light);
             }
 
-            for (unsigned i=0;i<8;i++) {
-                const SceneLights::LighParams & light = frame->d_scene_lights.getValue().getLights(i);
-                if (! light.use) continue;
-
-                ImGui::PushID(light.lightPosition.data());
-                auto pos = light.lightPosition;
-                auto draw = light.draw;
-                auto ambientLight = light.ambientLight;
-                auto diffuseLight = light.diffuseLight;
-                auto specular = light.specular;
-
-                std::stringstream ss("Light ");
-                ss<<"Light " << i << " :";
-
-                if(ImGui::Button("[x]")) {
-                    frame->d_scene_lights.beginEdit().getLights(i).use = false;;
-                    frame->d_scene_lights.endEdit();
-                }
-
-                ImGui::SameLine();
-                if (ImGui::Checkbox(ss.str().c_str(),&draw)) {
-                    frame->d_scene_lights.beginEdit().getLights(i).draw = draw;
-                    frame->d_scene_lights.endEdit();
-                }
-
-                auto & bbox = context->getBBox();
-
+            if (light) {
                 ImGui::Indent();
-                if (ImGui::SliderFloat("X", &pos[0], bbox.minBBox()[0] * 2, bbox.maxBBox()[0] * 2)) {
-                    frame->d_scene_lights.beginEdit().getLights(i).lightPosition[0] = pos[0];
-                    frame->d_scene_lights.endEdit();
-                }
-                if (ImGui::SliderFloat("Y", &pos[1], bbox.minBBox()[1] * 2, bbox.maxBBox()[1] * 2)) {
-                    frame->d_scene_lights.beginEdit().getLights(i).lightPosition[1] = pos[1];
-                    frame->d_scene_lights.endEdit();
-                }
-                if (ImGui::SliderFloat("Z", &pos[2], bbox.minBBox()[2] * 2, bbox.maxBBox()[2] * 2)) {
-                    frame->d_scene_lights.beginEdit().getLights(i).lightPosition[2] = pos[2];
-                    frame->d_scene_lights.endEdit();
+                auto gl_light_model_ambient = frame->d_GL_LIGHT_MODEL_AMBIENT.getValue();
+                if (ImGui::Checkbox("AmbientSelect", &gl_light_model_ambient)) {
+                    frame->d_GL_LIGHT_MODEL_AMBIENT.setValue(gl_light_model_ambient);
                 }
 
-                if (ImGui::ColorEdit4("Ambient", ambientLight.data(), ImGuiColorEditFlags_NoInputs)) {
-                    frame->d_scene_lights.beginEdit().getLights(i).ambientLight = ambientLight;
-                    frame->d_scene_lights.endEdit();
+                auto lmodel_ambient = frame->d_lmodel_ambient.getValue();
+                if (ImGui::ColorEdit4("Ambient", lmodel_ambient.data(), ImGuiColorEditFlags_NoInputs)) {
+                    frame->d_lmodel_ambient.setValue(lmodel_ambient);
                 }
-                if (ImGui::ColorEdit4("Diffuse", diffuseLight.data(), ImGuiColorEditFlags_NoInputs)) {
-                    frame->d_scene_lights.beginEdit().getLights(i).diffuseLight = diffuseLight;
-                    frame->d_scene_lights.endEdit();
+
+                auto gl_light_model_two_side = frame->d_GL_LIGHT_MODEL_TWO_SIDE.getValue();
+                if (ImGui::Checkbox("LIGHT_MODEL_TWO_SIDE", &gl_light_model_two_side)) {
+                    frame->d_GL_LIGHT_MODEL_TWO_SIDE.setValue(gl_light_model_two_side);
                 }
-                if (ImGui::ColorEdit4("Specular", specular.data(), ImGuiColorEditFlags_NoInputs)) {
-                    frame->d_scene_lights.beginEdit().getLights(i).specular = specular;
-                    frame->d_scene_lights.endEdit();
+
+                auto gl_light_model_local_viewer = frame->d_GL_LIGHT_MODEL_LOCAL_VIEWER.getValue();
+                if (ImGui::Checkbox("GL_LIGHT_MODEL_LOCAL_VIEWER", &gl_light_model_local_viewer)) {
+                    frame->d_GL_LIGHT_MODEL_LOCAL_VIEWER.setValue(gl_light_model_local_viewer);
+                }
+
+                auto gl_normalize = frame->d_GL_NORMALIZE.getValue();
+                if (ImGui::Checkbox("GL_NORMALIZE", &gl_normalize)) {
+                    frame->d_GL_NORMALIZE.setValue(gl_normalize);
+                }
+
+                auto gl_color_material = frame->d_GL_COLOR_MATERIAL.getValue();
+                if (ImGui::Checkbox("GL_COLOR_MATERIAL", &gl_color_material)) {
+                    frame->d_GL_COLOR_MATERIAL.setValue(gl_color_material);
+                }
+
+                if (ImGui::TreeNode("Light")) {
+
+            //            ImGui::SameLine();
+            //            ImGui::ColorEdit3("Spec", context->getSceneLights().m_specref, ImGuiColorEditFlags_NoInputs);
+            //            ImGui::SliderFloat("Twoside", & context->getSceneLights().m_lmodel_twoside[0],0,1);
+            //            ImGui::SliderFloat("Local", & context->getSceneLights().m_lmodel_local[0],0,1);
+
+
+        //        ImGui::Text("Light:");
+        //        ImGui::SameLine();
+                    if (ImGui::Button("Add")) {
+                        frame->d_scene_lights.beginEdit().add_light();
+                        frame->d_scene_lights.endEdit();
+                    }
+
+                    for (unsigned i=0;i<8;i++) {
+                        const SceneLights::LighParams & light = frame->d_scene_lights.getValue().getLights(i);
+                        if (! light.use) continue;
+
+                        ImGui::PushID(light.lightPosition.data());
+                        auto pos = light.lightPosition;
+                        auto draw = light.draw;
+                        auto ambientLight = light.ambientLight;
+                        auto diffuseLight = light.diffuseLight;
+                        auto specular = light.specular;
+
+                        std::stringstream ss("Light ");
+                        ss<<"Light " << i << " :";
+
+                        if(ImGui::Button("[x]")) {
+                            frame->d_scene_lights.beginEdit().getLights(i).use = false;;
+                            frame->d_scene_lights.endEdit();
+                        }
+
+                        ImGui::SameLine();
+                        if (ImGui::Checkbox(ss.str().c_str(),&draw)) {
+                            frame->d_scene_lights.beginEdit().getLights(i).draw = draw;
+                            frame->d_scene_lights.endEdit();
+                        }
+
+                        auto & bbox = context->getBBox();
+
+                        ImGui::Indent();
+                        if (ImGui::SliderFloat("X", &pos[0], bbox.minBBox()[0] * 2, bbox.maxBBox()[0] * 2)) {
+                            frame->d_scene_lights.beginEdit().getLights(i).lightPosition[0] = pos[0];
+                            frame->d_scene_lights.endEdit();
+                        }
+                        if (ImGui::SliderFloat("Y", &pos[1], bbox.minBBox()[1] * 2, bbox.maxBBox()[1] * 2)) {
+                            frame->d_scene_lights.beginEdit().getLights(i).lightPosition[1] = pos[1];
+                            frame->d_scene_lights.endEdit();
+                        }
+                        if (ImGui::SliderFloat("Z", &pos[2], bbox.minBBox()[2] * 2, bbox.maxBBox()[2] * 2)) {
+                            frame->d_scene_lights.beginEdit().getLights(i).lightPosition[2] = pos[2];
+                            frame->d_scene_lights.endEdit();
+                        }
+
+                        if (ImGui::ColorEdit4("Ambient", ambientLight.data(), ImGuiColorEditFlags_NoInputs)) {
+                            frame->d_scene_lights.beginEdit().getLights(i).ambientLight = ambientLight;
+                            frame->d_scene_lights.endEdit();
+                        }
+                        if (ImGui::ColorEdit4("Diffuse", diffuseLight.data(), ImGuiColorEditFlags_NoInputs)) {
+                            frame->d_scene_lights.beginEdit().getLights(i).diffuseLight = diffuseLight;
+                            frame->d_scene_lights.endEdit();
+                        }
+                        if (ImGui::ColorEdit4("Specular", specular.data(), ImGuiColorEditFlags_NoInputs)) {
+                            frame->d_scene_lights.beginEdit().getLights(i).specular = specular;
+                            frame->d_scene_lights.endEdit();
+                        }
+
+                        ImGui::Unindent();
+
+                        ImGui::PopID();
+                    }
+                    ImGui::TreePop();
                 }
 
                 ImGui::Unindent();
-
-                ImGui::PopID();
             }
-            ImGui::TreePop();
-        }
+
+
+
+
+//            ImGui::TreePop();
+//        }
+
+
     }
 
 };

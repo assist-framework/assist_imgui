@@ -93,6 +93,8 @@ public:
     Params<bool> d_show_axis;
     Params<bool> d_show_bbox;
 
+    Params<bool> d_lighting;
+
     Params<Vec3f> d_backgroundColor;
     Params<std::string> d_resolution;
 
@@ -119,6 +121,7 @@ public:
     GLRenderingFrame()
     : d_show_axis(initParams(&d_show_axis, false, "show_axis", "Display coordinate axes in the scene"))
     , d_show_bbox(initParams(&d_show_bbox, false, "show_bbox", "Display bounding boxes around scene objects"))
+    , d_lighting(initParams(&d_lighting, true, "lighting", "Activate of not lighting"))
 
     , d_backgroundColor(initParams(&d_backgroundColor, Vec3f(0.2f, 0.2f, 0.2f), "backgroundColor", "Background color of the scene"))
     , d_resolution(initParams(&d_resolution, "resolution", "Rendering resolution (e.g. 1920x1080)"))
@@ -240,20 +243,6 @@ public:
     }
 
     void activateGlOptions() {
-        (d_GL_CULL_FACE.getValue()) ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
-        (d_GL_NORMALIZE.getValue()) ? glEnable(GL_NORMALIZE) : glDisable(GL_NORMALIZE);
-        (d_GL_BLEND.getValue()) ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
-        (d_GL_DEPTH_TEST.getValue()) ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
-        (d_GL_LINE_SMOOTH.getValue()) ? glEnable(GL_LINE_SMOOTH) : glDisable(GL_LINE_SMOOTH);
-        (d_GL_MULTISAMPLE.getValue()) ? glEnable(GL_MULTISAMPLE) : glDisable(GL_MULTISAMPLE);
-
-        if (d_GL_COLOR_MATERIAL.getValue()) {
-            glEnable(GL_COLOR_MATERIAL);
-            glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-        } else {
-            glDisable(GL_COLOR_MATERIAL);
-        }
-
         glShadeModel(GL_SMOOTH);
 
         glEnableClientState(GL_VERTEX_ARRAY);
@@ -261,19 +250,43 @@ public:
         glEnableClientState(GL_NORMAL_ARRAY);
         glEnableClientState(GL_INDEX_ARRAY);
 
-        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
-        // Set light model
-        (d_GL_LIGHT_MODEL_LOCAL_VIEWER.getValue()) ? glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_FALSE);
-        (d_GL_LIGHT_MODEL_TWO_SIDE.getValue()) ? glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
-        if (d_GL_LIGHT_MODEL_AMBIENT.getValue()) {
-            glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
+        (d_GL_CULL_FACE.getValue()) ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
+        (d_GL_NORMALIZE.getValue()) ? glEnable(GL_NORMALIZE) : glDisable(GL_NORMALIZE);
+        (d_GL_BLEND.getValue()) ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
+        (d_GL_DEPTH_TEST.getValue()) ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
+        (d_GL_LINE_SMOOTH.getValue()) ? glEnable(GL_LINE_SMOOTH) : glDisable(GL_LINE_SMOOTH);
+        (d_GL_MULTISAMPLE.getValue()) ? glEnable(GL_MULTISAMPLE) : glDisable(GL_MULTISAMPLE);
+
+        if (d_lighting.getValue()) {
+            if (d_GL_COLOR_MATERIAL.getValue()) {
+//                glEnable(GL_COLOR_MATERIAL);
+                GLfloat    vone[4] = {1, 1, 1, 1};
+
+                glMaterialfv(GL_FRONT, GL_AMBIENT, vone);
+                glMaterialfv(GL_FRONT, GL_DIFFUSE, vone);
+                glMaterialfv(GL_FRONT, GL_SPECULAR, vone);
+                glMateriali(GL_FRONT, GL_SHININESS, 100);
+                glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+            } else {
+                glDisable(GL_COLOR_MATERIAL);
+            }
+
+            // Set light model
+            (d_GL_LIGHT_MODEL_LOCAL_VIEWER.getValue()) ? glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_FALSE);
+            (d_GL_LIGHT_MODEL_TWO_SIDE.getValue()) ? glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
+            if (d_GL_LIGHT_MODEL_AMBIENT.getValue()) {
+                glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
+            } else {
+                GLfloat black_ambient[] = {1.0f, 1.0f, 1.0f, 1.0f};
+                glLightModelfv(GL_LIGHT_MODEL_AMBIENT, black_ambient);
+            }
+
+            drawLights();
         } else {
-            GLfloat black_ambient[] = {1.0f, 1.0f, 1.0f, 1.0f};
-            glLightModelfv(GL_LIGHT_MODEL_AMBIENT, black_ambient);
+            glDisable(GL_LIGHTING);
         }
     }
-
 
     void drawLights() {
         glEnable(GL_LIGHTING);
@@ -301,15 +314,6 @@ public:
 
     void drawDebug() {
         glDisable(GL_LIGHTING);
-//        for (unsigned i=0;i<8;i++) {
-//            if (m_scene_lights.getLights(i).draw) {
-//                glPointSize(10.0);
-//                glColor4f(1.0f,0.0f,0.0f,1.0f);
-//                glBegin(GL_POINTS);
-//                glVertex3fv(m_scene_lights.getLights(i).lightPosition);
-//                glEnd();
-//            }
-//        }
 
         for (unsigned i=0;i<8;i++) {
             if (d_scene_lights.getValue().getLights(i).draw) {
@@ -438,7 +442,7 @@ public:
         }
 
         GLContext::getGlContext()->clear();
-        drawLights();
+
         GLContext::getGlContext()->draw(&d_display_flags.getValue());
     }
 
