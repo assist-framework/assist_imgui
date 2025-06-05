@@ -57,18 +57,11 @@ public:
 
         ImGui::SameLine();
 
-        bool selected = isSelected(model);
-        if (ImGui::Selectable(model->getFullName().c_str(), selected)) {
-//                    fit_to_new_selection = true;
-
-            if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
-                selectModel(model);
-            } else {
-                clearSelect();
-                selectModel(model);
-            }
+//        bool selected = isSelected(model);
+        if (ImGui::Selectable(model->getFullName().c_str())) {
+            selectModel(model);
         }
-        ImGui::PopID();
+//        ImGui::PopID();
     }
 
     void showNavigation() {
@@ -77,15 +70,15 @@ public:
         ImGui::InputText("Filter", m_filter, 256);
         auto filter = visual::to_lower(m_filter);
 
-        ImGui::GetWindowDrawList()->AddRectFilled(
-                ImGui::GetCursorScreenPos(),
-                ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
-                ImColor(100,000,100), ImGui::GetTextLineHeight() * 0.25f);
+//        ImGui::GetWindowDrawList()->AddRectFilled(
+//                ImGui::GetCursorScreenPos(),
+//                ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
+//                ImColor(100,000,100), ImGui::GetTextLineHeight() * 0.25f);
 
-        ImGui::Spacing(); ImGui::SameLine();
+//        ImGui::Spacing(); ImGui::SameLine();
 //        bool fit_to_new_selection = false;
 
-        if (ImGui::TreeNodeEx("GL Models",ImGuiTreeNodeFlags_DefaultOpen)) {
+//        if (ImGui::TreeNodeEx("GL Models",ImGuiTreeNodeFlags_DefaultOpen)) {
             auto models = GLContext::getVisualModelFromContext();
             for (auto it = models.cbegin(); it != models.cend(); ++it) {
                 auto model = (*it).lock();
@@ -99,24 +92,24 @@ public:
                 showObject(model,filter);
             }
             ImGui::TreePop();
-        }
+//        }
 
 
-        if (ImGui::TreeNodeEx("Empty Models")) {
-            auto models = GLContext::getVisualModelFromContext();
-            for (auto it = models.cbegin(); it != models.cend(); ++it) {
-                auto model = (*it).lock();
-                if (model == NULL) continue;
+//        if (ImGui::TreeNodeEx("Empty Models")) {
+//            auto models = GLContext::getVisualModelFromContext();
+//            for (auto it = models.cbegin(); it != models.cend(); ++it) {
+//                auto model = (*it).lock();
+//                if (model == NULL) continue;
 
-                auto & bbox = model->getBBox();
-                if (bbox[0] < bbox[3]) continue;
-                if (bbox[1] < bbox[4]) continue;
-                if (bbox[2] < bbox[5]) continue;
+//                auto & bbox = model->getBBox();
+//                if (bbox[0] < bbox[3]) continue;
+//                if (bbox[1] < bbox[4]) continue;
+//                if (bbox[2] < bbox[5]) continue;
 
-                showObject(model,filter);
-            }
-            ImGui::TreePop();
-        }
+//                showObject(model,filter);
+//            }
+//            ImGui::TreePop();
+//        }
 
 //        if (fit_to_new_selection) {
 //            if (frame->getCamera()) {
@@ -135,10 +128,8 @@ public:
         ImGui::Spacing(); ImGui::SameLine();
         ImGui::TextUnformatted("Selection");
 
-        for (auto it = getSelectedModels().cbegin(); it != getSelectedModels().cend(); ++it) {
-            auto model = (*it).lock();
-            if (model == NULL) continue;
-
+        auto model = m_selected_models.lock();
+        if (model) {
             ImGui::PushID(model.get());
                 drawVisualModel(model);
             ImGui::PopID();
@@ -302,36 +293,9 @@ public:
 //        }
     }
 
-
-    bool isSelected(BaseVisualModel::WPtr v) {
-        auto vm = v.lock().get();
-        for (auto it = m_selected_models.cbegin();it!=m_selected_models.cend();it++) {
-            if ((*it).lock().get() == vm) return true;
-        }
-        return false;
-    }
-
     void selectModel(BaseVisualModel::WPtr v) {
-        if (isSelected(v)) return;
-        m_selected_models.push_back(v);
+        m_selected_models = v;
     }
-
-    void unSelectModel(BaseVisualModel::WPtr v) {
-        auto vm = v.lock().get();
-        for (auto it = m_selected_models.cbegin();it!=m_selected_models.cend();it++) {
-            if ((*it).lock().get() == vm) {
-                m_selected_models.erase(it);
-                return;
-            }
-        }
-    }
-
-    void clearSelect() {
-        m_selected_models.clear();
-    }
-
-    std::vector<BaseVisualModel::WPtr> & getSelectedModels() { return m_selected_models; }
-
 
 private:
     float m_height,m_bottom_height;
@@ -339,7 +303,7 @@ private:
     bool m_camera_selected;
     char m_filter[256];
 
-    std::vector<BaseVisualModel::WPtr> m_selected_models;
+    BaseVisualModel::WPtr m_selected_models;
 
 };
 

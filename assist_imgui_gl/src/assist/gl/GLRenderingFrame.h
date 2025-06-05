@@ -151,6 +151,8 @@ public:
 
         m_interaction = NULL;
         m_camera = NULL;
+
+        m_clicked = false;
     }
 
     virtual ~GLRenderingFrame()	{
@@ -459,6 +461,8 @@ public:
 
         ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
         ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+
+        m_clicked = ImGui::IsItemClicked();
     }
 
     void draw(double sz_x,double sz_y) {
@@ -478,6 +482,8 @@ public:
     BaseInteraction * getInteraction() { return m_interaction; }
 
     inline void mouseLeftPressed(int x, int y) {
+        if (!m_clicked) return;
+
         if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
             if (m_interaction)
                 m_interaction->mouseLeftPressed(x,y);
@@ -498,6 +504,8 @@ public:
     }
 
     void mouseRightPressed(int x, int y) {
+//        if (!m_clicked) return;
+
         if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
             if (m_interaction)
                 m_interaction->mouseRightPressed(x,y);
@@ -548,6 +556,8 @@ private:
     BaseInteraction * m_interaction;
 
     Vec2d m_viewportSize;
+
+    bool m_clicked;
 };
 
 

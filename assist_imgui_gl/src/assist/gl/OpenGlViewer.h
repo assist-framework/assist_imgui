@@ -79,13 +79,13 @@ public:
         ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
 
         if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-            m_opengl.mouseLeftPressed(mouse_pos.x,mouse_pos.y);
+            m_opengl.mouseLeftPressed(mouse_pos.x-getViewPortTopLeft().x,mouse_pos.y-getViewPortTopLeft().y);
         } else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
-            m_opengl.mouseRightPressed(mouse_pos.x,mouse_pos.y);
+            m_opengl.mouseRightPressed(mouse_pos.x-getViewPortTopLeft().x,mouse_pos.y-getViewPortTopLeft().y);
         } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
-            m_opengl.mouseMoveEvent(mouse_pos.x,mouse_pos.y);
+            m_opengl.mouseMoveEvent(mouse_pos.x-getViewPortTopLeft().x,mouse_pos.y-getViewPortTopLeft().y);
         } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
-            m_opengl.mouseMoveEvent(mouse_pos.x,mouse_pos.y);
+            m_opengl.mouseMoveEvent(mouse_pos.x-getViewPortTopLeft().x,mouse_pos.y-getViewPortTopLeft().y);
         } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
             m_opengl.mouseLeftReleased();
         } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
