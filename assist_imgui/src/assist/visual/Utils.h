@@ -2,16 +2,14 @@
 
 #include <memory>
 #include <vector>
-#include <functional>
 #include <memory>
-#include <list>
 
 #include <assist/core/Context.h>
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/type/vector.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <imfilebrowser.h>
-#include <assist/visual/internaldata/InternalDataSaveStatus.h>
+#include <assist/core/internaldata/SaveStatus.h>
 
 namespace assist::visual {
 
@@ -122,6 +120,20 @@ static visual::BaseWidget::SPtr get_widget(core::BaseParams::SPtr d) {
     }
 }
 
+static void save_status_controller(const char * name, core::SaveStatus * save_status) {
+    if (save_status->getMode() == core::SaveStatus::MODE_SAVE_LOADED) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
+    else if (save_status->getMode() == core::SaveStatus::MODE_FORCE_SAVE) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
+    else if (save_status->getMode() == core::SaveStatus::MODE_FORCE_NOSAVE) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
+    else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,255,255)) ;
+
+    if (ImGui::Button(name)) {
+        save_status->change_mode();
+    }
+
+
+    ImGui::PopStyleColor() ;
+}
+
 static inline void draw_selection(core::BaseParams::SPtr d,const char * label = NULL) {
     ImGuiID id = (size_t) (long) d.get();
 
@@ -138,11 +150,12 @@ static inline void draw_selection(core::BaseParams::SPtr d,const char * label = 
     const char * text = (label == NULL) ? d->getName().c_str() : label;
 
     auto save = (d->internalData().get<core::SaveStatus>());
-
-    if (auto s = std::dynamic_pointer_cast<visual::VisualSaveStatus>(save))  {
-        s->draw(text);
-    } else if (ImGui::Button(text)) {
-        d->internalData().create<core::SaveStatus,visual::DefaultLoadedSaveStatus>(0);
+    if (save == NULL)  {
+        if (ImGui::Button(text)) {
+            d->internalData().create<core::SaveStatus,core::DefaultSaveStatus>();
+        }
+    } else {
+        save_status_controller(text,save.get());
     }
 
     ImGui::Separator();
