@@ -106,18 +106,16 @@ public:
             frame->d_GL_MULTISAMPLE.setValue(gl_multisample);
         }
 
+
 //        if (ImGui::TreeNode("Rendering")) {
             bool light = frame->d_lighting.getValue();
             if (ImGui::Checkbox("lighting", &light)) {
                 frame->d_lighting.setValue(light);
             }
 
+
             if (light) {
                 ImGui::Indent();
-                auto gl_light_model_ambient = frame->d_GL_LIGHT_MODEL_AMBIENT.getValue();
-                if (ImGui::Checkbox("AmbientSelect", &gl_light_model_ambient)) {
-                    frame->d_GL_LIGHT_MODEL_AMBIENT.setValue(gl_light_model_ambient);
-                }
 
                 auto lmodel_ambient = frame->d_lmodel_ambient.getValue();
                 if (ImGui::ColorEdit4("Ambient", lmodel_ambient.data(), ImGuiColorEditFlags_NoInputs)) {
@@ -169,6 +167,7 @@ public:
                         auto ambientLight = light.ambientLight;
                         auto diffuseLight = light.diffuseLight;
                         auto specular = light.specular;
+                        auto attenuation = light.attenuation;
 
                         std::stringstream ss("Light ");
                         ss<<"Light " << i << " :";
@@ -210,6 +209,10 @@ public:
                         }
                         if (ImGui::ColorEdit4("Specular", specular.data(), ImGuiColorEditFlags_NoInputs)) {
                             frame->d_scene_lights.beginEdit().getLights(i).specular = specular;
+                            frame->d_scene_lights.endEdit();
+                        }
+                        if (ImGui::InputFloat("Atenuation", &attenuation)) {
+                            frame->d_scene_lights.beginEdit().getLights(i).attenuation = attenuation;
                             frame->d_scene_lights.endEdit();
                         }
 

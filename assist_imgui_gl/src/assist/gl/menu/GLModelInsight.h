@@ -61,11 +61,11 @@ public:
         if (ImGui::Selectable(model->getFullName().c_str())) {
             selectModel(model);
         }
-//        ImGui::PopID();
+        ImGui::PopID();
     }
 
     void showNavigation() {
-        double paneWidth = ImGui::GetWindowSize().x;
+//        double paneWidth = ImGui::GetWindowSize().x;
 
         ImGui::InputText("Filter", m_filter, 256);
         auto filter = visual::to_lower(m_filter);
@@ -91,7 +91,7 @@ public:
 
                 showObject(model,filter);
             }
-            ImGui::TreePop();
+//            ImGui::TreePop();
 //        }
 
 
@@ -166,8 +166,6 @@ public:
 
             ImGui::TreePop();
         }
-
-//        ImGui::PopID();
     }
 
 //    void showWidget() {
@@ -231,7 +229,6 @@ public:
         }
 
         ImGui::EndChild();
-    //    ImGui::PopID();
     }
 
 
@@ -300,7 +297,6 @@ public:
 private:
     float m_height,m_bottom_height;
     visual::BaseWidget::SPtr m_widget;
-    bool m_camera_selected;
     char m_filter[256];
 
     BaseVisualModel::WPtr m_selected_models;

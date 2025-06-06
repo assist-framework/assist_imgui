@@ -35,8 +35,8 @@ public:
 //    }
 
     void draw(visual::MainWindow * /*mw*/) override {
-
-        float rightPaneWidth = ImGui::GetContentRegionAvail().x-d_menuWidth.getValue();
+        auto size_avail = ImGui::GetContentRegionAvail();
+        float rightPaneWidth = size_avail.x-d_menuWidth.getValue();
 
         float menuW = d_menuWidth.getValue();
         visual::Splitter("##Splitter", true, 4.0f, &menuW, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
@@ -53,7 +53,7 @@ public:
 
         m_viewportTopLeft = ImGui::GetCursorScreenPos();
 
-        auto screenSize = ImGui::GetWindowSize() * m_rendering_factor;
+        auto screenSize = ImVec2(rightPaneWidth,size_avail.y) * m_rendering_factor;
 
         ImGui::BeginChild("OpenGL", ImVec2(rightPaneWidth, 0), false);
 
@@ -65,30 +65,30 @@ public:
 
         ImGui::EndChild();
 
-        handleMouseEvents(ImGui::GetMousePos());
+        handleMouseEvents(ImGui::GetMousePos()-m_viewportTopLeft);
     }
 
     void handleMouseEvents(const ImVec2 & mouse_pos) {
 //        auto mouse_pos = ImGui::GetMousePos();
 
-        if (mouse_pos.x<getViewPortTopLeft().x) return;
-        if (mouse_pos.y<getViewPortTopLeft().y) return;
+//        if (mouse_pos.x<getViewPortTopLeft().x) return;
+//        if (mouse_pos.y<getViewPortTopLeft().y) return;
 
         //Capture mouse event for GL camera settings
         // ImGui::SetItemUsingMouseWheel();
         ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
 
         if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-            m_opengl.mouseLeftPressed(mouse_pos.x-getViewPortTopLeft().x,mouse_pos.y-getViewPortTopLeft().y);
+            m_opengl.mouseLeftPressed(mouse_pos.x,mouse_pos.y);
         } else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
-            m_opengl.mouseRightPressed(mouse_pos.x-getViewPortTopLeft().x,mouse_pos.y-getViewPortTopLeft().y);
+            m_opengl.mouseRightPressed(mouse_pos.x,mouse_pos.y);
         } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
-            m_opengl.mouseMoveEvent(mouse_pos.x-getViewPortTopLeft().x,mouse_pos.y-getViewPortTopLeft().y);
+            m_opengl.mouseMoveEvent(mouse_pos.x,mouse_pos.y);
         } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
-            m_opengl.mouseMoveEvent(mouse_pos.x-getViewPortTopLeft().x,mouse_pos.y-getViewPortTopLeft().y);
+            m_opengl.mouseMoveEvent(mouse_pos.x,mouse_pos.y);
         } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
             m_opengl.mouseLeftReleased();
-        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
             m_opengl.mouseRightReleased();
         }
 

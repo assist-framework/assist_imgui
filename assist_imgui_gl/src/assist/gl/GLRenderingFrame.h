@@ -42,12 +42,15 @@ public:
             specular[1] = 1.0f;
             specular[2] = 1.0f;
             specular[3] = 1.0f;
+
+            attenuation = 0.0;
         }
 
         Vec4f ambientLight;
         Vec4f diffuseLight;
         Vec4f specular;
-        Vec3f lightPosition;
+        Vec4f lightPosition;
+        float attenuation;
         GLenum lightnum;
         bool use;
         bool draw;
@@ -56,14 +59,9 @@ public:
     };
 
     SceneLights()
-    : m_lights{LighParams(GL_LIGHT0),
-               LighParams(GL_LIGHT1),
-               LighParams(GL_LIGHT2),
-               LighParams(GL_LIGHT3),
-               LighParams(GL_LIGHT4),
-               LighParams(GL_LIGHT5),
-               LighParams(GL_LIGHT6),
-               LighParams(GL_LIGHT7)} {
+    : m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
+               LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)} {
+        m_lights[0].use = true;
     }
 
     const LighParams & getLights(unsigned i) const { return m_lights[i]; }
@@ -107,7 +105,7 @@ public:
     Params<bool> d_GL_MULTISAMPLE;
     Params<bool> d_GL_LIGHT_MODEL_LOCAL_VIEWER;
     Params<bool> d_GL_LIGHT_MODEL_TWO_SIDE;
-    Params<bool> d_GL_LIGHT_MODEL_AMBIENT;
+//    Params<bool> d_GL_LIGHT_MODEL_AMBIENT;
 
     Params<Vec4f> d_lmodel_ambient;
     Params<float> d_lmodel_twoside;
@@ -135,8 +133,6 @@ public:
     , d_GL_MULTISAMPLE(initParams(&d_GL_MULTISAMPLE, false, "GL_MULTISAMPLE", "Enable multisampling for smoother rendering"))
     , d_GL_LIGHT_MODEL_LOCAL_VIEWER(initParams(&d_GL_LIGHT_MODEL_LOCAL_VIEWER, false, "GL_LIGHT_MODEL_LOCAL_VIEWER", "Use local viewer lighting model"))
     , d_GL_LIGHT_MODEL_TWO_SIDE(initParams(&d_GL_LIGHT_MODEL_TWO_SIDE, false, "GL_LIGHT_MODEL_TWO_SIDE", "Enable two-sided lighting"))
-    , d_GL_LIGHT_MODEL_AMBIENT(initParams(&d_GL_LIGHT_MODEL_AMBIENT, false, "GL_LIGHT_MODEL_AMBIENT", "Enable global ambient lighting"))
-
     , d_lmodel_ambient(initParams(&d_lmodel_ambient, Vec4f(0.f, 0.f, 0.f, 1.f), "lmodel_ambient", "Global ambient light color"))
     , d_lmodel_twoside(initParams(&d_lmodel_twoside, 0.0f, "lmodel_twoside", "Whether to apply lighting to both sides of surfaces"))
     , d_lmodel_local(initParams(&d_lmodel_local, 0.0f, "lmodel_local", "Use local viewer model for specular reflection"))
@@ -152,7 +148,7 @@ public:
         m_interaction = NULL;
         m_camera = NULL;
 
-        m_clicked = false;
+        m_hovered = false;
     }
 
     virtual ~GLRenderingFrame()	{
@@ -252,7 +248,6 @@ public:
         glEnableClientState(GL_NORMAL_ARRAY);
         glEnableClientState(GL_INDEX_ARRAY);
 
-
         (d_GL_CULL_FACE.getValue()) ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
         (d_GL_NORMALIZE.getValue()) ? glEnable(GL_NORMALIZE) : glDisable(GL_NORMALIZE);
         (d_GL_BLEND.getValue()) ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
@@ -260,39 +255,53 @@ public:
         (d_GL_LINE_SMOOTH.getValue()) ? glEnable(GL_LINE_SMOOTH) : glDisable(GL_LINE_SMOOTH);
         (d_GL_MULTISAMPLE.getValue()) ? glEnable(GL_MULTISAMPLE) : glDisable(GL_MULTISAMPLE);
 
-        if (d_lighting.getValue()) {
-            if (d_GL_COLOR_MATERIAL.getValue()) {
-//                glEnable(GL_COLOR_MATERIAL);
-                GLfloat    vone[4] = {1, 1, 1, 1};
 
-                glMaterialfv(GL_FRONT, GL_AMBIENT, vone);
-                glMaterialfv(GL_FRONT, GL_DIFFUSE, vone);
-                glMaterialfv(GL_FRONT, GL_SPECULAR, vone);
-                glMateriali(GL_FRONT, GL_SHININESS, 100);
-                glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-            } else {
-                glDisable(GL_COLOR_MATERIAL);
-            }
 
-            // Set light model
-            (d_GL_LIGHT_MODEL_LOCAL_VIEWER.getValue()) ? glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_FALSE);
-            (d_GL_LIGHT_MODEL_TWO_SIDE.getValue()) ? glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
-            if (d_GL_LIGHT_MODEL_AMBIENT.getValue()) {
-                glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
-            } else {
-                GLfloat black_ambient[] = {1.0f, 1.0f, 1.0f, 1.0f};
-                glLightModelfv(GL_LIGHT_MODEL_AMBIENT, black_ambient);
-            }
+        if (d_lighting.getValue()) drawLights();
+        else {
+//            std::cout << "NO LIGHT" << std::endl
+//            Vec4f color = {1.0f, 0.0f, 0.0f, 1.0f}; // rouge
 
-            drawLights();
-        } else {
+//            glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, color.data());
+//            glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, Vec4f{0, 0, 0, 1}.data());
+//            glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, Vec4f{0, 0, 0, 1}.data());
+//            glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, Vec4f{0, 0, 0, 1}.data());
+
+//            glMatrixMode(GL_MODELVIEW);
+//            glLoadIdentity();
+
             glDisable(GL_LIGHTING);
+            glDisable(GL_LIGHT0);
+            glDisable(GL_LIGHT1);
+            glDisable(GL_LIGHT2);
+            glDisable(GL_LIGHT3);
+            glDisable(GL_LIGHT4);
+            glDisable(GL_LIGHT5);
+            glDisable(GL_LIGHT6);
+            glDisable(GL_LIGHT7);
+
+//            glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
+//            GLfloat global_specular[] = {1.f, 1.f, 1.f, 1.f};
+//            glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, global_specular);
+//            glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 50.f);
+
+            glColor4f(1.0f, 1.0f, 1.0f, 1.0f); // couleur rouge pure
+            glEnable(GL_COLOR_MATERIAL);
+            glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+
+//            GLfloat global_specular[] = {1.f, 1.f, 1.f, 1.f};
+//            glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, global_specular);
+//            glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 50.f);
         }
     }
 
     void drawLights() {
+//        glMatrixMode(GL_MODELVIEW);
+//        glLoadIdentity();
+
         glEnable(GL_LIGHTING);
-        for (unsigned i=0;i<8;i++) {
+
+        for (unsigned i=0;i<7;i++) {
             auto light = d_scene_lights.getValue().getLights(i).lightnum;
 
             if (! d_scene_lights.getValue().getLights(i).use) {
@@ -302,16 +311,33 @@ public:
 
             glEnable(light);
 
-            auto & specular = d_scene_lights.getValue().getLights(i).specular;
-            auto & ambientLight = d_scene_lights.getValue().getLights(i).ambientLight;
-            auto & diffuseLight = d_scene_lights.getValue().getLights(i).diffuseLight;
-            auto & lightPosition = d_scene_lights.getValue().getLights(i).lightPosition;
+            auto light_pos = d_scene_lights.getValue().getLights(i).lightPosition.data();
+            auto ambient = d_scene_lights.getValue().getLights(i).ambientLight.data();
+            auto diffuse = d_scene_lights.getValue().getLights(i).diffuseLight.data();
+            auto specular = d_scene_lights.getValue().getLights(i).specular.data();
+            auto attenuation = d_scene_lights.getValue().getLights(i).attenuation;
 
-            glLightfv(light, GL_AMBIENT, ambientLight.data());
-            glLightfv(light, GL_DIFFUSE, diffuseLight.data());
-            glLightfv(light, GL_SPECULAR, specular.data());
-            glLightfv(light, GL_POSITION, lightPosition.data());
+            glLightfv(light, GL_POSITION, light_pos);
+            glLightfv(light, GL_AMBIENT, ambient);
+            glLightfv(light, GL_DIFFUSE, diffuse);
+            glLightfv(light, GL_SPECULAR, specular);
+            glLightf( light, GL_LINEAR_ATTENUATION, attenuation);
         }
+
+
+        if (d_GL_COLOR_MATERIAL.getValue()) {
+            glEnable(GL_COLOR_MATERIAL);
+            glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+        } else {
+            glDisable(GL_COLOR_MATERIAL);
+        }
+
+        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
+        GLfloat global_specular[] = {1.f, 1.f, 1.f, 1.f};
+        glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, global_specular);
+        glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 50.f);
+
+
     }
 
     void drawDebug() {
@@ -435,6 +461,7 @@ public:
         glClearColor(d_backgroundColor.getValue()[0],
                      d_backgroundColor.getValue()[1],
                      d_backgroundColor.getValue()[2],1);
+
         activateGlOptions();
     }
 
@@ -461,16 +488,17 @@ public:
 
         ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
         ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
-
-        m_clicked = ImGui::IsItemClicked();
+        m_hovered = ImGui::IsItemHovered();
     }
 
     void draw(double sz_x,double sz_y) {
         if (! CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) return;
 
+        glPushAttrib(GL_ALL_ATTRIB_BITS);
         preDraw(sz_x,sz_y);
         doDraw();
         postDraw();
+        glPopAttrib();
     }
 
     void setCamera(BaseCamera * c) { m_camera = c; }
@@ -482,7 +510,7 @@ public:
     BaseInteraction * getInteraction() { return m_interaction; }
 
     inline void mouseLeftPressed(int x, int y) {
-        if (!m_clicked) return;
+        if (!m_hovered) return;
 
         if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
             if (m_interaction)
@@ -494,6 +522,8 @@ public:
     }
 
     void wheelEvent(double delta) {
+        if (!m_hovered) return;
+
         if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
             if (m_interaction)
                 m_interaction->wheelEvent(delta,true);
@@ -504,7 +534,7 @@ public:
     }
 
     void mouseRightPressed(int x, int y) {
-//        if (!m_clicked) return;
+        if (!m_hovered) return;
 
         if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
             if (m_interaction)
@@ -557,7 +587,7 @@ private:
 
     Vec2d m_viewportSize;
 
-    bool m_clicked;
+    bool m_hovered;
 };
 
 
