@@ -19,13 +19,86 @@ public:
     PyInspectorGui() {}
 
     void draw(visual::MainWindow *) {
+        ImGui::BeginTabBar("PyInspectorTabs",ImGuiTabBarFlags_Reorderable);
+        if (ImGui::BeginTabItem("Registered Methods")) {
+            showRegisteredMethods();
+            ImGui::EndTabItem();
+        }
+
+        if (ImGui::BeginTabItem("Runtime Built Methods")) {
+            showBuiltMethods();
+            ImGui::EndTabItem();
+        }
+
+        if (ImGui::BeginTabItem("Registered Attributes")) {
+            showRegisteredAttributes();
+            ImGui::EndTabItem();
+        }
+
+        if (ImGui::BeginTabItem("Runtime Built Attributes")) {
+            showBuiltAttributes();
+            ImGui::EndTabItem();
+        }
+
+        ImGui::EndTabBar();
+    }
+
+    void showRegisteredMethods() {
         const pylib::AssistPythonModule::FactoryMethods & fact = pylib::AssistPythonModule::getFactoryMethods();
 
         for (auto it=fact.cbegin();it!=fact.cend();it++) {
-            ImGui::Text("%s",core::helper::NameDecoder::decodeFullName(*it->first).c_str());
+            if (ImGui::TreeNode(core::helper::NameDecoder::decodeFullName(*it->first).c_str())) {
+                for (auto it_f = it->second.cbegin();it_f!=it->second.cend();it_f++) {
+                    ImGui::Text("%s : %s",it_f->first.c_str(),it_f->second->getHelp().c_str());
+                }
+                ImGui::TreePop();
+            }
         }
     }
 
+
+    void showBuiltMethods() {
+        auto & fact = pylib::AssistPythonModule::getBuiltMethodDef();
+
+        for (auto it=fact.cbegin();it!=fact.cend();it++) {
+            if (ImGui::TreeNode(core::helper::NameDecoder::decodeFullName(*it->first).c_str())) {
+                for (unsigned i=0;i<it->second.size();i++) {
+                    if (it->second[i].ml_name) ImGui::Text("%s : %s",it->second[i].ml_name,it->second[i].ml_doc);
+                    else ImGui::Text("NULL");
+                }
+
+                ImGui::TreePop();
+            }
+        }
+    }
+
+    void showRegisteredAttributes() {
+        auto & fact = pylib::AssistPythonModule::getFactoryAttributes();
+
+        for (auto it=fact.cbegin();it!=fact.cend();it++) {
+            if (ImGui::TreeNode(core::helper::NameDecoder::decodeFullName(*it->first).c_str())) {
+                ImGui::Text("Nb functions %u",(unsigned) it->second.size());
+                ImGui::TreePop();
+            }
+        }
+    }
+
+
+    void showBuiltAttributes() {
+        auto & fact = pylib::AssistPythonModule::getBuiltAttributeDef();
+
+        for (auto it=fact.cbegin();it!=fact.cend();it++) {
+            if (ImGui::TreeNode(core::helper::NameDecoder::decodeFullName(*it->first).c_str())) {
+                for (unsigned i=0;i<it->second.size();i++) {
+                    if (it->second[i].name) ImGui::Text("%s : %s",it->second[i].name,it->second[i].doc);
+                    else ImGui::Text("NULL");
+                }
+
+                ImGui::TreePop();
+            }
+        }
+
+    }
 
 };
 
