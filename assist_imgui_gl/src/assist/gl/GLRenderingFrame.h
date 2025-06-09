@@ -11,7 +11,7 @@
 
 //#define RENDER_BUFFER
 
-#define N_LIGHT 7
+#define N_LIGHT 8
 
 namespace assist::gl {
 
@@ -55,14 +55,16 @@ public:
         GLenum lightnum;
         bool use;
         bool draw;
-
-
     };
 
     SceneLights()
-    : m_lights{/*LighParams(GL_LIGHT0),*/LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
+    : m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
                LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)} {
-        // m_lights[0].use = true;
+        m_lights[0].use = true;
+        m_lights[0].lightPosition[0] = 0.0f;
+        m_lights[0].lightPosition[1] = 0.0f;
+        m_lights[0].lightPosition[2] = -1.0f;
+        m_lights[0].lightPosition[3] = 1.0f;
     }
 
     const LighParams & getLights(unsigned i) const { return m_lights[i]; }
@@ -92,7 +94,7 @@ public:
     Params<bool> d_show_axis;
     Params<bool> d_show_bbox;
 
-    Params<bool> d_camera_light;
+    // Params<bool> d_camera_light;
 
     Params<Vec3f> d_backgroundColor;
     Params<std::string> d_resolution;
@@ -120,7 +122,7 @@ public:
     GLRenderingFrame()
     : d_show_axis(initParams(&d_show_axis, false, "show_axis", "Display coordinate axes in the scene"))
     , d_show_bbox(initParams(&d_show_bbox, false, "show_bbox", "Display bounding boxes around scene objects"))
-    , d_camera_light(initParams(&d_camera_light, true, "camera_light", "Activate of not lighting"))
+    // , d_camera_light(initParams(&d_camera_light, true, "camera_light", "Activate of not lighting"))
 
     , d_backgroundColor(initParams(&d_backgroundColor, Vec3f(0.2f, 0.2f, 0.2f), "backgroundColor", "Background color of the scene"))
     , d_resolution(initParams(&d_resolution, "resolution", "Rendering resolution (e.g. 1920x1080)"))
@@ -327,21 +329,49 @@ public:
         // std::cout << d_lmodel_ambient.getValue() << std::endl;
         glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
 
-        if (d_camera_light.getValue()) {
-            glEnable(GL_LIGHT0);     // Activer une lumière (LIGHT0)
+        // if (d_camera_light.getValue()) {
+        //     glEnable(GL_LIGHT0);     // Activer une lumière (LIGHT0)
 
-            // Couleurs de la lumière 0
-            GLfloat lightAmbient[]  = { 0.2f, 0.2f, 0.2f, 1.0f };  // Ambiant local
-            GLfloat lightDiffuse[]  = { 0.8f, 0.8f, 0.8f, 1.0f };  // Lumière diffuse
-            GLfloat lightSpecular[] = { 0.0f, 0.0f, 0.0f, 1.0f };  // Pas de spéculaire
-            GLfloat lightPosition[] = { 0.0f, 0.0f, -1.0f, 0.0f };  // Directionnelle (z vers l'écran)
+        //     // Couleurs de la lumière 0
+        //     GLfloat lightAmbient[]  = { 0.2f, 0.2f, 0.2f, 1.0f };  // Ambiant local
+        //     GLfloat lightDiffuse[]  = { 0.8f, 0.8f, 0.8f, 1.0f };  // Lumière diffuse
+        //     GLfloat lightSpecular[] = { 0.0f, 0.0f, 0.0f, 1.0f };  // Pas de spéculaire
+        //     GLfloat lightPosition[] = { 0.0f, 0.0f, -1.0f, 0.0f };  // Directionnelle (z vers l'écran)
 
-            glLightfv(GL_LIGHT0, GL_AMBIENT,  lightAmbient);
-            glLightfv(GL_LIGHT0, GL_DIFFUSE,  lightDiffuse);
-            glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpecular);
-            glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
-        } else {
-            glDisable(GL_LIGHT0);     // Activer une lumière (LIGHT0)
+        //     glLightfv(GL_LIGHT0, GL_AMBIENT,  lightAmbient);
+        //     glLightfv(GL_LIGHT0, GL_DIFFUSE,  lightDiffuse);
+        //     glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpecular);
+        //     glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
+        // } else {
+        //     glDisable(GL_LIGHT0);     // Activer une lumière (LIGHT0)
+        // }
+
+        for (unsigned i=0;i<N_LIGHT;i++) {
+            auto light = d_scene_lights.getValue().getLights(i).lightnum;
+
+            if (! d_scene_lights.getValue().getLights(i).use) {
+                glDisable(light);
+            }
+        }
+
+        for (unsigned i=0;i<N_LIGHT;i++) {
+            auto light = d_scene_lights.getValue().getLights(i).lightnum;
+
+            if (! d_scene_lights.getValue().getLights(i).use) continue;
+
+            auto light_pos = d_scene_lights.getValue().getLights(i).lightPosition.data();
+            if (light_pos[3] != 1.0) continue;
+
+            auto ambient = d_scene_lights.getValue().getLights(i).ambientLight.data();
+            auto diffuse = d_scene_lights.getValue().getLights(i).diffuseLight.data();
+            auto specular = d_scene_lights.getValue().getLights(i).specular.data();
+            auto attenuation = d_scene_lights.getValue().getLights(i).attenuation;
+
+            glLightfv(light, GL_POSITION, light_pos);
+            glLightfv(light, GL_AMBIENT, ambient);
+            glLightfv(light, GL_DIFFUSE, diffuse);
+            glLightfv(light, GL_SPECULAR, specular);
+            glLightf( light, GL_LINEAR_ATTENUATION, attenuation);
         }
 
 
@@ -352,14 +382,13 @@ public:
         for (unsigned i=0;i<N_LIGHT;i++) {
             auto light = d_scene_lights.getValue().getLights(i).lightnum;
 
-            if (! d_scene_lights.getValue().getLights(i).use) {
-                glDisable(light);
-                continue;
-            }
+            if (! d_scene_lights.getValue().getLights(i).use) continue;
 
             glEnable(light);
 
             auto light_pos = d_scene_lights.getValue().getLights(i).lightPosition.data();
+            if (light_pos[3] == 1.0) continue;
+
             auto ambient = d_scene_lights.getValue().getLights(i).ambientLight.data();
             auto diffuse = d_scene_lights.getValue().getLights(i).diffuseLight.data();
             auto specular = d_scene_lights.getValue().getLights(i).specular.data();

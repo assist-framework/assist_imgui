@@ -138,10 +138,6 @@ public:
 
 
                 //        if (ImGui::TreeNode("Rendering")) {
-                bool light = frame->d_camera_light.getValue();
-                if (ImGui::Checkbox("camera_light", &light)) {
-                    frame->d_camera_light.setValue(light);
-                }
 
 
                 if (ImGui::TreeNode("Light")) {
@@ -179,26 +175,57 @@ public:
                             frame->d_scene_lights.endEdit();
                         }
 
-                        ImGui::SameLine();
-                        if (ImGui::Checkbox(ss.str().c_str(),&draw)) {
-                            frame->d_scene_lights.beginEdit().getLights(i).draw = draw;
-                            frame->d_scene_lights.endEdit();
+
+                        bool directional = frame->d_scene_lights.getValue().getLights(i).lightPosition[3] == 1.0;
+
+                        if (!directional) {
+                            ImGui::SameLine();
+                            if (ImGui::Checkbox(ss.str().c_str(),&draw)) {
+                                frame->d_scene_lights.beginEdit().getLights(i).draw = draw;
+                                frame->d_scene_lights.endEdit();
+                            }
                         }
 
                         auto & bbox = context->getBBox();
 
                         ImGui::Indent();
-                        if (ImGui::SliderFloat("X", &pos[0], bbox.minBBox()[0] * 2, bbox.maxBBox()[0] * 2)) {
-                            frame->d_scene_lights.beginEdit().getLights(i).lightPosition[0] = pos[0];
-                            frame->d_scene_lights.endEdit();
+
+                        if (ImGui::Checkbox("Directional", &directional)) {
+                            if (directional) frame->d_scene_lights.beginEdit().getLights(i).lightPosition[3] = 1.0;
+                            else frame->d_scene_lights.beginEdit().getLights(i).lightPosition[3] = 0.0;
                         }
-                        if (ImGui::SliderFloat("Y", &pos[1], bbox.minBBox()[1] * 2, bbox.maxBBox()[1] * 2)) {
-                            frame->d_scene_lights.beginEdit().getLights(i).lightPosition[1] = pos[1];
-                            frame->d_scene_lights.endEdit();
-                        }
-                        if (ImGui::SliderFloat("Z", &pos[2], bbox.minBBox()[2] * 2, bbox.maxBBox()[2] * 2)) {
-                            frame->d_scene_lights.beginEdit().getLights(i).lightPosition[2] = pos[2];
-                            frame->d_scene_lights.endEdit();
+
+                        if (directional) {
+                            float x = frame->d_scene_lights.getValue().getLights(i).lightPosition[0];
+                            float y = frame->d_scene_lights.getValue().getLights(i).lightPosition[1];
+                            float z = frame->d_scene_lights.getValue().getLights(i).lightPosition[2];
+
+                            if (ImGui::InputFloat("X", &x)) {
+                                frame->d_scene_lights.beginEdit().getLights(i).lightPosition[0] = x;
+                                frame->d_scene_lights.endEdit();
+                            }
+                            if (ImGui::InputFloat("Y", &y)) {
+                                frame->d_scene_lights.beginEdit().getLights(i).lightPosition[1] = y;
+                                frame->d_scene_lights.endEdit();
+                            }
+                            if (ImGui::InputFloat("Z", &z)) {
+                                frame->d_scene_lights.beginEdit().getLights(i).lightPosition[2] = z;
+                                frame->d_scene_lights.endEdit();
+                            }
+
+                        } else {
+                            if (ImGui::SliderFloat("X", &pos[0], bbox.minBBox()[0] * 2, bbox.maxBBox()[0] * 2)) {
+                                frame->d_scene_lights.beginEdit().getLights(i).lightPosition[0] = pos[0];
+                                frame->d_scene_lights.endEdit();
+                            }
+                            if (ImGui::SliderFloat("Y", &pos[1], bbox.minBBox()[1] * 2, bbox.maxBBox()[1] * 2)) {
+                                frame->d_scene_lights.beginEdit().getLights(i).lightPosition[1] = pos[1];
+                                frame->d_scene_lights.endEdit();
+                            }
+                            if (ImGui::SliderFloat("Z", &pos[2], bbox.minBBox()[2] * 2, bbox.maxBBox()[2] * 2)) {
+                                frame->d_scene_lights.beginEdit().getLights(i).lightPosition[2] = pos[2];
+                                frame->d_scene_lights.endEdit();
+                            }
                         }
 
                         if (ImGui::ColorEdit4("Ambient", ambientLight.data(), ImGuiColorEditFlags_NoInputs)) {
