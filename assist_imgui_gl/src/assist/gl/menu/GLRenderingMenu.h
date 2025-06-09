@@ -107,15 +107,8 @@ public:
         }
 
 
-//        if (ImGui::TreeNode("Rendering")) {
-            bool light = frame->d_lighting.getValue();
-            if (ImGui::Checkbox("lighting", &light)) {
-                frame->d_lighting.setValue(light);
-            }
 
-
-            if (light) {
-                ImGui::Indent();
+                // ImGui::Indent();
 
                 auto lmodel_ambient = frame->d_lmodel_ambient.getValue();
                 if (ImGui::ColorEdit4("Ambient", lmodel_ambient.data(), ImGuiColorEditFlags_NoInputs)) {
@@ -141,6 +134,15 @@ public:
                 if (ImGui::Checkbox("GL_COLOR_MATERIAL", &gl_color_material)) {
                     frame->d_GL_COLOR_MATERIAL.setValue(gl_color_material);
                 }
+
+
+
+                //        if (ImGui::TreeNode("Rendering")) {
+                bool light = frame->d_camera_light.getValue();
+                if (ImGui::Checkbox("camera_light", &light)) {
+                    frame->d_camera_light.setValue(light);
+                }
+
 
                 if (ImGui::TreeNode("Light")) {
 
@@ -223,8 +225,8 @@ public:
                     ImGui::TreePop();
                 }
 
-                ImGui::Unindent();
-            }
+                // ImGui::Unindent();
+            // }
 
 
 

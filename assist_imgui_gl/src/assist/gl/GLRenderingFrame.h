@@ -11,6 +11,7 @@
 
 //#define RENDER_BUFFER
 
+#define N_LIGHT 7
 
 namespace assist::gl {
 
@@ -26,7 +27,7 @@ public:
             lightPosition[0] = -0.7f;
             lightPosition[1] = 0.3f;
             lightPosition[2] = 0.0f;
-            lightPosition[3] = 1.0f;
+            lightPosition[3] = 0.0f;
 
             ambientLight[0] = 0.5f;
             ambientLight[1] = 0.5f;
@@ -59,9 +60,9 @@ public:
     };
 
     SceneLights()
-    : m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
+    : m_lights{/*LighParams(GL_LIGHT0),*/LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
                LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)} {
-        m_lights[0].use = true;
+        // m_lights[0].use = true;
     }
 
     const LighParams & getLights(unsigned i) const { return m_lights[i]; }
@@ -82,7 +83,7 @@ public:
     friend inline std::ostream& operator << (std::ostream& out, const SceneLights &) { return out; }
 
 private:
-    LighParams m_lights[8];
+    LighParams m_lights[N_LIGHT];
 };
 
 class GLRenderingFrame : public core::ParamsContainer {
@@ -91,7 +92,7 @@ public:
     Params<bool> d_show_axis;
     Params<bool> d_show_bbox;
 
-    Params<bool> d_lighting;
+    Params<bool> d_camera_light;
 
     Params<Vec3f> d_backgroundColor;
     Params<std::string> d_resolution;
@@ -119,13 +120,13 @@ public:
     GLRenderingFrame()
     : d_show_axis(initParams(&d_show_axis, false, "show_axis", "Display coordinate axes in the scene"))
     , d_show_bbox(initParams(&d_show_bbox, false, "show_bbox", "Display bounding boxes around scene objects"))
-    , d_lighting(initParams(&d_lighting, true, "lighting", "Activate of not lighting"))
+    , d_camera_light(initParams(&d_camera_light, true, "camera_light", "Activate of not lighting"))
 
     , d_backgroundColor(initParams(&d_backgroundColor, Vec3f(0.2f, 0.2f, 0.2f), "backgroundColor", "Background color of the scene"))
     , d_resolution(initParams(&d_resolution, "resolution", "Rendering resolution (e.g. 1920x1080)"))
 
     , d_GL_CULL_FACE(initParams(&d_GL_CULL_FACE, false, "GL_CULL_FACE", "Enable back-face culling"))
-    , d_GL_NORMALIZE(initParams(&d_GL_NORMALIZE, false, "GL_NORMALIZE", "Automatically normalize normal vectors"))
+    , d_GL_NORMALIZE(initParams(&d_GL_NORMALIZE, true, "GL_NORMALIZE", "Automatically normalize normal vectors"))
     , d_GL_BLEND(initParams(&d_GL_BLEND, false, "GL_BLEND", "Enable blending (for transparency)"))
     , d_GL_DEPTH_TEST(initParams(&d_GL_DEPTH_TEST, true, "GL_DEPTH_TEST", "Enable depth testing"))
     , d_GL_COLOR_MATERIAL(initParams(&d_GL_COLOR_MATERIAL, false, "GL_COLOR_MATERIAL", "Allow material colors to be set via glColor"))
@@ -249,59 +250,106 @@ public:
         glEnableClientState(GL_INDEX_ARRAY);
 
         (d_GL_CULL_FACE.getValue()) ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
-        (d_GL_NORMALIZE.getValue()) ? glEnable(GL_NORMALIZE) : glDisable(GL_NORMALIZE);
         (d_GL_BLEND.getValue()) ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
         (d_GL_DEPTH_TEST.getValue()) ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
         (d_GL_LINE_SMOOTH.getValue()) ? glEnable(GL_LINE_SMOOTH) : glDisable(GL_LINE_SMOOTH);
         (d_GL_MULTISAMPLE.getValue()) ? glEnable(GL_MULTISAMPLE) : glDisable(GL_MULTISAMPLE);
 
+        // glFrontFace(GL_CCW);  // Anti-horaire = face avant (défaut)
+        // glFrontFace(GL_CW);  // Horaire = face avant
 
-
-        if (d_lighting.getValue()) drawLights();
-        else {
-//            std::cout << "NO LIGHT" << std::endl
-//            Vec4f color = {1.0f, 0.0f, 0.0f, 1.0f}; // rouge
-
-//            glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, color.data());
-//            glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, Vec4f{0, 0, 0, 1}.data());
-//            glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, Vec4f{0, 0, 0, 1}.data());
-//            glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, Vec4f{0, 0, 0, 1}.data());
-
-//            glMatrixMode(GL_MODELVIEW);
-//            glLoadIdentity();
-
-            glDisable(GL_LIGHTING);
-            glDisable(GL_LIGHT0);
-            glDisable(GL_LIGHT1);
-            glDisable(GL_LIGHT2);
-            glDisable(GL_LIGHT3);
-            glDisable(GL_LIGHT4);
-            glDisable(GL_LIGHT5);
-            glDisable(GL_LIGHT6);
-            glDisable(GL_LIGHT7);
-
-//            glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
-//            GLfloat global_specular[] = {1.f, 1.f, 1.f, 1.f};
-//            glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, global_specular);
-//            glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 50.f);
-
-            glColor4f(1.0f, 1.0f, 1.0f, 1.0f); // couleur rouge pure
-            glEnable(GL_COLOR_MATERIAL);
-            glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-
-//            GLfloat global_specular[] = {1.f, 1.f, 1.f, 1.f};
-//            glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, global_specular);
-//            glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 50.f);
-        }
+        // glMatrixMode(GL_MODELVIEW);
+        // glLoadIdentity(); // Pas de transformation
     }
 
-    void drawLights() {
-//        glMatrixMode(GL_MODELVIEW);
-//        glLoadIdentity();
+    void preDraw(double sz_x,double sz_y) {
+        //        ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
+        //        GLint prev_tex;
+        //        glGetIntegerv(GL_TEXTURE_BINDING_2D, &prev_tex);
 
-        glEnable(GL_LIGHTING);
+        //        GLint prev_frame;
+        //        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev_frame);
 
-        for (unsigned i=0;i<7;i++) {
+        if (m_viewportSize[0] != sz_x || m_viewportSize[1] != sz_y) {
+            initVisual(sz_x,sz_y);
+        }
+
+        glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
+        glBindTexture(GL_TEXTURE_2D, m_imageTexture);
+
+        glViewport(0, 0, m_viewportSize[0],m_viewportSize[1]);
+
+        // Poor filtering. Needed !
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+
+        //        std::cout << "FRAME BUF = " <<  m_frameBuff << " " << m_imageTexture << std::endl;
+
+        glClearColor(d_backgroundColor.getValue()[0],
+                     d_backgroundColor.getValue()[1],
+                     d_backgroundColor.getValue()[2],1);
+
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glClearDepth(1.0);
+
+        activateGlOptions();
+    }
+
+    void doDraw() {
+        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+        glLoadIdentity();                // Reset The Projection Matrix
+        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+        glLoadIdentity();
+
+
+        glEnable(GL_LIGHTING);   // Activer le système d’éclairage
+
+        if (d_GL_NORMALIZE.getValue()) {
+            glEnable(GL_NORMALIZE);
+        } else {
+            glDisable(GL_NORMALIZE);
+        }
+
+        if (d_GL_COLOR_MATERIAL.getValue()) {
+            glEnable(GL_COLOR_MATERIAL);
+            glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+        } else {
+            glDisable(GL_COLOR_MATERIAL);
+        }
+
+        if (d_GL_LIGHT_MODEL_TWO_SIDE.getValue()) {
+            glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
+        } else {
+            glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
+        }
+
+        // std::cout << d_lmodel_ambient.getValue() << std::endl;
+        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
+
+        if (d_camera_light.getValue()) {
+            glEnable(GL_LIGHT0);     // Activer une lumière (LIGHT0)
+
+            // Couleurs de la lumière 0
+            GLfloat lightAmbient[]  = { 0.2f, 0.2f, 0.2f, 1.0f };  // Ambiant local
+            GLfloat lightDiffuse[]  = { 0.8f, 0.8f, 0.8f, 1.0f };  // Lumière diffuse
+            GLfloat lightSpecular[] = { 0.0f, 0.0f, 0.0f, 1.0f };  // Pas de spéculaire
+            GLfloat lightPosition[] = { 0.0f, 0.0f, -1.0f, 0.0f };  // Directionnelle (z vers l'écran)
+
+            glLightfv(GL_LIGHT0, GL_AMBIENT,  lightAmbient);
+            glLightfv(GL_LIGHT0, GL_DIFFUSE,  lightDiffuse);
+            glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpecular);
+            glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
+        } else {
+            glDisable(GL_LIGHT0);     // Activer une lumière (LIGHT0)
+        }
+
+
+        if (m_camera) {
+            m_camera->renderCamera(getViewPort()[0],getViewPort()[1]);
+        }
+
+        for (unsigned i=0;i<N_LIGHT;i++) {
             auto light = d_scene_lights.getValue().getLights(i).lightnum;
 
             if (! d_scene_lights.getValue().getLights(i).use) {
@@ -324,20 +372,33 @@ public:
             glLightf( light, GL_LINEAR_ATTENUATION, attenuation);
         }
 
-
-        if (d_GL_COLOR_MATERIAL.getValue()) {
-            glEnable(GL_COLOR_MATERIAL);
-            glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-        } else {
-            glDisable(GL_COLOR_MATERIAL);
-        }
-
-        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
-        GLfloat global_specular[] = {1.f, 1.f, 1.f, 1.f};
-        glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, global_specular);
-        glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 50.f);
+        GLContext::getGlContext()->draw(&d_display_flags.getValue());
+    }
 
 
+    void postDraw() {
+        drawDebug();
+
+        glFlush();
+        //        glBindTexture(GL_TEXTURE_2D, prev_tex);
+        //        glBindFramebuffer(GL_FRAMEBUFFER, prev_frame);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+
+        ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
+        ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+        m_hovered = ImGui::IsItemHovered();
+    }
+
+    void draw(double sz_x,double sz_y) {
+        if (! CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) return;
+
+        glPushAttrib(GL_ALL_ATTRIB_BITS);
+        preDraw(sz_x,sz_y);
+        doDraw();
+        postDraw();
+        glPopAttrib();
     }
 
     void drawDebug() {
@@ -432,73 +493,6 @@ public:
 
             glEnd();
         }
-    }
-
-    void preDraw(double sz_x,double sz_y) {
-        //        ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
-        //        GLint prev_tex;
-        //        glGetIntegerv(GL_TEXTURE_BINDING_2D, &prev_tex);
-
-        //        GLint prev_frame;
-        //        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev_frame);
-
-        if (m_viewportSize[0] != sz_x || m_viewportSize[1] != sz_y) {
-            initVisual(sz_x,sz_y);
-        }
-
-        glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-        glBindTexture(GL_TEXTURE_2D, m_imageTexture);
-
-        glViewport(0, 0, m_viewportSize[0],m_viewportSize[1]);
-
-        // Poor filtering. Needed !
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-
-        //        std::cout << "FRAME BUF = " <<  m_frameBuff << " " << m_imageTexture << std::endl;
-
-        glClearColor(d_backgroundColor.getValue()[0],
-                     d_backgroundColor.getValue()[1],
-                     d_backgroundColor.getValue()[2],1);
-
-        activateGlOptions();
-    }
-
-    void doDraw() {
-        if (m_camera) {
-            m_camera->renderCamera(getViewPort()[0],getViewPort()[1]);
-        }
-
-        GLContext::getGlContext()->clear();
-
-        GLContext::getGlContext()->draw(&d_display_flags.getValue());
-    }
-
-
-    void postDraw() {
-        drawDebug();
-
-        glFlush();
-        //        glBindTexture(GL_TEXTURE_2D, prev_tex);
-        //        glBindFramebuffer(GL_FRAMEBUFFER, prev_frame);
-        glBindTexture(GL_TEXTURE_2D, 0);
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-
-        ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
-        ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
-        m_hovered = ImGui::IsItemHovered();
-    }
-
-    void draw(double sz_x,double sz_y) {
-        if (! CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) return;
-
-        glPushAttrib(GL_ALL_ATTRIB_BITS);
-        preDraw(sz_x,sz_y);
-        doDraw();
-        postDraw();
-        glPopAttrib();
     }
 
     void setCamera(BaseCamera * c) { m_camera = c; }
