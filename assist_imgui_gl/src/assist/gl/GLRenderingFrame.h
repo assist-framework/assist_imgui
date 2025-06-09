@@ -63,7 +63,7 @@ public:
         m_lights[0].use = true;
         m_lights[0].lightPosition[0] = 0.0f;
         m_lights[0].lightPosition[1] = 0.0f;
-        m_lights[0].lightPosition[2] = -1.0f;
+        m_lights[0].lightPosition[2] = 0.0f;
         m_lights[0].lightPosition[3] = 1.0f;
     }
 
@@ -351,22 +351,23 @@ public:
 
             if (! d_scene_lights.getValue().getLights(i).use) {
                 glDisable(light);
+            } else {
+                glEnable(light);
             }
         }
 
         for (unsigned i=0;i<N_LIGHT;i++) {
-            auto light = d_scene_lights.getValue().getLights(i).lightnum;
-
             if (! d_scene_lights.getValue().getLights(i).use) continue;
 
             auto light_pos = d_scene_lights.getValue().getLights(i).lightPosition.data();
-            if (light_pos[3] != 1.0) continue;
+            // if (light_pos[3] != 1.0) continue;
 
             auto ambient = d_scene_lights.getValue().getLights(i).ambientLight.data();
             auto diffuse = d_scene_lights.getValue().getLights(i).diffuseLight.data();
             auto specular = d_scene_lights.getValue().getLights(i).specular.data();
             auto attenuation = d_scene_lights.getValue().getLights(i).attenuation;
 
+            auto light = d_scene_lights.getValue().getLights(i).lightnum;
             glLightfv(light, GL_POSITION, light_pos);
             glLightfv(light, GL_AMBIENT, ambient);
             glLightfv(light, GL_DIFFUSE, diffuse);
@@ -379,27 +380,26 @@ public:
             m_camera->renderCamera(getViewPort()[0],getViewPort()[1]);
         }
 
-        for (unsigned i=0;i<N_LIGHT;i++) {
-            auto light = d_scene_lights.getValue().getLights(i).lightnum;
+        // for (unsigned i=0;i<N_LIGHT;i++) {
+        //     if (! d_scene_lights.getValue().getLights(i).use) continue;
 
-            if (! d_scene_lights.getValue().getLights(i).use) continue;
+        //     auto light_pos = d_scene_lights.getValue().getLights(i).lightPosition.data();
+        //     if (light_pos[3] == 1.0) continue;
 
-            glEnable(light);
+        //     std::cout << "ELSE " << std::endl;
 
-            auto light_pos = d_scene_lights.getValue().getLights(i).lightPosition.data();
-            if (light_pos[3] == 1.0) continue;
+        //     auto ambient = d_scene_lights.getValue().getLights(i).ambientLight.data();
+        //     auto diffuse = d_scene_lights.getValue().getLights(i).diffuseLight.data();
+        //     auto specular = d_scene_lights.getValue().getLights(i).specular.data();
+        //     auto attenuation = d_scene_lights.getValue().getLights(i).attenuation;
 
-            auto ambient = d_scene_lights.getValue().getLights(i).ambientLight.data();
-            auto diffuse = d_scene_lights.getValue().getLights(i).diffuseLight.data();
-            auto specular = d_scene_lights.getValue().getLights(i).specular.data();
-            auto attenuation = d_scene_lights.getValue().getLights(i).attenuation;
-
-            glLightfv(light, GL_POSITION, light_pos);
-            glLightfv(light, GL_AMBIENT, ambient);
-            glLightfv(light, GL_DIFFUSE, diffuse);
-            glLightfv(light, GL_SPECULAR, specular);
-            glLightf( light, GL_LINEAR_ATTENUATION, attenuation);
-        }
+        //     auto light = d_scene_lights.getValue().getLights(i).lightnum;
+        //     glLightfv(light, GL_POSITION, light_pos);
+        //     glLightfv(light, GL_AMBIENT, ambient);
+        //     glLightfv(light, GL_DIFFUSE, diffuse);
+        //     glLightfv(light, GL_SPECULAR, specular);
+        //     glLightf( light, GL_LINEAR_ATTENUATION, attenuation);
+        // }
 
         GLContext::getGlContext()->draw(&d_display_flags.getValue());
     }

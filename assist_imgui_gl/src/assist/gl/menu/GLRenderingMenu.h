@@ -191,8 +191,15 @@ public:
                         ImGui::Indent();
 
                         if (ImGui::Checkbox("Directional", &directional)) {
-                            if (directional) frame->d_scene_lights.beginEdit().getLights(i).lightPosition[3] = 1.0;
-                            else frame->d_scene_lights.beginEdit().getLights(i).lightPosition[3] = 0.0;
+                            if (directional) {
+                                frame->d_scene_lights.beginEdit().getLights(i).lightPosition[3] = 1.0;
+                                frame->d_scene_lights.beginEdit().getLights(i).draw = false;
+                                frame->d_scene_lights.endEdit();
+                            } else {
+                                frame->d_scene_lights.beginEdit().getLights(i).lightPosition[3] = 0.0;
+                                frame->d_scene_lights.beginEdit().getLights(i).draw = false;
+                                frame->d_scene_lights.endEdit();
+                            }
                         }
 
                         if (directional) {
