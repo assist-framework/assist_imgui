@@ -106,7 +106,7 @@ public:
                         info.m_data = dn;
                         info.m_name = "Value";
                         info.m_owner_name = name;
-                        info.m_type = "Data<" + dn->getClassName() + ">::" + "DataValue";
+                        info.m_type = std::string("Data<") + dn->getClassName() + ">::" + "DataValue";
                         info.m_height = 100;
                         info.m_show = true;
                         info.m_widget = std::shared_ptr<BaseWidget>(widget);
@@ -122,7 +122,7 @@ public:
                             info.m_data = *itp;
                             info.m_name = (*itp)->getName();
                             info.m_owner_name = name;
-                            info.m_type = "Data<" + dn->getClassName() + ">::" + "DataParam";
+                            info.m_type = std::string("Data<") + dn->getClassName() + ">::" + "DataParam";
                             info.m_height = 100;
                             info.m_show = true;
                             info.m_widget = std::shared_ptr<BaseWidget>(widget);
@@ -155,7 +155,7 @@ public:
                             info.m_data = *itp;
                             info.m_name = (*itp)->getName();
                             info.m_owner_name = name;
-                            info.m_type = tn->getClassName() + "::" + "TaskParam";
+                            info.m_type = std::string(tn->getClassName()) + "::" + "TaskParam";
                             info.m_height = 100;
                             info.m_show = true;
                             info.m_widget = std::shared_ptr<BaseWidget>(widget);
