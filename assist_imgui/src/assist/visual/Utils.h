@@ -147,7 +147,7 @@ static inline void draw_selection(core::BaseParams::SPtr d,const char * label = 
     ImGui::PopItemWidth();
     ImGui::SameLine();
 
-    const char * text = (label == NULL) ? d->getName().c_str() : label;
+    const char * text = (label == NULL) ? d->getName() : label;
 
     auto save = (d->internalData().get<core::SaveStatus>());
     if (save == NULL)  {

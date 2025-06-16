@@ -114,7 +114,7 @@ public:
                     }
 
                     for (auto itp = dn->getParams().cbegin(); itp != dn->getParams().cend();  itp++) {
-                        if (ImGui::MenuItem((*itp)->getName().c_str())) {
+                        if (ImGui::MenuItem((*itp)->getName())) {
                             auto widget = WidgetFactory::getFactory()->create(dn);
                             if (widget == NULL) continue;
 
@@ -147,7 +147,7 @@ public:
 //                    drawSelectedNode(tn,m_widget_node,m_widget_draw);
 
                     for (auto itp = tn->getParams().cbegin(); itp != tn->getParams().cend();  itp++) {
-                        if (ImGui::MenuItem((*itp)->getName().c_str())) {
+                        if (ImGui::MenuItem((*itp)->getName())) {
                             auto widget = WidgetFactory::getFactory()->create(*itp);
                             if (widget == NULL) continue;
 

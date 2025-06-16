@@ -3,8 +3,6 @@
 
 #include <string>
 #include <vector>
-#include <map>
-#include <algorithm>
 #include <utility>
 #include <assist/core/model/Base.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
@@ -128,7 +126,7 @@ public:
             for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                if (ImGui::TreeNodeEx((*it)->getName())) {
                     drawInternalDatas((*it)->internalData());
                     ImGui::TreePop();
                 }
@@ -137,7 +135,7 @@ public:
             for (auto it=task->getInputLinks().cbegin();it!=task->getInputLinks().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                if (ImGui::TreeNodeEx((*it)->getName())) {
                     drawInternalDatas((*it)->internalData());
                     ImGui::TreePop();
                 }
@@ -146,7 +144,7 @@ public:
             for (auto it=task->getOutputLinks().cbegin();it!=task->getOutputLinks().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                if (ImGui::TreeNodeEx((*it)->getName())) {
                     drawInternalDatas((*it)->internalData());
                     ImGui::TreePop();
                 }
@@ -155,7 +153,7 @@ public:
             for (auto it=task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                if (ImGui::TreeNodeEx((*it)->getName())) {
                     drawInternalDatas((*it)->internalData());
                     ImGui::TreePop();
                 }
@@ -164,7 +162,7 @@ public:
             for (auto it=task->getInputSignals().cbegin();it!=task->getInputSignals().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                if (ImGui::TreeNodeEx((*it)->getName())) {
                     drawInternalDatas((*it)->internalData());
                     ImGui::TreePop();
                 }
@@ -173,7 +171,7 @@ public:
             for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                if (ImGui::TreeNodeEx((*it)->getName())) {
                     drawInternalDatas((*it)->internalData());
                     ImGui::TreePop();
                 }
@@ -182,7 +180,7 @@ public:
             for (auto it=task->getDataListInput().cbegin();it!=task->getDataListInput().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                if (ImGui::TreeNodeEx((*it)->getName())) {
                     drawInternalDatas((*it)->internalData());
                     ImGui::TreePop();
                 }
@@ -241,7 +239,7 @@ public:
             for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                if (ImGui::TreeNodeEx((*it)->getName())) {
                     drawInternalDatas((*it)->internalData());
                     other.erase(&(*it)->internalData());
                     ImGui::TreePop();
@@ -272,7 +270,7 @@ public:
                 {
                     auto params = *it;
 
-                    if (ImGui::TreeNode(params->getName().c_str())) {
+                    if (ImGui::TreeNode(params->getName())) {
                         auto data = params->internalData().get<BaseWidget>();
 
                         if (data == NULL) {

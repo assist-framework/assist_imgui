@@ -198,14 +198,14 @@ public:
     //    if (ImGui::TreeNodeEx("",ImGuiTreeNodeFlags_DefaultOpen)) {
         if (ImGui::TreeNodeEx("",0)) {
             ImGui::SameLine();
-            ImGui::Text("%s",params->getName().c_str());
+            ImGui::Text("%s",params->getName());
 
             ImGui::SameLine();
             if (ImGui::Button("[]")) {
                 auto widget = visual::WidgetFactory::getFactory()->create(params);
                 if (widget) {
                     auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
-                    backend->getActiveWindow()->addPopupWidget(widget, node->getName() + ":" + params->getName());
+                    backend->getActiveWindow()->addPopupWidget(widget, std::string(node->getName()) + ":" + params->getName());
                 }
             }
 
@@ -225,7 +225,7 @@ public:
             ImGui::TreePop();
         } else {
             ImGui::SameLine();
-            ImGui::Text("%s",params->getName().c_str());
+            ImGui::Text("%s",params->getName());
         }
 
         ImGui::EndChild();
@@ -250,7 +250,7 @@ public:
             auto widget = visual::WidgetFactory::getFactory()->create(data);
             if (widget) {
                 auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
-                backend->getActiveWindow()->addPopupWidget(widget, data->getName() + ":value");
+                backend->getActiveWindow()->addPopupWidget(widget, std::string(data->getName()) + ":value");
             }
         }
 

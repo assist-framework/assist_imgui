@@ -146,7 +146,7 @@ public:
                 ImGui::PushID(p.get());
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
 
-                ImGui::Text("%s",p->getName().c_str());
+                ImGui::Text("%s",p->getName());
 
 
                 ImGui::SameLine();
@@ -154,7 +154,7 @@ public:
                     auto widget = visual::WidgetFactory::getFactory()->create(p);
                     if (widget) {
                         auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
-                        backend->getActiveWindow()->addPopupWidget(widget,camera->getName() + ":" + p->getName());
+                        backend->getActiveWindow()->addPopupWidget(widget,std::string(camera->getName()) + ":" + p->getName());
                     }
                 }
 
@@ -195,7 +195,7 @@ public:
                 ImGui::PushID((*it).get());
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
 
-                ImGui::Text("%s",(*it)->getName().c_str());
+                ImGui::Text("%s",(*it)->getName());
 
                 ImGui::SameLine();
                 if (ImGui::Button("[]")) {
