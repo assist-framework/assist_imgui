@@ -11,14 +11,19 @@
 
 namespace assist::visual {
 
-class VisualFactory {
+template <class DerivedFactory>
+class FactoryBase {
 public:
 
-    typedef std::shared_ptr<VisualFactory> SPtr;
+    typedef std::shared_ptr<FactoryBase> SPtr;
     typedef void (*Draw_Func )(void *);
 
-    static VisualFactory * getRoot();
-
+    static FactoryBase * getRoot() {
+        static FactoryBase *root = NULL;
+        if (root == NULL)
+            root = new FactoryBase();
+        return root;
+    }
     // get this factory type info
     const std::type_info& getType() const { return m_type; }
 
@@ -28,11 +33,11 @@ public:
         return 0;
     }
 
-    VisualFactory(const std::type_info & t,Draw_Func d)
+    FactoryBase(const std::type_info & t,Draw_Func d)
     : m_type(t)
     , m_draw_func(d) {}
 
-    const std::set<VisualFactory::SPtr>  & getChilds() {
+    const std::set<FactoryBase::SPtr>  & getChilds() {
         return m_childs;
     }
 
@@ -64,15 +69,15 @@ public:
 private:
     const std::type_info & m_type;
     Draw_Func m_draw_func;
-    std::set<VisualFactory::SPtr> m_childs;
+    std::set<FactoryBase::SPtr> m_childs;
 
-    VisualFactory()
-    : m_type(typeid(VisualFactory))
+    FactoryBase()
+    : m_type(typeid(FactoryBase))
     , m_draw_func(nullptr) {}
 
     void add(const std::type_info & type, Draw_Func d) {
         for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
-            VisualFactory::SPtr child = *it;
+            FactoryBase::SPtr child = *it;
             if (canUpCast(type,child->getType())) {
                 child->add(type,d);
                 // return;
@@ -93,7 +98,7 @@ private:
 
         void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,t,m_type);
         if (!data_cast) {
-            std::cerr << "[VisualFactory] Error cannot cast " << core::helper::NameDecoder::decodeFullName(t) << " to " << core::helper::NameDecoder::decodeFullName(m_type) << std::endl;
+            std::cerr << "[FactoryBase] Error cannot cast " << core::helper::NameDecoder::decodeFullName(t) << " to " << core::helper::NameDecoder::decodeFullName(m_type) << std::endl;
             return;
         }
 
@@ -102,10 +107,10 @@ private:
 
     void insert_child(const std::type_info & type, Draw_Func d) {
         //Add in current IOFactory
-        VisualFactory::SPtr new_child(new VisualFactory(type,d));
+        FactoryBase::SPtr new_child(new FactoryBase(type,d));
 
         //test if child at current level are child of current type
-        std::vector<VisualFactory::SPtr> toRemove;
+        std::vector<FactoryBase::SPtr> toRemove;
         for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
             if (canUpCast((*it)->getType(),type))
                 toRemove.push_back(*it);
@@ -130,5 +135,8 @@ private:
 
 };
 
+class TreeViewFactory : public FactoryBase<TreeViewFactory> {};
+class ActionMenuFactory : public FactoryBase<ActionMenuFactory> {};
+class TabViewFactory : public FactoryBase<TabViewFactory> {};
 
 }
