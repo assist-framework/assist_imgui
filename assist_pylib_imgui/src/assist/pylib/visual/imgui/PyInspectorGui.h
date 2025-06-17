@@ -90,7 +90,8 @@ public:
         for (auto it=fact.cbegin();it!=fact.cend();it++) {
             if (ImGui::TreeNode(core::helper::NameDecoder::decodeFullName(*it->first).c_str())) {
                 for (unsigned i=0;i<it->second.size();i++) {
-                    if (it->second[i].name) ImGui::Text("%s : %s",it->second[i].name,it->second[i].doc);
+                    PyGetSetDef * data = it->second.data();
+                    if (data[i].name) ImGui::Text("%s : %s",data[i].name,data[i].doc);
                     else ImGui::Text("NULL");
                 }
 

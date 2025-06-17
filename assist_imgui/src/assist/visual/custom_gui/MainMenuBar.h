@@ -85,8 +85,8 @@ private:
     SubMenuBar() {}
 
     void draw_child() {
-        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
-            (*it)->draw();
+        for (unsigned i=0;i<m_childs.size();i++) {
+            m_childs[i]->draw();
         }
     }
 };
