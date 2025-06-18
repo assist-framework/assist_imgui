@@ -37,7 +37,7 @@ int task_tree = TreeViewFactory::add<core::TaskNode>([](core::TaskNode * task) {
         }
 
         ImGui::Text("DataOut:");
-        for (auto it=task->getDataOut().cbegin();it!=task->getDataOut().cend();it++) {
+        for (auto it=task->getDataOuts().cbegin();it!=task->getDataOuts().cend();it++) {
 //            if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
 //                draw_widget(*it);
 //                ImGui::TreePop();

@@ -108,7 +108,7 @@ public:
             other.erase(&(*it)->internalData());
         }
 
-        for (auto it=task->getDataListInput().cbegin();it!=task->getDataListInput().cend();it++) {
+        for (auto it=task->getDataListInputs().cbegin();it!=task->getDataListInputs().cend();it++) {
             nb_internal+=(*it)->internalData().size();
             other.erase(&(*it)->internalData());
         }
@@ -177,7 +177,7 @@ public:
                 }
             }
 
-            for (auto it=task->getDataListInput().cbegin();it!=task->getDataListInput().cend();it++) {
+            for (auto it=task->getDataListInputs().cbegin();it!=task->getDataListInputs().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
                 if (ImGui::TreeNodeEx((*it)->getName())) {
