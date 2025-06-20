@@ -1,0 +1,52 @@
+#pragma once
+
+#include <memory>
+#include <assist/core/Context.h>
+#include <assist/visual/window/WindowBackend.h>
+#include <assist/visual/widget/WidgetData.h>
+
+#include <assist/visual/window/MainWindow.h>
+#include <assist/visual/custom_gui/MainMenuBar.h>
+#include <assist/xml/XMLFactory.h>
+
+namespace assist::xml {
+
+void loadBackendFromXML(assist::visual::Backend * mw,TreeElement::SPtr currXmlElem) {
+//    XMLInternalDataLoading::SPtr loader(new XMLInternalDataLoading(currXmlElem));
+//    loader->initFromXML(mw->getBackend(),typeid(*mw->getBackend()));
+//    mw->setInternalDataLoading(loader);
+
+    for (auto it=currXmlElem->childs().cbegin();it!=currXmlElem->childs().cend();it++) {
+        if ((*it)->Value() == mw->getBackend()->getClassName()) {
+            xml::XMLFactory::load(mw->getBackend(),*it);
+        }
+    }
+
+}
+
+bool load(assist::visual::Backend * mw, TreeElement::SPtr currXmlElem) {
+    if (currXmlElem == NULL) return false;
+    loadBackendFromXML(mw,currXmlElem);
+
+    return true;
+}
+
+bool save(assist::visual::Backend * backend, TreeElement::SPtr currXmlElem) {
+    for (auto itd=backend->getParams().cbegin();itd!=backend->getParams().cend();itd++) {
+        auto d = (*itd);
+        currXmlElem->setAttribute(d->getName(), d->getValueString());
+    }
+
+    xml::XMLFactory::save(backend->getBackend(),currXmlElem);
+    return true;
+}
+
+
+
+// void loadWindowBackend(assist::visual::WindowBackend * mw, TreeElement::SPtr currXmlElem) {}
+
+// void saveWindowBackend(assist::visual::WindowBackend * backend, TreeElement::SPtr currXmlElem) {}
+
+// int window_backend = xml::XMLFactory::add<visual::WindowBackend>(saveWindowBackend, loadWindowBackend);
+
+}

@@ -1,0 +1,45 @@
+#pragma once
+
+#include <assist/core/model/Base.h>
+#include <assist/xml/XMLFactory.h>
+#include <assist/gl/GLMenu.h>
+
+namespace assist::xml {
+
+//    core::helper::TreeElement::SPtr m_shareLoad;
+
+
+//    void initFromXml(BaseMenuGL * menu) {
+//        if (m_shareLoad == NULL) return;
+
+//        for (auto it = m_shareLoad->childs().cbegin();it!=m_shareLoad->childs().cend();it++) {
+//            if ((*it)->Value() == menu->className()) {
+////                for (auto ita=(*it)->attributes().cbegin(); ita!=(*it)->attributes().cend(); ita++) {
+////                    menu->setAttribute(ita->first, ita->second);
+////                }
+
+//                menu->loadFromXml(*it);
+
+//                m_shareLoad->removeChild(*it);
+//                return;
+//            }
+//        }
+//    }
+
+bool load(gl::GLMenu * m, TreeElement::SPtr parent) {
+
+    return true;
+}
+
+bool save(gl::GLMenu * m, TreeElement::SPtr parent) {
+    auto menu = TreeElement::create("Menu");
+    // for (auto it=m->getMenu().cbegin();it!=m->getMenu().cend();it++) {
+    //     xml::XMLFactory::save(it->second.get(),menu);
+    // }
+    if (menu->childs().size())
+        parent->insertEndChild(menu);
+
+    return true;
+}
+
+}
