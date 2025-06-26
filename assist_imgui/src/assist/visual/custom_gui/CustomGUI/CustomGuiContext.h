@@ -29,6 +29,7 @@ public:
         ImGui::PushID(custom_gui);
 //            ImGui::SetCursorPos(ImVec2(50,y));
         ImGui::SetCursorPosX(50);
+        ImGui::Dummy(ImVec2(0,0));
 //            ImGui::Text("%s", custom_gui->getName().c_str());
 
         std::vector<char> buf;

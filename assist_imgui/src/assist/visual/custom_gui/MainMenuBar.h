@@ -106,6 +106,7 @@ public:
         }
 
         ImGui::SetCursorPosY(20);
+        ImGui::Dummy(ImVec2(0,0));
     }
 
     static SubMenuBar & getMenu() {
