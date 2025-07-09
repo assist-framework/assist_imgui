@@ -142,22 +142,11 @@ public:
 
             const auto & params = camera->getParams();
             for (auto it=params.cbegin();it!=params.cend();it++) {
-                auto p = *it;
+                auto p = (*it);
                 ImGui::PushID(p.get());
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
 
                 ImGui::Text("%s",p->getName());
-
-
-                ImGui::SameLine();
-                if (ImGui::Button("[]")) {
-                    auto widget = visual::WidgetFactory::getFactory()->create(p);
-                    if (widget) {
-                        auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
-                        backend->getActiveWindow()->addPopupWidget(widget,std::string(camera->getName()) + ":" + p->getName());
-                    }
-                }
-
 
                 visual::BaseWidget::SPtr widget = p->internalData().get<visual::BaseWidget>();
                 if (widget) {
@@ -196,15 +185,6 @@ public:
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
 
                 ImGui::Text("%s",(*it)->getName());
-
-                ImGui::SameLine();
-                if (ImGui::Button("[]")) {
-                    auto widget = visual::WidgetFactory::getFactory()->create(*it);
-                    if (widget) {
-                        auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
-                        backend->getActiveWindow()->addPopupWidget(widget,interaction->getName() + ":" + (*it)->getName());
-                    }
-                }
 
                 visual::BaseWidget::SPtr widget = (*it)->internalData().get<visual::BaseWidget>();
                 if (widget) {

@@ -4,9 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sstream>
-#include <typeinfo>
-#include <map>
-#include <set>
 #include <memory>
 #include <assist/visual/imgui.h>
 #include <assist/core/model/Base.h>
@@ -28,19 +25,26 @@ public:
 
     typedef std::shared_ptr<BaseWidget> SPtr;
 
-    virtual bool isValid() = 0;
-
     virtual unsigned getMinimumHeight() { return 0; }
 
     inline void draw_widget(float w = 0, float h = 0) {
-        update_widget();
-        draw(w,h);
+        if (isValid()) {
+            update_widget();
+            draw(w,h);
+        }
+    }
+
+    inline void draw() {
+        draw_widget(ImGui::GetContentRegionAvail().x,
+                    ImGui::GetContentRegionAvail().y);
     }
 
 protected:
     virtual void draw(float w, float h) = 0;
 
     virtual void update_widget() {}
+
+    virtual bool isValid() = 0;
 };
 
 template<class T>
@@ -128,7 +132,7 @@ public:
         return "Error name";
     }
 
-    bool isValid() final { return m_data.lock() != NULL; }
+    bool isValid() override { return m_data.lock() != NULL; }
 
 protected:
     core::BaseParams::WPtr m_data;
@@ -151,7 +155,7 @@ public:
         return res+1;
     }
 
-    bool isValid() { return m_data.lock() != NULL; }
+    bool isValid() override { return m_data.lock() != NULL; }
 
     std::string getPathName() const {
         auto d = m_data.lock();
