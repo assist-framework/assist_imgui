@@ -2,138 +2,230 @@
 
 #include <memory>
 #include <iostream>
+#include <set>
+#include <vector>
+#include <typeinfo>
+#include <type_traits>
+#include <functional>
+
 #include <assist/core/model/BaseData.h>
 #include <assist/core/model/nodes/BaseNode.h>
 #include <cxxabi.h>
 
 namespace assist::visual {
 
-template <class DerivedFactory>
+/**
+ * @brief Generic factory that associates types with drawing functions.
+ * It supports runtime polymorphism and a fallback handler when a type is not found.
+ *
+ * @tparam DerivedFactory The derived factory type
+ * @tparam RETURN The return type of the draw functions (can be void)
+ */
+template <class DerivedFactory, class RETURN>
 class FactoryBase {
 public:
+    using SPtr = std::shared_ptr<FactoryBase>;
+    using Draw_Func = RETURN(*)(void*);
+    using DefaultHandler = std::function<RETURN(void*, const std::type_info&)>;
 
-    typedef std::shared_ptr<FactoryBase> SPtr;
-    typedef void (*Draw_Func )(void *);
-
-    static FactoryBase * getRoot() {
-        static FactoryBase *root = NULL;
-        if (root == NULL)
+    /**
+     * @brief Get the root factory singleton
+     */
+    static FactoryBase* getRoot() {
+        static FactoryBase* root = nullptr;
+        if (!root)
             root = new FactoryBase();
         return root;
     }
-    // get this factory type info
+
+    /**
+     * @brief Return the type represented by this factory node
+     */
     const std::type_info& getType() const { return m_type; }
 
-    template<class T>
-    static int add(void (*draw_func )(T *)) {
-        getRoot()->add(typeid(T),(Draw_Func) draw_func);
+    /**
+     * @brief Register a drawing function for a specific type T
+     */
+    template <class T>
+    static int add(void (*draw_func)(T*)) {
+        getRoot()->add(typeid(T), reinterpret_cast<Draw_Func>(draw_func));
         return 0;
     }
 
-    FactoryBase(const std::type_info & t,Draw_Func d)
-    : m_type(t)
-    , m_draw_func(d) {}
+    /**
+     * @brief Set the default handler called when no draw function is found
+     */
+    static void setDefaultHandler(DefaultHandler handler) {
+        getRoot()->m_defaultHandler = std::move(handler);
+    }
 
-    const std::set<FactoryBase::SPtr>  & getChilds() {
+    FactoryBase(const std::type_info& t, Draw_Func d)
+        : m_type(t), m_draw_func(d) {}
+
+    /**
+     * @brief Get the list of child factories (subtypes)
+     */
+    const std::set<FactoryBase::SPtr>& getChilds() {
         return m_childs;
     }
 
+    /**
+     * @brief Get the demangled type name as string
+     */
     std::string getTypeName() {
         return core::helper::NameDecoder::decodeClassName(m_type);
     }
 
-    template<class T>
-    static inline void draw(T * data) {
-        const std::type_info & real_type = typeid(*data);
-        void * real_data = core::helper::AbiCast::abi_dynamic_cast(data,typeid(T),real_type);
-        draw(real_data,real_type);
+    /**
+     * @brief Call the draw function for a given object of type T*
+     */
+    template <class T>
+    static inline RETURN draw(T* data) {
+        const std::type_info& real_type = typeid(*data);
+        void* real_data = core::helper::AbiCast::abi_dynamic_cast(data, typeid(T), real_type);
+
+        if constexpr (std::is_void_v<RETURN>) {
+            draw(real_data, real_type);
+        } else {
+            return draw(real_data, real_type);
+        }
     }
 
-    template<class T>
-    static inline void draw(std::shared_ptr<T> data) { draw(data.get()); }
+    /**
+     * @brief Call the draw function for a shared_ptr<T>
+     */
+    template <class T>
+    static inline RETURN draw(std::shared_ptr<T> data) {
+        if constexpr (std::is_void_v<RETURN>) {
+            draw(data.get());
+        } else {
+            return draw(data.get());
+        }
+    }
 
-    static inline void draw(void * data,const std::type_info & t) {
-        for (auto it=getRoot()->m_childs.cbegin();it!=getRoot()->m_childs.cend();it++) {
-            if ((*it)->canCast(t)) {
-                (*it)->doDraw(data,t);
-                return;
+    /**
+     * @brief Call the draw function by type_info and raw pointer
+     */
+    static inline RETURN draw(void* data, const std::type_info& t) {
+        for (const auto& child : getRoot()->m_childs) {
+            if (child->canCast(t)) {
+                child->doDraw(data, t);
+
+                if constexpr (!std::is_void_v<RETURN>) {
+                    return RETURN(); // Or let draw return a value if needed
+                } else {
+                    return;
+                }
             }
         }
 
-        std::cerr << "Cannot find draw function for type " << core::helper::NameDecoder::decodeFullName(t) << std::endl;
+        std::cerr << "Cannot find draw function for type "
+                  << core::helper::NameDecoder::decodeFullName(t)
+                  << std::endl;
+
+        if (getRoot()->m_defaultHandler) {
+            if constexpr (std::is_void_v<RETURN>) {
+                getRoot()->m_defaultHandler(data, t);
+            } else {
+                return getRoot()->m_defaultHandler(data, t);
+            }
+        }
+
+        if constexpr (!std::is_void_v<RETURN>) {
+            return RETURN(); // fallback value
+        }
     }
 
 private:
-    const std::type_info & m_type;
+    const std::type_info& m_type;
     Draw_Func m_draw_func;
     std::set<FactoryBase::SPtr> m_childs;
+    DefaultHandler m_defaultHandler = nullptr;
 
+    /**
+     * @brief Constructor for the root factory
+     */
     FactoryBase()
-    : m_type(typeid(FactoryBase))
-    , m_draw_func(nullptr) {}
+        : m_type(typeid(FactoryBase)), m_draw_func(nullptr) {}
 
-    void add(const std::type_info & type, Draw_Func d) {
-        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
-            FactoryBase::SPtr child = *it;
-            if (canUpCast(type,child->getType())) {
-                child->add(type,d);
-                // return;
-            }
-        }
-
-        if (this == this->getRoot()) insert_child(type,d);
-        else if (canUpCast(type,getType())) insert_child(type,d);
-    }
-
-    void doDraw(void * data,const std::type_info & t) {
-        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
-            if ((*it)->canCast(t)) {
-                (*it)->doDraw(data,t);
+    /**
+     * @brief Register a draw function associated with a type
+     */
+    void add(const std::type_info& type, Draw_Func d) {
+        for (const auto& child : m_childs) {
+            if (canUpCast(type, child->getType())) {
+                child->add(type, d);
                 return;
             }
         }
 
-        void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,t,m_type);
+        if (this == this->getRoot()) insert_child(type, d);
+        else if (canUpCast(type, getType())) insert_child(type, d);
+    }
+
+    /**
+     * @brief Internal function to dispatch the draw call
+     */
+    void doDraw(void* data, const std::type_info& t) {
+        for (const auto& child : m_childs) {
+            if (child->canCast(t)) {
+                child->doDraw(data, t);
+                return;
+            }
+        }
+
+        void* data_cast = core::helper::AbiCast::abi_dynamic_cast(data, t, m_type);
         if (!data_cast) {
-            std::cerr << "[FactoryBase] Error cannot cast " << core::helper::NameDecoder::decodeFullName(t) << " to " << core::helper::NameDecoder::decodeFullName(m_type) << std::endl;
+            std::cerr << "[FactoryBase] Error: cannot cast "
+                      << core::helper::NameDecoder::decodeFullName(t)
+                      << " to "
+                      << core::helper::NameDecoder::decodeFullName(m_type)
+                      << std::endl;
             return;
         }
 
         m_draw_func(data_cast);
     }
 
-    void insert_child(const std::type_info & type, Draw_Func d) {
-        //Add in current IOFactory
-        FactoryBase::SPtr new_child(new FactoryBase(type,d));
+    /**
+     * @brief Create and insert a new child node in the hierarchy
+     */
+    void insert_child(const std::type_info& type, Draw_Func d) {
+        SPtr new_child = std::make_shared<FactoryBase>(type, d);
 
-        //test if child at current level are child of current type
-        std::vector<FactoryBase::SPtr> toRemove;
-        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
-            if (canUpCast((*it)->getType(),type))
-                toRemove.push_back(*it);
+        std::vector<SPtr> toRemove;
+        for (const auto& child : m_childs) {
+            if (canUpCast(child->getType(), type))
+                toRemove.push_back(child);
         }
 
-        //if yes, add all the child to the current child and remove from the current level
-        for (unsigned i=0;i<toRemove.size();i++) {
-            new_child->m_childs.insert(toRemove[i]);
-            m_childs.erase(toRemove[i]);
+        for (const auto& rm : toRemove) {
+            new_child->m_childs.insert(rm);
+            m_childs.erase(rm);
         }
 
         m_childs.insert(new_child);
     }
 
-    bool canCast(const std::type_info & from) {
-        return canUpCast(from,m_type);
+    /**
+     * @brief Check if the input type can be cast to this factory's type
+     */
+    bool canCast(const std::type_info& from) {
+        return canUpCast(from, m_type);
     }
 
-    static inline bool canUpCast(const std::type_info & from, const std::type_info & to) {
-        return core::helper::AbiCast::can_UpCast(from,to);
+    /**
+     * @brief Check if type `from` can be upcasted to type `to`
+     */
+    static inline bool canUpCast(const std::type_info& from, const std::type_info& to) {
+        return core::helper::AbiCast::can_UpCast(from, to);
     }
-
 };
 
-class TreeViewFactory : public FactoryBase<TreeViewFactory> {};
-class ActionMenuFactory : public FactoryBase<ActionMenuFactory> {};
-class TabViewFactory : public FactoryBase<TabViewFactory> {};
+// === Specializations for concrete factories ===
 
-}
+class TreeViewFactory   : public FactoryBase<TreeViewFactory, void> {};
+class ActionMenuFactory : public FactoryBase<ActionMenuFactory, void> {};
+class TabViewFactory    : public FactoryBase<TabViewFactory, void> {};
+
+} // namespace assist::visual
