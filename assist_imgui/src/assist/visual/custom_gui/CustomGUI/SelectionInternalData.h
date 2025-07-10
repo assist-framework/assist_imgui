@@ -271,16 +271,8 @@ public:
                     auto params = *it;
 
                     if (ImGui::TreeNode(params->getName())) {
-                        auto data = params->internalData().get<BaseWidget>();
-
-                        if (data == NULL) {
-                            data = WidgetFactory::getFactory()->create(params);
-                            params->internalData().set<BaseWidget>(data);
-                        }
-
-                        if (data)
-                            data->draw_widget(-1, -1);
-
+                        auto wid = get_widget(params);
+                        if (wid) WidgetFactory::draw(wid);
                         ImGui::TreePop();
                     }
                 }

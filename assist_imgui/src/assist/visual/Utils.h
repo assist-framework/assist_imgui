@@ -105,21 +105,6 @@ static inline int InputTextCallback(ImGuiInputTextCallbackData* data) {
     return 0;
 }
 
-static visual::BaseWidget::SPtr get_widget(core::BaseParams::SPtr d) {
-    auto w = d->internalData().get<visual::BaseWidget>();
-    if (w!=NULL) return w;
-
-    auto widget = visual::WidgetFactory::getFactory()->create(d);
-    if (widget != NULL) {
-        d->internalData().set<visual::BaseWidget>(widget);
-        return widget;
-    } else {
-        auto widget = visual::BaseWidget::SPtr(new visual::GenericDataWidget(d));
-        d->internalData().set<visual::BaseWidget>(widget);
-        return widget;
-    }
-}
-
 static void save_status_controller(const char * name, core::SaveStatus * save_status) {
     if (save_status->getMode() == core::SaveStatus::MODE_SAVE_LOADED) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
     else if (save_status->getMode() == core::SaveStatus::MODE_FORCE_SAVE) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
@@ -134,8 +119,8 @@ static void save_status_controller(const char * name, core::SaveStatus * save_st
     ImGui::PopStyleColor() ;
 }
 
-static inline void draw_tree(core::BaseParams::SPtr d,const char * label = NULL) {
-    ImGuiID id = (size_t) (long) d.get();
+static inline void draw_tree_param(core::BaseParams * d,const char * label = NULL) {
+    ImGuiID id = (size_t) (long) d;
 
     ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
 
@@ -162,7 +147,7 @@ static inline void draw_tree(core::BaseParams::SPtr d,const char * label = NULL)
 
     if (show_widget) {
         auto widget = get_widget(d);
-        if (widget) widget->draw_widget(0,0);
+        if (widget) WidgetFactory::draw(widget);
 
         ImGui::TreePop(); // for the hidden tree push above
     }
@@ -170,5 +155,7 @@ static inline void draw_tree(core::BaseParams::SPtr d,const char * label = NULL)
 
     ImGui::EndChild();
 }
+
+static inline void draw_tree_param(core::BaseParams::SPtr d,const char * label = NULL) { draw_tree_param(d.get(),label); }
 
 }

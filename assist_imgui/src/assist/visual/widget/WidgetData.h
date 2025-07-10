@@ -15,137 +15,102 @@
 #include <assist/core/components/RTScheduler.h>
 #include <imfilebrowser.h>
 
-
 namespace assist::visual {
 
 #define BUFFER_REDRAW_SIZE 50
 
-class BaseWidget : public core::InternalData {
-public:
+class BaseWidget {
+    friend class WidgetFactory;
+private:
+    virtual void draw(float w, float h) = 0;
 
-    typedef std::shared_ptr<BaseWidget> SPtr;
+    virtual void update_widget() {}
 
     virtual unsigned getMinimumHeight() { return 0; }
 
     inline void draw_widget(float w = 0, float h = 0) {
-        if (isValid()) {
-            update_widget();
-            draw(w,h);
-        }
+        update_widget();
+        draw(w,h);
     }
 
     inline void draw() {
         draw_widget(ImGui::GetContentRegionAvail().x,
                     ImGui::GetContentRegionAvail().y);
     }
-
-protected:
-    virtual void draw(float w, float h) = 0;
-
-    virtual void update_widget() {}
-
-    virtual bool isValid() = 0;
 };
 
 template<class T>
 class TBaseWidget : public BaseWidget {
 public:
-    TBaseWidget(core::Base::SPtr d) {
-        m_data = std::dynamic_pointer_cast<T>(d);
+    TBaseWidget(core::DeleteNotifyer * d) {
+        m_data = dynamic_cast<T*>(d);
     }
 
-    bool isValid() final { return m_data.lock() != NULL; }
-
-    T * getThis() {
-        auto d = m_data.lock();
-        if (!d) return NULL;
-        return d.get();
-//        T * ptr = NULL;
-//        m_caster->doCast(typeid(T),(void**) &ptr,(const void*) d.get());
-//        return ptr;
-    }
+    T * getThis() { return m_data; }
 
 protected:
-    std::weak_ptr<T> m_data;
+    T * m_data;
 };
 
 template<class T>
 class TBaseWidgetData : public BaseWidget {
 public:
 
-    TBaseWidgetData(core::Base::SPtr d) {
-        m_data = std::dynamic_pointer_cast<core::BaseParams>(d);
+    TBaseWidgetData(core::DeleteNotifyer * d) {
+        m_data = dynamic_cast<core::BaseParams*>(d) ;
     }
 
     virtual void update() {}
 
     void update_widget() override {
-        core::BaseParams::SPtr data = m_data.lock();
-        if (m_last_modif != data->getNbModification()) {
-            m_last_modif = data->getNbModification();
+        if (m_last_modif != m_data->getNbModification()) {
+            m_last_modif = m_data->getNbModification();
             update();
         }
     }
 
     inline const T * getValue() {
-        auto d = m_data.lock();
-        if (!d) return NULL;
-        const T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(d->getValueVoid(),d->getTypeInfo());
+        const T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->getValueVoid(),m_data->getTypeInfo());
         return ptr;
     }
 
     inline T * beginEdit() {
-        auto d = m_data.lock();
-        if (!d) return NULL;
-        T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(d->beginEditVoid(),d->getTypeInfo());
+        T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->beginEditVoid(),m_data->getTypeInfo());
         return ptr;
     }
 
     void endEdit() {
-        auto d = m_data.lock();
-        if (d) return d->endEdit();
+        return m_data->endEdit();
     }
 
     inline void setValue(const T & v) {
-        auto d = m_data.lock();
-        if (!d) return;
-
-        T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(d->beginEditVoid(),d->getTypeInfo());
+        T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->beginEditVoid(),m_data->getTypeInfo());
         if (ptr) (*ptr) = v;
-        d->endEdit();
+        m_data->endEdit();
     }
 
     std::string getValueString() {
-        auto d = m_data.lock();
-        if (d) return d->getValueString();
-        return "";
+        return m_data->getValueString();
     }
 
     void setValueString(const char * str) {
-        auto d = m_data.lock();
-        if (d) return d->setValueString(str);
+        return m_data->setValueString(str);
     }
 
     std::string getPathName() const {
-        auto d = m_data.lock();
-        if (d) return d->getName();
-        return "Error name";
+        return m_data->getName();
     }
 
-    bool isValid() override { return m_data.lock() != NULL; }
-
 protected:
-    core::BaseParams::WPtr m_data;
+    core::BaseParams * m_data;
     long m_last_modif;
-
 };
 
 class GenericDataWidget : public BaseWidget {
 public:
 
-    GenericDataWidget(core::Base::SPtr d) {
-        m_data = std::dynamic_pointer_cast<core::BaseParams>(d);
-    }
+    GenericDataWidget(core::BaseParams * d)
+    : m_data(d) {}
 
     unsigned getNbLines() {
         unsigned res = 0;
@@ -155,20 +120,13 @@ public:
         return res+1;
     }
 
-    bool isValid() override { return m_data.lock() != NULL; }
-
     std::string getPathName() const {
-        auto d = m_data.lock();
-        if (d) return d->getName();
-        return "Error name";
+        return m_data->getName();
     }
 
     void draw(float width, float height) override {
-        auto data = m_data.lock();
-        if (!data) return;
-
-        m_buf.resize(data->getValueString().size()+BUFFER_REDRAW_SIZE);
-        strcpy(m_buf.data(),data->getValueString().c_str());
+        m_buf.resize(m_data->getValueString().size()+BUFFER_REDRAW_SIZE);
+        strcpy(m_buf.data(),m_data->getValueString().c_str());
 
         float h = (ImGui::GetTextLineHeightWithSpacing()+5) * getNbLines();
         if (height > 0 && h>height) h = height;
@@ -176,19 +134,19 @@ public:
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll;
         ImVec2 size(width,h);
         if (ImGui::InputTextMultiline("##GenericDataWidget", m_buf.data(), m_buf.size(), size, input_text_flags)) {
-            data->setValueString(m_buf.data());
+            m_data->setValueString(m_buf.data());
         }
     }
 
 private:
     std::vector<char> m_buf;
-    core::BaseParams::WPtr m_data;
+    core::BaseParams * m_data;
 };
 
 class FilenameWidget : public TBaseWidgetData<core::Filename> {
 public:
 
-    FilenameWidget(core::Base::SPtr d)
+    FilenameWidget(core::DeleteNotifyer * d)
     : TBaseWidgetData(d) {}
 
     void draw(float, float) override {
@@ -232,7 +190,7 @@ template<class T>
 class DataListOptionWidget : public TBaseWidgetData<core::ListOption<T>> {
 public:
 
-    DataListOptionWidget(core::Base::SPtr d)
+    DataListOptionWidget(core::DeleteNotifyer * d)
     : TBaseWidgetData<core::ListOption<T>>(d) {}
 
     void draw(float, float) override {
@@ -281,7 +239,7 @@ public:
 class BooleanDataWidget : public TBaseWidgetData<bool> {
 public:
 
-    BooleanDataWidget(core::Base::SPtr d)
+    BooleanDataWidget(core::DeleteNotifyer * d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -313,7 +271,7 @@ template <int C, class T>
 class RangeDataWidget : public TBaseWidgetData<core::TRange<C,T>> {
 public:
 
-    RangeDataWidget(core::Base::SPtr d)
+    RangeDataWidget(core::DeleteNotifyer * d)
     : TBaseWidgetData<core::TRange<C,T>>(d) {}
 
     void draw(float width, float /*height*/) override {
@@ -349,7 +307,7 @@ template <int C, class T>
 class VectorVecDataTextWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> >> {
 public:
 
-    VectorVecDataTextWidget(core::Base::SPtr d)
+    VectorVecDataTextWidget(core::DeleteNotifyer * d)
     : TBaseWidgetData<std::vector<core::Vec<C,T> >>(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -375,7 +333,7 @@ template <int C, class T>
 class VectorVecDataWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> > > {
 public:
 
-    VectorVecDataWidget(core::Base::SPtr d)
+    VectorVecDataWidget(core::DeleteNotifyer * d)
     : TBaseWidgetData<std::vector<core::Vec<C,T> > >(d)
     , m_nbElem(0)
 	, m_insertId(0)
@@ -534,7 +492,7 @@ template <class T>
 class VectorDataWidget : public TBaseWidgetData<std::vector<T> > {
 public:
 
-    VectorDataWidget(core::Base::SPtr d)
+    VectorDataWidget(core::DeleteNotifyer * d)
     : TBaseWidgetData<std::vector<T> >(d)
 	, m_nbElem(0)
 	, m_insertId(0)

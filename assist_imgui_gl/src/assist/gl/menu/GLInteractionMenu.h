@@ -148,18 +148,8 @@ public:
 
                 ImGui::Text("%s",p->getName());
 
-                visual::BaseWidget::SPtr widget = p->internalData().get<visual::BaseWidget>();
-                if (widget) {
-                    ImGui::Separator();
-                    widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
-                } else {
-                    widget = visual::WidgetFactory::getFactory()->create(p);
-                    if (widget) {
-                        p->internalData().set<visual::BaseWidget>(widget);
-                        ImGui::Separator();
-                        widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
-                    }
-                }
+                auto wid = visual::get_widget(p);
+                if (wid) visual::WidgetFactory::draw(wid);
 
                 ImGui::EndChild();
                 ImGui::PopID();
@@ -186,24 +176,13 @@ public:
 
                 ImGui::Text("%s",(*it)->getName());
 
-                visual::BaseWidget::SPtr widget = (*it)->internalData().get<visual::BaseWidget>();
-                if (widget) {
-                    ImGui::Separator();
-                    widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
-                } else {
-                    widget = visual::WidgetFactory::getFactory()->create(*it);
-                    if (widget) {
-                        (*it)->internalData().set<visual::BaseWidget>(widget);
-                        ImGui::Separator();
-                        widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
-                    }
-                }
+                auto wid = visual::get_widget((*it).get());
+                if (wid) visual::WidgetFactory::draw(wid);
 
                 ImGui::EndChild();
                 ImGui::PopID();
             }
             ImGui::TreePop();
-
         }
 
         ImGui::EndChild();

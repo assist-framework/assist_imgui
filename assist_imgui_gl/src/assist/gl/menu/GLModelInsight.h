@@ -15,9 +15,7 @@ public:
 
     GLModelInsight()
     : m_height(400)
-    , m_bottom_height(0)
-    , m_widget(NULL)
-    {
+    , m_bottom_height(0) {
         memset(m_filter,0,256);
     }
 
@@ -183,7 +181,6 @@ public:
 
 private:
     float m_height,m_bottom_height;
-    visual::BaseWidget::SPtr m_widget;
     char m_filter[256];
 
     BaseVisualModel::WPtr m_selected_models;

@@ -21,7 +21,7 @@ static void defaultTabNode (core::BaseNode * ) {}
 static void defaultTreeNode(core::BaseNode * node) {
     if (ImGui::TreeNodeEx(node->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
         for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-            draw_tree(*it);
+            draw_tree_param(*it);
         }
 
         ImGui::TreePop();
@@ -31,12 +31,10 @@ static void defaultTreeNode(core::BaseNode * node) {
 
 static void dataTreeView(core::BaseDataNode * data) {
     if (ImGui::TreeNodeEx(data->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
-        core::BaseDataNode::SPtr node_sptr = std::dynamic_pointer_cast<core::BaseDataNode>(core::Context::getRootContext()->getNode(data).lock());
-
-        draw_tree(node_sptr,"value");
+        draw_tree_param(data,"value");
 
         for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
-            draw_tree(*it);
+            draw_tree_param(*it);
         }
 
         ImGui::TreePop();
@@ -50,7 +48,7 @@ static void dataTabView(core::BaseDataNode * data) {
     if (ImGui::BeginTabBar(data->getName())) {
         if (ImGui::BeginTabItem("Params")) {
             for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
-                draw_tree(*it);
+                draw_tree_param(*it);
             }
 
             ImGui::EndTabItem();
@@ -82,12 +80,12 @@ static void taskTreeView(core::TaskNode * task) {
             //                draw_widget(*it);
             //                ImGui::TreePop();
             //            }
-            draw_tree(*it);
+            draw_tree_param(*it);
         }
 
         ImGui::Text("Inout:");
         for (auto it=task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
-            draw_tree(*it);
+            draw_tree_param(*it);
         }
 
         ImGui::Text("DataOut:");
@@ -96,7 +94,7 @@ static void taskTreeView(core::TaskNode * task) {
             //                draw_widget(*it);
             //                ImGui::TreePop();
             //            }
-            draw_tree(*it);
+            draw_tree_param(*it);
         }
 
         ImGui::TreePop();
@@ -110,7 +108,7 @@ static void taskTabView(core::TaskNode * task) {
     if (ImGui::BeginTabBar(task->getName())) {
         if (ImGui::BeginTabItem("Params")) {
             for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
-                draw_tree(*it);
+                draw_tree_param(*it);
             }
 
             ImGui::EndTabItem();
@@ -118,11 +116,11 @@ static void taskTabView(core::TaskNode * task) {
 
         if (ImGui::BeginTabItem("Links")) {
             for (auto it=task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
-                draw_tree(*it);
+                draw_tree_param(*it);
             }
 
             for (auto it=task->getDataOuts().cbegin();it!=task->getDataOuts().cend();it++) {
-                draw_tree(*it);
+                draw_tree_param(*it);
             }
 
             ImGui::EndTabItem();

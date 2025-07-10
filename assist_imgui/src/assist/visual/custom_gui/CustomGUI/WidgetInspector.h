@@ -29,7 +29,7 @@ public:
         float m_height,m_bottom_height;
         bool m_show;
         core::BaseParams::WPtr m_data;
-        BaseWidget::SPtr m_widget;
+        WidgetFactory::WidgetId::SPtr m_widget;
     } WidgetInspectorInfo;
 
     WidgetInspector() {
@@ -99,7 +99,7 @@ public:
 //                    drawSelectedNode(tn,m_widget_node,m_widget_draw);
 
                     if (ImGui::MenuItem("Value")) {
-                        auto widget = WidgetFactory::getFactory()->create(dn);
+                        auto widget = get_widget(dn);
                         if (widget == NULL) continue;
 
                         WidgetInspectorInfo info;
@@ -109,13 +109,13 @@ public:
                         info.m_type = std::string("Data<") + dn->getClassName() + ">::" + "DataValue";
                         info.m_height = 100;
                         info.m_show = true;
-                        info.m_widget = std::shared_ptr<BaseWidget>(widget);
+                        info.m_widget = widget;
                         m_widgets.push_back(info);
                     }
 
                     for (auto itp = dn->getParams().cbegin(); itp != dn->getParams().cend();  itp++) {
                         if (ImGui::MenuItem((*itp)->getName())) {
-                            auto widget = WidgetFactory::getFactory()->create(dn);
+                            auto widget = get_widget(dn);
                             if (widget == NULL) continue;
 
                             WidgetInspectorInfo info;
@@ -125,7 +125,7 @@ public:
                             info.m_type = std::string("Data<") + dn->getClassName() + ">::" + "DataParam";
                             info.m_height = 100;
                             info.m_show = true;
-                            info.m_widget = std::shared_ptr<BaseWidget>(widget);
+                            info.m_widget = widget;
                             m_widgets.push_back(info);
                         }
                     }
@@ -148,7 +148,7 @@ public:
 
                     for (auto itp = tn->getParams().cbegin(); itp != tn->getParams().cend();  itp++) {
                         if (ImGui::MenuItem((*itp)->getName())) {
-                            auto widget = WidgetFactory::getFactory()->create(*itp);
+                            auto widget = get_widget(*itp);
                             if (widget == NULL) continue;
 
                             WidgetInspectorInfo info;
@@ -158,7 +158,7 @@ public:
                             info.m_type = std::string(tn->getClassName()) + "::" + "TaskParam";
                             info.m_height = 100;
                             info.m_show = true;
-                            info.m_widget = std::shared_ptr<BaseWidget>(widget);
+                            info.m_widget = widget;
                             m_widgets.push_back(info);
                         }
                     }
@@ -236,7 +236,7 @@ public:
                 }
 
                 if (ImGui::GetContentRegionAvail().y>10 && m_widgets[i].m_show) {
-                    m_widgets[i].m_widget->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+                    WidgetFactory::draw(m_widgets[i].m_widget);
                 }
 
             ImGui::EndChild();

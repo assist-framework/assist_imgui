@@ -16,18 +16,8 @@ static inline void drawParam(NODE * /*node*/, std::shared_ptr<DATA> params) {
         ImGui::SameLine();
         ImGui::Text("%s",params->getName());
 
-        visual::BaseWidget::SPtr widget = params->internalData().template get<visual::BaseWidget>();
-        if (widget) {
-            ImGui::Separator();
-            widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
-        } else {
-            visual::BaseWidget::SPtr widget = visual::WidgetFactory::getFactory()->create(params);
-            if (widget) {
-                params->internalData().template set<visual::BaseWidget>(widget);
-                ImGui::Separator();
-                widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
-            }
-        };
+        auto wid = visual::get_widget(params.get());
+        if (wid) visual::WidgetFactory::draw(wid);
 
         ImGui::TreePop();
     } else {
@@ -49,16 +39,8 @@ static void draw_data(core::BaseDataNode::SPtr data) {
     ImGui::BeginChild("##DataChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
     ImGui::Text("Value");
 
-    visual::BaseWidget::SPtr widget = data->internalData().get<visual::BaseWidget>();
-    if (widget==NULL) {
-        widget = visual::WidgetFactory::getFactory()->create(data);
-        if (widget) {
-            data->internalData().set<visual::BaseWidget>(widget);
-            widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
-        }
-    } else {
-        widget->draw_widget(ImGui::GetWindowSize().x-20,ImGui::GetWindowSize().x-20);
-    }
+    auto wid = visual::get_widget(data.get());
+    if (wid) visual::WidgetFactory::draw(wid);
 
     ImGui::EndChild();
     ImGui::PopID();
