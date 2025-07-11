@@ -13,6 +13,8 @@ class MainWindow;
 class Backend : public core::InternalData {
 public:
 
+    typedef std::shared_ptr<Backend> SPtr;
+
     class WindowBackendCallback {
     public:
         virtual bool callback_backend(WindowBackend *) = 0;
@@ -69,7 +71,14 @@ public:
     }
 
     inline bool createWindow(const char * name, MainWindow * mw,double f) {
-        if (m_backend) return m_backend->createWindow(name,mw,f);
+        if (m_backend) {
+            assist::core::helper::Scheduler::executeLater([this,name,mw,f]() {
+                if (! m_backend->createWindow(name,mw,f)) {
+                    std::cerr << "Cannot create window" << std::endl;
+                }
+            });
+            return true;
+        }
         return false;
     }
 

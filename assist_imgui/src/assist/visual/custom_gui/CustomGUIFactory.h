@@ -74,7 +74,7 @@ public:
 			std::string className = core::helper::NameDecoder::decodeClassName(typeid(GUI));
 			std::string classNamespace = core::helper::NameDecoder::decodeNamespaceName(typeid(GUI));
 			getFactory()->m_classEntry[className] = ClassEntry(className,classNamespace,typeid(GUI).hash_code(),BaseCreator::SPtr(new Creator<GUI>()));
-			getFactory()->m_keys.push_back(className);
+//			getFactory()->m_keys.push_back(className);
 			return RegisterClass();
 		}
 
@@ -84,10 +84,10 @@ public:
 
 
 
-	static const std::vector <std::string> &getRegisteredKeys()
-	{
-		return getFactory()->m_keys;
-	}
+//	static const std::vector <std::string> &getRegisteredKeys()
+//	{
+//		return getFactory()->m_keys;
+//	}
 
 	static const std::map <std::string, ClassEntry > &getEntries()
 	{
@@ -99,7 +99,7 @@ public:
 private:
 
 	std::map <std::string, ClassEntry > m_classEntry;
-	std::vector <std::string> m_keys;
+//	std::vector <std::string> m_keys;
 
     CustomGUIFactory() {}
 };
