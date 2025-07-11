@@ -24,14 +24,19 @@ ImFontAtlas * getGlobalFont();
 class BaseImguiWindow : public visual::MainWindow {
 public:
 
-    BaseImguiWindow() {
+    BaseImguiWindow()
+    : m_imguicontext(NULL) {}
+
+    virtual ~BaseImguiWindow() {
+        if (m_imguicontext)
+            ImGui::DestroyContext(m_imguicontext);
+    }
+
+    void createContext() {
         m_imguicontext = ImGui::CreateContext(getGlobalFont());
         ImGui::SetCurrentContext(m_imguicontext);
         ImGui::GetIO().IniFilename = NULL;
-    }
-
-    virtual ~BaseImguiWindow() {
-        ImGui::DestroyContext(m_imguicontext);
+        setContext();
     }
 
     void setContext() override {

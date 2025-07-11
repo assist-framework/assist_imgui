@@ -40,7 +40,7 @@ bool load(gl::OpenGlViewer * gl, TreeElement::SPtr parent) {
             if (c) gl->setDynamicCamera(c);
             else std::cerr << "Cannot create dynamic camera with type " << it->second << std::endl;
         } else if (it->first == "camera_model") {
-            gl::BaseCamera::SPtr c = std::dynamic_pointer_cast<gl::BaseCamera>(core::Context::getRootContext()->getNode(it->second).lock());
+            gl::BaseCamera::SPtr c = std::dynamic_pointer_cast<gl::BaseCamera>(core::Context::getRootContext()->getNode(it->second));
             if (c) gl->setModelCamera(c.get());
             else std::cerr << "Cannot find camera " << it->second << " in the model" << std::endl;
         } else if (it->first == "interaction_dynamic") {
@@ -48,7 +48,7 @@ bool load(gl::OpenGlViewer * gl, TreeElement::SPtr parent) {
             if (i) gl->setDynamicInteraction(i);
             else std::cerr << "Cannot create dynamic interaction with type " << it->second << std::endl;
         } else if (it->first == "interaction_model") {
-            gl::BaseInteraction::SPtr i = std::dynamic_pointer_cast<gl::BaseInteraction>(core::Context::getRootContext()->getNode(it->second).lock());
+            gl::BaseInteraction::SPtr i = std::dynamic_pointer_cast<gl::BaseInteraction>(core::Context::getRootContext()->getNode(it->second));
             if (i) gl->setModelInteraction(i.get());
             else std::cerr << "Cannot find camera " << it->second << " in the model" << std::endl;
         } else if (auto p = gl->getParam(it->first).lock()) {

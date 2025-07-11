@@ -77,8 +77,11 @@ public:
                     std::cerr << "Cannot create window" << std::endl;
                 }
             });
+
             return true;
         }
+
+        std::cout << "NOP ! " << std::endl;
         return false;
     }
 
@@ -171,6 +174,8 @@ public:
     }
 
     virtual bool init() = 0;
+
+    virtual void createContext() = 0;
 
     virtual void setContext() = 0;
 
