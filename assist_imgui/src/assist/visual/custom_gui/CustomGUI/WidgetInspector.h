@@ -29,7 +29,7 @@ public:
         float m_height,m_bottom_height;
         bool m_show;
         core::BaseParams::WPtr m_data;
-        WidgetFactory::WidgetId::SPtr m_widget;
+        visual::BaseWidget::SPtr m_widget;
     } WidgetInspectorInfo;
 
     WidgetInspector() {
@@ -236,7 +236,7 @@ public:
                 }
 
                 if (ImGui::GetContentRegionAvail().y>10 && m_widgets[i].m_show) {
-                    WidgetFactory::draw(m_widgets[i].m_widget);
+                    m_widgets[i].m_widget->draw();
                 }
 
             ImGui::EndChild();

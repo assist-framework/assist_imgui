@@ -5,7 +5,6 @@
 #include <vector>
 #include <functional>
 #include <memory>
-#include <list>
 
 #include <assist/core/Context.h>
 #include <assist/core/model/links/DataLinks.h>
@@ -32,7 +31,7 @@ public:
             ImGui::DestroyContext(m_imguicontext);
     }
 
-    void createContext() {
+    void createContext() override {
         m_imguicontext = ImGui::CreateContext(getGlobalFont());
         ImGui::SetCurrentContext(m_imguicontext);
         ImGui::GetIO().IniFilename = NULL;
@@ -87,7 +86,7 @@ public:
 
     virtual void draw_window() = 0;
 
-    void addPopupWidget(std::function<void()> w,const std::string & name) override {
+    void addPopupWidget(std::function<bool()> w,const std::string & name) override {
         auto it = m_popup_widget.find(name);
         if (it!=m_popup_widget.cend()) return;
         m_popup_widget[name] = w;
@@ -95,25 +94,20 @@ public:
 
 private:
     ImGuiContext* m_imguicontext;
-    std::map<std::string,std::function<void()>> m_popup_widget;
+    std::map<std::string,std::function<bool()>> m_popup_widget;
 
     void showPopup() {
         std::vector<std::string> toErase;
 
         for (auto it=m_popup_widget.cbegin();it!=m_popup_widget.cend();it++) {
-            // if (! it->second->isValid()) {
-            //     toErase.push_back(it->first);
-            //     continue;
-            // }
-
             ImGui::PushID(&it->first);
             bool open = true;
 
             ImGui::SetNextWindowSize(ImVec2(400, 300), ImGuiCond_Appearing); // ou ImGuiCond_Once
 
             if (ImGui::Begin(it->first.c_str(), &open)) {
-                it->second();
-                    // ->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+                if (!it->second()) //only if false becase if the function return true open can still be false if user wants to close the window
+                    open = false;
             }
             ImGui::End();
             ImGui::PopID();

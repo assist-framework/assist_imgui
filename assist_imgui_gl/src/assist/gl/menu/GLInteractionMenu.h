@@ -148,8 +148,8 @@ public:
 
                 ImGui::Text("%s",p->getName());
 
-                auto wid = visual::get_widget(p);
-                if (wid) visual::WidgetFactory::draw(wid);
+                auto widget = visual::get_widget(p);
+                if (widget) widget->draw();
 
                 ImGui::EndChild();
                 ImGui::PopID();
@@ -176,8 +176,8 @@ public:
 
                 ImGui::Text("%s",(*it)->getName());
 
-                auto wid = visual::get_widget((*it).get());
-                if (wid) visual::WidgetFactory::draw(wid);
+                auto widget = visual::get_widget((*it).get());
+                if (widget) widget->draw();
 
                 ImGui::EndChild();
                 ImGui::PopID();

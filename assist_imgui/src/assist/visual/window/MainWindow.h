@@ -179,7 +179,7 @@ public:
 
     virtual void setContext() = 0;
 
-    virtual void addPopupWidget(std::function<void()> w,const std::string & name) = 0;
+    virtual void addPopupWidget(std::function<bool()> w,const std::string & name) = 0;
 
     const std::string getName() {
         return getBackend()->getWindowName(this);

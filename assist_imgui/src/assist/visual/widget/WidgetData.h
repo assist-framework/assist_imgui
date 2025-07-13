@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sstream>
-#include <memory>
 #include <assist/visual/imgui.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/type/FileName.h>
@@ -19,8 +18,16 @@ namespace assist::visual {
 
 #define BUFFER_REDRAW_SIZE 50
 
-class BaseWidget {
+class BaseWidget : public core::InternalData {
     friend class WidgetFactory;
+public:
+    typedef std::shared_ptr<BaseWidget> SPtr;
+
+    inline void draw() {
+        draw_widget(ImGui::GetContentRegionAvail().x,
+                    ImGui::GetContentRegionAvail().y);
+    }
+
 private:
     virtual void draw(float w, float h) = 0;
 
@@ -33,16 +40,13 @@ private:
         draw(w,h);
     }
 
-    inline void draw() {
-        draw_widget(ImGui::GetContentRegionAvail().x,
-                    ImGui::GetContentRegionAvail().y);
-    }
+
 };
 
 template<class T>
 class TBaseWidget : public BaseWidget {
 public:
-    TBaseWidget(core::DeleteNotifyer * d) {
+    TBaseWidget(core::Base * d) {
         m_data = dynamic_cast<T*>(d);
     }
 
@@ -56,7 +60,7 @@ template<class T>
 class TBaseWidgetData : public BaseWidget {
 public:
 
-    TBaseWidgetData(core::DeleteNotifyer * d) {
+    TBaseWidgetData(core::Base * d) {
         m_data = dynamic_cast<core::BaseParams*>(d) ;
     }
 
@@ -146,7 +150,7 @@ private:
 class FilenameWidget : public TBaseWidgetData<core::Filename> {
 public:
 
-    FilenameWidget(core::DeleteNotifyer * d)
+    FilenameWidget(core::Base * d)
     : TBaseWidgetData(d) {}
 
     void draw(float, float) override {
@@ -190,7 +194,7 @@ template<class T>
 class DataListOptionWidget : public TBaseWidgetData<core::ListOption<T>> {
 public:
 
-    DataListOptionWidget(core::DeleteNotifyer * d)
+    DataListOptionWidget(core::Base * d)
     : TBaseWidgetData<core::ListOption<T>>(d) {}
 
     void draw(float, float) override {
@@ -239,7 +243,7 @@ public:
 class BooleanDataWidget : public TBaseWidgetData<bool> {
 public:
 
-    BooleanDataWidget(core::DeleteNotifyer * d)
+    BooleanDataWidget(core::Base * d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -271,7 +275,7 @@ template <int C, class T>
 class RangeDataWidget : public TBaseWidgetData<core::TRange<C,T>> {
 public:
 
-    RangeDataWidget(core::DeleteNotifyer * d)
+    RangeDataWidget(core::Base * d)
     : TBaseWidgetData<core::TRange<C,T>>(d) {}
 
     void draw(float width, float /*height*/) override {
@@ -307,7 +311,7 @@ template <int C, class T>
 class VectorVecDataTextWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> >> {
 public:
 
-    VectorVecDataTextWidget(core::DeleteNotifyer * d)
+    VectorVecDataTextWidget(core::Base * d)
     : TBaseWidgetData<std::vector<core::Vec<C,T> >>(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -333,7 +337,7 @@ template <int C, class T>
 class VectorVecDataWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> > > {
 public:
 
-    VectorVecDataWidget(core::DeleteNotifyer * d)
+    VectorVecDataWidget(core::Base * d)
     : TBaseWidgetData<std::vector<core::Vec<C,T> > >(d)
     , m_nbElem(0)
 	, m_insertId(0)
@@ -492,7 +496,7 @@ template <class T>
 class VectorDataWidget : public TBaseWidgetData<std::vector<T> > {
 public:
 
-    VectorDataWidget(core::DeleteNotifyer * d)
+    VectorDataWidget(core::Base * d)
     : TBaseWidgetData<std::vector<T> >(d)
 	, m_nbElem(0)
 	, m_insertId(0)

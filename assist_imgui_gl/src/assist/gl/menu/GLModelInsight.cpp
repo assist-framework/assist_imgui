@@ -16,8 +16,8 @@ static inline void drawParam(NODE * /*node*/, std::shared_ptr<DATA> params) {
         ImGui::SameLine();
         ImGui::Text("%s",params->getName());
 
-        auto wid = visual::get_widget(params.get());
-        if (wid) visual::WidgetFactory::draw(wid);
+        auto widget = visual::get_widget(params.get());
+        if (widget) widget->draw();
 
         ImGui::TreePop();
     } else {
@@ -39,8 +39,8 @@ static void draw_data(core::BaseDataNode::SPtr data) {
     ImGui::BeginChild("##DataChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
     ImGui::Text("Value");
 
-    auto wid = visual::get_widget(data.get());
-    if (wid) visual::WidgetFactory::draw(wid);
+    auto widget = visual::get_widget(data.get());
+    if (widget) widget->draw();
 
     ImGui::EndChild();
     ImGui::PopID();

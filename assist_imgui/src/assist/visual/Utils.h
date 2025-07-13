@@ -147,7 +147,7 @@ static inline void draw_tree_param(core::BaseParams * d,const char * label = NUL
 
     if (show_widget) {
         auto widget = get_widget(d);
-        if (widget) WidgetFactory::draw(widget);
+        if (widget) widget->draw();
 
         ImGui::TreePop(); // for the hidden tree push above
     }

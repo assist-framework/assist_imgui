@@ -50,7 +50,7 @@ private:
 class PyFunctionWidget : public assist::visual::TBaseWidgetData<DataPyFunction>, public BasePyFunctionWidget {
 public:
 
-    PyFunctionWidget(core::DeleteNotifyer * d)
+    PyFunctionWidget(core::Base * d)
     : assist::visual::TBaseWidgetData<DataPyFunction>(d) {}
 
     void setModule(const char * module) override {
@@ -78,7 +78,7 @@ public:
 class PyRunFunctionWidget : public assist::visual::TBaseWidget<PyRunFunction>, public BasePyFunctionWidget {
 public:
 
-    PyRunFunctionWidget(core::DeleteNotifyer * d)
+    PyRunFunctionWidget(core::Base * d)
     : assist::visual::TBaseWidget<PyRunFunction>(d) {}
 
     void setModule(const char * module) override {
