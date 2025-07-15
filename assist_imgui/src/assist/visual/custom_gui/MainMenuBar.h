@@ -4,7 +4,6 @@
 #include <string>
 #include <functional>
 #include <map>
-#include <iostream>
 #include <assist/visual/imgui.h>
 
 namespace assist::visual {
@@ -45,7 +44,7 @@ public:
 
     SubMenuBar(std::string n) : m_name(n) {}
 
-    virtual void draw() {
+    virtual void draw() override {
         if (ImGui::BeginMenu(m_name.c_str())) {
             draw_menu();
             draw_child();
@@ -88,6 +87,16 @@ private:
         for (unsigned i=0;i<m_childs.size();i++) {
             m_childs[i]->draw();
         }
+
+        float rightAlignX = ImGui::GetWindowContentRegionMax().x - 100;
+        ImGui::SetCursorScreenPos(ImVec2(rightAlignX, ImGui::GetCursorScreenPos().y));
+
+        float s = ImGui::GetStyle().FontScaleDpi;
+        ImGui::PushItemWidth(100);
+        if (ImGui::InputFloat("##FontScaleDpi",&s,0.1,ImGuiInputTextFlags_EnterReturnsTrue)) {
+            ImGui::GetStyle().FontScaleDpi = s;
+        }
+        ImGui::PopItemWidth();
     }
 };
 
