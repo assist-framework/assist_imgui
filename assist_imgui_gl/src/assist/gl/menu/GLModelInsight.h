@@ -83,10 +83,10 @@ public:
                 auto model = (*it).lock();
                 if (model == NULL) continue;
 
-                auto & bbox = model->getBBox();
-                if (bbox[0] >= bbox[3]) continue;
-                if (bbox[1] >= bbox[4]) continue;
-                if (bbox[2] >= bbox[5]) continue;
+//                auto & bbox = model->getBBox();
+//                if (bbox[0] >= bbox[3]) continue;
+//                if (bbox[1] >= bbox[4]) continue;
+//                if (bbox[2] >= bbox[5]) continue;
 
                 showObject(model,filter);
             }
