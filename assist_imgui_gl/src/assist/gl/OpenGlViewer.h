@@ -57,6 +57,9 @@ public:
 
         ImGui::BeginChild("OpenGL", ImVec2(rightPaneWidth, 0), false);
 
+        if (getInteraction())
+            getInteraction()->draw();
+
         m_opengl.preDraw(screenSize.x,screenSize.y);
         m_menu.pre_draw_gl();
         m_opengl.doDraw();
@@ -82,6 +85,8 @@ public:
             m_opengl.mouseLeftPressed(mouse_pos.x,mouse_pos.y);
         } else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
             m_opengl.mouseRightPressed(mouse_pos.x,mouse_pos.y);
+        } else if(ImGui::IsMouseClicked(ImGuiMouseButton_Middle)) {
+            m_opengl.mouseMiddlePressed(mouse_pos.x,mouse_pos.y);
         } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
             m_opengl.mouseMoveEvent(mouse_pos.x,mouse_pos.y);
         } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
@@ -90,6 +95,10 @@ public:
             m_opengl.mouseLeftReleased();
         } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
             m_opengl.mouseRightReleased();
+        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Middle)) {
+            m_opengl.mouseMiddleReleased();
+        } else {
+            m_opengl.mouseMoveEvent(mouse_pos.x,mouse_pos.y);
         }
 
         float MW = ImGui::GetIO().MouseWheel;

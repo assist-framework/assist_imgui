@@ -568,6 +568,19 @@ public:
         }
     }
 
+    void mouseMiddlePressed(int x, int y) {
+        if (!m_hovered) return;
+
+        if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+            if (m_interaction)
+                m_interaction->mouseMiddlePressed(x,y);
+        } else {
+            if (m_camera)
+                m_camera->mouseMiddlePressed(x,y);
+        }
+    }
+
+
     void mouseLeftReleased() {
         if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
             if (m_interaction)
@@ -587,6 +600,17 @@ public:
                 m_camera->mouseRightReleased();
         }
     }
+
+    void mouseMiddleReleased() {
+        if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+            if (m_interaction)
+                m_interaction->mouseMiddleReleased();
+        } else {
+            if (m_camera)
+                m_camera->mouseMiddleReleased();
+        }
+    }
+
 
     void mouseMoveEvent(int x, int y) {
         if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
