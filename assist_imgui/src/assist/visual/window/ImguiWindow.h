@@ -138,11 +138,48 @@ public:
             std::set<BaseCustomGUI*> toClose;
 
             for (auto it = gui.cbegin(); it != gui.cend(); ++it) {
+                BaseCustomGUI* custom_gui = *it;
+
                 bool open = true;
-                if (ImGui::BeginTabItem(((*it)->getName()).c_str(), &open)) {
-                    (*it)->draw_from_window(this);
+                if (ImGui::BeginTabItem((custom_gui->getName()).c_str(), &open)) {
+                    custom_gui->draw_from_window(this);
                     ImGui::EndTabItem();
                 }
+
+                if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                    std::cout << "CLICK" << std::endl;
+                    ImGui::OpenPopup("TabContextMenu");
+                }
+
+                // Clic droit sur le dernier élément (le tab ici)
+                if (ImGui::BeginPopup("TabContextMenu"))
+                {
+                    if (ImGui::MenuItem("Fermer"))
+                    {
+                        // Action sur clic du menu "Fermer"
+                        // Par exemple : fermer le tab ou changer un flag
+                    }
+
+                    if (ImGui::MenuItem("Renommer"))
+                    {
+                        // Action pour renommer le tab
+                    }
+
+                    ImGui::EndPopup();
+                }
+
+                // if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                //     assist::core::helper::Scheduler::executeLater([custom_gui] {
+                //         ImguiWindow * window;
+                //         std::string name = std::string("external_window_") + std::to_string((long) &window);
+                //         window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(name.c_str(), 25);
+                //         if (window==NULL) {
+                //             std::cerr << "Cannot create external glfw window" << std::endl;
+                //             return;
+                //         }
+                //         custom_gui->setWindowId(window->getId());
+                //     });
+                // }
 
                 if (!open)
                     toClose.insert((*it));
