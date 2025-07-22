@@ -136,6 +136,11 @@ public:
                 }
 
 
+                auto gl_wireframe = frame->d_WIREFRAME.getValue();
+                if (ImGui::Checkbox("GL_WIREFRAME", &gl_wireframe)) {
+                    frame->d_WIREFRAME.setValue(gl_wireframe);
+                }
+
 
                 //        if (ImGui::TreeNode("Rendering")) {
 

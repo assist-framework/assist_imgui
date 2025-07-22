@@ -108,6 +108,7 @@ public:
     Params<bool> d_GL_MULTISAMPLE;
     Params<bool> d_GL_LIGHT_MODEL_LOCAL_VIEWER;
     Params<bool> d_GL_LIGHT_MODEL_TWO_SIDE;
+    Params<bool> d_WIREFRAME;
 //    Params<bool> d_GL_LIGHT_MODEL_AMBIENT;
 
     Params<Vec4f> d_lmodel_ambient;
@@ -136,6 +137,7 @@ public:
     , d_GL_MULTISAMPLE(initParams(&d_GL_MULTISAMPLE, false, "GL_MULTISAMPLE", "Enable multisampling for smoother rendering"))
     , d_GL_LIGHT_MODEL_LOCAL_VIEWER(initParams(&d_GL_LIGHT_MODEL_LOCAL_VIEWER, false, "GL_LIGHT_MODEL_LOCAL_VIEWER", "Use local viewer lighting model"))
     , d_GL_LIGHT_MODEL_TWO_SIDE(initParams(&d_GL_LIGHT_MODEL_TWO_SIDE, false, "GL_LIGHT_MODEL_TWO_SIDE", "Enable two-sided lighting"))
+    , d_WIREFRAME(initParams(&d_WIREFRAME, false, "WIREFRAME", "Enable wireframe rendering"))
     , d_lmodel_ambient(initParams(&d_lmodel_ambient, Vec4f(0.f, 0.f, 0.f, 1.f), "lmodel_ambient", "Global ambient light color"))
     , d_lmodel_twoside(initParams(&d_lmodel_twoside, 0.0f, "lmodel_twoside", "Whether to apply lighting to both sides of surfaces"))
     , d_lmodel_local(initParams(&d_lmodel_local, 0.0f, "lmodel_local", "Use local viewer model for specular reflection"))
@@ -257,6 +259,7 @@ public:
         (d_GL_LINE_SMOOTH.getValue()) ? glEnable(GL_LINE_SMOOTH) : glDisable(GL_LINE_SMOOTH);
         (d_GL_MULTISAMPLE.getValue()) ? glEnable(GL_MULTISAMPLE) : glDisable(GL_MULTISAMPLE);
 
+        (d_WIREFRAME.getValue()) ? glPolygonMode(GL_FRONT_AND_BACK, GL_LINE) : glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
         // glFrontFace(GL_CCW);  // Anti-horaire = face avant (défaut)
         // glFrontFace(GL_CW);  // Horaire = face avant
 
