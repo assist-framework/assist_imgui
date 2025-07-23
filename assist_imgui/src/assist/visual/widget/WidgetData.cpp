@@ -31,8 +31,8 @@ int defaultWidgets = WidgetFactory::RegisterClass()
 .add_widget<std::vector<Vec3u>,VectorVecDataTextWidget<3,unsigned>>()
 .add_widget<std::vector<Vec4u>,VectorVecDataTextWidget<4,unsigned>>()
 
+.add_widget<Quat, QuatDataWidget>()
+.add_widget<Rigid3d, RigidDataWidget>()
 ;
-
-
 
 }

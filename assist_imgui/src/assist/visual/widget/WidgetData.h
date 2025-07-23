@@ -13,6 +13,7 @@
 #include <assist/core/type/RangeData.h>
 #include <assist/core/components/RTScheduler.h>
 #include <imfilebrowser.h>
+#include <assist/core/type/RigidTypes.h>
 
 namespace assist::visual {
 
@@ -270,6 +271,164 @@ public:
 	}
 
 };
+
+class QuatDataWidget : public TBaseWidgetData<Quat> {
+public:
+
+    QuatDataWidget(core::Base * d)
+    : TBaseWidgetData(d) {}
+
+    void draw(float /*width*/, float /*height*/) override {
+        const Quat * data = getValue();
+        if (!data) return;
+
+
+        auto sz_quat = ImGui::GetContentRegionAvail().x/4.0;
+        auto sz_euler = ImGui::GetContentRegionAvail().x/3.0;
+
+        ImGui::PushID(this);
+
+        double qx = (*data)[0];
+        double qy = (*data)[1];
+        double qz = (*data)[2];
+        double qw = (*data)[3];
+        auto euler = data->toEulerVector();
+        euler[0] *= 180/M_PI;
+        euler[1] *= 180/M_PI;
+        euler[2] *= 180/M_PI;
+
+        ImGui::PushItemWidth(sz_quat);
+        ImGui::Text("Quat:");ImGui::SameLine();
+        if (ImGui::InputDouble("##qx",&qx)) {
+            setValue(Quat(qx,qy,qz,qw));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##qy",&qy)) {
+            setValue(Quat(qx,qy,qz,qw));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##qz",&qz)) {
+            setValue(Quat(qx,qy,qz,qw));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##qw",&qw)) {
+            setValue(Quat(qx,qy,qz,qw));
+        }
+        ImGui::PopItemWidth();
+
+        ImGui::PushItemWidth(sz_euler);
+        ImGui::Text("Euler Angles:");ImGui::SameLine();
+        if (ImGui::InputDouble("##rx",&euler[0])) {
+            double rad_x = euler[0] * M_PI / 180.0;
+            double rad_y = euler[1] * M_PI / 180.0;
+            double rad_z = euler[2] * M_PI / 180.0;
+            setValue(Quat::fromEuler(rad_x,rad_y,rad_z));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##ry",&euler[1])) {
+            double rad_x = euler[0] * M_PI / 180.0;
+            double rad_y = euler[1] * M_PI / 180.0;
+            double rad_z = euler[2] * M_PI / 180.0;
+            setValue(Quat::fromEuler(rad_x,rad_y,rad_z));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##rz",&euler[2])) {
+            double rad_x = euler[0] * M_PI / 180.0;
+            double rad_y = euler[1] * M_PI / 180.0;
+            double rad_z = euler[2] * M_PI / 180.0;
+            setValue(Quat::fromEuler(rad_x,rad_y,rad_z));
+        }
+        ImGui::PopItemWidth();
+        ImGui::PopID();
+    }
+};
+
+class RigidDataWidget : public TBaseWidgetData<Rigid3d> {
+public:
+
+    RigidDataWidget(core::Base * d)
+    : TBaseWidgetData(d) {}
+
+    void draw(float /*width*/, float /*height*/) override {
+        const Rigid3d * data = getValue();
+        if (!data) return;
+
+
+        auto sz_quat = ImGui::GetContentRegionAvail().x/4.0;
+        auto sz_euler = ImGui::GetContentRegionAvail().x/3.0;
+
+        ImGui::PushID(this);
+
+        auto center = data->getCenter();
+        double qx = data->getOrientation()[0];
+        double qy = data->getOrientation()[1];
+        double qz = data->getOrientation()[2];
+        double qw = data->getOrientation()[3];
+        auto euler = data->getOrientation().toEulerVector();
+        euler[0] *= 180/M_PI;
+        euler[1] *= 180/M_PI;
+        euler[2] *= 180/M_PI;
+
+        ImGui::PushItemWidth(sz_euler);
+        ImGui::Text("Center:");ImGui::SameLine();
+        if (ImGui::InputDouble("##x",&center[0])) {
+            setValue(Rigid3d(center,Quat(qx,qy,qz,qw)));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##y",&center[1])) {
+            setValue(Rigid3d(center,Quat(qx,qy,qz,qw)));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##z",&center[2])) {
+            setValue(Rigid3d(center,Quat(qx,qy,qz,qw)));
+        }
+
+        ImGui::PushItemWidth(sz_quat);
+        ImGui::Text("Quat:");ImGui::SameLine();
+        if (ImGui::InputDouble("##qx",&qx)) {
+            setValue(Rigid3d(center,Quat(qx,qy,qz,qw)));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##qy",&qy)) {
+            setValue(Rigid3d(center,Quat(qx,qy,qz,qw)));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##qz",&qz)) {
+            setValue(Rigid3d(center,Quat(qx,qy,qz,qw)));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##qw",&qw)) {
+            setValue(Rigid3d(center,Quat(qx,qy,qz,qw)));
+        }
+        ImGui::PopItemWidth();
+
+        ImGui::PushItemWidth(sz_euler);
+        ImGui::Text("Euler Angles:");ImGui::SameLine();
+        if (ImGui::InputDouble("##rx",&euler[0])) {
+            double rad_x = euler[0] * M_PI / 180.0;
+            double rad_y = euler[1] * M_PI / 180.0;
+            double rad_z = euler[2] * M_PI / 180.0;
+            setValue(Rigid3d(center,Quat::fromEuler(rad_x,rad_y,rad_z)));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##ry",&euler[1])) {
+            double rad_x = euler[0] * M_PI / 180.0;
+            double rad_y = euler[1] * M_PI / 180.0;
+            double rad_z = euler[2] * M_PI / 180.0;
+            setValue(Rigid3d(center,Quat::fromEuler(rad_x,rad_y,rad_z)));
+        }
+        ImGui::SameLine();
+        if (ImGui::InputDouble("##rz",&euler[2])) {
+            double rad_x = euler[0] * M_PI / 180.0;
+            double rad_y = euler[1] * M_PI / 180.0;
+            double rad_z = euler[2] * M_PI / 180.0;
+            setValue(Rigid3d(center,Quat::fromEuler(rad_x,rad_y,rad_z)));
+        }
+        ImGui::PopItemWidth();
+        ImGui::PopID();
+    }
+};
+
 
 template <int C, class T>
 class RangeDataWidget : public TBaseWidgetData<core::TRange<C,T>> {
