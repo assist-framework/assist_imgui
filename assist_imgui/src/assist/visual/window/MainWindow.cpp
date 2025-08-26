@@ -6,10 +6,9 @@ namespace assist::visual {
 
 void MainWindow::draw_window() {
     getBackend()->beginWindow(this);
-    draw_begin();
-        visual::MenuBar::draw_menu();
+        draw_begin();
         draw_content();
-    draw_end();
+        draw_end();
     getBackend()->endWindow();
 }
 

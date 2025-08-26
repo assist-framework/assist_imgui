@@ -60,10 +60,6 @@ public:
 
         ImGui::NewFrame();
 
-//        ImGuiIO& io = ImGui::GetIO();
-    //    io.MouseDrawCursor = false;
-//        std::cout << "MY MOUSE =" << io.MousePos.x << std::endl;
-
         ImGui::SetNextWindowPos(ImVec2(0, 0));
         ImGui::SetNextWindowSize(m_imguicontext->IO.DisplaySize);
         ImGui::Begin("Content", nullptr,
@@ -73,6 +69,7 @@ public:
     }
 
     void draw_content() override {
+        visual::MenuBar::draw_menu();
         draw_window();
         showPopup();
     }
@@ -92,7 +89,7 @@ public:
         m_popup_widget[name] = w;
     }
 
-private:
+protected:
     ImGuiContext* m_imguicontext;
     std::map<std::string,std::function<bool()>> m_popup_widget;
 
@@ -147,7 +144,7 @@ public:
                 }
 
                 if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
-                    std::cout << "CLICK" << std::endl;
+                    // std::cout << "CLICK" << std::endl;
                     ImGui::OpenPopup("TabContextMenu");
                 }
 
