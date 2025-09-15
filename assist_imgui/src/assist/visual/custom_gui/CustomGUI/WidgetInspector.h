@@ -28,7 +28,7 @@ public:
         std::string m_type;
         float m_height,m_bottom_height;
         bool m_show;
-        core::BaseParams::WPtr m_data;
+        core::BaseData::WPtr m_data;
         visual::BaseWidget::SPtr m_widget;
     } WidgetInspectorInfo;
 

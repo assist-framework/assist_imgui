@@ -62,7 +62,7 @@ class TBaseWidgetData : public BaseWidget {
 public:
 
     TBaseWidgetData(core::Base * d) {
-        m_data = dynamic_cast<core::BaseParams*>(d) ;
+        m_data = dynamic_cast<core::BaseData*>(d) ;
     }
 
     virtual void update() {}
@@ -107,14 +107,14 @@ public:
     }
 
 protected:
-    core::BaseParams * m_data;
+    core::BaseData * m_data;
     long m_last_modif;
 };
 
 class GenericDataWidget : public BaseWidget {
 public:
 
-    GenericDataWidget(core::BaseParams * d)
+    GenericDataWidget(core::BaseData * d)
     : m_data(d) {}
 
     unsigned getNbLines() {
@@ -145,7 +145,7 @@ public:
 
 private:
     std::vector<char> m_buf;
-    core::BaseParams * m_data;
+    core::BaseData * m_data;
 };
 
 class FilenameWidget : public TBaseWidgetData<core::Filename> {

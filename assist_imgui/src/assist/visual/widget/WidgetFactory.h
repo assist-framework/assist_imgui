@@ -46,7 +46,7 @@ public:
         }
 
         //Fallback on generaic datawidget
-        if (auto data = dynamic_cast<core::BaseParams*>(d)) {
+        if (auto data = dynamic_cast<core::BaseData*>(d)) {
             visual::BaseWidget::SPtr widget(new GenericDataWidget(data));
             d->internalData().set<visual::BaseWidget>(widget);
             return widget;
