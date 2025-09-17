@@ -519,7 +519,7 @@ public:
 	, m_delIdMax(0)
     , m_delIdMin(0) {}
 
-    void draw(float width, float height) override {
+    void draw(float /*width*/, float /*height*/) override {
         const std::vector<core::Vec<C,T> > * data = this->getValue();
         if (!data) return;
 //        if (height < 0) //Draw real widget
