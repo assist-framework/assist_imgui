@@ -379,39 +379,41 @@ public:
 
         ImGui::PushItemWidth(sz_euler);
         ImGui::Text("Center:");ImGui::SameLine();
-        if (ImGui::InputDouble("##x",&center[0],ImGuiInputTextFlags_EnterReturnsTrue)) {
+        if (ImGui::InputDouble("##x",&center[0],0.1, 1.0, "%.3f",ImGuiInputTextFlags_EnterReturnsTrue)) {
             setValue(Rigid3d(center,Quat(qx,qy,qz,qw)));
         }
         ImGui::SameLine();
-        if (ImGui::InputDouble("##y",&center[1],ImGuiInputTextFlags_EnterReturnsTrue)) {
+        if (ImGui::InputDouble("##y",&center[1],0.1, 1.0, "%.3f",ImGuiInputTextFlags_EnterReturnsTrue)) {
             setValue(Rigid3d(center,Quat(qx,qy,qz,qw)));
         }
         ImGui::SameLine();
-        if (ImGui::InputDouble("##z",&center[2],ImGuiInputTextFlags_EnterReturnsTrue)) {
+        ImGui::PushItemWidth(-FLT_MIN);
+        if (ImGui::InputDouble("##z",&center[2],0.1, 1.0, "%.3f",ImGuiInputTextFlags_EnterReturnsTrue)) {
             setValue(Rigid3d(center,Quat(qx,qy,qz,qw)));
         }
 
         ImGui::PushItemWidth(sz_quat);
         ImGui::Text("Quat:");ImGui::SameLine();
-        if (ImGui::InputDouble("##qx",&qx,0.1,ImGuiInputTextFlags_EnterReturnsTrue)) {
+        if (ImGui::InputDouble("##qx",&qx,0.1, 1.0, "%.3f",ImGuiInputTextFlags_EnterReturnsTrue)) {
             Quat q(qx,qy,qz,qw);
             q.normalize();
             setValue(Rigid3d(center,q));
         }
         ImGui::SameLine();
-        if (ImGui::InputDouble("##qy",&qy,0.1,ImGuiInputTextFlags_EnterReturnsTrue)) {
+        if (ImGui::InputDouble("##qy",&qy,0.1, 1.0, "%.3f",ImGuiInputTextFlags_EnterReturnsTrue)) {
             Quat q(qx,qy,qz,qw);
             q.normalize();
             setValue(Rigid3d(center,q));
         }
         ImGui::SameLine();
-        if (ImGui::InputDouble("##qz",&qz,0.1,ImGuiInputTextFlags_EnterReturnsTrue)) {
+        if (ImGui::InputDouble("##qz",&qz,0.1, 1.0, "%.3f",ImGuiInputTextFlags_EnterReturnsTrue)) {
             Quat q(qx,qy,qz,qw);
             q.normalize();
             setValue(Rigid3d(center,q));
         }
         ImGui::SameLine();
-        if (ImGui::InputDouble("##qw",&qw,0.1,ImGuiInputTextFlags_EnterReturnsTrue)) {
+        ImGui::PushItemWidth(-FLT_MIN);
+        if (ImGui::InputDouble("##qw",&qw,0.1, 1.0, "%.3f",ImGuiInputTextFlags_EnterReturnsTrue)) {
             Quat q(qx,qy,qz,qw);
             q.normalize();
             setValue(Rigid3d(center,q));
@@ -420,21 +422,22 @@ public:
 
         ImGui::PushItemWidth(sz_euler);
         ImGui::Text("Euler Angles:");ImGui::SameLine();
-        if (ImGui::InputDouble("##rx",&euler[0],ImGuiInputTextFlags_EnterReturnsTrue)) {
+        if (ImGui::InputDouble("##rx",&euler[0],0.1, 1.0, "%.3f",ImGuiInputTextFlags_EnterReturnsTrue)) {
             double rad_x = euler[0] * M_PI / 180.0;
             double rad_y = euler[1] * M_PI / 180.0;
             double rad_z = euler[2] * M_PI / 180.0;
             setValue(Rigid3d(center,Quat::fromEuler(rad_x,rad_y,rad_z)));
         }
         ImGui::SameLine();
-        if (ImGui::InputDouble("##ry",&euler[1],ImGuiInputTextFlags_EnterReturnsTrue)) {
+        if (ImGui::InputDouble("##ry",&euler[1],0.1, 1.0, "%.3f",ImGuiInputTextFlags_EnterReturnsTrue)) {
             double rad_x = euler[0] * M_PI / 180.0;
             double rad_y = euler[1] * M_PI / 180.0;
             double rad_z = euler[2] * M_PI / 180.0;
             setValue(Rigid3d(center,Quat::fromEuler(rad_x,rad_y,rad_z)));
         }
         ImGui::SameLine();
-        if (ImGui::InputDouble("##rz",&euler[2],ImGuiInputTextFlags_EnterReturnsTrue)) {
+        ImGui::PushItemWidth(-FLT_MIN);
+        if (ImGui::InputDouble("##rz",&euler[2],0.1, 1.0, "%.3f",ImGuiInputTextFlags_EnterReturnsTrue)) {
             double rad_x = euler[0] * M_PI / 180.0;
             double rad_y = euler[1] * M_PI / 180.0;
             double rad_z = euler[2] * M_PI / 180.0;
