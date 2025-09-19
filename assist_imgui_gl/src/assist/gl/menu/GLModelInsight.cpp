@@ -7,8 +7,8 @@ int GLModelInsightInt = GLMenu::addMenu<GLModelInsight>(1);
 
 
 template<class NODE, class DATA>
-static inline void drawParam(NODE * /*node*/, std::shared_ptr<DATA> params) {
-    ImGuiID id = (size_t) params.get();
+static inline void drawParam(NODE * /*node*/, DATA * params) {
+    ImGuiID id = (size_t) params;
 //    ImGui::PushID(params.get());
     ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
 //    if (ImGui::TreeNodeEx("",ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -16,7 +16,7 @@ static inline void drawParam(NODE * /*node*/, std::shared_ptr<DATA> params) {
         ImGui::SameLine();
         ImGui::Text("%s",params->getName());
 
-        auto widget = visual::get_widget(params.get());
+        auto widget = visual::get_widget(params);
         if (widget) widget->draw();
 
         ImGui::TreePop();

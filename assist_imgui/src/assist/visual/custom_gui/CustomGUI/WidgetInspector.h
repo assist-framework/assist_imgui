@@ -28,7 +28,7 @@ public:
         std::string m_type;
         float m_height,m_bottom_height;
         bool m_show;
-        core::BaseData::WPtr m_data;
+        core::BaseData * m_data;
         visual::BaseWidget::SPtr m_widget;
     } WidgetInspectorInfo;
 
@@ -103,7 +103,7 @@ public:
                         if (widget == NULL) continue;
 
                         WidgetInspectorInfo info;
-                        info.m_data = dn;
+                        info.m_data = dn.get();
                         info.m_name = "Value";
                         info.m_owner_name = name;
                         info.m_type = std::string("Data<") + dn->getClassName() + ">::" + "DataValue";

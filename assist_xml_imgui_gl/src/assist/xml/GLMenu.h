@@ -26,12 +26,12 @@ namespace assist::xml {
 //        }
 //    }
 
-bool load(gl::GLMenu * m, TreeElement::SPtr parent) {
+bool load(gl::GLMenu * , TreeElement::SPtr ) {
 
     return true;
 }
 
-bool save(gl::GLMenu * m, TreeElement::SPtr parent) {
+bool save(gl::GLMenu * , TreeElement::SPtr parent) {
     auto menu = TreeElement::create("Menu");
     // for (auto it=m->getMenu().cbegin();it!=m->getMenu().cend();it++) {
     //     xml::XMLFactory::save(it->second.get(),menu);

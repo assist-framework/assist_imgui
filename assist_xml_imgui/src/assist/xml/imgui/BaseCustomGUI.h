@@ -16,7 +16,7 @@
 namespace assist::xml {
 
 
-bool load(visual::BaseCustomGUI* cg, TreeElement::SPtr e) {
+bool load(visual::BaseCustomGUI* , TreeElement::SPtr ) {
 //    clear_custom_gui();
 
 //    for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {

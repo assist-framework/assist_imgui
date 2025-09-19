@@ -143,7 +143,7 @@ public:
             const auto & params = camera->getParams();
             for (auto it=params.cbegin();it!=params.cend();it++) {
                 auto p = (*it);
-                ImGui::PushID(p.get());
+                ImGui::PushID(p);
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
 
                 ImGui::Text("%s",p->getName());
@@ -171,12 +171,12 @@ public:
 
         if (ImGui::TreeNodeEx("Interaction",ImGuiTreeNodeFlags_DefaultOpen)) {
             for (auto it=interaction->getInteractionParams().cbegin();it!=interaction->getInteractionParams().cend();it++) {
-                ImGui::PushID((*it).get());
+                ImGui::PushID((*it));
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
 
                 ImGui::Text("%s",(*it)->getName());
 
-                auto widget = visual::get_widget((*it).get());
+                auto widget = visual::get_widget((*it));
                 if (widget) widget->draw();
 
                 ImGui::EndChild();

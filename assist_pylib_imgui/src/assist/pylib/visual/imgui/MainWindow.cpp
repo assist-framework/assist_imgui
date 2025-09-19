@@ -7,7 +7,7 @@ namespace assist::pylib::binding {
 
 int bind_mw = AssistPython::RegisterCommand()
 .add<assist::visual::MainWindow>("get_id", "Get the id of the main window",
-[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
 
     assist::visual::MainWindow * mw = AssistPython::reinterpret_self<assist::visual::MainWindow>(self);
     if (mw == NULL) return AssistPython::returnError("Error the root context is not initialized");

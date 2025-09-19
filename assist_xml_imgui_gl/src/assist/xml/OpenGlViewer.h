@@ -51,7 +51,7 @@ bool load(gl::OpenGlViewer * gl, TreeElement::SPtr parent) {
             gl::BaseInteraction::SPtr i = std::dynamic_pointer_cast<gl::BaseInteraction>(core::Context::getRootContext()->getNode(it->second));
             if (i) gl->setModelInteraction(i.get());
             else std::cerr << "Cannot find camera " << it->second << " in the model" << std::endl;
-        } else if (auto p = gl->getParam(it->first).lock()) {
+        } else if (auto p = gl->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
         } else {
             std::cerr << "OpenGlViewer has no attribute " << it->first << std::endl;

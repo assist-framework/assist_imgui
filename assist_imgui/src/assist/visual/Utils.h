@@ -156,6 +156,4 @@ static inline void draw_tree_param(core::BaseData * d,const char * label = NULL)
     ImGui::EndChild();
 }
 
-static inline void draw_tree_param(core::BaseData::SPtr d,const char * label = NULL) { draw_tree_param(d.get(),label); }
-
 }
