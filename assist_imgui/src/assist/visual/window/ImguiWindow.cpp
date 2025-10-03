@@ -3,10 +3,10 @@
 
 namespace assist::visual {
 
-static ImFontAtlas s_shared_font_atlas;
+//static ImFontAtlas s_shared_font_atlas;
 
-ImFontAtlas * getGlobalFont() {
-    return &s_shared_font_atlas;
-}
+//ImFontAtlas * getGlobalFont() {
+//    return &s_shared_font_atlas;
+//}
 
 }

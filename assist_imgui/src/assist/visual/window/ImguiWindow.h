@@ -18,7 +18,7 @@
 
 namespace assist::visual {
 
-ImFontAtlas * getGlobalFont();
+//ImFontAtlas * getGlobalFont();
 
 class BaseImguiWindow : public visual::MainWindow {
 public:
@@ -32,7 +32,7 @@ public:
     }
 
     void createContext() override {
-        m_imguicontext = ImGui::CreateContext(getGlobalFont());
+        m_imguicontext = ImGui::CreateContext();
         ImGui::SetCurrentContext(m_imguicontext);
         ImGui::GetIO().IniFilename = NULL;
         setContext();
@@ -89,9 +89,12 @@ public:
         m_popup_widget[name] = w;
     }
 
+//    ImFontAtlas * getFont() { return &m_font_atlas; }
+
 protected:
     ImGuiContext* m_imguicontext;
     std::map<std::string,std::function<bool()>> m_popup_widget;
+//    ImFontAtlas m_font_atlas;
 
     void showPopup() {
         std::vector<std::string> toErase;
