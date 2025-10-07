@@ -4,6 +4,7 @@
 #include <string>
 #include <functional>
 #include <map>
+#include <string>
 #include <assist/visual/imgui.h>
 
 namespace assist::visual {
@@ -43,6 +44,8 @@ public:
     typedef std::shared_ptr<SubMenuBar>SPtr;
 
     SubMenuBar(std::string n) : m_name(n) {}
+
+    virtual ~SubMenuBar() {}
 
     virtual void draw() override {
         if (ImGui::BeginMenu(m_name.c_str())) {
