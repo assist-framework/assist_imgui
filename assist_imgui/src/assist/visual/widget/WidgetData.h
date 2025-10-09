@@ -47,6 +47,9 @@ private:
 template<class T>
 class TBaseWidget : public BaseWidget {
 public:
+
+    typedef T DATA_WIDGET;
+
     TBaseWidget(core::Base * d) {
         m_data = dynamic_cast<T*>(d);
     }
@@ -60,6 +63,8 @@ protected:
 template<class T>
 class TBaseWidgetData : public BaseWidget {
 public:
+
+    typedef T DATA_WIDGET;
 
     TBaseWidgetData(core::Base * d) {
         m_data = dynamic_cast<core::BaseData*>(d) ;

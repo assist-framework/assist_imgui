@@ -28,9 +28,11 @@ public:
 
         RegisterClass() {}
 
-        template<class BASE,class WIDGET>
+        template<class WIDGET>
         RegisterClass add_widget() {
-            getFactory()->m_creators[&typeid(BASE)] = std::bind(&WidgetFactory::create_widget<WIDGET>,std::placeholders::_1);
+            typedef typename WIDGET::DATA_WIDGET DATA_WIDGET;
+
+            getFactory()->m_creators[&typeid(DATA_WIDGET)] = std::bind(&WidgetFactory::create_widget<WIDGET>,std::placeholders::_1);
             return RegisterClass();
         }
 
