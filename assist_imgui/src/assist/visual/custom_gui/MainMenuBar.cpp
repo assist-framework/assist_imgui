@@ -63,9 +63,15 @@ public:
 
             std::set<std::string> plugins;
             core::helper::PluginRepository::getLoadedPlugins(plugins);
-            for (auto it = plugins.cbegin(); it != plugins.cend(); it++)
-            {
-                ImGui::MenuItem((*it).c_str());
+            if (! plugins.empty()) {
+                if (ImGui::BeginMenu("plugins")) {
+                    for (auto it = plugins.cbegin(); it != plugins.cend(); it++)
+                    {
+                        ImGui::MenuItem((*it).c_str());
+                    }
+
+                    ImGui::EndMenu();
+                }
             }
 
             std::set<std::string> auto_loaded;
