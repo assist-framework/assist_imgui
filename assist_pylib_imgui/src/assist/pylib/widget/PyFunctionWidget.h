@@ -3,7 +3,6 @@
 #include <assist/visual/widget/WidgetData.h>
 #include <assist/core/model/nodes/DataNode.h>
 #include <assist/pylib/task/PyExecuteFunction.h>
-#include <assist/pylib/task/PyRunFunction.h>
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/visual/imgui.h>
 #include <GLFW/glfw3.h>
@@ -75,11 +74,11 @@ public:
 
 };
 
-class PyRunFunctionWidget : public assist::visual::TBaseWidget<PyRunFunction>, public BasePyFunctionWidget {
+class PyRunFunctionWidget : public assist::visual::TBaseWidget<PyExecuteFunction>, public BasePyFunctionWidget {
 public:
 
     PyRunFunctionWidget(core::Base * d)
-    : assist::visual::TBaseWidget<PyRunFunction>(d) {}
+    : assist::visual::TBaseWidget<PyExecuteFunction>(d) {}
 
     void setModule(const char * module) override {
         getThis()->d_function.beginEdit().setModule(module);
@@ -92,7 +91,7 @@ public:
     }
 
     void draw(float /*width*/, float /*height*/) override {
-        const PyRunFunction * node = this->getThis();
+        const PyExecuteFunction * node = this->getThis();
         if (! node) return;
 
         draw_widget_function(&node->d_function.getValue());
