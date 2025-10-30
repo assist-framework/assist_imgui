@@ -36,7 +36,7 @@ public:
 
         // (optional) set browser properties
         m_pluginFileDialog.SetTitle("Open assist library");
-        m_pluginFileDialog.SetTypeFilters({ ".so" });
+//        m_pluginFileDialog.SetTypeFilters({ "" });
         if(!m_pluginFileDialog.IsOpened())
             m_pluginFileDialog.Open();
     }
@@ -48,7 +48,6 @@ public:
     void draw() override {
         if(m_pluginFileDialog.HasSelected())
         {
-            std::cout << "Loading lib : " << m_pluginFileDialog.GetSelected().string() << " ..."<< std::endl;
             core::helper::PluginRepository::load_plugin(m_pluginFileDialog.GetSelected().string());
             m_pluginFileDialog.ClearSelected();
             m_pluginFileDialog.Close();
@@ -87,11 +86,24 @@ public:
                 }
             }
 
-            std::set<std::string> other_loaded;
-            core::helper::PluginRepository::getAllOtherPlugins(other_loaded);
-            if (! other_loaded.empty()) {
-                if (ImGui::BeginMenu("other")) {
-                    for (auto it = other_loaded.cbegin(); it != other_loaded.cend(); it++)
+            std::set<std::string> internal_loaded;
+            core::helper::PluginRepository::getInternalLibs(internal_loaded);
+            if (! internal_loaded.empty()) {
+                if (ImGui::BeginMenu("internal")) {
+                    for (auto it = internal_loaded.cbegin(); it != internal_loaded.cend(); it++)
+                    {
+                        ImGui::MenuItem((*it).c_str());
+                    }
+
+                    ImGui::EndMenu();
+                }
+            }
+
+            std::set<std::string> system_loaded;
+            core::helper::PluginRepository::getSystemLibs(system_loaded);
+            if (! system_loaded.empty()) {
+                if (ImGui::BeginMenu("system")) {
+                    for (auto it = system_loaded.cbegin(); it != system_loaded.cend(); it++)
                     {
                         ImGui::MenuItem((*it).c_str());
                     }
