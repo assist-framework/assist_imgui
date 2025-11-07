@@ -122,7 +122,7 @@ static void save_status_controller(const char * name, core::SaveStatus * save_st
 static inline void draw_tree_param(core::BaseData * d,const char * label = NULL) {
     ImGuiID id = (size_t) (long) d;
 
-    ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
+    ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
 
     bool show_widget = false;
     ImGui::PushItemWidth(10);
