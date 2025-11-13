@@ -31,14 +31,14 @@ namespace assist::xml::imgui
             {
 
                 std::string selectedFile = m_openFileDialog.GetSelected().string();
-                TreeElement::SPtr loaded = assist::xml::XmlLoader::load_document(selectedFile);
+                RootTreeElement::SPtr loaded = assist::xml::XmlLoader::load_document(selectedFile);
                 if (!loaded)
                 {
                     std::cerr << "Cannot read flow file: " << selectedFile << std::endl;
                     return;
                 }
 
-                bool success = assist::xml::XMLFactory::load(assist::core::Context::getRootContext(), loaded);
+                bool success = assist::xml::XMLFactory::load(assist::core::Context::getRootContext(), loaded.get());
 
                 if (success)
                 {

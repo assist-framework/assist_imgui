@@ -15,13 +15,13 @@
 
 namespace assist::xml {
 
-void create_custom_gui(visual::CustomGui* cg, TreeElement::SPtr parent) {
+void create_custom_gui(visual::CustomGui* cg, TreeElement * parent) {
     auto gui = cg->createCustomGUI(parent->Value());
     if (!gui) return;
     xml::XMLFactory::load(gui,parent);
 }
 
-bool load(visual::CustomGui* cg, TreeElement::SPtr e) {
+bool load(visual::CustomGui* cg, TreeElement * e) {
     cg->clear_custom_gui();
 
     for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
@@ -31,16 +31,15 @@ bool load(visual::CustomGui* cg, TreeElement::SPtr e) {
     return true;
 }
 
-bool save(visual::CustomGui * gui, TreeElement::SPtr currXmlElem) {
+bool save(visual::CustomGui * gui, TreeElement * currXmlElem) {
     for (auto itd=gui->getParams().cbegin();itd!=gui->getParams().cend();itd++) {
         auto d = (*itd);
         currXmlElem->setAttribute(d->getName(), d->getValueString());
     }
 
     for (auto it=gui->getCustomGui().cbegin();it!=gui->getCustomGui().cend();it++) {
-        TreeElement::SPtr gui = TreeElement::create((*it)->getClassName());
+        TreeElement * gui = currXmlElem->createChild((*it)->getClassName());
         xml::XMLFactory::save(*it,gui);
-        currXmlElem->insertEndChild(gui);
     }
 
     return true;

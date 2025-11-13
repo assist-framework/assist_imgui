@@ -5,11 +5,11 @@
 
 //namespace assist::visual::WidgetInspector {
 
-//void load(WidgetInspector * inspector, TreeElement::SPtr loadedInternalData) override {
+//void load(WidgetInspector * inspector, TreeElement * loadedInternalData) override {
 //    BaseCustomGUI::loadFromXml(loadedInternalData);
 
 //    for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
-//        TreeElement::SPtr widget = loadedInternalData->childs()[i];
+//        TreeElement * widget = loadedInternalData->childs()[i];
 
 //        if (! widget->Attribute("owner")) {
 //            std::cerr << "Cannot find attribute 'owner' in Widget " << std::endl;
@@ -117,11 +117,11 @@
 //    }
 //}
 
-//void save(WidgetInspector * inspector, TreeElement::SPtr currXmlElem) override {
+//void save(WidgetInspector * inspector, TreeElement * currXmlElem) override {
 //    BaseCustomGUI::saveToXml(currXmlElem);
 
 //    for (unsigned i=0;i<m_widgets.size();i++) {
-//        TreeElement::SPtr widget = TreeElement::create(m_widgets[i].m_type);
+//        TreeElement * widget = TreeElement::create(m_widgets[i].m_type);
 //        widget->setAttribute("height",m_widgets[i].m_height);
 //        widget->setAttribute("owner",m_widgets[i].m_owner_name);
 //        widget->setAttribute("name",m_widgets[i].m_name);
