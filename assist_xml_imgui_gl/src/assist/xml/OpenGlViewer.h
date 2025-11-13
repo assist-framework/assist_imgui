@@ -8,16 +8,14 @@
 
 namespace assist::xml {
 
-bool save(gl::OpenGlViewer * gl, TreeElement::SPtr e) {
+bool save(gl::OpenGlViewer * gl, TreeElement * e) {
     save((core::ParamsContainer*)gl,e);
 
-    auto frame = TreeElement::create("GLRenderingFrame");
+    auto frame = e->createChild("GLRenderingFrame");
     xml::XMLFactory::save(gl->getFrame(),frame);
-    e->insertEndChild(frame);
 
-    auto menu = TreeElement::create("GLMenu");
+    auto menu = e->createChild("GLMenu");
     xml::XMLFactory::save(gl->getMenu(),menu);
-    e->insertEndChild(menu);
 
     if (gl->getFrame()->getCamera()) {
         if (gl->isDynamicCamera()) e->setAttribute("camera_dynamic",gl->getFrame()->getCamera()->getClassName());
@@ -33,7 +31,7 @@ bool save(gl::OpenGlViewer * gl, TreeElement::SPtr e) {
     return true;
 }
 
-bool load(gl::OpenGlViewer * gl, TreeElement::SPtr parent) {
+bool load(gl::OpenGlViewer * gl, TreeElement * parent) {
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "camera_dynamic") {
             auto c = gl::CameraFactory::create(it->second);

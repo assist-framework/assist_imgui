@@ -10,7 +10,7 @@ template<class NODE, class DATA>
 static inline void drawParam(NODE * /*node*/, DATA * params) {
     ImGuiID id = (size_t) params;
 //    ImGui::PushID(params.get());
-    ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+    ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
 //    if (ImGui::TreeNodeEx("",ImGuiTreeNodeFlags_DefaultOpen)) {
     if (ImGui::TreeNodeEx("",0)) {
         ImGui::SameLine();
@@ -36,7 +36,7 @@ static void draw_task(core::TaskNode::SPtr task) {
 
 static void draw_data(core::BaseDataNode::SPtr data) {
     ImGui::PushID(data.get());
-    ImGui::BeginChild("##DataChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border);
+    ImGui::BeginChild("##DataChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders);
     ImGui::Text("Value");
 
     auto widget = visual::get_widget(data.get());
@@ -56,7 +56,7 @@ int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::Ba
 //        if (ImGui::TreeNode(node->getFullName().c_str())) {
 
         ImGuiID id = (size_t) node;
-        ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
         ImGui::Text("VisualParams");
         ImGui::Separator();
         for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
@@ -67,7 +67,7 @@ int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::Ba
         auto assist = node->getNode().lock();
         if (assist) {
             ImGuiID id_assist = (size_t) assist.get();
-            ImGui::BeginChild(id_assist,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+            ImGui::BeginChild(id_assist,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
             ImGui::Text("Assist Node");
             ImGui::Separator();
 

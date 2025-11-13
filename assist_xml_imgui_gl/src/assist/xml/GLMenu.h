@@ -26,18 +26,18 @@ namespace assist::xml {
 //        }
 //    }
 
-bool load(gl::GLMenu * , TreeElement::SPtr ) {
+bool load(gl::GLMenu * , TreeElement *) {
 
     return true;
 }
 
-bool save(gl::GLMenu * , TreeElement::SPtr parent) {
-    auto menu = TreeElement::create("Menu");
+bool save(gl::GLMenu * , TreeElement * /*parent*/) {
+    // auto menu = TreeElement::create("Menu");
     // for (auto it=m->getMenu().cbegin();it!=m->getMenu().cend();it++) {
     //     xml::XMLFactory::save(it->second.get(),menu);
     // }
-    if (menu->childs().size())
-        parent->insertEndChild(menu);
+    // if (menu->childs().size())
+        // parent->insertEndChild(menu);
 
     return true;
 }

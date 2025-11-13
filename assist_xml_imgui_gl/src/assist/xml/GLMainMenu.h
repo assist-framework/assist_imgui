@@ -7,7 +7,7 @@
 
 namespace assist::xml {
  
-bool load(gl::BaseMenuGL * , TreeElement::SPtr ) {
+bool load(gl::BaseMenuGL * , TreeElement * ) {
 //    rendering_menu->getAttribute("GL_CULL_FACE",m_GL_CULL_FACE);
 //    rendering_menu->getAttribute("GL_NORMALIZE",m_GL_NORMALIZE);
 //    rendering_menu->getAttribute("GL_BLEND",m_GL_BLEND);
@@ -50,7 +50,7 @@ bool load(gl::BaseMenuGL * , TreeElement::SPtr ) {
     return true;
 }
 
-bool save(gl::BaseMenuGL * ,  TreeElement::SPtr ) {
+bool save(gl::BaseMenuGL * ,  TreeElement * ) {
 //    auto rendering_menu = TreeElement::create(className());
 
 //    rendering_menu->setAttribute("GL_CULL_FACE",m_GL_CULL_FACE);
