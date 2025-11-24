@@ -9,7 +9,6 @@
 #include <assist/core/type/vector.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <imfilebrowser.h>
-#include <assist/core/internaldata/SaveStatus.h>
 
 namespace assist::visual {
 
@@ -105,14 +104,20 @@ static inline int InputTextCallback(ImGuiInputTextCallbackData* data) {
     return 0;
 }
 
-static void save_status_controller(const char * name, core::SaveStatus * save_status) {
-    if (save_status->getMode() == core::SaveStatus::MODE_SAVE_LOADED) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
-    else if (save_status->getMode() == core::SaveStatus::MODE_FORCE_SAVE) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
-    else if (save_status->getMode() == core::SaveStatus::MODE_FORCE_NOSAVE) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
-    else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,255,255)) ;
+class ImguiClickParamUtils : public core::InternalData {
+public:
+
+    virtual ImVec4 getColor(core::BaseData *) = 0;
+
+    virtual void change_mode(core::BaseData *) = 0;
+
+};
+
+static void save_status_controller(core::BaseData * d,const char * name, ImguiClickParamUtils * click) {
+    ImGui::PushStyleColor(ImGuiCol_Text,click->getColor(d)) ;
 
     if (ImGui::Button(name)) {
-        save_status->change_mode();
+        click->change_mode(d);
     }
 
 
@@ -134,13 +139,11 @@ static inline void draw_tree_param(core::BaseData * d,const char * label = NULL)
 
     const char * text = (label == NULL) ? d->getName() : label;
 
-    auto save = (d->internalData().get<core::SaveStatus>());
-    if (save == NULL)  {
-        if (ImGui::Button(text)) {
-            d->internalData().create<core::SaveStatus,core::DefaultSaveStatus>();
-        }
+    auto click = core::Context::getRootContext()->internalData().get<ImguiClickParamUtils>();
+    if (click == NULL)  {
+        ImGui::Text("%s",text);
     } else {
-        save_status_controller(text,save.get());
+        save_status_controller(d,text,click.get());
     }
 
     ImGui::Separator();

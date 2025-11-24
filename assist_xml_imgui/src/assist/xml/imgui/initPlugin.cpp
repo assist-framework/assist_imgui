@@ -6,6 +6,7 @@
 #include <assist/xml/imgui/BaseCustomGUI.h>
 #include <assist/xml/imgui/CustomGUI.h>
 #include <assist/xml/imgui/WidgetInspector.h>
+#include <assist/xml/SaveStatus.h>
 
 namespace assist::xml::imgui
 {
@@ -145,9 +146,41 @@ namespace assist::xml::imgui
         ImGui::FileBrowser m_saveAsFileDialog;
     };
 
+
+
+
+
+    class ImguiClickParamUtilsXML : public visual::ImguiClickParamUtils {
+    public:
+
+        ImVec4 getColor(core::BaseData * d) override {
+            auto save_status = d->internalData().get<SaveStatus>();
+            if (! save_status) return ImVec4(255,255,255,255);
+
+            if (save_status->getMode() == SaveStatus::MODE_SAVE_LOADED) return ImVec4(255,255,0,255);
+            else if (save_status->getMode() == SaveStatus::MODE_FORCE_SAVE) return ImVec4(0,255,0,255);
+            else if (save_status->getMode() == SaveStatus::MODE_FORCE_NOSAVE) return ImVec4(255,0,0,255);
+            else return ImVec4(255,255,255,255);
+        }
+
+        void change_mode(core::BaseData * d) override {
+            auto save_status = d->internalData().get_or_create<SaveStatus>();
+
+            if (save_status->getMode() == SaveStatus::MODE_NORMAL) save_status->setMode(SaveStatus::MODE_FORCE_SAVE);
+            else if (save_status->getMode() == SaveStatus::MODE_FORCE_SAVE) save_status->setMode(SaveStatus::MODE_FORCE_NOSAVE);
+            else if (save_status->getMode() == SaveStatus::MODE_FORCE_NOSAVE) save_status->setMode(SaveStatus::MODE_SAVE_LOADED);
+            else save_status->setMode(SaveStatus::MODE_NORMAL);
+        }
+
+    };
+
+
+
+
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void)
     {
+        core::Context::getRootContext()->internalData().get_or_create<visual::ImguiClickParamUtils, ImguiClickParamUtilsXML>();
 
         visual::MenuBar::getMenu().childMenu("File")->addItem(visual::MenuBarItem::SPtr(new FileOpenXML()));
         visual::MenuBar::getMenu().childMenu("File")->addItem(visual::MenuBarItem::SPtr(new FileSaveXML()));
