@@ -27,17 +27,23 @@ public:
     XMLInspectorGui() {}
 
     void draw_tree(xml::XMLFactory::SPtr xml) {
+        std::string name = xml->getTypeName();
+        name += "(" + std::to_string(xml->getChilds().size()) + ")";
+
+        ImGuiTreeNodeFlags flags = 0;
+
         if (xml->getChilds().empty()) {
-            ImGui::Text("%s",xml->getTypeName().c_str());
+            ImGui::TreeNodeEx(name.c_str(),
+                                      ImGuiTreeNodeFlags_Leaf |
+                                      ImGuiTreeNodeFlags_NoTreePushOnOpen);
         } else {
-            if (ImGui::TreeNodeEx(xml->getTypeName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
+            if (ImGui::TreeNodeEx(name.c_str(),flags)) {
                 for (auto it=xml->getChilds().cbegin();it!=xml->getChilds().cend();it++) {
                     draw_tree(*it);
                 }
                 ImGui::TreePop();
             }
         }
-
     }
 
     void draw(visual::MainWindow *) {
