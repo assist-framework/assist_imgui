@@ -39,7 +39,7 @@ namespace assist::xml::imgui
                     return;
                 }
 
-                bool success = assist::xml::XMLFactory::load(assist::core::Context::getRootContext(), loaded.get());
+                bool success = assist::xml::XMLLoadFactory::invoke(assist::core::Context::getRootContext(), loaded.get());
 
                 if (success)
                 {
@@ -197,11 +197,6 @@ namespace assist::xml::imgui
                 save_context_view();
             }
         };
-
-
-        xml::XMLFactory::add<visual::Backend>(&save, &load);
-        xml::XMLFactory::add<visual::BaseCustomGUI>(&save, &load);
-        xml::XMLFactory::add<visual::CustomGui>(&save, &load);
     }
 
 }
