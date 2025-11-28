@@ -130,7 +130,7 @@ public:
         auto model = m_selected_models.lock();
         if (model) {
             ImGui::PushID(model.get());
-                visual::TreeViewFactory::draw(model.get());
+                visual::TreeViewFactory::invoke(model.get());
             ImGui::PopID();
         }
     }
