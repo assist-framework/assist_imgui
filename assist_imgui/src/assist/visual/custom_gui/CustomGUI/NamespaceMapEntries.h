@@ -23,11 +23,11 @@ public:
         for (;!it->end();it->next()) {
             // core::ClassEntry::SPtr entry = it->get();
 
-            sptr->add(it->getNamespace(),
-                      it->getClassName(),
-                      it->getTemplate(),
-                      it->getCreator(),
-                      it->getNamespace());
+            sptr->add(it->getEntry()->getNamespaceName(),
+                      it->getEntry()->getClassName(),
+                      it->getEntry()->getTemplateName(),
+                      it->getEntry(),
+                      it->getEntry()->getNamespaceName());
         }
 
         return sptr;
