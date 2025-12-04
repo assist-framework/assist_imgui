@@ -49,7 +49,7 @@ private:
 class PyFunctionWidget : public assist::visual::TBaseWidgetData<DataPyFunction>, public BasePyFunctionWidget {
 public:
 
-    PyFunctionWidget(core::Base * d)
+    PyFunctionWidget(core::ConnectableData<DataPyFunction> * d)
     : assist::visual::TBaseWidgetData<DataPyFunction>(d) {}
 
     void setModule(const char * module) override {

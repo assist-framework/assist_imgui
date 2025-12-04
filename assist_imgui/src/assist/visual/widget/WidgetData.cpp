@@ -35,4 +35,14 @@ int defaultWidgets = WidgetFactory::RegisterClass()
 .add_widget<RigidDataWidget>()
 ;
 
+    visual::BaseWidget* default_widget(core::InternalDataOwner *) {
+        return NULL;
+    }
+
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        WidgetFactory::add<core::InternalDataOwner>(&default_widget);
+    }
+
 }
