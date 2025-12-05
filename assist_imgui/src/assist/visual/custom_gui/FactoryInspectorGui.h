@@ -15,13 +15,13 @@ class FactoryInspectorGui : public visual::BaseCustomGUI {
 public:
     FactoryInspectorGui() {}
 
+
     void drawTree(assist::core::TreeFactoryBase* root) {
         if (!root) return;
 
-        std::string name = root->getTypeName();
+        std::string name = core::helper::NameDecoder::decodeFullClassName(root->getType());
         name += " (" + std::to_string(root->getChilds().size()) + " children)";
 
-        ImGuiTreeNodeFlags flags = 0;
         if (root->getChilds().empty()) {
             ImGui::TreeNodeEx(name.c_str(),
                               ImGuiTreeNodeFlags_Leaf |
@@ -47,7 +47,7 @@ public:
         }
 
         for (const auto& entry : factories) {
-            std::string factoryName = entry.type ? core::helper::NameDecoder::decodeFullName(*entry.type) : "UnknownType";
+            std::string factoryName = entry.type ? core::helper::NameDecoder::decodeFullClassName(*entry.type) : "UnknownType";
             if (ImGui::TreeNode(factoryName.c_str())) {
                 if (entry.ptr) {
                     // entry.ptr points to the root of this factory's tree

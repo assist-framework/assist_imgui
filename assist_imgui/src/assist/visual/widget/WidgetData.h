@@ -41,6 +41,20 @@ private:
     }
 };
 
+
+class EmptyWidget : public BaseWidget {
+public:
+
+    EmptyWidget(core::InternalDataOwner * o)
+    : m_type(&typeid(*o)) {}
+
+    void draw(float /*w*/, float /*h*/) override {
+        ImGui::Text("No widget for type %s",core::helper::NameDecoder::decodeFullClassName(*m_type).c_str());
+    }
+
+    const std::type_info * m_type;
+};
+
 template<class T>
 class TBaseWidget : public BaseWidget {
 public:

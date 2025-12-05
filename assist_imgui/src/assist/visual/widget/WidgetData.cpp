@@ -39,10 +39,14 @@ int defaultWidgets = WidgetFactory::RegisterClass()
         return NULL;
     }
 
+    visual::BaseWidget* default_data_widget(core::BaseData * d) {
+        return new GenericDataWidget(d);
+    }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         WidgetFactory::add<core::InternalDataOwner>(&default_widget);
+        WidgetFactory::add<core::BaseData>(&default_data_widget);
     }
 
 }
