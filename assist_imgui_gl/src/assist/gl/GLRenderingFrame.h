@@ -476,7 +476,7 @@ public:
             glLineWidth(4);
             glBegin(GL_LINES);
 
-            const auto & bbox = GLContext::getGlContext()->getBBox();
+            const auto bbox = GLContext::getGlContext()->getBBox();
 
             glColor4f(0.0f,0.0f,1.0f,1.0f);
             glVertex3d(bbox.minBBox()[0],bbox.minBBox()[1],bbox.minBBox()[2]);
