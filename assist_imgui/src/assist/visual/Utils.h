@@ -131,9 +131,11 @@ static inline void draw_tree_param(core::BaseData * d,const char * label = NULL)
 
     bool show_widget = false;
     ImGui::PushItemWidth(10);
+    ImGui::PushID(d);
     if (ImGui::TreeNodeEx("",0)) {
         show_widget = true;
     }
+    ImGui::PopID();
     ImGui::PopItemWidth();
     ImGui::SameLine();
 

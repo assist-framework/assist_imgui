@@ -102,7 +102,9 @@ inline visual::BaseWidget::SPtr get_widget(core::InternalDataOwner * d) {
     if (w!=NULL) return w;
 
     auto widget = visual::WidgetFactory::invoke(d);
-    if (widget != NULL) return visual::BaseWidget::SPtr(widget);
+    auto sw = visual::BaseWidget::SPtr(widget);
+    d->internalData().template set<visual::BaseWidget>(sw);
+    if (widget != NULL) return sw;
 
     return NULL;
 }
