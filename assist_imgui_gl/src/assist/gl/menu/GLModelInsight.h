@@ -112,9 +112,8 @@ public:
 //        bool fit_to_new_selection = false;
 
 //        if (ImGui::TreeNodeEx("GL Models",ImGuiTreeNodeFlags_DefaultOpen)) {
-            auto models = GLContext::getVisualModelFromContext();
-            for (auto it = models.cbegin(); it != models.cend(); ++it) {
-                auto model = (*it).lock();
+            for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
+                BaseVisualModel::SPtr model = get_gl(*it);
                 if (model == NULL) continue;
 
 //                auto & bbox = model->getBBox();

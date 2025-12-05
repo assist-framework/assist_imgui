@@ -64,18 +64,19 @@ int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::Ba
         }
         ImGui::EndChild();
 
-        auto assist = node->getNode().lock();
-        if (assist) {
-            ImGuiID id_assist = (size_t) assist.get();
-            ImGui::BeginChild(id_assist,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
-            ImGui::Text("Assist Node");
-            ImGui::Separator();
+        visual::TreeViewFactory::invoke(node->getOwner());
+//        auto assist = node->getNode().lock();
+//        if (assist) {
+//            ImGuiID id_assist = (size_t) assist.get();
+//            ImGui::BeginChild(id_assist,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
+//            ImGui::Text("Assist Node");
+//            ImGui::Separator();
 
-            if (core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(assist)) draw_task(task);
-            else if (core::BaseDataNode::SPtr data = std::dynamic_pointer_cast<core::BaseDataNode>(assist)) draw_data(data);
+//            if (core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(assist)) draw_task(task);
+//            else if (core::BaseDataNode::SPtr data = std::dynamic_pointer_cast<core::BaseDataNode>(assist)) draw_data(data);
 
-            ImGui::EndChild();
-        }
+//            ImGui::EndChild();
+//        }
 
 //            visual::drawSelectedNode(node->getNode(),m_widget_node,m_widget_draw);
 
