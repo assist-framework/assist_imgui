@@ -35,8 +35,9 @@ int defaultWidgets = WidgetFactory::RegisterClass()
 .add_widget<RigidDataWidget>()
 ;
 
-    visual::BaseWidget* default_widget(core::InternalDataOwner *) {
+    visual::BaseWidget* default_widget(core::InternalDataOwner * ) {
         return NULL;
+        // return new EmptyWidget(d);
     }
 
     visual::BaseWidget* default_data_widget(core::BaseData * d) {
