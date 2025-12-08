@@ -62,9 +62,14 @@ int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::Ba
         for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
             drawParam(node, *it);
         }
+
+        ImGui::Text("BBox %f %f %f %f",node->getBBox().minBBoxPtr()[0],node->getBBox().minBBoxPtr()[1],node->getBBox().minBBoxPtr()[2]
+                                      ,node->getBBox().maxBBoxPtr()[0],node->getBBox().maxBBoxPtr()[1],node->getBBox().maxBBoxPtr()[2]);
         ImGui::EndChild();
 
-        visual::TreeViewFactory::invoke(node->getOwner());
+        if (node->getOwner())
+            visual::TreeViewFactory::invoke(node->getOwner());
+
 //        auto assist = node->getNode().lock();
 //        if (assist) {
 //            ImGuiID id_assist = (size_t) assist.get();

@@ -15,7 +15,8 @@ public:
 
     GLModelInsight()
     : m_height(400)
-    , m_bottom_height(0) {
+    , m_bottom_height(0)
+    , m_selected_models(NULL) {
         memset(m_filter,0,256);
     }
 
@@ -70,30 +71,53 @@ public:
 //        }
     }
 
-    void showObject(BaseVisualModel::SPtr model, const std::string & filter) {
+    void showObject(BaseVisualModel * model, const std::string & filter)
+    {
         if (!filter.empty()) {
             auto match = visual::to_lower(model->getFullName()).find(filter);
             if (match == std::string::npos) return;
         }
 
-        ImGui::PushID(model.get());
-        bool visible = (bool) model->d_show.getValue();
+        ImGui::PushID(model);
 
-        ImVec2 p = ImGui::GetCursorScreenPos();
-        ImVec2 size(15, 15);
+        // NECESSAIRE POUR CHAQUE ITEM (sinon recursion casse la table)
+        ImGui::TableNextRow();
 
-        if (ImGui::InvisibleButton("##eye", size))
-            model->d_show.setValue(! model->d_show.getValue());
+        // ===== COL 0 = TREE =====
+        ImGui::TableNextColumn();
 
-        ImDrawList* dl = ImGui::GetWindowDrawList();
-        DrawEye(dl, p, p+size, visible, IM_COL32(255,255,255,255));
+        ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow
+                                 | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_DefaultOpen;
 
-        ImGui::SameLine();
+        if (model == m_selected_models) flags |= ImGuiTreeNodeFlags_Selected;
+        if (model->getChilds().empty()) flags |= ImGuiTreeNodeFlags_Leaf;
 
-//        bool selected = isSelected(model);
-        if (ImGui::Selectable(model->getFullName().c_str())) {
-            selectModel(model);
+        bool opened = ImGui::TreeNodeEx(model->getFullName().c_str(), flags);
+
+        if (ImGui::IsItemClicked())
+            m_selected_models = model;
+
+        // ===== COL 1 = EYE =====
+        ImGui::TableNextColumn();
+        {
+            bool visible = model->d_show.getValue();
+
+            ImVec2 p = ImGui::GetCursorScreenPos();
+            ImVec2 size(15, 15);
+
+            if (ImGui::InvisibleButton("##eye", size))
+                model->d_show.setValue(!model->d_show.getValue());
+
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            DrawEye(dl, p, p+size, visible, IM_COL32(255,255,255,255));
         }
+
+        if (opened) {
+            for (auto &c : model->getChilds())
+                showObject(c, filter);
+            ImGui::TreePop();
+        }
+
         ImGui::PopID();
     }
 
@@ -111,18 +135,30 @@ public:
 //        ImGui::Spacing(); ImGui::SameLine();
 //        bool fit_to_new_selection = false;
 
+        if (ImGui::BeginTable("tree", 2, ImGuiTableFlags_None)) {
+            ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthStretch);
+            ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, 20.0f);
+
+            ImGui::TableHeadersRow();
+
+            showObject(gl::GLContext::getGlContext(),filter);
+
+            ImGui::EndTable();
+        }
+
 //        if (ImGui::TreeNodeEx("GL Models",ImGuiTreeNodeFlags_DefaultOpen)) {
-            for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
-                BaseVisualModel::SPtr model = get_gl(*it);
-                if (model == NULL) continue;
+//            for(auto it = gl::GLContext::getGlContext()->getChilds().cbegin(); it!=gl::GLContext::getGlContext()->getChilds().cend(); ++it) {
+////                BaseVisualModel::SPtr model = (*it)->internalData().get<BaseVisualModel>();
+////                if (model == NULL) continue;
 
-//                auto & bbox = model->getBBox();
-//                if (bbox[0] >= bbox[3]) continue;
-//                if (bbox[1] >= bbox[4]) continue;
-//                if (bbox[2] >= bbox[5]) continue;
+////                auto & bbox = model->getBBox();
+////                if (bbox[0] >= bbox[3]) continue;
+////                if (bbox[1] >= bbox[4]) continue;
+////                if (bbox[2] >= bbox[5]) continue;
 
-                showObject(model,filter);
-            }
+//                showObject(*it,filter);
+
+//            }
 //            ImGui::TreePop();
 //        }
 
@@ -160,10 +196,9 @@ public:
         ImGui::Spacing(); ImGui::SameLine();
         ImGui::TextUnformatted("Selection");
 
-        auto model = m_selected_models.lock();
-        if (model) {
-            ImGui::PushID(model.get());
-                visual::TreeViewFactory::invoke(model.get());
+        if (m_selected_models) {
+            ImGui::PushID(m_selected_models);
+                visual::TreeViewFactory::invoke(m_selected_models);
             ImGui::PopID();
         }
     }
@@ -208,15 +243,15 @@ public:
 //        }
     }
 
-    void selectModel(BaseVisualModel::WPtr v) {
-        m_selected_models = v;
-    }
+//    void selectModel(BaseVisualModel * v) {
+//        m_selected_models = v;
+//    }
 
 private:
     float m_height,m_bottom_height;
     char m_filter[256];
 
-    BaseVisualModel::WPtr m_selected_models;
+    BaseVisualModel * m_selected_models;
 
 };
 
