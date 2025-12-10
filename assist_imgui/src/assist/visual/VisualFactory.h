@@ -12,9 +12,24 @@
 
 namespace assist::visual {
 
-struct TreeViewFactoryTag{};
-struct ActionMenuFactoryTag{};
-struct TabViewFactoryTag{};
+struct TreeViewFactoryTag{
+    static void defaultHandler(void * data, const std::type_info & runtime_type) {
+
+    }
+};
+
+struct ActionMenuFactoryTag{
+    static void defaultHandler(void * data, const std::type_info & runtime_type) {
+
+    }
+};
+
+struct TabViewFactoryTag{
+
+    static void defaultHandler(void * data, const std::type_info & runtime_type) {
+
+    }
+};
 
 // Factory pour le SAVE de n’importe quel type T
 using TreeViewFactory = assist::core::TreeFactory<

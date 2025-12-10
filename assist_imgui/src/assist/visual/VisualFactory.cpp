@@ -5,9 +5,6 @@
 
 namespace assist::visual {
 
-static void defaultVoidHandler(void * , const std::type_info& t) {
-    std::cerr << "No drawing function for type: " << t.name() << std::endl;
-}
 
 // static const char * defaultCharHandler(void * , const std::type_info& t) {
 //     std::cerr << "No drawing function for type: " << t.name() << std::endl;
@@ -181,9 +178,9 @@ static void taskActionView(core::TaskNode * node) {
 }
 
 static int initialize_menus() {
-    ActionMenuFactory::setDefaultHandler(&defaultVoidHandler);
-    TabViewFactory::setDefaultHandler(&defaultVoidHandler);
-    TreeViewFactory::setDefaultHandler(&defaultVoidHandler);
+//    ActionMenuFactory::setDefaultHandler(&defaultVoidHandler);
+//    TabViewFactory::setDefaultHandler(&defaultVoidHandler);
+//    TreeViewFactory::setDefaultHandler(&defaultVoidHandler);
     // InfoFactory::setDefaultHandler(&defaultCharHandler);
 
 
