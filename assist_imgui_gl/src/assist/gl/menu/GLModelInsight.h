@@ -26,6 +26,10 @@ public:
 
     static void DrawEye(ImDrawList* dl, const ImVec2& min, const ImVec2& max, bool visible, ImU32 color)
     {
+        // Si l'œil n'est pas visible → couleur grise
+        if (!visible)
+            color = IM_COL32(128,128,128,255);
+
         const ImVec2 c = (min + max) * 0.5f;
         const float w = (max.x - min.x) * 0.42f;
         const float h = (max.y - min.y) * 0.28f;
@@ -141,7 +145,9 @@ public:
 
             ImGui::TableHeadersRow();
 
-            showObject(gl::GLContext::getGlContext(),filter);
+            // showObject(gl::GLContext::getGlContext(),filter);
+            for (auto &c : gl::GLContext::getGlContext()->getChilds())
+                showObject(c, filter);
 
             ImGui::EndTable();
         }
