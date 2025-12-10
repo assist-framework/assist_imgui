@@ -178,12 +178,6 @@ static void taskActionView(core::TaskNode * node) {
 }
 
 static int initialize_menus() {
-//    ActionMenuFactory::setDefaultHandler(&defaultVoidHandler);
-//    TabViewFactory::setDefaultHandler(&defaultVoidHandler);
-//    TreeViewFactory::setDefaultHandler(&defaultVoidHandler);
-    // InfoFactory::setDefaultHandler(&defaultCharHandler);
-
-
     ActionMenuFactory::add<core::BaseNode>(&defaultActionNode);
     TabViewFactory::add<core::BaseNode>(&defaultTabNode);
     TreeViewFactory::add<core::BaseNode>(&defaultTreeNode);

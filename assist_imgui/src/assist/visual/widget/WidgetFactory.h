@@ -67,7 +67,11 @@ namespace assist::visual {
 
 struct WidgetFactoryTag{
 
-    static visual::BaseWidget* defaultHandler(void * data, const std::type_info & runtime_type) {
+    static visual::BaseWidget* defaultHandler(void * /*data*/, const std::type_info & runtime_type) {
+        // not found in top-level children
+        std::cerr << "[WidgetFactoryTag] : Cannot find handler for type "
+                  << core::helper::NameDecoder::decodeFullName(runtime_type)
+                  << std::endl;
         return NULL;
     }
 
