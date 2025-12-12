@@ -52,7 +52,7 @@ static void draw_data(core::BaseDataNode::SPtr data) {
 
 
 int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::BaseVisualModel * node) {
-    if (ImGui::TreeNodeEx(node->getFullName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
+    if (ImGui::TreeNodeEx(node->getClassName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
 //        if (ImGui::TreeNode(node->getFullName().c_str())) {
 
         ImGuiID id = (size_t) node;
@@ -63,12 +63,14 @@ int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::Ba
             drawParam(node, *it);
         }
 
-        ImGui::Text("BBox %f %f %f %f",node->getBBox().minBBoxPtr()[0],node->getBBox().minBBoxPtr()[1],node->getBBox().minBBoxPtr()[2]
-                                      ,node->getBBox().maxBBoxPtr()[0],node->getBBox().maxBBoxPtr()[1],node->getBBox().maxBBoxPtr()[2]);
+        ImGui::Text("BBox : %f %f %f \n %f %f %f",node->getBBox().minBBoxPtr()[0],node->getBBox().minBBoxPtr()[1],node->getBBox().minBBoxPtr()[2]
+                                                 ,node->getBBox().maxBBoxPtr()[0],node->getBBox().maxBBoxPtr()[1],node->getBBox().maxBBoxPtr()[2]);
         ImGui::EndChild();
 
-        if (node->getOwner())
-            visual::TreeViewFactory::invoke(node->getOwner());
+        if (auto * owner = dynamic_cast<BaseVisualModelOwner*>(node)) {
+            ImGui::Separator();
+            visual::TreeViewFactory::invoke(owner->getOwner());
+        }
 
 //        auto assist = node->getNode().lock();
 //        if (assist) {

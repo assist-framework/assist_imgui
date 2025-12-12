@@ -155,21 +155,16 @@ namespace assist::xml::imgui
 
         ImVec4 getColor(core::BaseData * d) override {
             auto save_status = d->internalData().get<SaveStatus>();
-            if (! save_status) return ImVec4(255,255,255,255);
+            if (! save_status) return ImVec4(10,10,10,255);
 
-            if (save_status->getMode() == SaveStatus::MODE_SAVE_LOADED) return ImVec4(255,255,0,255);
+            if (save_status->getMode() == SaveStatus::MODE_XML_LOADED) return ImVec4(100,100,0,255);
             else if (save_status->getMode() == SaveStatus::MODE_FORCE_SAVE) return ImVec4(0,255,0,255);
             else if (save_status->getMode() == SaveStatus::MODE_FORCE_NOSAVE) return ImVec4(255,0,0,255);
             else return ImVec4(255,255,255,255);
         }
 
         void change_mode(core::BaseData * d) override {
-            auto save_status = d->internalData().get_or_create<SaveStatus>();
-
-            if (save_status->getMode() == SaveStatus::MODE_NORMAL) save_status->setMode(SaveStatus::MODE_FORCE_SAVE);
-            else if (save_status->getMode() == SaveStatus::MODE_FORCE_SAVE) save_status->setMode(SaveStatus::MODE_FORCE_NOSAVE);
-            else if (save_status->getMode() == SaveStatus::MODE_FORCE_NOSAVE) save_status->setMode(SaveStatus::MODE_SAVE_LOADED);
-            else save_status->setMode(SaveStatus::MODE_NORMAL);
+            d->internalData().get_or_create<SaveStatus>()->change_mode();
         }
 
     };

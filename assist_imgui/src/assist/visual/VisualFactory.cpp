@@ -52,15 +52,27 @@ static void dataTabView(core::BaseDataNode * data) {
         }
 
         if (ImGui::BeginTabItem("Widget")) {
-            // auto w = get_widget(data);
-
-
+            auto w = get_widget(data);
+            w->draw();
             ImGui::EndTabItem();
+        }
+
+        if (! data->getInternalStream().str().empty()) {
+            if (ImGui::BeginTabItem("Log")) {
+                ImGui::Text("%s",data->getInternalStream().str().c_str());
+                ImGui::EndTabItem();
+            }
         }
 
         if (ImGui::BeginTabItem("Info")) {
             ImGui::Text("Info :");
-            ImGui::Text("%s",data->getInternalStream().str().c_str());
+            ImGui::Text("%s",data->getDescription());
+            ImGui::Separator();
+            ImGui::Text("ClassName : %s",data->getClassName().c_str());
+            ImGui::Text("TemaplteName : %s",data->getTemplateName().c_str());
+            ImGui::Text("NameSpaceName : %s",data->getNamespaceName().c_str());
+            ImGui::Text("N modifications : %ld",data->getNbModification());
+            ImGui::Text("Default value : %s",data->getDefaultValueString().c_str());
             ImGui::EndTabItem();
         }
 
@@ -123,9 +135,20 @@ static void taskTabView(core::TaskNode * task) {
             ImGui::EndTabItem();
         }
 
+        if (! task->getInternalStream().str().empty()) {
+            if (ImGui::BeginTabItem("Log")) {
+                ImGui::Text("%s",task->getInternalStream().str().c_str());
+                ImGui::EndTabItem();
+            }
+        }
+
         if (ImGui::BeginTabItem("Info")) {
             ImGui::Text("Info :");
-            ImGui::Text("%s",task->getInternalStream().str().c_str());
+            ImGui::Text("%s",task->getDescription());
+            ImGui::Separator();
+            ImGui::Text("ClassName : %s",task->getClassName().c_str());
+            ImGui::Text("TemaplteName : %s",task->getTemplateName().c_str());
+            ImGui::Text("NameSpaceName : %s",task->getNamespaceName().c_str());
             ImGui::EndTabItem();
         }
 

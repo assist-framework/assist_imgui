@@ -78,7 +78,7 @@ public:
     void showObject(BaseVisualModel * model, const std::string & filter)
     {
         if (!filter.empty()) {
-            auto match = visual::to_lower(model->getFullName()).find(filter);
+            auto match = visual::to_lower(model->getClassName()).find(filter);
             if (match == std::string::npos) return;
         }
 
@@ -96,7 +96,7 @@ public:
         if (model == m_selected_models) flags |= ImGuiTreeNodeFlags_Selected;
         if (model->getChilds().empty()) flags |= ImGuiTreeNodeFlags_Leaf;
 
-        bool opened = ImGui::TreeNodeEx(model->getFullName().c_str(), flags);
+        bool opened = ImGui::TreeNodeEx(model->getClassName().c_str(), flags);
 
         if (ImGui::IsItemClicked())
             m_selected_models = model;
