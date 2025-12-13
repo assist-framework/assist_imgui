@@ -28,13 +28,13 @@ static inline void drawParam(NODE * /*node*/, DATA * params) {
     ImGui::EndChild();
 }
 
-static void draw_task(core::TaskNode::SPtr task) {
+void draw_task(core::TaskNode::SPtr task) {
     for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
         drawParam(task.get(), *it);
     }
 }
 
-static void draw_data(core::BaseDataNode::SPtr data) {
+void draw_data(core::BaseDataNode::SPtr data) {
     ImGui::PushID(data.get());
     ImGui::BeginChild("##DataChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders);
     ImGui::Text("Value");
