@@ -90,16 +90,6 @@ private:
         for (unsigned i=0;i<m_childs.size();i++) {
             m_childs[i]->draw();
         }
-
-        float rightAlignX = ImGui::GetWindowContentRegionMax().x - 100;
-        ImGui::SetCursorScreenPos(ImVec2(rightAlignX, ImGui::GetCursorScreenPos().y));
-
-        float s = ImGui::GetStyle().FontScaleDpi;
-        ImGui::PushItemWidth(100);
-        if (ImGui::InputFloat("##FontScaleDpi",&s,0.1,ImGuiInputTextFlags_EnterReturnsTrue)) {
-            ImGui::GetStyle().FontScaleDpi = s;
-        }
-        ImGui::PopItemWidth();
     }
 };
 
@@ -114,6 +104,17 @@ public:
 
         if (ImGui::BeginMainMenuBar()) {
             getMenu().draw_child();
+
+            float rightAlignX = ImGui::GetWindowContentRegionMax().x - 100;
+            ImGui::SetCursorScreenPos(ImVec2(rightAlignX, ImGui::GetCursorScreenPos().y));
+
+            float s = ImGui::GetStyle().FontScaleDpi;
+            ImGui::PushItemWidth(100);
+            if (ImGui::InputFloat("##FontScaleDpi",&s,0.1,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                ImGui::GetStyle().FontScaleDpi = s;
+            }
+            ImGui::PopItemWidth();
+
             ImGui::EndMainMenuBar();
         }
 
