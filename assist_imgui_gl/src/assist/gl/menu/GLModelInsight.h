@@ -96,7 +96,15 @@ public:
         if (model == m_selected_models) flags |= ImGuiTreeNodeFlags_Selected;
         if (model->getChilds().empty()) flags |= ImGuiTreeNodeFlags_Leaf;
 
-        bool opened = ImGui::TreeNodeEx(model->getClassName().c_str(), flags);
+        // bool opened = ImGui::TreeNodeEx(model->getClassName().c_str(), flags);
+        bool opened = ImGui::TreeNodeEx("##node", flags);
+        ImGui::SameLine();
+        ImGui::TextUnformatted(model->getClassName().c_str());
+        ImGui::SameLine();
+        ImGui::TextColored(ImVec4(1.0f, 1.0f, 1.0f, 0.55f),"%s",model->getName());
+
+
+
 
         if (ImGui::IsItemClicked())
             m_selected_models = model;
@@ -104,7 +112,7 @@ public:
         // ===== COL 1 = EYE =====
         ImGui::TableNextColumn();
         {
-            bool visible = model->d_show.getValue();
+            bool visible = model->isVisible();
 
             ImVec2 p = ImGui::GetCursorScreenPos();
             ImVec2 size(15, 15);
