@@ -16,13 +16,8 @@ namespace assist::gl {
 
 class OpenGlViewer : public visual::BaseCustomGUI {
 public:
-
-    Params<float> d_menuWidth;
-
     OpenGlViewer()
-    : d_menuWidth(initParams(&d_menuWidth,200.0f,"menu_width","menu width"))
-    // , m_rendering_factor(1.0)
-    , m_menu(this) {
+    : m_menu(this) {
         m_local_interaction = NULL;
         m_local_camera = CameraFactory::create("AbsoluteCamera");
         m_local_camera->resetCamera();
@@ -35,31 +30,16 @@ public:
 //    }
 
     void draw(visual::MainWindow * /*mw*/) override {
-        auto size_avail = ImGui::GetContentRegionAvail();
-        float rightPaneWidth = size_avail.x-d_menuWidth.getValue();
-
-        float menuW = d_menuWidth.getValue();
-        visual::Splitter("##Splitter", true, 4.0f, &menuW, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
-        d_menuWidth.setValue(menuW);
-
-
-        ImGui::BeginChild("Selection", ImVec2(menuW, 0), false);
-        if (d_menuWidth.getValue()>MINIMUM_SPLITTER_WIDTH) {
-            m_menu.draw_menu();
-        }
-
-        ImGui::EndChild();
-        ImGui::SameLine();
+        auto view_size = m_menu.do_split_menu_draw();
 
         m_viewportTopLeft = ImGui::GetCursorScreenPos();
 
-        auto screenSize = ImVec2(rightPaneWidth,size_avail.y) * m_opengl.get_rendering_factor();
-
-        ImGui::BeginChild("OpenGL", ImVec2(rightPaneWidth, 0), false);
+        ImGui::BeginChild("OpenGL", ImVec2(view_size.x, 0), false);
 
         if (getInteraction())
             getInteraction()->draw();
 
+        auto screenSize = view_size * m_opengl.get_rendering_factor();
         m_opengl.preDraw(screenSize.x,screenSize.y);
         m_menu.pre_draw_gl();
         m_opengl.doDraw();

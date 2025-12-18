@@ -7,6 +7,8 @@
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/visual/imgui.h>
 #include <assist/core/factory/TreeFactory.h>
+#include <assist/core/model/links/Params.h>
+#include <assist/visual/Utils.h>
 
 namespace assist::gl {
 
@@ -37,10 +39,32 @@ protected:
     GLMenu * m_menu;
 };
 
-class GLMenu {
+class GLMenu : public core::ParamsContainer {
 public:
 
+    core::Params<float> d_menuWidth;
+
     GLMenu(OpenGlViewer * f);
+
+    ImVec2 do_split_menu_draw() {
+        auto size_avail = ImGui::GetContentRegionAvail();
+        float rightPaneWidth = size_avail.x-d_menuWidth.getValue();
+
+        float menuW = d_menuWidth.getValue();
+        visual::Splitter("##Splitter", true, 4.0f, &menuW, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
+        d_menuWidth.setValue(menuW);
+
+
+        ImGui::BeginChild("Selection", ImVec2(menuW, 0), false);
+        if (d_menuWidth.getValue()>MINIMUM_SPLITTER_WIDTH) {
+            draw_menu();
+        }
+
+        ImGui::EndChild();
+        ImGui::SameLine();
+
+        return ImVec2(rightPaneWidth,size_avail.y);
+    }
 
     void draw_menu();
 
@@ -56,6 +80,10 @@ public:
     inline OpenGlViewer * getGLViewer() { return m_frame; }
 
     const std::map<size_t,BaseMenuGL::SPtr> & getMenu() { return m_menu; }
+
+    double get_menu_width() { return d_menuWidth.getValue(); }
+
+    void set_menu_width(double d) { d_menuWidth.setValue(d); }
 
 private:
     std::map<size_t,BaseMenuGL::SPtr> m_menu;

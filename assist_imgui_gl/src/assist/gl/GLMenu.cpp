@@ -17,8 +17,22 @@ int GLMenu::addMenu(size_t id, std::function<BaseMenuGL::SPtr()> f) {
 }
 
 GLMenu::GLMenu(OpenGlViewer *f)
-: m_frame(f)
-{}
+: d_menuWidth(initParams(&d_menuWidth,200.0f,"menu_width","menu width"))
+// , m_rendering_factor(1.0)
+, m_frame(f)
+{
+    //sync menu with factory
+    for (auto it=s_menu_creator.cbegin();it!=s_menu_creator.cend();it++) {
+        auto menu = m_menu.find(it->first);
+        if (menu == m_menu.cend()) {
+            auto menu = it->second();
+            menu->m_menu = this;
+            menu->init();
+//            initFromXml(menu.get());
+            m_menu[it->first] = menu;
+        }
+    }
+}
 
 void GLMenu::draw_menu() {
     //sync menu with factory
