@@ -55,6 +55,8 @@ public:
 
     inline OpenGlViewer * getGLViewer() { return m_frame; }
 
+    const std::map<size_t,BaseMenuGL::SPtr> & getMenu() { return m_menu; }
+
 private:
     std::map<size_t,BaseMenuGL::SPtr> m_menu;
     OpenGlViewer * m_frame;

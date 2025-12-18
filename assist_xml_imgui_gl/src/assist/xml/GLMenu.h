@@ -8,38 +8,23 @@ namespace assist::xml {
 
 namespace XML_GLMenu {
 
-    //    core::helper::TreeElement::SPtr m_shareLoad;
+    bool load(gl::GLMenu * m, TreeElement * parent) {
+        for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
+            for (auto it2=m->getMenu().cbegin();it2!=m->getMenu().cend();it2++) {
+                if (it2->second->className() == (*it)->Value()) {
+                    return xml::XMLLoadFactory::invoke(it2->second.get(),*it);
+                }
+            }
+        }
 
-
-    //    void initFromXml(BaseMenuGL * menu) {
-    //        if (m_shareLoad == NULL) return;
-
-    //        for (auto it = m_shareLoad->childs().cbegin();it!=m_shareLoad->childs().cend();it++) {
-    //            if ((*it)->Value() == menu->className()) {
-    ////                for (auto ita=(*it)->attributes().cbegin(); ita!=(*it)->attributes().cend(); ita++) {
-    ////                    menu->setAttribute(ita->first, ita->second);
-    ////                }
-
-    //                menu->loadFromXml(*it);
-
-    //                m_shareLoad->removeChild(*it);
-    //                return;
-    //            }
-    //        }
-    //    }
-
-    bool load(gl::GLMenu * , TreeElement *) {
-
-        return true;
+        return false;
     }
 
-    bool save(gl::GLMenu * , TreeElement * /*parent*/) {
-        // auto menu = TreeElement::create("Menu");
-        // for (auto it=m->getMenu().cbegin();it!=m->getMenu().cend();it++) {
-        //     xml::XMLFactory::save(it->second.get(),menu);
-        // }
-        // if (menu->childs().size())
-            // parent->insertEndChild(menu);
+    bool save(gl::GLMenu * menu, TreeElement * parent) {
+        for (auto it=menu->getMenu().cbegin();it!=menu->getMenu().cend();it++) {
+            auto menu = parent->createChild(it->second->className());
+            xml::XMLSaveFactory::invoke(it->second.get(),menu);
+        }
 
         return true;
     }

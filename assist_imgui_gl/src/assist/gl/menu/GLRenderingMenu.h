@@ -10,9 +10,9 @@
 
 namespace assist::gl {
 
-class GLMainMenu : public BaseMenuGL {
+class RenderingMenu : public BaseMenuGL {
 public:
-    GLMainMenu()
+    RenderingMenu()
     {}
 
     const char * name() const override { return "Rendering"; }

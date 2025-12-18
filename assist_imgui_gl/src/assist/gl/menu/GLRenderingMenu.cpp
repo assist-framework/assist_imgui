@@ -3,10 +3,6 @@
 
 namespace assist::gl {
 
-int GLMenuInt = GLMenu::addMenu<GLMainMenu>(0);
-
-
-
 void menu_general(gl::GeneralFlags * flag) {
     auto show_axis = flag->d_show_axis.getValue();
     if (ImGui::Checkbox("Show axis", &show_axis)) {
@@ -215,6 +211,7 @@ static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
     GLMainMenuFactory::add<gl::GeneralFlags>(&menu_general);
     GLMainMenuFactory::add<gl::LightFlags >(&menu_ligh);
+    GLMenu::addMenu<RenderingMenu>(0);
 }
 
 }
