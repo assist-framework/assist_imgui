@@ -21,7 +21,7 @@ public:
 
     OpenGlViewer()
     : d_menuWidth(initParams(&d_menuWidth,200.0f,"menu_width","menu width"))
-    , m_rendering_factor(1.0)
+    // , m_rendering_factor(1.0)
     , m_menu(this) {
         m_local_interaction = NULL;
         m_local_camera = CameraFactory::create("AbsoluteCamera");
@@ -53,7 +53,7 @@ public:
 
         m_viewportTopLeft = ImGui::GetCursorScreenPos();
 
-        auto screenSize = ImVec2(rightPaneWidth,size_avail.y) * m_rendering_factor;
+        auto screenSize = ImVec2(rightPaneWidth,size_avail.y) * m_opengl.get_rendering_factor();
 
         ImGui::BeginChild("OpenGL", ImVec2(rightPaneWidth, 0), false);
 
@@ -105,8 +105,6 @@ public:
         if(MW != 0.0) m_opengl.wheelEvent(ImGui::GetIO().MouseWheel);
     }
 
-    void set_rendering_factor(double d) { m_rendering_factor = d; }
-
     const ImVec2 & getViewPortTopLeft() { return m_viewportTopLeft; }
 
     BaseCamera * getCamera() { return m_opengl.getCamera(); }
@@ -153,8 +151,6 @@ public:
 
 private:
     ImVec2 m_viewportTopLeft;
-    double m_rendering_factor;
-
     GLRenderingFrame m_opengl;
     GLMenu m_menu;
 

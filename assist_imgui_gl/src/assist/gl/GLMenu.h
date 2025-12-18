@@ -5,6 +5,8 @@
 #include <functional>
 #include <assist/core/model/Base.h>
 #include <assist/core/model/links/DataLinks.h>
+#include <assist/visual/imgui.h>
+#include <assist/core/factory/TreeFactory.h>
 
 namespace assist::gl {
 
@@ -62,5 +64,21 @@ private:
     static int addMenu(size_t id, std::function<BaseMenuGL::SPtr()> f);
 
 };
+
+
+struct GLMainMenuTag {
+
+    static void defaultHandler(void * /*data*/, const std::type_info & runtime_type) {
+        // not found in top-level children
+        ImGui::Text("[GLMainMenuTag] : Cannot find handler for type %s",core::helper::NameDecoder::decodeFullName(runtime_type).c_str());
+    }
+};
+
+// Factory pour le SAVE de n’importe quel type T
+using GLMainMenuFactory = assist::core::TreeFactory<
+    GLMainMenuTag,    // Tag unique
+    void              // RETURN
+>;
+
 
 }
