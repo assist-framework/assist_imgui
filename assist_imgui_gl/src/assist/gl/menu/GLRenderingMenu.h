@@ -59,9 +59,11 @@ public:
 
         ImGui::BeginTabBar("VisualFlagsTab",ImGuiTabBarFlags_Reorderable);
         for (auto it=flags->internalData().cbegin();it!=flags->internalData().cend();it++) {
-            if (ImGui::BeginTabItem(it->second->getClassName().c_str())) {
-                GLMainMenuFactory::invoke(it->second.get());
-                ImGui::EndTabItem();
+            if (auto flag = std::dynamic_pointer_cast<DisplayFlag>(it->second)) {
+                if (ImGui::BeginTabItem(flag->getName())) {
+                    GLMainMenuFactory::invoke(it->second.get());
+                    ImGui::EndTabItem();
+                }
             }
         }
         ImGui::EndTabBar();
