@@ -6,37 +6,37 @@
 
 namespace assist::xml {
 
-namespace XML_VisualFlags {
+//namespace XML_VisualFlags {
 
-    bool save(gl::VisualFlags * frame, TreeElement * e) {
-        for (auto it = frame->getFlags().cbegin();it!=frame->getFlags().cend();it++) {
-            auto c = e->createChild(it->second->getName());
-            xml::XMLSaveFactory::invoke(it->second.get(),c);
-        }
+//    bool save(gl::VisualFlags * frame, TreeElement * e) {
+//        for (auto it = frame->cbegin();it!=frame->cend();it++) {
+//            auto c = e->createChild(it->second->getClassName());
+//            xml::XMLSaveFactory::invoke(it->second.get(),c);
+//        }
 
-        return true;
-    }
+//        return true;
+//    }
 
 
-    bool load(gl::VisualFlags * gl, TreeElement * parent) {
-        for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
-            for (auto it2=gl->getFlags().cbegin();it2!=gl->getFlags().cend();it2++) {
-                if (it2->second->getName() == (*it)->Value()) {
-                    xml::XMLLoadFactory::invoke(it2->second.get(),*it);
-                }
-            }
-        }
+//    bool load(gl::VisualFlags * gl, TreeElement * parent) {
+//        for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
+//            for (auto it2=gl->getFlags().cbegin();it2!=gl->getFlags().cend();it2++) {
+//                if (it2->second->getName() == (*it)->Value()) {
+//                    xml::XMLLoadFactory::invoke(it2->second.get(),*it);
+//                }
+//            }
+//        }
 
-        return true;
-    }
+//        return true;
+//    }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        XMLSaveFactory::add<gl::VisualFlags>(&save);
-        XMLLoadFactory::add<gl::VisualFlags>(&load);
-    }
+//    static void initPlugin(void) __attribute__((constructor));
+//    static void initPlugin(void) {
+//        XMLSaveFactory::add<gl::VisualFlags>(&save);
+//        XMLLoadFactory::add<gl::VisualFlags>(&load);
+//    }
 
-}
+//}
 
 
 

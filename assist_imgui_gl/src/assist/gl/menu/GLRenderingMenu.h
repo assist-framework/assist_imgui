@@ -58,8 +58,8 @@ public:
         ImGui::Separator();
 
         ImGui::BeginTabBar("VisualFlagsTab",ImGuiTabBarFlags_Reorderable);
-        for (auto it=flags->getFlags().cbegin();it!=flags->getFlags().cend();it++) {
-            if (ImGui::BeginTabItem(it->second->getName())) {
+        for (auto it=flags->internalData().cbegin();it!=flags->internalData().cend();it++) {
+            if (ImGui::BeginTabItem(it->second->getClassName().c_str())) {
                 GLMainMenuFactory::invoke(it->second.get());
                 ImGui::EndTabItem();
             }

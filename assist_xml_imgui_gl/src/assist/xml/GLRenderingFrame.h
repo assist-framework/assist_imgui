@@ -3,6 +3,7 @@
 #include <assist/gl/GLContext.h>
 #include <assist/gl/GLRenderingFrame.h>
 #include <assist/xml/core/Container.h>
+#include <assist/xml/core/InternalDataContainer.h>
 
 namespace assist::xml {
 
@@ -22,7 +23,7 @@ namespace XML_GLRenderingFrame {
         }
 
         auto flag = e->createChild("VisualFlags");
-        xml::XMLSaveFactory::invoke(frame->getVisualFlags(),flag);
+        xml::XMLSaveFactory::invoke(&frame->getVisualFlags()->internalData(),flag);
 
         return true;
     }
@@ -41,7 +42,7 @@ namespace XML_GLRenderingFrame {
                 if (gl->getInteraction()) xml::XMLLoadFactory::invoke(gl->getInteraction(),xml);
                 else std::cerr << "GLRenderingFrame try to load an interaction but no camera is set" << std::endl;
             } else if (xml->Value() == "VisualFlags") {
-                xml::XMLLoadFactory::invoke(gl->getVisualFlags(),xml);
+                xml::XMLLoadFactory::invoke(&gl->getVisualFlags()->internalData(),xml);
             } else {
                 std::cerr << "GLRenderingFrame cannot load " << xml->Value() << std::endl;
             }
