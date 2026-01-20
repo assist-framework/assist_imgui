@@ -44,7 +44,7 @@ public:
         ImGui::TableNextRow();
 
 
-        ImGui::TableSetColumnIndex(0);        
+        ImGui::TableSetColumnIndex(0);
 //        ImGui::PushItemWidth(w_colomn);
         ImGui::InputText("##typeconveditInput", m_buffer_input, 256);
 //        ImGui::PopItemWidth();
