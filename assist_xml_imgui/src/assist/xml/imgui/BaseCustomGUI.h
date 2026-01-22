@@ -17,12 +17,14 @@ namespace assist::xml {
 
 namespace XML_BaseCustomGUI {
 
-    bool load(visual::BaseCustomGUI* , TreeElement * ) {
-    //    clear_custom_gui();
-
-    //    for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
-    //        createCustomGuiFromXml(*it);
-    //    }
+    bool load(visual::BaseCustomGUI* v, TreeElement * parent) {
+        for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+            if (auto p = v->getParam(it->first)) {
+                xml::XMLLoadFactory::invoke(p,parent);
+            } else {
+                std::cerr << "NodeView has no attribute " << it->first << ". cannot load attribute in node " << v->getName() << std::endl;
+            }
+        }
 
         return false;
     }
