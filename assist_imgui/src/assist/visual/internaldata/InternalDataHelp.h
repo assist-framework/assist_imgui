@@ -13,7 +13,7 @@ public:
     Params<std::string> d_help;
 
     InternalDataHelp()
-    : d_help(initParams(&d_help,"help","Help of the owner ofject")) {}
+    : d_help(_init("help","Help of the owner ofject")) {}
 };
 
 }

@@ -23,8 +23,8 @@ public :
     Params<size_t> d_window_id;
 
     BaseCustomGUI()
-    : d_name(initParams(&d_name,"name", "Name"))
-    , d_window_id(initParams(&d_window_id,"window", "Window id")) {
+    : d_name(_init("name", "Name"))
+    , d_window_id(_init("window", "Window id")) {
         setDefaultName();
     }
 

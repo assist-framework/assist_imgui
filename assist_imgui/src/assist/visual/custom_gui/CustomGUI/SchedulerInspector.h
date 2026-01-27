@@ -48,7 +48,7 @@ public:
                     // -----------------------------
                     ImGui::TableSetColumnIndex(0);
                     char nameBuffer[128];
-                    strncpy(nameBuffer, data.m_name.c_str(), sizeof(nameBuffer));
+                    std::snprintf(nameBuffer, sizeof(nameBuffer), "%s", data.m_name.c_str());
 
                     if (ImGui::InputText(("##name_" + std::to_string((intptr_t)key)).c_str(), nameBuffer, sizeof(nameBuffer))) {
                         // Passer en édition réelle via getSchedulingData
