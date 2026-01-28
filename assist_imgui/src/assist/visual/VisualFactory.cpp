@@ -93,8 +93,9 @@ static void taskTreeView(core::TaskNode * task) {
         }
 
         ImGui::Text("Inout:");
-        for (auto it=task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
-            draw_tree_param(*it);
+        for (auto it=task->getLinks().cbegin();it!=task->getLinks().cend();it++) {
+            if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
+                draw_tree_param(link);
         }
 
         ImGui::Text("DataOut:");
@@ -124,10 +125,11 @@ static void taskTabView(core::TaskNode * task) {
         }
 
         if (ImGui::BeginTabItem("Links")) {
-            for (auto it=task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
-                draw_tree_param(*it);
+            for (auto it=task->getLinks().cbegin();it!=task->getLinks().cend();it++) {
+                if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
+                    draw_tree_param(link);
             }
-
+            
             for (auto it=task->getDataOuts().cbegin();it!=task->getDataOuts().cend();it++) {
                 draw_tree_param(*it);
             }
@@ -170,22 +172,6 @@ static void taskActionView(core::TaskNode * node) {
             // }
             // ActionMenuFactory::draw_as_tree(m_node.lock());
             ImGui::TreePop();
-
-            // for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
-            //     savePinExport(*it,e);
-            // }
-
-            // for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
-            //     savePinExport(*it,e);
-            // }
-
-            // for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
-            //     savePinExport(*it,e);
-            // }
-
-            // for (auto it=node->getDataListInput().cbegin();it!=node->getDataListInput().cend();it++) {
-            //     savePinExport(*it,e);
-            // }
 
             // for (auto it=node->getInputSignals().cbegin();it!=node->getInputSignals().cend();it++) {
             //     savePinExport(*it,e);

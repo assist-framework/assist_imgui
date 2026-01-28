@@ -83,17 +83,7 @@ public:
             other.erase(&(*it)->internalData());
         }
 
-        for (auto it=task->getInputLinks().cbegin();it!=task->getInputLinks().cend();it++) {
-            nb_internal+=(*it)->internalData().size();
-            other.erase(&(*it)->internalData());
-        }
-
-        for (auto it=task->getOutputLinks().cbegin();it!=task->getOutputLinks().cend();it++) {
-            nb_internal+=(*it)->internalData().size();
-            other.erase(&(*it)->internalData());
-        }
-
-        for (auto it=task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
+        for (auto it=task->getLinks().cbegin();it!=task->getLinks().cend();it++) {
             nb_internal+=(*it)->internalData().size();
             other.erase(&(*it)->internalData());
         }
@@ -107,11 +97,6 @@ public:
 //            nb_internal+=(*it)->internalData().size();
 //            other.erase(&(*it)->internalData());
 //        }
-
-        for (auto it=task->getDataListInputs().cbegin();it!=task->getDataListInputs().cend();it++) {
-            nb_internal+=(*it)->internalData().size();
-            other.erase(&(*it)->internalData());
-        }
 
         return nb_internal;
     }
@@ -132,25 +117,7 @@ public:
                 }
             }
 
-            for (auto it=task->getInputLinks().cbegin();it!=task->getInputLinks().cend();it++) {
-                if ((*it)->internalData().size() == 0) continue;
-
-                if (ImGui::TreeNodeEx((*it)->getName())) {
-                    drawInternalDatas((*it)->internalData());
-                    ImGui::TreePop();
-                }
-            }
-
-            for (auto it=task->getOutputLinks().cbegin();it!=task->getOutputLinks().cend();it++) {
-                if ((*it)->internalData().size() == 0) continue;
-
-                if (ImGui::TreeNodeEx((*it)->getName())) {
-                    drawInternalDatas((*it)->internalData());
-                    ImGui::TreePop();
-                }
-            }
-
-            for (auto it=task->getInOutputLinks().cbegin();it!=task->getInOutputLinks().cend();it++) {
+            for (auto it=task->getLinks().cbegin();it!=task->getLinks().cend();it++) {
                 if ((*it)->internalData().size() == 0) continue;
 
                 if (ImGui::TreeNodeEx((*it)->getName())) {
@@ -176,15 +143,6 @@ public:
                         drawInternalDatas((*it)->internalData());
                         ImGui::TreePop();
                     }
-                }
-            }
-
-            for (auto it=task->getDataListInputs().cbegin();it!=task->getDataListInputs().cend();it++) {
-                if ((*it)->internalData().size() == 0) continue;
-
-                if (ImGui::TreeNodeEx((*it)->getName())) {
-                    drawInternalDatas((*it)->internalData());
-                    ImGui::TreePop();
                 }
             }
 
