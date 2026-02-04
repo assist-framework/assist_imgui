@@ -1,4 +1,6 @@
-add_assist_plugin(imgui)
+add_subdirectory(imgui)
+add_subdirectory(imgui-filebrowser)
+
 add_assist_plugin(assist_imgui)
 add_assist_plugin(assist_imgui_gl)
 add_assist_plugin(assist_pylib_imgui)
