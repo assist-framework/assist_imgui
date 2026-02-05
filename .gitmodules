@@ -5,3 +5,4 @@
 [submodule "imgui-filebrowser/imgui-filebrowser"]
 	path = imgui-filebrowser/imgui-filebrowser
 	url = https://github.com/AirGuanZ/imgui-filebrowser.git
+	branch = master
