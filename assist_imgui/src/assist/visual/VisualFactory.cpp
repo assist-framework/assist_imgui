@@ -1,5 +1,6 @@
 #include <assist/visual/VisualFactory.h>
 #include <assist/core/model/nodes/BaseNode.h>
+#include <assist/core/model/nodes/BlockNode.h>
 #include <assist/visual/imgui.h>
 #include <assist/visual/Utils.h>
 
@@ -186,6 +187,41 @@ static void taskActionView(core::TaskNode * node) {
     }
 }
 
+static void blockTreeView(core::BlockNode * node) {
+    ImGuiID id((long) node);
+
+    ImGui::PushID(id);
+    if (ImGui::BeginTabBar(node->getName())) {
+        if (ImGui::BeginTabItem("Params")) {
+            for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
+                draw_tree_param(*it);
+            }
+
+            ImGui::EndTabItem();
+        }
+
+        if (! node->getInternalStream().str().empty()) {
+            if (ImGui::BeginTabItem("Log")) {
+                ImGui::Text("%s",node->getInternalStream().str().c_str());
+                ImGui::EndTabItem();
+            }
+        }
+
+        if (ImGui::BeginTabItem("Info")) {
+            ImGui::Text("Info :");
+            ImGui::Text("%s",node->getDescription());
+            ImGui::Separator();
+            ImGui::Text("ClassName : %s",node->getClassName().c_str());
+            ImGui::Text("TemaplteName : %s",node->getTemplateName().c_str());
+            ImGui::Text("NameSpaceName : %s",node->getNamespaceName().c_str());
+            ImGui::EndTabItem();
+        }
+
+        ImGui::EndTabBar();
+    }
+    ImGui::PopID();
+}
+
 static int initialize_menus() {
     ActionMenuFactory::add<core::BaseNode>(&defaultActionNode);
     TabViewFactory::add<core::BaseNode>(&defaultTabNode);
@@ -198,6 +234,8 @@ static int initialize_menus() {
     ActionMenuFactory::add<core::TaskNode>(&taskActionView);
     TreeViewFactory::add<core::TaskNode>(&taskTreeView);
     TabViewFactory::add<core::TaskNode>(&taskTabView);
+
+    TreeViewFactory::add<core::BlockNode>(&blockTreeView);
 
     return 0;
 }
