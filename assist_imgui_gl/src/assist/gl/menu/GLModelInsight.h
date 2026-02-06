@@ -14,8 +14,8 @@ class GLModelInsight : public BaseMenuGL {
 public:
 
     GLModelInsight()
-    : m_height(400)
-    , m_bottom_height(0)
+    : m_height(0)
+    , m_bottom_height(100)
     , m_selected_models(NULL) {
         memset(m_filter,0,256);
     }
@@ -58,6 +58,10 @@ public:
 
     void draw_menu() override {
 //        if (m_widget) {
+            if (m_height==0) {
+                m_height = ImGui::GetContentRegionAvail().y - m_bottom_height;
+            }
+
             visual::Splitter("##Selection_Splitter", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
             m_bottom_height=ImGui::GetContentRegionAvail().y - m_height;
             ImGui::BeginChild("GLModelInsight", ImVec2(ImGui::GetContentRegionAvail().x-5, m_height),true);
@@ -99,15 +103,36 @@ public:
         // bool opened = ImGui::TreeNodeEx(model->getClassName().c_str(), flags);
         bool opened = ImGui::TreeNodeEx("##node", flags);
         ImGui::SameLine();
-        ImGui::TextUnformatted(model->getClassName().c_str());
-        if (ImGui::IsItemClicked())
+        ImGui::TextUnformatted(model->getName());
+        if (ImGui::IsItemClicked()) {
+            if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
+                if (mw) {
+                    mw->addPopupWidget([model]() {
+                        visual::TabViewFactory::invoke(model);
+                        return true;
+                    },model->getName());
+                }
+            }
+
             m_selected_models = model;
+        }
 
         ImGui::SameLine();
-        ImGui::TextColored(ImVec4(1.0f, 1.0f, 1.0f, 0.55f),"%s",model->getName());
+        ImGui::TextColored(ImVec4(1.0f, 1.0f, 1.0f, 0.55f),"%s",model->getClassName().c_str());
 
-        if (ImGui::IsItemClicked())
+        if (ImGui::IsItemClicked()) {
+            if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
+                if (mw) {
+                    mw->addPopupWidget([model]() {
+                        visual::TabViewFactory::invoke(model);
+                        return true;
+                    },model->getName());
+                }
+            }
             m_selected_models = model;
+        }
 
         // ===== COL 1 = EYE =====
         ImGui::TableNextColumn();
@@ -125,8 +150,15 @@ public:
         }
 
         if (opened) {
-            for (auto &c : model->getChilds())
+            for (auto &c : model->getChilds()) {
+                if (c->getChilds().size()) continue;
                 showObject(c, filter);
+            }
+
+            for (auto &c : model->getChilds()) {
+                if (c->getChilds().empty()) continue;
+                showObject(c, filter);
+            }
             ImGui::TreePop();
         }
 
@@ -151,7 +183,7 @@ public:
             ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthStretch);
             ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, 20.0f);
 
-            ImGui::TableHeadersRow();
+            // ImGui::TableHeadersRow();
 
             // showObject(gl::GLContext::getGlContext(),filter);
             for (auto &c : gl::GLContext::getGlContext()->getChilds())
@@ -200,17 +232,17 @@ public:
     }
 
     void showSelection() {
-        double paneWidth = ImGui::GetWindowSize().x;
-
-        ImGui::GetWindowDrawList()->AddRectFilled(
-                ImGui::GetCursorScreenPos(),
-                ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
-                ImColor(100,200,100), ImGui::GetTextLineHeight() * 0.25f);
-
-        ImGui::Spacing(); ImGui::SameLine();
-        ImGui::TextUnformatted("Selection");
-
         if (m_selected_models) {
+            double paneWidth = ImGui::GetWindowSize().x;
+
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                    ImGui::GetCursorScreenPos(),
+                    ImGui::GetCursorScreenPos() + ImVec2(paneWidth, ImGui::GetTextLineHeight()),
+                    ImColor(100,200,100), ImGui::GetTextLineHeight() * 0.25f);
+
+            ImGui::Spacing(); ImGui::SameLine();
+        // ImGui::TextUnformatted(m_selected_models->getName());
+
             ImGui::PushID(m_selected_models);
                 visual::TreeViewFactory::invoke(m_selected_models);
             ImGui::PopID();

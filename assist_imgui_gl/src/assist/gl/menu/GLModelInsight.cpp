@@ -3,7 +3,7 @@
 
 namespace assist::gl {
 
-int GLModelInsightInt = GLMenu::addMenu<GLModelInsight>(1);
+int GLModelInsightInt = GLMenu::addMenu<GLModelInsight>(0);
 
 
 template<class NODE, class DATA>
@@ -67,10 +67,10 @@ int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::Ba
                                                  ,node->getBBox().maxBBoxPtr()[0],node->getBBox().maxBBoxPtr()[1],node->getBBox().maxBBoxPtr()[2]);
         ImGui::EndChild();
 
-        if (auto * owner = dynamic_cast<BaseVisualModelOwner*>(node)) {
-            ImGui::Separator();
-            visual::TreeViewFactory::invoke(owner->getOwner());
-        }
+        // if (auto * owner = dynamic_cast<BaseVisualModelOwner*>(node)) {
+        //     ImGui::Separator();
+        //     visual::TreeViewFactory::invoke(owner->getOwner());
+        // }
 
 //        auto assist = node->getNode().lock();
 //        if (assist) {

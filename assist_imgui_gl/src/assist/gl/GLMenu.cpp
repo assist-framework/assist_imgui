@@ -17,7 +17,7 @@ int GLMenu::addMenu(size_t id, std::function<BaseMenuGL::SPtr()> f) {
 }
 
 GLMenu::GLMenu(OpenGlViewer *f)
-: d_menuWidth(_init(200.0f,"menu_width","menu width"))
+: d_menuWidth(_init(400.0f,"menu_width","menu width"))
 // , m_rendering_factor(1.0)
 , m_frame(f)
 {
