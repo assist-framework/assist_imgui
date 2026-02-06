@@ -211,7 +211,7 @@ static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
     GLMainMenuFactory::add<gl::GeneralFlags>(&menu_general);
     GLMainMenuFactory::add<gl::LightFlags >(&menu_ligh);
-    GLMenu::addMenu<RenderingMenu>(0);
+    GLMenu::addMenu<RenderingMenu>(1);
 }
 
 }
