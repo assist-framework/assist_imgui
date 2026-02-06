@@ -59,11 +59,11 @@ public:
     void draw_menu() override {
 //        if (m_widget) {
             if (m_height==0) {
-                m_height = ImGui::GetContentRegionAvail().y - m_bottom_height;
+                m_height = ImGui::GetContentRegionAvail().y - m_bottom_height - 5;
             }
 
             visual::Splitter("##Selection_Splitter", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
-            m_bottom_height=ImGui::GetContentRegionAvail().y - m_height;
+            m_bottom_height=ImGui::GetContentRegionAvail().y - m_height - 5;
             ImGui::BeginChild("GLModelInsight", ImVec2(ImGui::GetContentRegionAvail().x-5, m_height),true);
                 showNavigation();
             ImGui::EndChild();
