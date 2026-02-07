@@ -15,7 +15,7 @@ public:
 
     GLModelInsight()
     : m_height(0)
-    , m_bottom_height(100)
+    , m_bottom_height(300)
     , m_selected_models(NULL) {
         memset(m_filter,0,256);
     }
@@ -57,11 +57,21 @@ public:
     }
 
     void draw_menu() override {
-//        if (m_widget) {
-            if (m_height==0) {
-                m_height = ImGui::GetContentRegionAvail().y - m_bottom_height - 5;
-            }
+        if (m_height==0) {
+            m_height = ImGui::GetContentRegionAvail().y - m_bottom_height - 5;
+        }
 
+        if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            const auto & p = ImGui::GetMousePos();
+            if (p.x>ImGui::GetContentRegionAvail().x)
+                m_selected_models = NULL;
+        }
+
+        if (m_selected_models == NULL) {
+            ImGui::BeginChild("GLModelInsight", ImGui::GetContentRegionAvail(),true);
+                showNavigation();
+            ImGui::EndChild();
+        } else {
             visual::Splitter("##Selection_Splitter", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
             m_bottom_height=ImGui::GetContentRegionAvail().y - m_height - 5;
             ImGui::BeginChild("GLModelInsight", ImVec2(ImGui::GetContentRegionAvail().x-5, m_height),true);
@@ -69,14 +79,9 @@ public:
             ImGui::EndChild();
 
             ImGui::BeginChild("WidgetInsight", ImVec2(ImGui::GetContentRegionAvail().x-5, m_bottom_height),true);
-//                showWidget();
                 showSelection();
             ImGui::EndChild();
-//        } else {
-//            ImGui::BeginChild("GLModelInsight", ImVec2(ImGui::GetContentRegionAvail().x-5, ImGui::GetContentRegionAvail().y),true);
-//                showSelection(frame);
-//            ImGui::EndChild();
-//        }
+        }
     }
 
     void showObject(BaseVisualModel * model, const std::string & filter)
