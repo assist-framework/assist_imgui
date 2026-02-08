@@ -35,26 +35,26 @@ namespace XML_OpenGlViewer {
 
     bool load(gl::OpenGlViewer * gl, TreeElement * parent) {
         for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            if (it->first == "camera_dynamic") {
-                auto c = gl::CameraFactory::create(it->second);
+            if ((*it)->Value() == "camera_dynamic") {
+                auto c = gl::CameraFactory::create((*it)->get());
                 if (c) gl->setDynamicCamera(c);
-                else std::cerr << "Cannot create dynamic camera with type " << it->second << std::endl;
-            } else if (it->first == "camera_model") {
-                gl::BaseCamera::SPtr c = std::dynamic_pointer_cast<gl::BaseCamera>(core::Context::getRootContext()->getNode(it->second));
+                else std::cerr << "Cannot create dynamic camera with type " << (*it)->get() << std::endl;
+            } else if ((*it)->Value() == "camera_model") {
+                gl::BaseCamera::SPtr c = std::dynamic_pointer_cast<gl::BaseCamera>(core::Context::getRootContext()->getNode((*it)->get()));
                 if (c) gl->setModelCamera(c.get());
-                else std::cerr << "Cannot find camera " << it->second << " in the model" << std::endl;
-            } else if (it->first == "interaction_dynamic") {
-                auto i = gl::InteractionFactory::create(it->second);
+                else std::cerr << "Cannot find camera " << (*it)->get() << " in the model" << std::endl;
+            } else if ((*it)->Value() == "interaction_dynamic") {
+                auto i = gl::InteractionFactory::create((*it)->get());
                 if (i) gl->setDynamicInteraction(i);
-                else std::cerr << "Cannot create dynamic interaction with type " << it->second << std::endl;
-            } else if (it->first == "interaction_model") {
-                gl::BaseInteraction::SPtr i = std::dynamic_pointer_cast<gl::BaseInteraction>(core::Context::getRootContext()->getNode(it->second));
+                else std::cerr << "Cannot create dynamic interaction with type " << (*it)->get() << std::endl;
+            } else if ((*it)->Value() == "interaction_model") {
+                gl::BaseInteraction::SPtr i = std::dynamic_pointer_cast<gl::BaseInteraction>(core::Context::getRootContext()->getNode((*it)->get()));
                 if (i) gl->setModelInteraction(i.get());
-                else std::cerr << "Cannot find camera " << it->second << " in the model" << std::endl;
-            } else if (auto p = gl->getParam(it->first)) {
+                else std::cerr << "Cannot find camera " << (*it)->get() << " in the model" << std::endl;
+            } else if (auto p = gl->getParam((*it)->Value())) {
                 xml::XMLLoadFactory::invoke(p,parent);
             } else {
-                std::cerr << "OpenGlViewer has no attribute " << it->first << std::endl;
+                std::cerr << "OpenGlViewer has no attribute " << (*it)->Value() << std::endl;
             }
         }
 
