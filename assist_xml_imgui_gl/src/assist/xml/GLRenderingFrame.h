@@ -13,16 +13,16 @@ namespace XML_GLRenderingFrame {
         XML_ParamsContainer::save(frame,e);
 
         if (frame->getCamera()) {
-            auto c = e->createChild("Camera");
+            auto c = e->addChild("Camera");
             xml::XMLSaveFactory::invoke(frame->getCamera(),c);
         }
 
         if (frame->getInteraction()) {
-            auto c = e->createChild("Interaction");
+            auto c = e->addChild("Interaction");
             xml::XMLSaveFactory::invoke(frame->getInteraction(),c);
         }
 
-        auto flag = e->createChild("VisualFlags");
+        auto flag = e->addChild("VisualFlags");
         xml::XMLSaveFactory::invoke(&frame->getVisualFlags()->internalData(),flag);
 
         return true;
@@ -32,9 +32,7 @@ namespace XML_GLRenderingFrame {
     bool load(gl::GLRenderingFrame * gl, TreeElement * e) {
         XML_ParamsContainer::load(gl,e);
 
-        for (unsigned i=0;i<e->childs().size();i++) {
-            auto xml = e->childs()[i];
-
+        for (auto xml : e->childs()) {
             if (xml->Value() == "Camera") {
                 if (gl->getCamera()) xml::XMLLoadFactory::invoke(gl->getCamera(),xml);
                 else std::cerr << "GLRenderingFrame try to load a camera but no camera is set" << std::endl;

@@ -18,9 +18,9 @@ namespace XML_Backend {
     //    loader->initFromXML(mw->getBackend(),typeid(*mw->getBackend()));
     //    mw->setInternalDataLoading(loader);
 
-        for (auto it=currXmlElem->childs().cbegin();it!=currXmlElem->childs().cend();it++) {
-            if ((*it)->Value() == mw->getBackend()->getClassName()) {
-                xml::XMLLoadFactory::invoke(mw->getBackend(),*it);
+        for (auto c : currXmlElem->childs()) {
+            if (c->Value() == mw->getBackend()->getClassName()) {
+                xml::XMLLoadFactory::invoke(mw->getBackend(),c);
             }
         }
 

@@ -26,8 +26,8 @@ namespace XML_CustomGui {
     bool load(visual::CustomGui* cg, TreeElement * e) {
         cg->clear_custom_gui();
 
-        for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
-            create_custom_gui(cg,*it);
+        for (auto c : e->childs()) {
+            create_custom_gui(cg,c);
         }
 
         return true;
@@ -40,7 +40,7 @@ namespace XML_CustomGui {
         }
 
         for (auto it=gui->getCustomGui().cbegin();it!=gui->getCustomGui().cend();it++) {
-            TreeElement * gui = currXmlElem->createChild((*it)->getClassName());
+            TreeElement * gui = currXmlElem->addChild((*it)->getClassName());
             xml::XMLSaveFactory::invoke(*it,gui);
         }
 

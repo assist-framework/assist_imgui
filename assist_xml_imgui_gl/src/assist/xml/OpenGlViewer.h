@@ -13,10 +13,10 @@ namespace XML_OpenGlViewer {
     bool save(gl::OpenGlViewer * gl, TreeElement * e) {
         XML_ParamsContainer::save(gl,e);
 
-        auto frame = e->createChild("GLRenderingFrame");
+        auto frame = e->addChild("GLRenderingFrame");
         xml::XMLSaveFactory::invoke(gl->getFrame(),frame);
 
-        auto menu = e->createChild("GLMenu");
+        auto menu = e->addChild("GLMenu");
         xml::XMLSaveFactory::invoke(gl->getMenu(),menu);
 
         if (gl->getFrame()->getCamera()) {
@@ -34,33 +34,31 @@ namespace XML_OpenGlViewer {
     }
 
     bool load(gl::OpenGlViewer * gl, TreeElement * parent) {
-        for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            if ((*it)->Value() == "camera_dynamic") {
-                auto c = gl::CameraFactory::create((*it)->get());
+        for (auto attr : parent->attributes()) {
+            if (attr->Value() == "camera_dynamic") {
+                auto c = gl::CameraFactory::create(attr->get());
                 if (c) gl->setDynamicCamera(c);
-                else std::cerr << "Cannot create dynamic camera with type " << (*it)->get() << std::endl;
-            } else if ((*it)->Value() == "camera_model") {
-                gl::BaseCamera::SPtr c = std::dynamic_pointer_cast<gl::BaseCamera>(core::Context::getRootContext()->getNode((*it)->get()));
+                else std::cerr << "Cannot create dynamic camera with type " << attr->get() << std::endl;
+            } else if (attr->Value() == "camera_model") {
+                gl::BaseCamera::SPtr c = std::dynamic_pointer_cast<gl::BaseCamera>(core::Context::getRootContext()->getNode(attr->get()));
                 if (c) gl->setModelCamera(c.get());
-                else std::cerr << "Cannot find camera " << (*it)->get() << " in the model" << std::endl;
-            } else if ((*it)->Value() == "interaction_dynamic") {
-                auto i = gl::InteractionFactory::create((*it)->get());
+                else std::cerr << "Cannot find camera " << attr->get() << " in the model" << std::endl;
+            } else if (attr->Value() == "interaction_dynamic") {
+                auto i = gl::InteractionFactory::create(attr->get());
                 if (i) gl->setDynamicInteraction(i);
-                else std::cerr << "Cannot create dynamic interaction with type " << (*it)->get() << std::endl;
-            } else if ((*it)->Value() == "interaction_model") {
-                gl::BaseInteraction::SPtr i = std::dynamic_pointer_cast<gl::BaseInteraction>(core::Context::getRootContext()->getNode((*it)->get()));
+                else std::cerr << "Cannot create dynamic interaction with type " << attr->get() << std::endl;
+            } else if (attr->Value() == "interaction_model") {
+                gl::BaseInteraction::SPtr i = std::dynamic_pointer_cast<gl::BaseInteraction>(core::Context::getRootContext()->getNode(attr->get()));
                 if (i) gl->setModelInteraction(i.get());
-                else std::cerr << "Cannot find camera " << (*it)->get() << " in the model" << std::endl;
-            } else if (auto p = gl->getParam((*it)->Value())) {
+                else std::cerr << "Cannot find camera " << attr->get() << " in the model" << std::endl;
+            } else if (auto p = gl->getParam(attr->Value())) {
                 xml::XMLLoadFactory::invoke(p,parent);
             } else {
-                std::cerr << "OpenGlViewer has no attribute " << (*it)->Value() << std::endl;
+                std::cerr << "OpenGlViewer has no attribute " << attr->Value() << std::endl;
             }
         }
 
-        for (unsigned i=0;i<parent->childs().size();i++) {
-           auto xml = parent->childs()[i];
-
+        for (auto xml : parent->childs()) {
            if (xml->Value() == "GLRenderingFrame") {
                xml::XMLLoadFactory::invoke(gl->getFrame(),xml);
            } else if (xml->Value() == "GLMenu") {

@@ -13,10 +13,10 @@ namespace XML_GLMenu {
     bool load(gl::GLMenu * m, TreeElement * parent) {
         XML_ParamsContainer::load(m,parent);
 
-        for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
+        for (auto c : parent->childs()) {
             for (auto it2=m->getMenu().cbegin();it2!=m->getMenu().cend();it2++) {
-                if (it2->second->className() == (*it)->Value()) {
-                    xml::XMLLoadFactory::invoke(it2->second.get(),*it);
+                if (it2->second->className() == c->Value()) {
+                    xml::XMLLoadFactory::invoke(it2->second.get(),c);
                 }
             }
         }
@@ -28,7 +28,7 @@ namespace XML_GLMenu {
         XML_ParamsContainer::save(menu,parent);
 
         for (auto it=menu->getMenu().cbegin();it!=menu->getMenu().cend();it++) {
-            auto menu = parent->createChild(it->second->className());
+            auto menu = parent->addChild(it->second->className());
             xml::XMLSaveFactory::invoke(it->second.get(),menu);
         }
 
