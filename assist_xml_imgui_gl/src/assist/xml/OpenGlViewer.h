@@ -4,7 +4,7 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/gl/GLContext.h>
 #include <assist/gl/OpenGlViewer.h>
-#include <assist/xml/core/Container.h>
+#include <assist/xml/XML_Container.h>
 
 namespace assist::xml {
 

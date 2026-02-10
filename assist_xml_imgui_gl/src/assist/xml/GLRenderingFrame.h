@@ -2,8 +2,8 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/gl/GLContext.h>
 #include <assist/gl/GLRenderingFrame.h>
-#include <assist/xml/core/Container.h>
-#include <assist/xml/core/InternalDataContainer.h>
+#include <assist/xml/XML_Container.h>
+#include <assist/xml/XML_InternalDataContainer.h>
 
 namespace assist::xml {
 

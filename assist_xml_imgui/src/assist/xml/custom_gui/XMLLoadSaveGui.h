@@ -40,11 +40,11 @@ public:
                 ImGuiTabBarFlags_Reorderable |
                 ImGuiTabBarFlags_AutoSelectNewTabs)) {
 
-            for (const auto & [name, rootSPtr] : loaders) {
-                if (!rootSPtr) continue;
+            for (const auto & l : loaders) {
+                if (!l.getLoaded()) continue;
 
-                if (ImGui::BeginTabItem(name.c_str())) {
-                    drawNode(rootSPtr.get());
+                if (ImGui::BeginTabItem(l.getName().c_str())) {
+                    drawNode(l.getLoaded().get());
                     ImGui::EndTabItem();
                 }
             }
