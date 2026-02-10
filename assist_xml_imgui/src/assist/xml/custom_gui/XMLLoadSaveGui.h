@@ -15,7 +15,9 @@ namespace assist::visual {
 
 class XMLLoadSaveGui : public BaseCustomGUI {
 public:
-    XMLLoadSaveGui() {}
+    XMLLoadSaveGui() {
+        m_width_left = 0;
+    }
 
     virtual void draw(MainWindow *) override {
         auto loader = core::Context::getRootContext()
@@ -40,11 +42,26 @@ public:
                 ImGuiTabBarFlags_Reorderable |
                 ImGuiTabBarFlags_AutoSelectNewTabs)) {
 
-            for (const auto & l : loaders) {
+            for (const xml::XmlLoader::Loader & l : loaders) {
                 if (!l.getLoaded()) continue;
 
                 if (ImGui::BeginTabItem(l.getName().c_str())) {
-                    drawNode(l.getLoaded().get());
+                    if (m_width_left == 0) {
+                        m_width_left = ImGui::GetContentRegionAvail().x * 0.5;
+                    }
+
+
+                    float left = ImGui::GetContentRegionAvail().x - m_width_left;
+                    visual::Splitter("##XML_Splitter", true, 4.0f, &m_width_left, &left, 200.0f, 100.0f);
+
+                    ImGui::BeginChild("XML_LOADED", ImVec2(m_width_left,ImGui::GetContentRegionAvail().y-5),false);
+                        drawNode(l.getLoaded().get());
+                    ImGui::EndChild();
+                    ImGui::SameLine();
+                    ImGui::BeginChild("XML_LOADED_CURRENT", ImVec2(left, ImGui::GetContentRegionAvail().y-5),false);
+                        drawNode(l.internal_save().get());
+                    ImGui::EndChild();
+
                     ImGui::EndTabItem();
                 }
             }
@@ -131,9 +148,7 @@ private:
         if (opened) {
             for (auto child : node->all_childs(true)) {
 
-                if (auto comment =
-                        dynamic_cast<xml::CommentTreeElement*>(child)) {
-
+                if (auto comment = dynamic_cast<xml::CommentTreeElement*>(child)) {
                     ImGui::Indent();
                     ImGui::TextColored(
                         ImVec4(0.6f, 0.6f, 0.6f, 1),
@@ -142,97 +157,29 @@ private:
                     ImGui::Unindent();
 
                 } else if (dynamic_cast<xml::NewLineTreeElement*>(child)) {
-                    continue;
+                    ImGui::Indent();
+                    ImGui::Text(" ");
+                    ImGui::Unindent();
                 } else {
                     drawNode(child);
                 }
             }
 
             // ---- </Node> ----
-            ImGui::Indent();
+//            ImGui::Indent();
             ImGui::TextColored(XML_GRAY, "</");
             ImGui::SameLine(0, 0);
             ImGui::TextColored(nodeColor, "%s", node->Value().c_str());
             ImGui::SameLine(0, 0);
             ImGui::TextColored(XML_GRAY, ">");
-            ImGui::Unindent();
+//            ImGui::Unindent();
 
             ImGui::TreePop();
         }
     }
 
-
-
-
-//    void drawBind(core::Base * bind) {
-//        if (!bind) {
-//            ImGui::TextColored(ImVec4(1,0,0,1), "[No Bind]");
-//            return;
-//        }
-
-//        auto base = reinterpret_cast<core::Base*>(bind);
-//        const std::type_info & t = base->getTypeInfo();
-//        std::string typeName =
-//            core::helper::NameDecoder::decodeClassName(t);
-
-//        ImGui::Text("[0x%p %s]", bind, typeName.c_str());
-//    }
-
-
-//    void drawNode(xml::TreeElement * node) {
-//        if (!node) return;
-
-//        if (ImGui::TreeNodeEx(
-//                (void*)node,
-//                ImGuiTreeNodeFlags_DefaultOpen,
-//                "%s", node->Value().c_str())) {
-
-//            ImGui::SameLine();
-//            drawBind(node->getBind());
-
-//            // Attributs
-//            for (auto attr : node->attributes(true)) {
-//                if (!attr) continue;
-
-//                std::string attrLine =
-//                    "[Attr] " + attr->Value() + " = " + attr->get();
-
-//                ImGui::Text("%s", attrLine.c_str());
-//                ImGui::SameLine();
-//                drawBind(attr->getBind());
-//            }
-
-//            // Enfants
-//            for (auto child : node->all_childs(true)) {
-//                if (auto textChild =
-//                        dynamic_cast<xml::NewLineTreeElement*>(child)) {
-
-//                    ImGui::TextColored(
-//                        ImVec4(0.65f, 0.65f, 0.65f, 1.0f),
-//                        "[NewLine]");
-
-//                    ImGui::SameLine();
-//                    drawBind(textChild->getBind());
-
-//                } else if (auto commentChild =
-//                        dynamic_cast<xml::CommentTreeElement*>(child)) {
-
-//                    ImGui::TextColored(
-//                        ImVec4(0.55f, 0.55f, 0.55f, 1.0f),
-//                        "[Comment] %s",
-//                        commentChild->Value().c_str());
-
-//                    ImGui::SameLine();
-//                    drawBind(commentChild->getBind());
-
-//                } else {
-//                    drawNode(child);
-//                }
-//            }
-
-//            ImGui::TreePop();
-//        }
-//    }
+private:
+    float m_width_left;
 };
 
 } // namespace assist::visual
