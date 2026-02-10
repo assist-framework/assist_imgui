@@ -79,6 +79,22 @@ private:
         return bind ? BIND_OK : BIND_KO;
     }
 
+    void showBindTooltip(const core::Base* bind) const
+    {
+        if (!bind)
+            return;
+
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) {
+            ImGui::BeginTooltip();
+            ImGui::Text("Bind address:");
+            ImGui::Separator();
+            std::string type = core::helper::NameDecoder::decodeFullName(bind->getTypeInfo());
+            ImGui::Text("%s",type.c_str());
+            ImGui::Text("0x%p",bind);
+            ImGui::EndTooltip();
+        }
+    }
+
     void drawNode(xml::TreeElement* node)
     {
         if (!node) return;
@@ -119,6 +135,7 @@ private:
         ImGui::SameLine(0, 0);
 
         ImGui::TextColored(nodeColor, "%s", node->Value().c_str());
+        showBindTooltip(node->getBind());
         ImGui::SameLine(0, 0);
 
         // Attributes
@@ -131,6 +148,7 @@ private:
             ImGui::SameLine(0, 0);
 
             ImGui::TextColored(attrColor, "%s", attr->Value().c_str());
+            showBindTooltip(attr->getBind());
             ImGui::SameLine(0, 0);
 
             ImGui::TextColored(XML_GRAY, "=\"%s\"", attr->get().c_str());
