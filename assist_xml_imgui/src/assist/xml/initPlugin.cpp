@@ -238,8 +238,7 @@ namespace assist::xml::imgui
             XmlLoader::save_document(scene);
         };
 
-        const std::string & scene = core::helper::FileRepository::getScenePath();
-        XmlLoader::add_loader("view",&load_view_model,&save_view_model,".flow.view",true)->load(scene);
+        XmlLoader::add_loader("view",&load_view_model,&save_view_model,".flow.view",true);
     }
 
 }
