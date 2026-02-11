@@ -50,15 +50,14 @@ public:
                         m_width_left = ImGui::GetContentRegionAvail().x * 0.5;
                     }
 
-
                     float left = ImGui::GetContentRegionAvail().x - m_width_left;
                     visual::Splitter("##XML_Splitter", true, 4.0f, &m_width_left, &left, 200.0f, 100.0f);
 
-                    ImGui::BeginChild("XML_LOADED", ImVec2(m_width_left,ImGui::GetContentRegionAvail().y-5),false);
+                    ImGui::BeginChild("XML_LOADED", ImVec2(m_width_left,ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
                         drawNode(l.getLoaded().get());
                     ImGui::EndChild();
                     ImGui::SameLine();
-                    ImGui::BeginChild("XML_LOADED_CURRENT", ImVec2(left, ImGui::GetContentRegionAvail().y-5),false);
+                    ImGui::BeginChild("XML_LOADED_CURRENT", ImVec2(left, ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
                         drawNode(l.internal_save().get());
                     ImGui::EndChild();
 
@@ -104,13 +103,7 @@ private:
         ImVec4 nodeColor = bindColor(node->getBind());
 
         // Check if node has real children
-        bool hasChildren = false;
-        for (auto c : node->all_childs(true)) {
-            if (!dynamic_cast<xml::NewLineTreeElement*>(c)) {
-                hasChildren = true;
-                break;
-            }
-        }
+        bool hasChildren = node->hasChilds();
 
         // Hidden label, visible TreeNode
         std::string treeId = "##node_" + std::to_string((uintptr_t)node);
@@ -164,9 +157,12 @@ private:
 
         // ---- Children ----
         if (opened) {
-            for (auto child : node->all_childs(true)) {
+            for (auto child : node->childs(true)) {
+                drawNode(child);
+            }
 
-                if (auto comment = dynamic_cast<xml::CommentTreeElement*>(child)) {
+            for (auto text : node->childs()) {
+                if (auto comment = dynamic_cast<xml::CommentTreeElement*>(text)) {
                     ImGui::Indent();
                     ImGui::TextColored(
                         ImVec4(0.6f, 0.6f, 0.6f, 1),
@@ -174,12 +170,10 @@ private:
                         comment->Value().c_str());
                     ImGui::Unindent();
 
-                } else if (dynamic_cast<xml::NewLineTreeElement*>(child)) {
+                } else if (dynamic_cast<xml::NewLineTreeElement*>(text)) {
                     ImGui::Indent();
                     ImGui::Text(" ");
                     ImGui::Unindent();
-                } else {
-                    drawNode(child);
                 }
             }
 

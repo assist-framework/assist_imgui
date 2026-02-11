@@ -88,7 +88,7 @@ namespace XML_BaseCustomGUI {
     bool save(visual::BaseCustomGUI * gui, TreeElement * currXmlElem) {
         for (auto itd=gui->getParams().cbegin();itd!=gui->getParams().cend();itd++) {
             auto d = (*itd);
-            currXmlElem->setAttribute(d->getName(), d->getValueString());
+            currXmlElem->writeAttribute(d->getName(), d->getValueString());
         }
 
         return true;

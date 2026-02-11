@@ -36,7 +36,7 @@ namespace XML_Backend {
     bool save(assist::visual::Backend * backend, TreeElement * currXmlElem) {
         for (auto itd=backend->getParams().cbegin();itd!=backend->getParams().cend();itd++) {
             auto d = (*itd);
-            currXmlElem->setAttribute(d->getName(), d->getValueString());
+            currXmlElem->writeAttribute(d->getName(), d->getValueString());
         }
 
         xml::XMLSaveFactory::invoke(backend->getBackend(),currXmlElem);

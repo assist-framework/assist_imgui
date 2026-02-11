@@ -20,13 +20,13 @@ namespace XML_OpenGlViewer {
         xml::XMLSaveFactory::invoke(gl->getMenu(),menu);
 
         if (gl->getFrame()->getCamera()) {
-            if (gl->isDynamicCamera()) e->setAttribute("camera_dynamic",gl->getFrame()->getCamera()->getClassName());
-            else e->setAttribute("camera_model",gl->getFrame()->getCamera()->getName());
+            if (gl->isDynamicCamera()) e->writeAttribute("camera_dynamic",gl->getFrame()->getCamera()->getClassName());
+            else e->writeAttribute("camera_model",gl->getFrame()->getCamera()->getName());
         }
 
         if (gl->getFrame()->getInteraction()) {
-            if (gl->isDynamicInteraction()) e->setAttribute("interaction_dynamic",gl->getFrame()->getInteraction()->getClassName());
-            else e->setAttribute("interaction_model",gl->getFrame()->getInteraction()->getName());
+            if (gl->isDynamicInteraction()) e->writeAttribute("interaction_dynamic",gl->getFrame()->getInteraction()->getClassName());
+            else e->writeAttribute("interaction_model",gl->getFrame()->getInteraction()->getName());
         }
 
 
