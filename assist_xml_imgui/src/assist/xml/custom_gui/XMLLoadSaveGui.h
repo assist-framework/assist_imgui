@@ -81,14 +81,14 @@ public:
 private:
     bool m_incremental;
 
-    ImVec4 bindColor(const core::Base* bind) const {
+    ImVec4 bindColor(const void* bind) const {
         static ImVec4 BIND_OK   = ImVec4(0.4f, 0.85f, 0.4f, 1.0f); // vert
         static ImVec4 BIND_KO   = ImVec4(0.9f, 0.3f, 0.3f, 1.0f);  // rouge
 
         return bind ? BIND_OK : BIND_KO;
     }
 
-    void showBindTooltip(const core::Base* bind) const
+    void showBindTooltip(const void* bind) const
     {
         if (!bind)
             return;
@@ -97,8 +97,8 @@ private:
             ImGui::BeginTooltip();
             ImGui::Text("Bind address:");
             ImGui::Separator();
-            std::string type = core::helper::NameDecoder::decodeFullName(bind->getTypeInfo());
-            ImGui::Text("%s",type.c_str());
+//            std::string type = core::helper::NameDecoder::decodeFullName(bind->getTypeInfo());
+//            ImGui::Text("%s",type.c_str());
             ImGui::Text("0x%p",bind);
             ImGui::EndTooltip();
         }
