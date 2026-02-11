@@ -157,23 +157,19 @@ private:
 
         // ---- Children ----
         if (opened) {
-            for (auto child : node->childs(true)) {
-                drawNode(child);
-            }
 
-            for (auto text : node->childs()) {
-                if (auto comment = dynamic_cast<xml::CommentTreeElement*>(text)) {
+            for (auto child : node->all_childs(true)) {
+                if (auto comment = dynamic_cast<xml::CommentTreeElement*>(child)) {
                     ImGui::Indent();
-                    ImGui::TextColored(
-                        ImVec4(0.6f, 0.6f, 0.6f, 1),
-                        "<!-- %s -->",
-                        comment->Value().c_str());
+                    ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1),"<!-- %s -->",comment->Value().c_str());
                     ImGui::Unindent();
-
-                } else if (dynamic_cast<xml::NewLineTreeElement*>(text)) {
+                } else if (dynamic_cast<xml::NewLineTreeElement*>(child)) {
+                    std::cout << "DRAW NEW LINE" << std::endl;
                     ImGui::Indent();
                     ImGui::Text(" ");
                     ImGui::Unindent();
+                } else if (auto node = dynamic_cast<xml::TreeElement*>(child)) {
+                    drawNode(node);
                 }
             }
 
