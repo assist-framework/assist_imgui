@@ -17,7 +17,7 @@ class XMLLoadSaveGui : public BaseCustomGUI {
 public:
     XMLLoadSaveGui() {
         m_width_left = 0;
-        m_incremental = true;
+//        m_incremental = true;
     }
 
     virtual void draw(MainWindow *) override {
@@ -59,12 +59,12 @@ public:
                     ImGui::EndChild();
                     ImGui::SameLine();
                     ImGui::BeginChild("XML_LOADED_CURRENT", ImVec2(left, ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
-                        if (m_incremental) {
-                            auto merged = xml::XmlLoader::incremental_save(l.getLoaded(),l.internal_save());
-                            drawNode(merged.get());
-                        } else {
+//                        if (m_incremental) {
+//                            auto merged = xml::XmlLoader::incremental_save(l.getLoaded(),l.internal_save());
+//                            drawNode(merged.get());
+//                        } else {
                             drawNode(l.internal_save().get());
-                        }
+//                        }
                     ImGui::EndChild();
 
                     ImGui::EndTabItem();
@@ -73,13 +73,13 @@ public:
 
             ImGui::EndTabBar();
         }
-        ImGui::SameLine();
-        ImGui::Checkbox("Increamental",&m_incremental);
+//        ImGui::SameLine();
+//        ImGui::Checkbox("Increamental",&m_incremental);
 
     }
 
 private:
-    bool m_incremental;
+//    bool m_incremsental;
 
     ImVec4 bindColor(const void* bind) const {
         static ImVec4 BIND_OK   = ImVec4(0.4f, 0.85f, 0.4f, 1.0f); // vert
