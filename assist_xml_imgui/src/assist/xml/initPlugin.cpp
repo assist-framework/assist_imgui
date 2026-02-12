@@ -208,7 +208,7 @@ namespace assist::xml::imgui
         return assist::xml::XMLLoadFactory::invoke(&assist::core::Context::getRootContext()->internalData(),root.get());
     }
 
-    static RootTreeElement::SPtr save_view_model(RootTreeElement::SPtr ) {
+    static RootTreeElement::SPtr save_view_model() {
         RootTreeElement::SPtr view = RootTreeElement::create("View"); // first level (i.e. Factory) will be ignored when save document
         bool saved_view = assist::xml::XMLSaveFactory::invoke(&assist::core::Context::getRootContext()->internalData(), view.get());
         if (!saved_view) {
