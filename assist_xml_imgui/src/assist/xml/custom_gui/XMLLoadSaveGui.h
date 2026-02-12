@@ -46,7 +46,9 @@ public:
             for (const xml::XmlLoader::Loader & l : loaders) {
                 if (!l.getLoaded()) continue;
 
+
                 if (ImGui::BeginTabItem(l.getName().c_str())) {
+                    ImGui::Checkbox("Incremental",&l.get_incremental_save());
                     if (m_width_left == 0) {
                         m_width_left = ImGui::GetContentRegionAvail().x * 0.5;
                     }
@@ -68,13 +70,14 @@ public:
                     ImGui::EndChild();
 
                     ImGui::EndTabItem();
+
+
                 }
             }
 
             ImGui::EndTabBar();
         }
-//        ImGui::SameLine();
-//        ImGui::Checkbox("Increamental",&m_incremental);
+
 
     }
 

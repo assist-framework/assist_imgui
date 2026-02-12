@@ -238,7 +238,7 @@ namespace assist::xml::imgui
             XmlLoader::save_document(scene);
         };
 
-        XmlLoader::add_loader("view",&load_view_model,&save_view_model,".flow.view",true);
+        XmlLoader::add_loader("view",&load_view_model,&save_view_model,".flow.view",true,false);
     }
 
 }
