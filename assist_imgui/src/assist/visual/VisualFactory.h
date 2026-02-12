@@ -13,7 +13,7 @@
 namespace assist::visual {
 
 struct TreeViewFactoryTag{
-    static void defaultHandler(void * /*data*/, const std::type_info & runtime_type) {
+    static void defaultHandler(void * /*data*/, const std::type_info & /*runtime_type*/) {
         // not found in top-level children
         // std::cerr << "[TreeViewFactoryTag] : Cannot find handler for type "
         //           << core::helper::NameDecoder::decodeFullName(runtime_type)
