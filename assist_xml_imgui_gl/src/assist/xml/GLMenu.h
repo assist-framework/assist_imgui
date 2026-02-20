@@ -45,23 +45,23 @@ namespace XML_GLMenu {
 
 
 
-namespace XML_BaseMenuGL {
+//namespace XML_BaseMenuGL {
 
-    bool load(gl::BaseMenuGL * m, TreeElement * parent) {
-        return false;
-    }
+//    bool load(gl::BaseMenuGL * m, TreeElement * parent) {
+//        return false;
+//    }
 
-    bool save(gl::BaseMenuGL * menu, TreeElement * parent) {
+//    bool save(gl::BaseMenuGL * menu, TreeElement * parent) {
 
-        return true;
-    }
+//        return true;
+//    }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        XMLSaveFactory::add<gl::BaseMenuGL>(&save);
-        XMLLoadFactory::add<gl::BaseMenuGL>(&load);
-    }
+//    static void initPlugin(void) __attribute__((constructor));
+//    static void initPlugin(void) {
+//        XMLSaveFactory::add<gl::BaseMenuGL>(&save);
+//        XMLLoadFactory::add<gl::BaseMenuGL>(&load);
+//    }
 
-}
+//}
 
 }
