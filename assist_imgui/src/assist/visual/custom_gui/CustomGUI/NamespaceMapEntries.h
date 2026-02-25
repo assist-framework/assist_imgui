@@ -2,7 +2,7 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/visual/widget/WidgetFactory.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/visual/Utils.h>
 
 namespace assist::visual {

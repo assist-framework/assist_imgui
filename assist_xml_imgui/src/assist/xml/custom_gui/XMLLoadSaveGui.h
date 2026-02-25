@@ -7,7 +7,7 @@
 
 #include <assist/xml/TreeElement.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/core/helper/NameDecoder.h>
 #include <assist/xml/XmlLoader.h>
 

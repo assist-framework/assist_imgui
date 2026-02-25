@@ -103,7 +103,7 @@ public:
                         if (widget == NULL) continue;
 
                         WidgetInspectorInfo info;
-                        info.m_data = dn.get();
+                        info.m_data = dn;
                         info.m_name = "Value";
                         info.m_owner_name = name;
                         info.m_type = std::string("Data<") + dn->getClassName() + ">::" + "DataValue";
@@ -135,8 +135,7 @@ public:
 
             }
 
-            for (auto it = core::Context::getRootContext()->getTasks().cbegin(); it != core::Context::getRootContext()->getTasks().cend(); it++) {
-                core::TaskNode::SPtr tn = (*it);
+            for (auto tn : core::Context::getRootContext()->getTasks()) {
                 std::string name = tn->getName();
                 if (!filter.empty()) {
                     auto match = to_lower(name).find(filter);
