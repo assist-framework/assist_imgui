@@ -136,7 +136,7 @@ public:
             // }
 
             for (unsigned i=0;i<task->getTasks().size();i++) {
-                for (auto it=task->getTasks()[i]->getOutputSignals().cbegin();it!=task->getTasks()[i]->getOutputSignals().cend();it++) {
+                for (auto it=task->getTasks()[i]->getOutputSignals().begin();it!=task->getTasks()[i]->getOutputSignals().end();++it) {
                     if ((*it)->internalData().size() == 0) continue;
 
                     if (ImGui::TreeNodeEx((*it)->getName())) {
