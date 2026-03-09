@@ -29,8 +29,8 @@ static inline void drawParam(NODE * /*node*/, DATA * params) {
 }
 
 void draw_task(core::TaskNode::SPtr task) {
-    for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
-        drawParam(task.get(), *it);
+    for (auto p : task->getParams()) {
+        drawParam(task.get(), p);
     }
 }
 
@@ -45,8 +45,8 @@ void draw_data(core::BaseDataNode::SPtr data) {
     ImGui::EndChild();
     ImGui::PopID();
 
-    for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
-        drawParam(data.get(), *it);
+    for (auto p : data->getParams()) {
+        drawParam(data.get(), p);
     }
 }
 
@@ -59,8 +59,8 @@ int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::Ba
         ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
         ImGui::Text("VisualParams");
         ImGui::Separator();
-        for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-            drawParam(node, *it);
+        for (auto p : node->getParams()) {
+            drawParam(node, p);
         }
 
         ImGui::Text("BBox : %f %f %f \n %f %f %f",node->getBBox().minBBoxPtr()[0],node->getBBox().minBBoxPtr()[1],node->getBBox().minBBoxPtr()[2]

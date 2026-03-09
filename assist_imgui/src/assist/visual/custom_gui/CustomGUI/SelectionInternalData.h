@@ -78,9 +78,9 @@ public:
         unsigned nb_internal = task->internalData().size();
         other.erase(&task->internalData());
 
-        for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
-            nb_internal+=(*it)->internalData().size();
-            other.erase(&(*it)->internalData());
+        for (auto p : task->getParams()) {
+            nb_internal+=p->internalData().size();
+            other.erase(&p->internalData());
         }
 
         for (auto it=task->getLinks().cbegin();it!=task->getLinks().cend();it++) {
@@ -108,11 +108,11 @@ public:
         std::stringstream ss;
         ss << task->getName() << ": " << count;
         if (ImGui::TreeNodeEx(ss.str().c_str())) {
-            for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
-                if ((*it)->internalData().size() == 0) continue;
+            for (auto p : task->getParams()) {
+                if (p->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName())) {
-                    drawInternalDatas((*it)->internalData());
+                if (ImGui::TreeNodeEx(p->getName())) {
+                    drawInternalDatas(p->internalData());
                     ImGui::TreePop();
                 }
             }
@@ -156,9 +156,9 @@ public:
         unsigned nb_internal = data->internalData().size();
         other.erase(&data->internalData());
 
-        for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
-            nb_internal+=(*it)->internalData().size();
-            other.erase(&(*it)->internalData());
+        for (auto p : data->getParams()) {
+            nb_internal+=p->internalData().size();
+            other.erase(&p->internalData());
         }
 
         return nb_internal;
@@ -196,12 +196,12 @@ public:
         ss << data->getName() << ": " << count;
 
         if (ImGui::TreeNodeEx(ss.str().c_str())) {
-            for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
-                if ((*it)->internalData().size() == 0) continue;
+            for (auto p : data->getParams()) {
+                if (p->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName())) {
-                    drawInternalDatas((*it)->internalData());
-                    other.erase(&(*it)->internalData());
+                if (ImGui::TreeNodeEx(p->getName())) {
+                    drawInternalDatas(p->internalData());
+                    other.erase(&p->internalData());
                     ImGui::TreePop();
                 }
             }
@@ -226,10 +226,7 @@ public:
             core::InternalData *IDWP = it->second.get();
             if (ImGui::TreeNode(it->second->getClassName().c_str()))
             {
-                for (auto it = IDWP->getParams().cbegin();it != IDWP->getParams().cend(); it++)
-                {
-                    auto params = *it;
-
+                for (auto params : IDWP->getParams()) {
                     if (ImGui::TreeNode(params->getName())) {
                         auto widget = get_widget(params);
                         if (widget) widget->draw();

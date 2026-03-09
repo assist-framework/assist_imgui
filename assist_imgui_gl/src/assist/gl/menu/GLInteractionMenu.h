@@ -140,9 +140,7 @@ public:
 //            ImGui::Separator();
             if(ImGui::Button("ResetView")) camera->resetCamera();
 
-            const auto & params = camera->getParams();
-            for (auto it=params.cbegin();it!=params.cend();it++) {
-                auto p = (*it);
+            for (auto p : camera->getParams()) {
                 ImGui::PushID(p);
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders);
 
@@ -170,13 +168,13 @@ public:
 
 
         if (ImGui::TreeNodeEx("Interaction",ImGuiTreeNodeFlags_DefaultOpen)) {
-            for (auto it=interaction->getInteractionParams().cbegin();it!=interaction->getInteractionParams().cend();it++) {
-                ImGui::PushID((*it));
+            for (auto p : interaction->getInteractionParams()) {
+                ImGui::PushID(p);
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders);
 
-                ImGui::Text("%s",(*it)->getName());
+                ImGui::Text("%s",p->getName());
 
-                auto widget = visual::get_widget((*it));
+                auto widget = visual::get_widget(p);
                 if (widget) widget->draw();
 
                 ImGui::EndChild();

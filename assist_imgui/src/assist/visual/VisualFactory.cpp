@@ -18,8 +18,8 @@ static void defaultTabNode (core::BaseNode * ) {}
 
 static void defaultTreeNode(core::BaseNode * node) {
     if (ImGui::TreeNodeEx(node->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
-        for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-            draw_tree_param(*it);
+        for (auto p : node->getParams()) {
+            draw_tree_param(p);
         }
 
         ImGui::TreePop();
@@ -31,8 +31,8 @@ static void dataTreeView(core::BaseDataNode * data) {
     if (ImGui::TreeNodeEx(data->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
         draw_tree_param(data,"value");
 
-        for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
-            draw_tree_param(*it);
+        for (auto p : data->getParams()) {
+            draw_tree_param(p);
         }
 
         ImGui::TreePop();
@@ -45,8 +45,8 @@ static void dataTabView(core::BaseDataNode * data) {
     ImGui::PushID(id);
     if (ImGui::BeginTabBar(data->getName())) {
         if (ImGui::BeginTabItem("Params")) {
-            for (auto it=data->getParams().cbegin();it!=data->getParams().cend();it++) {
-                draw_tree_param(*it);
+            for (auto p : data->getParams()) {
+                draw_tree_param(p);
             }
 
             ImGui::EndTabItem();
@@ -85,12 +85,12 @@ static void dataTabView(core::BaseDataNode * data) {
 
 static void taskTreeView(core::TaskNode * task) {
     if (ImGui::TreeNodeEx(task->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
-        for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
+        for (auto p : task->getParams()) {
             //            if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
             //                draw_widget(*it);
             //                ImGui::TreePop();
             //            }
-            draw_tree_param(*it);
+            draw_tree_param(p);
         }
 
         ImGui::Text("Inout:");
@@ -118,8 +118,8 @@ static void taskTabView(core::TaskNode * task) {
     ImGui::PushID(id);
     if (ImGui::BeginTabBar(task->getName())) {
         if (ImGui::BeginTabItem("Params")) {
-            for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
-                draw_tree_param(*it);
+            for (auto p : task->getParams()) {
+                draw_tree_param(p);
             }
 
             ImGui::EndTabItem();
@@ -193,8 +193,8 @@ static void blockTreeView(core::BlockNode * node) {
     ImGui::PushID(id);
     if (ImGui::BeginTabBar(node->getName())) {
         if (ImGui::BeginTabItem("Params")) {
-            for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-                draw_tree_param(*it);
+            for (auto p : node->getParams()) {
+                draw_tree_param(p);
             }
 
             ImGui::EndTabItem();

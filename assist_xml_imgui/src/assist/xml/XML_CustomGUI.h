@@ -34,8 +34,7 @@ namespace XML_CustomGui {
     }
 
     bool save(visual::CustomGui * gui, TreeElement * currXmlElem) {
-        for (auto itd=gui->getParams().cbegin();itd!=gui->getParams().cend();itd++) {
-            auto d = (*itd);
+        for (auto d : gui->getParams()) {
             currXmlElem->writeAttribute(d->getName(), d->getValueString());
         }
 

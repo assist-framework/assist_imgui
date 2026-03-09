@@ -34,8 +34,7 @@ namespace XML_Backend {
     }
 
     bool save(assist::visual::Backend * backend, TreeElement * currXmlElem) {
-        for (auto itd=backend->getParams().cbegin();itd!=backend->getParams().cend();itd++) {
-            auto d = (*itd);
+        for (auto d : backend->getParams()) {
             currXmlElem->writeAttribute(d->getName(), d->getValueString());
         }
 

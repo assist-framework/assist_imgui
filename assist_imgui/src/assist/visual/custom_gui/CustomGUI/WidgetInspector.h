@@ -113,14 +113,14 @@ public:
                         m_widgets.push_back(info);
                     }
 
-                    for (auto itp = dn->getParams().cbegin(); itp != dn->getParams().cend();  itp++) {
-                        if (ImGui::MenuItem((*itp)->getName())) {
+                    for (auto p : dn->getParams()) {
+                        if (ImGui::MenuItem(p->getName())) {
                             auto widget = get_widget(dn);
                             if (widget == NULL) continue;
 
                             WidgetInspectorInfo info;
-                            info.m_data = *itp;
-                            info.m_name = (*itp)->getName();
+                            info.m_data = p;
+                            info.m_name = p->getName();
                             info.m_owner_name = name;
                             info.m_type = std::string("Data<") + dn->getClassName() + ">::" + "DataParam";
                             info.m_height = 100;
@@ -145,14 +145,14 @@ public:
                 if (ImGui::BeginMenu(name.c_str())) {
 //                    drawSelectedNode(tn,m_widget_node,m_widget_draw);
 
-                    for (auto itp = tn->getParams().cbegin(); itp != tn->getParams().cend();  itp++) {
-                        if (ImGui::MenuItem((*itp)->getName())) {
-                            auto widget = get_widget(*itp);
+                    for (auto p : tn->getParams()) {
+                        if (ImGui::MenuItem(p->getName())) {
+                            auto widget = get_widget(p);
                             if (widget == NULL) continue;
 
                             WidgetInspectorInfo info;
-                            info.m_data = *itp;
-                            info.m_name = (*itp)->getName();
+                            info.m_data = p;
+                            info.m_name = p->getName();
                             info.m_owner_name = name;
                             info.m_type = std::string(tn->getClassName()) + "::" + "TaskParam";
                             info.m_height = 100;
