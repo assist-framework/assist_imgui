@@ -171,7 +171,8 @@ namespace assist::xml::imgui
         }
 
         void change_mode(core::BaseData * d) override {
-            d->internalData().get_or_create<SaveStatus>()->change_mode();
+            if (auto s = d->internalData().get<SaveStatus>())
+                s->change_mode();
         }
 
     };
