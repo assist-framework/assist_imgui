@@ -1,343 +1,291 @@
 {
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/GLMenu.cpp": {
-        "file_timestamp": 1770709558,
-        "include_path": "assist/gl/GLMenu.cpp",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/GLMenu.h": {
-        "classes": {
-            "BaseMenuGL": {
-                "methods": [
-                    "void init()",
-                    "void pre_draw_gl( )",
-                    "void post_draw_gl()",
-                    "std::string className() const"
-                ],
-                "namespace": "assist::gl"
-            },
-            "GLMainMenuTag": {
-                "methods": [
-                    "void defaultHandler(void * , const std::type_info & runtime_type)"
-                ],
-                "namespace": "assist::gl"
-            },
-            "GLMenu": {
-                "bases": [
-                    "core::ParamsContainer"
-                ],
-                "members": {
-                    "d_menuWidth": {
-                        "type": "core::Params<float>"
+    "dependencies": "assist_core;assist_imgui;assist_gl",
+    "module": "assist_imgui_gl",
+    "sources": {
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/GLMenu.cpp": {
+            "file_timestamp": 1770709558,
+            "include_path": "assist/gl/GLMenu.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/GLMenu.h": {
+            "classes": {
+                "BaseMenuGL": {
+                    "methods": [
+                        "void init()",
+                        "void pre_draw_gl( )",
+                        "void post_draw_gl()",
+                        "std::string className() const"
+                    ],
+                    "namespace": "assist::gl"
+                },
+                "GLMainMenuTag": {
+                    "methods": [
+                        "void defaultHandler(void * , const std::type_info & runtime_type)"
+                    ],
+                    "namespace": "assist::gl"
+                },
+                "GLMenu": {
+                    "bases": [
+                        "core::ParamsContainer"
+                    ],
+                    "members": {
+                        "d_menuWidth": "core::Params<float>",
+                        "m_menu": "std::map<size_t,BaseMenuGL::SPtr>"
                     },
-                    "m_menu": {
-                        "type": "std::map<size_t,BaseMenuGL::SPtr>"
+                    "methods": [
+                        "ImVec2 do_split_menu_draw()",
+                        "int addMenu(int id = typeid(T).hash_code())",
+                        "OpenGlViewer * getGLViewer()",
+                        "std::map<size_t,BaseMenuGL::SPtr> & getMenu()",
+                        "double get_menu_width()",
+                        "void set_menu_width(double d)"
+                    ],
+                    "namespace": "assist::gl"
+                }
+            },
+            "file_timestamp": 1768396957,
+            "include_path": "assist/gl/GLMenu.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/GLRenderingFrame.h": {
+            "classes": {
+                "GLRenderingFrame": {
+                    "bases": [
+                        "core::ParamsContainer"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_backgroundColor(_init(Vec3f(0.2f, 0.2f, 0.2f), \"backgroundColor\", \"Background color of the scene\"))",
+                                "d_resolution(_init(\"resolution\", \"Rendering resolution (e.g. 1920x1080)\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_backgroundColor": "Params<Vec3f>",
+                        "d_resolution": "Params<std::string>",
+                        "m_depthBuff": "GLuint",
+                        "m_frameBuff": "GLuint",
+                        "m_hovered": "bool",
+                        "m_imageTexture": "GLuint",
+                        "m_rendering_factor": "double",
+                        "m_viewportSize": "Vec2d",
+                        "m_visual_flags": "VisualFlags"
+                    },
+                    "methods": [
+                        "GLRenderingFrame()",
+                        "double get_rendering_factor()",
+                        "~GLRenderingFrame()",
+                        "void deleteBuffers()",
+                        "void initVisual(double sz_x,double sz_y)",
+                        "char * GetGlExtensionsList()",
+                        "bool CanUseGlExtension(const std::string& ext)",
+                        "void preDraw(double sz_x,double sz_y)",
+                        "void doDraw()",
+                        "void postDraw()",
+                        "void draw(double sz_x,double sz_y)",
+                        "void setCamera(BaseCamera * c)",
+                        "void setInteraction(BaseInteraction * c)",
+                        "BaseCamera * getCamera()",
+                        "BaseInteraction * getInteraction()",
+                        "void mouseLeftPressed(int x, int y)",
+                        "void wheelEvent(double delta)",
+                        "void mouseRightPressed(int x, int y)",
+                        "void mouseMiddlePressed(int x, int y)",
+                        "void mouseLeftReleased()",
+                        "void mouseRightReleased()",
+                        "void mouseMiddleReleased()",
+                        "void mouseMoveEvent(int x, int y)",
+                        "Vec2d & getViewPort()",
+                        "VisualFlags * getVisualFlags()",
+                        "void set_rendering_factor(double d)"
+                    ],
+                    "namespace": "assist::gl"
+                }
+            },
+            "factory": {
+                "create": {
+                    "GeneralFlags": {
+                        "docs": []
+                    },
+                    "LightFlags": {
+                        "docs": []
                     }
                 },
-                "methods": [
-                    "ImVec2 do_split_menu_draw()",
-                    "int addMenu(int id = typeid(T).hash_code())",
-                    "OpenGlViewer * getGLViewer()",
-                    "std::map<size_t,BaseMenuGL::SPtr> & getMenu()",
-                    "double get_menu_width()",
-                    "void set_menu_width(double d)"
-                ],
-                "namespace": "assist::gl"
-            }
+                "get": {
+                    "GeneralFlags": {
+                        "docs": []
+                    },
+                    "LightFlags": {
+                        "docs": []
+                    }
+                }
+            },
+            "file_timestamp": 1769520549,
+            "include_path": "assist/gl/GLRenderingFrame.h"
         },
-        "file_timestamp": 1768396957,
-        "include_path": "assist/gl/GLMenu.h",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/GLRenderingFrame.h": {
-        "classes": {
-            "GLRenderingFrame": {
-                "bases": [
-                    "core::ParamsContainer"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_backgroundColor(_init(Vec3f(0.2f, 0.2f, 0.2f), \"backgroundColor\", \"Background color of the scene\"))",
-                            "d_resolution(_init(\"resolution\", \"Rendering resolution (e.g. 1920x1080)\"))"
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/OpenGlViewer.cpp": {
+            "factory": {
+                "add": {
+                    "OpenGlViewer": {
+                        "docs": [
+                            "GLRenderingFrame"
                         ]
                     }
-                ],
-                "members": {
-                    "d_backgroundColor": {
-                        "type": "Params<Vec3f>"
-                    },
-                    "d_resolution": {
-                        "type": "Params<std::string>"
-                    },
-                    "m_depthBuff": {
-                        "type": "GLuint"
-                    },
-                    "m_frameBuff": {
-                        "type": "GLuint"
-                    },
-                    "m_hovered": {
-                        "type": "bool"
-                    },
-                    "m_imageTexture": {
-                        "type": "GLuint"
-                    },
-                    "m_rendering_factor": {
-                        "type": "double"
-                    },
-                    "m_viewportSize": {
-                        "type": "Vec2d"
-                    },
-                    "m_visual_flags": {
-                        "type": "VisualFlags"
-                    }
-                },
-                "methods": [
-                    "GLRenderingFrame()",
-                    "double get_rendering_factor()",
-                    "~GLRenderingFrame()",
-                    "void deleteBuffers()",
-                    "void initVisual(double sz_x,double sz_y)",
-                    "char * GetGlExtensionsList()",
-                    "bool CanUseGlExtension(const std::string& ext)",
-                    "void preDraw(double sz_x,double sz_y)",
-                    "void doDraw()",
-                    "void postDraw()",
-                    "void draw(double sz_x,double sz_y)",
-                    "void setCamera(BaseCamera * c)",
-                    "void setInteraction(BaseInteraction * c)",
-                    "BaseCamera * getCamera()",
-                    "BaseInteraction * getInteraction()",
-                    "void mouseLeftPressed(int x, int y)",
-                    "void wheelEvent(double delta)",
-                    "void mouseRightPressed(int x, int y)",
-                    "void mouseMiddlePressed(int x, int y)",
-                    "void mouseLeftReleased()",
-                    "void mouseRightReleased()",
-                    "void mouseMiddleReleased()",
-                    "void mouseMoveEvent(int x, int y)",
-                    "Vec2d & getViewPort()",
-                    "VisualFlags * getVisualFlags()",
-                    "void set_rendering_factor(double d)"
-                ],
-                "namespace": "assist::gl"
-            }
-        },
-        "factory": {
-            "create": {
-                "GeneralFlags": {
-                    "docs": []
-                },
-                "LightFlags": {
-                    "docs": []
                 }
             },
-            "get": {
-                "GeneralFlags": {
-                    "docs": []
-                },
-                "LightFlags": {
-                    "docs": []
-                }
-            }
+            "file_timestamp": 1750403888,
+            "include_path": "assist/gl/OpenGlViewer.cpp"
         },
-        "file_timestamp": 1769520549,
-        "include_path": "assist/gl/GLRenderingFrame.h",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/OpenGlViewer.cpp": {
-        "factory": {
-            "add": {
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/OpenGlViewer.h": {
+            "classes": {
                 "OpenGlViewer": {
-                    "docs": [
-                        "GLRenderingFrame"
-                    ]
+                    "bases": [
+                        "visual::BaseCustomGUI"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_menu(this)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_local_camera": "std::shared_ptr<BaseCamera>",
+                        "m_local_interaction": "std::shared_ptr<BaseInteraction>",
+                        "m_menu": "GLMenu",
+                        "m_opengl": "GLRenderingFrame",
+                        "m_viewportTopLeft": "ImVec2"
+                    },
+                    "methods": [
+                        "OpenGlViewer()",
+                        "void draw(visual::MainWindow * ) override",
+                        "void handleMouseEvents(const ImVec2 & mouse_pos)",
+                        "ImVec2 & getViewPortTopLeft()",
+                        "BaseCamera * getCamera()",
+                        "BaseInteraction * getInteraction()",
+                        "void clearCamera()",
+                        "void setDynamicCamera(std::shared_ptr<BaseCamera> lc)",
+                        "void setModelCamera(BaseCamera * lc)",
+                        "void clearInteraction()",
+                        "void setDynamicInteraction(std::shared_ptr<BaseInteraction> li)",
+                        "void setModelInteraction(BaseInteraction * li)",
+                        "bool isDynamicCamera()",
+                        "bool isDynamicInteraction()",
+                        "GLRenderingFrame * getFrame()",
+                        "GLMenu * getMenu()"
+                    ],
+                    "namespace": "assist::gl"
                 }
-            }
+            },
+            "file_timestamp": 1767600818,
+            "include_path": "assist/gl/OpenGlViewer.h"
         },
-        "file_timestamp": 1750403888,
-        "include_path": "assist/gl/OpenGlViewer.cpp",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/OpenGlViewer.h": {
-        "classes": {
-            "OpenGlViewer": {
-                "bases": [
-                    "visual::BaseCustomGUI"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "m_menu(this)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "m_local_camera": {
-                        "type": "std::shared_ptr<BaseCamera>"
-                    },
-                    "m_local_interaction": {
-                        "type": "std::shared_ptr<BaseInteraction>"
-                    },
-                    "m_menu": {
-                        "type": "GLMenu"
-                    },
-                    "m_opengl": {
-                        "type": "GLRenderingFrame"
-                    },
-                    "m_viewportTopLeft": {
-                        "type": "ImVec2"
-                    }
-                },
-                "methods": [
-                    "OpenGlViewer()",
-                    "void draw(visual::MainWindow * ) override",
-                    "void handleMouseEvents(const ImVec2 & mouse_pos)",
-                    "ImVec2 & getViewPortTopLeft()",
-                    "BaseCamera * getCamera()",
-                    "BaseInteraction * getInteraction()",
-                    "void clearCamera()",
-                    "void setDynamicCamera(std::shared_ptr<BaseCamera> lc)",
-                    "void setModelCamera(BaseCamera * lc)",
-                    "void clearInteraction()",
-                    "void setDynamicInteraction(std::shared_ptr<BaseInteraction> li)",
-                    "void setModelInteraction(BaseInteraction * li)",
-                    "bool isDynamicCamera()",
-                    "bool isDynamicInteraction()",
-                    "GLRenderingFrame * getFrame()",
-                    "GLMenu * getMenu()"
-                ],
-                "namespace": "assist::gl"
-            }
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLInteractionMenu.cpp": {
+            "file_timestamp": 1750403888,
+            "include_path": "assist/gl/menu/GLInteractionMenu.cpp"
         },
-        "file_timestamp": 1767600818,
-        "include_path": "assist/gl/OpenGlViewer.h",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLInteractionMenu.cpp": {
-        "file_timestamp": 1750403888,
-        "include_path": "assist/gl/menu/GLInteractionMenu.cpp",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLInteractionMenu.h": {
-        "classes": {
-            "GLInteractionMenu": {
-                "bases": [
-                    "BaseMenuGL"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "m_selected_id_camera(0)",
-                            "m_selected_id_interaction(0)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "m_screenSizes": {
-                        "type": "std::vector<std::string>"
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLInteractionMenu.h": {
+            "classes": {
+                "GLInteractionMenu": {
+                    "bases": [
+                        "BaseMenuGL"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_selected_id_camera(0)",
+                                "m_selected_id_interaction(0)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_screenSizes": "std::vector<std::string>",
+                        "m_selected_id_camera": "unsigned",
+                        "m_selected_id_interaction": "unsigned"
                     },
-                    "m_selected_id_camera": {
-                        "type": "unsigned"
+                    "methods": [
+                        "GLInteractionMenu()",
+                        "void init() override",
+                        "char * name() const override",
+                        "void selectCamera()",
+                        "void selectInteraction()",
+                        "void showCamera()",
+                        "void showInteraction()",
+                        "void pre_draw_gl() override",
+                        "void draw_menu() override"
+                    ],
+                    "namespace": "assist::gl"
+                }
+            },
+            "file_timestamp": 1773217254,
+            "include_path": "assist/gl/menu/GLInteractionMenu.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLModelInsight.cpp": {
+            "file_timestamp": 1773217254,
+            "include_path": "assist/gl/menu/GLModelInsight.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLModelInsight.h": {
+            "classes": {
+                "GLModelInsight": {
+                    "bases": [
+                        "BaseMenuGL"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_height(0)",
+                                "m_bottom_height(300)",
+                                "m_selected_models(NULL)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_bottom_height": "float",
+                        "m_height": "float"
                     },
-                    "m_selected_id_interaction": {
-                        "type": "unsigned"
-                    }
-                },
-                "methods": [
-                    "GLInteractionMenu()",
-                    "void init() override",
-                    "char * name() const override",
-                    "void selectCamera()",
-                    "void selectInteraction()",
-                    "void showCamera()",
-                    "void showInteraction()",
-                    "void pre_draw_gl() override",
-                    "void draw_menu() override"
-                ],
-                "namespace": "assist::gl"
-            }
+                    "methods": [
+                        "GLModelInsight()",
+                        "char * name() const override",
+                        "void DrawEye(ImDrawList* dl, const ImVec2& min, const ImVec2& max, bool visible, ImU32 color)",
+                        "void draw_menu() override",
+                        "void showObject(BaseVisualModel * model, const std::string & filter)",
+                        "void showNavigation()",
+                        "void showSelection()",
+                        "void post_draw_gl()"
+                    ],
+                    "namespace": "assist::gl"
+                }
+            },
+            "file_timestamp": 1770709558,
+            "include_path": "assist/gl/menu/GLModelInsight.h"
         },
-        "factory": null,
-        "file_timestamp": 1773217254,
-        "include_path": "assist/gl/menu/GLInteractionMenu.h",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLModelInsight.cpp": {
-        "file_timestamp": 1773217254,
-        "include_path": "assist/gl/menu/GLModelInsight.cpp",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLModelInsight.h": {
-        "classes": {
-            "GLModelInsight": {
-                "bases": [
-                    "BaseMenuGL"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "m_height(0)",
-                            "m_bottom_height(300)",
-                            "m_selected_models(NULL)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "m_bottom_height": {
-                        "type": "float"
-                    },
-                    "m_height": {
-                        "type": "float"
-                    }
-                },
-                "methods": [
-                    "GLModelInsight()",
-                    "char * name() const override",
-                    "void DrawEye(ImDrawList* dl, const ImVec2& min, const ImVec2& max, bool visible, ImU32 color)",
-                    "void draw_menu() override",
-                    "void showObject(BaseVisualModel * model, const std::string & filter)",
-                    "void showNavigation()",
-                    "void showSelection()",
-                    "void post_draw_gl()"
-                ],
-                "namespace": "assist::gl"
-            }
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLRenderingMenu.cpp": {
+            "file_timestamp": 1770709558,
+            "include_path": "assist/gl/menu/GLRenderingMenu.cpp"
         },
-        "file_timestamp": 1770709558,
-        "include_path": "assist/gl/menu/GLModelInsight.h",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLRenderingMenu.cpp": {
-        "factory": null,
-        "file_timestamp": 1770709558,
-        "include_path": "assist/gl/menu/GLRenderingMenu.cpp",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLRenderingMenu.h": {
-        "classes": {
-            "RenderingMenu": {
-                "bases": [
-                    "BaseMenuGL"
-                ],
-                "methods": [
-                    "RenderingMenu()",
-                    "char * name() const override",
-                    "void draw_menu() override"
-                ],
-                "namespace": "assist::gl"
-            }
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLRenderingMenu.h": {
+            "classes": {
+                "RenderingMenu": {
+                    "bases": [
+                        "BaseMenuGL"
+                    ],
+                    "methods": [
+                        "RenderingMenu()",
+                        "char * name() const override",
+                        "void draw_menu() override"
+                    ],
+                    "namespace": "assist::gl"
+                }
+            },
+            "file_timestamp": 1768399163,
+            "include_path": "assist/gl/menu/GLRenderingMenu.h"
         },
-        "file_timestamp": 1768399163,
-        "include_path": "assist/gl/menu/GLRenderingMenu.h",
-        "module": "assist_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/initPlugin.cpp": {
-        "file_timestamp": 1770709558,
-        "include_path": "assist/initPlugin.cpp",
-        "module": "assist_imgui_gl"
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/initPlugin.cpp": {
+            "file_timestamp": 1770709558,
+            "include_path": "assist/initPlugin.cpp"
+        }
     }
 }
