@@ -1,0 +1,119 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/assist/pylib/visual/imgui/MainWindow.cpp": {
+        "factory": null,
+        "file_timestamp": 1758543110,
+        "include_path": "assist/pylib/visual/imgui/MainWindow.cpp",
+        "module": "assist_pylib_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/assist/pylib/visual/imgui/PyInspectorGui.cpp": {
+        "factory": {
+            "add": {
+                "PyInspectorGui": {
+                    "docs": [
+                        "Widget"
+                    ]
+                }
+            }
+        },
+        "file_timestamp": 1750403888,
+        "include_path": "assist/pylib/visual/imgui/PyInspectorGui.cpp",
+        "module": "assist_pylib_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/assist/pylib/visual/imgui/PyInspectorGui.h": {
+        "classes": {
+            "PyInspectorGui": {
+                "bases": [
+                    "visual::BaseCustomGUI"
+                ],
+                "methods": [
+                    "PyInspectorGui()",
+                    "void draw(visual::MainWindow *)",
+                    "void showRegisteredMethods()",
+                    "void showBuiltMethods()",
+                    "void showRegisteredAttributes()",
+                    "void showBuiltAttributes()"
+                ],
+                "namespace": "assist::visual::imgui"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1750403888,
+        "include_path": "assist/pylib/visual/imgui/PyInspectorGui.h",
+        "module": "assist_pylib_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/assist/pylib/widget/PyFunctionWidget.cpp": {
+        "factory": null,
+        "file_timestamp": 1762156573,
+        "include_path": "assist/pylib/widget/PyFunctionWidget.cpp",
+        "module": "assist_pylib_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/assist/pylib/widget/PyFunctionWidget.h": {
+        "classes": {
+            "BasePyFunctionWidget": {
+                "members": {
+                    "m_buf": {
+                        "type": "std::vector<char>"
+                    },
+                    "m_item_current_idx_resolution": {
+                        "type": "unsigned"
+                    }
+                },
+                "methods": [
+                    "BasePyFunctionWidget()",
+                    "void draw_widget_function(const DataPyFunction * data)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "PyFunctionWidget": {
+                "bases": [
+                    "assist::visual::TBaseWidgetData<DataPyFunction>",
+                    "BasePyFunctionWidget"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "assist::visual::TBaseWidgetData<DataPyFunction>(d)"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "PyFunctionWidget(core::ConnectableData<DataPyFunction> * d)",
+                    "void setModule(const char * module) override",
+                    "void setFunction(const char * fct) override",
+                    "void draw(float , float ) override"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "PyRunFunctionWidget": {
+                "bases": [
+                    "assist::visual::TBaseWidget<PyExecuteFunction>",
+                    "BasePyFunctionWidget"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "assist::visual::TBaseWidget<PyExecuteFunction>(d)"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "PyRunFunctionWidget(core::Base * d)",
+                    "void setModule(const char * module) override",
+                    "void setFunction(const char * fct) override",
+                    "void draw(float , float ) override"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "file_timestamp": 1765265908,
+        "include_path": "assist/pylib/widget/PyFunctionWidget.h",
+        "module": "assist_pylib_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/initPlugin.cpp": {
+        "file_timestamp": 1758543110,
+        "include_path": "initPlugin.cpp",
+        "module": "assist_pylib_imgui"
+    }
+}

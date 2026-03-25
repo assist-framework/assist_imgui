@@ -1,0 +1,148 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/XML_Backend.h": {
+        "file_timestamp": 1773217254,
+        "include_path": "assist/xml/XML_Backend.h",
+        "module": "assist_xml_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/XML_BaseCustomGUI.h": {
+        "file_timestamp": 1773217254,
+        "include_path": "assist/xml/XML_BaseCustomGUI.h",
+        "module": "assist_xml_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/XML_CustomGUI.h": {
+        "file_timestamp": 1773217254,
+        "include_path": "assist/xml/XML_CustomGUI.h",
+        "module": "assist_xml_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/XML_WidgetInspector.h": {
+        "file_timestamp": 1765265908,
+        "include_path": "assist/xml/XML_WidgetInspector.h",
+        "module": "assist_xml_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/custom_gui/XMLLoadSaveGui.cpp": {
+        "factory": {
+            "add": {
+                "XMLLoadSaveGui": {
+                    "docs": [
+                        "Custom gui to inspect registered factories"
+                    ]
+                }
+            }
+        },
+        "file_timestamp": 1770709910,
+        "include_path": "assist/xml/custom_gui/XMLLoadSaveGui.cpp",
+        "module": "assist_xml_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/custom_gui/XMLLoadSaveGui.h": {
+        "classes": {
+            "XMLLoadSaveGui": {
+                "bases": [
+                    "BaseCustomGUI"
+                ],
+                "members": {
+                    "m_width_left": {
+                        "type": "float"
+                    }
+                },
+                "methods": [
+                    "XMLLoadSaveGui()",
+                    "void draw(MainWindow *) override",
+                    "ImVec4 bindColor(const void* bind) const",
+                    "void showBindTooltip(const void* bind) const",
+                    "void drawNode(xml::TreeElement* node)"
+                ],
+                "namespace": "assist::visual"
+            }
+        },
+        "file_timestamp": 1772437439,
+        "include_path": "assist/xml/custom_gui/XMLLoadSaveGui.h",
+        "module": "assist_xml_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/initPlugin.cpp": {
+        "classes": {
+            "FileOpenXML": {
+                "bases": [
+                    "visual::MenuBarItem"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "visual::MenuBarItem(\"Open Xml\")"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_lastFolder": {
+                        "type": "std::string"
+                    },
+                    "m_openFileDialog": {
+                        "type": "ImGui::FileBrowser"
+                    }
+                },
+                "methods": [
+                    "FileOpenXML()",
+                    "void update() override",
+                    "void select() override"
+                ],
+                "namespace": "assist::xml::imgui"
+            },
+            "FileSaveAsXML": {
+                "bases": [
+                    "visual::MenuBarItem"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "visual::MenuBarItem(\"Save As Xml\")",
+                            "m_saveAsFileDialog(ImGuiFileBrowserFlags_EnterNewFilename | ImGuiFileBrowserFlags_CloseOnEsc | ImGuiFileBrowserFlags_CreateNewDir)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_saveAsFileDialog": {
+                        "type": "ImGui::FileBrowser"
+                    }
+                },
+                "methods": [
+                    "FileSaveAsXML()",
+                    "void update() override",
+                    "void select() override"
+                ],
+                "namespace": "assist::xml::imgui"
+            },
+            "FileSaveXML": {
+                "bases": [
+                    "visual::MenuBarItem"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "visual::MenuBarItem(\"Save Xml\")"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "FileSaveXML()",
+                    "void select() override"
+                ],
+                "namespace": "assist::xml::imgui"
+            },
+            "ImguiClickParamUtilsXML": {
+                "bases": [
+                    "visual::ImguiClickParamUtils"
+                ],
+                "methods": [
+                    "ImVec4 getColor(core::BaseData * d) override",
+                    "void change_mode(core::BaseData * d) override"
+                ],
+                "namespace": "assist::xml::imgui"
+            }
+        },
+        "file_timestamp": 1774276065,
+        "include_path": "assist/xml/initPlugin.cpp",
+        "module": "assist_xml_imgui"
+    }
+}
