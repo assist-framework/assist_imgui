@@ -2,11 +2,11 @@
     "dependencies": "assist_core;assist_imgui;assist_gl",
     "module": "assist_imgui_gl",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/GLMenu.cpp": {
+        "src/assist/gl/GLMenu.cpp": {
             "file_timestamp": 1770709558,
             "include_path": "assist/gl/GLMenu.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/GLMenu.h": {
+        "src/assist/gl/GLMenu.h": {
             "classes": {
                 "BaseMenuGL": {
                     "methods": [
@@ -45,7 +45,7 @@
             "file_timestamp": 1768396957,
             "include_path": "assist/gl/GLMenu.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/GLRenderingFrame.h": {
+        "src/assist/gl/GLRenderingFrame.h": {
             "classes": {
                 "GLRenderingFrame": {
                     "bases": [
@@ -123,7 +123,7 @@
             "file_timestamp": 1769520549,
             "include_path": "assist/gl/GLRenderingFrame.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/OpenGlViewer.cpp": {
+        "src/assist/gl/OpenGlViewer.cpp": {
             "factory": {
                 "add": {
                     "OpenGlViewer": {
@@ -136,7 +136,7 @@
             "file_timestamp": 1750403888,
             "include_path": "assist/gl/OpenGlViewer.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/OpenGlViewer.h": {
+        "src/assist/gl/OpenGlViewer.h": {
             "classes": {
                 "OpenGlViewer": {
                     "bases": [
@@ -181,11 +181,11 @@
             "file_timestamp": 1767600818,
             "include_path": "assist/gl/OpenGlViewer.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLInteractionMenu.cpp": {
+        "src/assist/gl/menu/GLInteractionMenu.cpp": {
             "file_timestamp": 1750403888,
             "include_path": "assist/gl/menu/GLInteractionMenu.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLInteractionMenu.h": {
+        "src/assist/gl/menu/GLInteractionMenu.h": {
             "classes": {
                 "GLInteractionMenu": {
                     "bases": [
@@ -222,11 +222,11 @@
             "file_timestamp": 1773217254,
             "include_path": "assist/gl/menu/GLInteractionMenu.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLModelInsight.cpp": {
+        "src/assist/gl/menu/GLModelInsight.cpp": {
             "file_timestamp": 1773217254,
             "include_path": "assist/gl/menu/GLModelInsight.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLModelInsight.h": {
+        "src/assist/gl/menu/GLModelInsight.h": {
             "classes": {
                 "GLModelInsight": {
                     "bases": [
@@ -262,11 +262,11 @@
             "file_timestamp": 1770709558,
             "include_path": "assist/gl/menu/GLModelInsight.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLRenderingMenu.cpp": {
+        "src/assist/gl/menu/GLRenderingMenu.cpp": {
             "file_timestamp": 1770709558,
             "include_path": "assist/gl/menu/GLRenderingMenu.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/gl/menu/GLRenderingMenu.h": {
+        "src/assist/gl/menu/GLRenderingMenu.h": {
             "classes": {
                 "RenderingMenu": {
                     "bases": [
@@ -283,7 +283,7 @@
             "file_timestamp": 1768399163,
             "include_path": "assist/gl/menu/GLRenderingMenu.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui_gl/src/assist/initPlugin.cpp": {
+        "src/assist/initPlugin.cpp": {
             "file_timestamp": 1770709558,
             "include_path": "assist/initPlugin.cpp"
         }

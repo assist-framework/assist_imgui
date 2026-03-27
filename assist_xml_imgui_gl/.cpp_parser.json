@@ -2,27 +2,27 @@
     "dependencies": "assist_xml;assist_xml_core;assist_imgui_gl",
     "module": "assist_xml_imgui_gl",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui_gl/src/assist/xml/GLMainMenu.h": {
+        "src/assist/xml/GLMainMenu.h": {
             "file_timestamp": 1767600818,
             "include_path": "assist/xml/GLMainMenu.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui_gl/src/assist/xml/GLMenu.h": {
+        "src/assist/xml/GLMenu.h": {
             "file_timestamp": 1771573713,
             "include_path": "assist/xml/GLMenu.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui_gl/src/assist/xml/GLRenderingFrame.h": {
+        "src/assist/xml/GLRenderingFrame.h": {
             "file_timestamp": 1770710088,
             "include_path": "assist/xml/GLRenderingFrame.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui_gl/src/assist/xml/OpenGlViewer.h": {
+        "src/assist/xml/OpenGlViewer.h": {
             "file_timestamp": 1772437439,
             "include_path": "assist/xml/OpenGlViewer.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui_gl/src/assist/xml/VisualFlags.h": {
+        "src/assist/xml/VisualFlags.h": {
             "file_timestamp": 1770710096,
             "include_path": "assist/xml/VisualFlags.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui_gl/src/assist/xml/initPlugin.cpp": {
+        "src/assist/xml/initPlugin.cpp": {
             "file_timestamp": 1767600818,
             "include_path": "assist/xml/initPlugin.cpp"
         }

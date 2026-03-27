@@ -2,7 +2,7 @@
     "dependencies": "assist_core;imgui;imgui-filebrowser",
     "module": "assist_imgui",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/Utils.h": {
+        "src/assist/visual/Utils.h": {
             "classes": {
                 "ImguiClickParamUtils": {
                     "bases": [
@@ -14,11 +14,11 @@
             "file_timestamp": 1772437439,
             "include_path": "assist/visual/Utils.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/VisualFactory.cpp": {
+        "src/assist/visual/VisualFactory.cpp": {
             "file_timestamp": 1773217254,
             "include_path": "assist/visual/VisualFactory.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/VisualFactory.h": {
+        "src/assist/visual/VisualFactory.h": {
             "classes": {
                 "ActionMenuFactoryTag": {
                     "methods": [
@@ -42,11 +42,11 @@
             "file_timestamp": 1770884128,
             "include_path": "assist/visual/VisualFactory.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/BaseCustomGUI.cpp": {
+        "src/assist/visual/custom_gui/BaseCustomGUI.cpp": {
             "file_timestamp": 1750403888,
             "include_path": "assist/visual/custom_gui/BaseCustomGUI.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/BaseCustomGUI.h": {
+        "src/assist/visual/custom_gui/BaseCustomGUI.h": {
             "classes": {
                 "BaseCustomGUI": {
                     "bases": [
@@ -97,7 +97,7 @@
             "file_timestamp": 1769519981,
             "include_path": "assist/visual/custom_gui/BaseCustomGUI.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUI/CustomGuiContext.h": {
+        "src/assist/visual/custom_gui/CustomGUI/CustomGuiContext.h": {
             "classes": {
                 "CustomGuiContext": {
                     "bases": [
@@ -134,7 +134,7 @@
             "file_timestamp": 1750947052,
             "include_path": "assist/visual/custom_gui/CustomGUI/CustomGuiContext.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h": {
+        "src/assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h": {
             "classes": {
                 "NamespaceMapEntries": {
                     "members": {
@@ -154,7 +154,7 @@
             "file_timestamp": 1772437439,
             "include_path": "assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUI/SchedulerInspector.cpp": {
+        "src/assist/visual/custom_gui/CustomGUI/SchedulerInspector.cpp": {
             "factory": {
                 "add": {
                     "SchedulerInspector": {
@@ -167,7 +167,7 @@
             "file_timestamp": 1768904856,
             "include_path": "assist/visual/custom_gui/CustomGUI/SchedulerInspector.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUI/SchedulerInspector.h": {
+        "src/assist/visual/custom_gui/CustomGUI/SchedulerInspector.h": {
             "classes": {
                 "SchedulerInspector": {
                     "bases": [
@@ -182,7 +182,7 @@
             "file_timestamp": 1769514379,
             "include_path": "assist/visual/custom_gui/CustomGUI/SchedulerInspector.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUI/SelectionInternalData.cpp": {
+        "src/assist/visual/custom_gui/CustomGUI/SelectionInternalData.cpp": {
             "factory": {
                 "add": {
                     "InternalDataViewer": {
@@ -195,7 +195,7 @@
             "file_timestamp": 1750403888,
             "include_path": "assist/visual/custom_gui/CustomGUI/SelectionInternalData.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUI/SelectionInternalData.h": {
+        "src/assist/visual/custom_gui/CustomGUI/SelectionInternalData.h": {
             "classes": {
                 "InternalDataViewer": {
                     "bases": [
@@ -217,7 +217,7 @@
             "file_timestamp": 1773217254,
             "include_path": "assist/visual/custom_gui/CustomGUI/SelectionInternalData.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUI/TypeConvInspector.cpp": {
+        "src/assist/visual/custom_gui/CustomGUI/TypeConvInspector.cpp": {
             "factory": {
                 "add": {
                     "TypeConvInspector": {
@@ -230,7 +230,7 @@
             "file_timestamp": 1750403888,
             "include_path": "assist/visual/custom_gui/CustomGUI/TypeConvInspector.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUI/TypeConvInspector.h": {
+        "src/assist/visual/custom_gui/CustomGUI/TypeConvInspector.h": {
             "classes": {
                 "TypeConvInspector": {
                     "bases": [
@@ -246,7 +246,7 @@
             "file_timestamp": 1768904856,
             "include_path": "assist/visual/custom_gui/CustomGUI/TypeConvInspector.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUI/WidgetInspector.cpp": {
+        "src/assist/visual/custom_gui/CustomGUI/WidgetInspector.cpp": {
             "factory": {
                 "add": {
                     "WidgetInspector": {
@@ -259,7 +259,7 @@
             "file_timestamp": 1750403888,
             "include_path": "assist/visual/custom_gui/CustomGUI/WidgetInspector.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUI/WidgetInspector.h": {
+        "src/assist/visual/custom_gui/CustomGUI/WidgetInspector.h": {
             "classes": {
                 "WidgetInspector": {
                     "bases": [
@@ -288,11 +288,11 @@
             "file_timestamp": 1773217254,
             "include_path": "assist/visual/custom_gui/CustomGUI/WidgetInspector.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUIFactory.cpp": {
+        "src/assist/visual/custom_gui/CustomGUIFactory.cpp": {
             "file_timestamp": 1750403888,
             "include_path": "assist/visual/custom_gui/CustomGUIFactory.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/CustomGUIFactory.h": {
+        "src/assist/visual/custom_gui/CustomGUIFactory.h": {
             "classes": {
                 "BaseCreator": {
                     "internal-class": "CustomGUIFactory",
@@ -377,7 +377,7 @@
             "file_timestamp": 1752223366,
             "include_path": "assist/visual/custom_gui/CustomGUIFactory.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/FactoryInspectorGui.cpp": {
+        "src/assist/visual/custom_gui/FactoryInspectorGui.cpp": {
             "factory": {
                 "add": {
                     "FactoryInspectorGui": {
@@ -390,7 +390,7 @@
             "file_timestamp": 1765265908,
             "include_path": "assist/visual/custom_gui/FactoryInspectorGui.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/FactoryInspectorGui.h": {
+        "src/assist/visual/custom_gui/FactoryInspectorGui.h": {
             "classes": {
                 "FactoryInspectorGui": {
                     "bases": [
@@ -407,7 +407,7 @@
             "file_timestamp": 1765265908,
             "include_path": "assist/visual/custom_gui/FactoryInspectorGui.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/MainMenuBar.cpp": {
+        "src/assist/visual/custom_gui/MainMenuBar.cpp": {
             "classes": {
                 "LoadPluginMenu": {
                     "bases": [
@@ -446,7 +446,7 @@
             "file_timestamp": 1761831758,
             "include_path": "assist/visual/custom_gui/MainMenuBar.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/custom_gui/MainMenuBar.h": {
+        "src/assist/visual/custom_gui/MainMenuBar.h": {
             "classes": {
                 "BaseMenuBar": {
                     "methods": [
@@ -516,11 +516,11 @@
             "file_timestamp": 1767600818,
             "include_path": "assist/visual/custom_gui/MainMenuBar.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/imgui.h": {
+        "src/assist/visual/imgui.h": {
             "file_timestamp": 1772437439,
             "include_path": "assist/visual/imgui.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/widget/WidgetData.cpp": {
+        "src/assist/visual/widget/WidgetData.cpp": {
             "factory": {
                 "add_widget": {
                     "FilenameWidget": {
@@ -579,7 +579,7 @@
             "file_timestamp": 1765265908,
             "include_path": "assist/visual/widget/WidgetData.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/widget/WidgetData.h": {
+        "src/assist/visual/widget/WidgetData.h": {
             "classes": {
                 "BaseWidget": {
                     "bases": [
@@ -870,11 +870,11 @@
             "file_timestamp": 1765265908,
             "include_path": "assist/visual/widget/WidgetData.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/widget/WidgetFactory.cpp": {
+        "src/assist/visual/widget/WidgetFactory.cpp": {
             "file_timestamp": 1765265908,
             "include_path": "assist/visual/widget/WidgetFactory.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/widget/WidgetFactory.h": {
+        "src/assist/visual/widget/WidgetFactory.h": {
             "classes": {
                 "RegisterClass": {
                     "internal-class": "WidgetFactory",
@@ -908,11 +908,11 @@
             "file_timestamp": 1765440329,
             "include_path": "assist/visual/widget/WidgetFactory.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/window/ImguiWindow.cpp": {
+        "src/assist/visual/window/ImguiWindow.cpp": {
             "file_timestamp": 1759483411,
             "include_path": "assist/visual/window/ImguiWindow.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/window/ImguiWindow.h": {
+        "src/assist/visual/window/ImguiWindow.h": {
             "classes": {
                 "BaseImguiWindow": {
                     "bases": [
@@ -956,11 +956,11 @@
             "file_timestamp": 1772437439,
             "include_path": "assist/visual/window/ImguiWindow.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/window/MainWindow.cpp": {
+        "src/assist/visual/window/MainWindow.cpp": {
             "file_timestamp": 1756796262,
             "include_path": "assist/visual/window/MainWindow.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/window/MainWindow.h": {
+        "src/assist/visual/window/MainWindow.h": {
             "classes": {
                 "Backend": {
                     "bases": [
@@ -1043,7 +1043,7 @@
             "file_timestamp": 1772437439,
             "include_path": "assist/visual/window/MainWindow.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/assist/visual/window/WindowBackend.h": {
+        "src/assist/visual/window/WindowBackend.h": {
             "classes": {
                 "WindowBackend": {
                     "constructors": [
@@ -1066,7 +1066,7 @@
             "file_timestamp": 1772437439,
             "include_path": "assist/visual/window/WindowBackend.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_imgui/src/initPlugin.cpp": {
+        "src/initPlugin.cpp": {
             "file_timestamp": 1752245110,
             "include_path": "initPlugin.cpp"
         }

@@ -2,11 +2,11 @@
     "dependencies": "assist_core;assist_imgui;assist_pylib;assist_pylib_core",
     "module": "assist_pylib_imgui",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/assist/pylib/visual/imgui/MainWindow.cpp": {
+        "src/assist/pylib/visual/imgui/MainWindow.cpp": {
             "file_timestamp": 1758543110,
             "include_path": "assist/pylib/visual/imgui/MainWindow.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/assist/pylib/visual/imgui/PyInspectorGui.cpp": {
+        "src/assist/pylib/visual/imgui/PyInspectorGui.cpp": {
             "factory": {
                 "add": {
                     "PyInspectorGui": {
@@ -19,7 +19,7 @@
             "file_timestamp": 1750403888,
             "include_path": "assist/pylib/visual/imgui/PyInspectorGui.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/assist/pylib/visual/imgui/PyInspectorGui.h": {
+        "src/assist/pylib/visual/imgui/PyInspectorGui.h": {
             "classes": {
                 "PyInspectorGui": {
                     "bases": [
@@ -39,11 +39,11 @@
             "file_timestamp": 1750403888,
             "include_path": "assist/pylib/visual/imgui/PyInspectorGui.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/assist/pylib/widget/PyFunctionWidget.cpp": {
+        "src/assist/pylib/widget/PyFunctionWidget.cpp": {
             "file_timestamp": 1762156573,
             "include_path": "assist/pylib/widget/PyFunctionWidget.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/assist/pylib/widget/PyFunctionWidget.h": {
+        "src/assist/pylib/widget/PyFunctionWidget.h": {
             "classes": {
                 "BasePyFunctionWidget": {
                     "members": {
@@ -102,7 +102,7 @@
             "file_timestamp": 1765265908,
             "include_path": "assist/pylib/widget/PyFunctionWidget.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_pylib_imgui/src/initPlugin.cpp": {
+        "src/initPlugin.cpp": {
             "file_timestamp": 1758543110,
             "include_path": "initPlugin.cpp"
         }

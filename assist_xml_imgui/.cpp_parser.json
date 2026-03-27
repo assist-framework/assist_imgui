@@ -2,23 +2,23 @@
     "dependencies": "assist_core;assist_xml;assist_imgui",
     "module": "assist_xml_imgui",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/XML_Backend.h": {
+        "src/assist/xml/XML_Backend.h": {
             "file_timestamp": 1773217254,
             "include_path": "assist/xml/XML_Backend.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/XML_BaseCustomGUI.h": {
+        "src/assist/xml/XML_BaseCustomGUI.h": {
             "file_timestamp": 1773217254,
             "include_path": "assist/xml/XML_BaseCustomGUI.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/XML_CustomGUI.h": {
+        "src/assist/xml/XML_CustomGUI.h": {
             "file_timestamp": 1773217254,
             "include_path": "assist/xml/XML_CustomGUI.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/XML_WidgetInspector.h": {
+        "src/assist/xml/XML_WidgetInspector.h": {
             "file_timestamp": 1765265908,
             "include_path": "assist/xml/XML_WidgetInspector.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/custom_gui/XMLLoadSaveGui.cpp": {
+        "src/assist/xml/custom_gui/XMLLoadSaveGui.cpp": {
             "factory": {
                 "add": {
                     "XMLLoadSaveGui": {
@@ -31,7 +31,7 @@
             "file_timestamp": 1770709910,
             "include_path": "assist/xml/custom_gui/XMLLoadSaveGui.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/custom_gui/XMLLoadSaveGui.h": {
+        "src/assist/xml/custom_gui/XMLLoadSaveGui.h": {
             "classes": {
                 "XMLLoadSaveGui": {
                     "bases": [
@@ -53,7 +53,7 @@
             "file_timestamp": 1772437439,
             "include_path": "assist/xml/custom_gui/XMLLoadSaveGui.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_imgui/assist_xml_imgui/src/assist/xml/initPlugin.cpp": {
+        "src/assist/xml/initPlugin.cpp": {
             "classes": {
                 "FileOpenXML": {
                     "bases": [
