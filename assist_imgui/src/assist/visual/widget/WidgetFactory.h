@@ -84,10 +84,10 @@ class WidgetFactory : public assist::core::TreeFactory<
 > {
 public:
 
-    class RegisterClass {
+    class RegisterObject {
     public:
 
-        RegisterClass() {}
+        RegisterObject() {}
 
         template<class T,class WIDGET>
         static visual::BaseWidget* create_widget(core::ConnectableData<T> * d) {
@@ -95,10 +95,10 @@ public:
         }
 
         template<class WIDGET>
-        RegisterClass add_widget() {
+        RegisterObject add() {
             typedef typename WIDGET::DATA_WIDGET DATA_WIDGET;
             WidgetFactory::add<core::ConnectableData<DATA_WIDGET>>(&create_widget<DATA_WIDGET,WIDGET>);
-            return RegisterClass();
+            return RegisterObject();
         }
 
         operator int() { return 0; }
