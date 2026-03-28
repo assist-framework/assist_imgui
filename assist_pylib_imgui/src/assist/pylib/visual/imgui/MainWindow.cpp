@@ -5,7 +5,7 @@
 
 namespace assist::pylib::binding {
 
-int bind_mw = AssistPython::RegisterCommand()
+int bind_mw = AssistPython::RegisterPyBinding()
 .add<assist::visual::MainWindow>("get_id", "Get the id of the main window",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
 

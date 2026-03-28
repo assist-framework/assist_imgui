@@ -4,7 +4,7 @@
 
 namespace assist::pylib {
 
-int PyFunctionWidgetClass = visual::WidgetFactory::RegisterObject()
+int PyFunctionWidgetClass = visual::WidgetFactory::RegisterWidget()
 .add<PyFunctionWidget >()
 .add<PyRunFunctionWidget >()
 ;

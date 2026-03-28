@@ -4,7 +4,7 @@
 
 namespace assist::visual {
 
-int defaultWidgets = WidgetFactory::RegisterObject()
+int defaultWidgets = WidgetFactory::RegisterWidget()
 .add<BooleanDataWidget >()
 .add<DataListOptionWidget<std::string> >()
 .add<DataListOptionWidget<std::pair<std::string,std::string>> >()

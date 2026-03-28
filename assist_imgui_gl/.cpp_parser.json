@@ -3,7 +3,7 @@
     "module": "assist_imgui_gl",
     "sources": {
         "src/assist/gl/GLMenu.cpp": {
-            "file_timestamp": 1770709558,
+            "file_timestamp": 1770407154,
             "include_path": "assist/gl/GLMenu.cpp"
         },
         "src/assist/gl/GLMenu.h": {
@@ -42,7 +42,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1768396957,
+            "file_timestamp": 1770404554,
             "include_path": "assist/gl/GLMenu.h"
         },
         "src/assist/gl/GLRenderingFrame.h": {
@@ -102,38 +102,23 @@
                     "namespace": "assist::gl"
                 }
             },
-            "factory": {
-                "create": {
-                    "GeneralFlags": {
-                        "docs": []
-                    },
-                    "LightFlags": {
-                        "docs": []
-                    }
-                },
-                "get": {
-                    "GeneralFlags": {
-                        "docs": []
-                    },
-                    "LightFlags": {
-                        "docs": []
-                    }
-                }
-            },
-            "file_timestamp": 1769520549,
+            "file_timestamp": 1769587571,
             "include_path": "assist/gl/GLRenderingFrame.h"
         },
         "src/assist/gl/OpenGlViewer.cpp": {
-            "factory": {
-                "add": {
-                    "OpenGlViewer": {
-                        "docs": [
-                            "GLRenderingFrame"
-                        ]
-                    }
+            "factories": {
+                "visual::CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "OpenGlViewer",
+                            "params": [
+                                "\"GLRenderingFrame\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403888,
+            "file_timestamp": 1763158908,
             "include_path": "assist/gl/OpenGlViewer.cpp"
         },
         "src/assist/gl/OpenGlViewer.h": {
@@ -178,11 +163,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1767600818,
+            "file_timestamp": 1766087577,
             "include_path": "assist/gl/OpenGlViewer.h"
         },
         "src/assist/gl/menu/GLInteractionMenu.cpp": {
-            "file_timestamp": 1750403888,
+            "file_timestamp": 1763158908,
             "include_path": "assist/gl/menu/GLInteractionMenu.cpp"
         },
         "src/assist/gl/menu/GLInteractionMenu.h": {
@@ -219,11 +204,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1773217254,
+            "file_timestamp": 1773059850,
             "include_path": "assist/gl/menu/GLInteractionMenu.h"
         },
         "src/assist/gl/menu/GLModelInsight.cpp": {
-            "file_timestamp": 1773217254,
+            "file_timestamp": 1773056575,
             "include_path": "assist/gl/menu/GLModelInsight.cpp"
         },
         "src/assist/gl/menu/GLModelInsight.h": {
@@ -259,11 +244,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1770709558,
+            "file_timestamp": 1770456000,
             "include_path": "assist/gl/menu/GLModelInsight.h"
         },
         "src/assist/gl/menu/GLRenderingMenu.cpp": {
-            "file_timestamp": 1770709558,
+            "file_timestamp": 1770407154,
             "include_path": "assist/gl/menu/GLRenderingMenu.cpp"
         },
         "src/assist/gl/menu/GLRenderingMenu.h": {
@@ -280,11 +265,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1768399163,
+            "file_timestamp": 1768464350,
             "include_path": "assist/gl/menu/GLRenderingMenu.h"
         },
         "src/assist/initPlugin.cpp": {
-            "file_timestamp": 1770709558,
+            "file_timestamp": 1770407154,
             "include_path": "assist/initPlugin.cpp"
         }
     }

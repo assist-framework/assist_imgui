@@ -11,11 +11,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772437439,
+            "file_timestamp": 1772048606,
             "include_path": "assist/visual/Utils.h"
         },
         "src/assist/visual/VisualFactory.cpp": {
-            "file_timestamp": 1773217254,
+            "file_timestamp": 1773056223,
             "include_path": "assist/visual/VisualFactory.cpp"
         },
         "src/assist/visual/VisualFactory.h": {
@@ -39,11 +39,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1770884128,
+            "file_timestamp": 1770916217,
             "include_path": "assist/visual/VisualFactory.h"
         },
         "src/assist/visual/custom_gui/BaseCustomGUI.cpp": {
-            "file_timestamp": 1750403888,
+            "file_timestamp": 1763158908,
             "include_path": "assist/visual/custom_gui/BaseCustomGUI.cpp"
         },
         "src/assist/visual/custom_gui/BaseCustomGUI.h": {
@@ -94,7 +94,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1769519981,
+            "file_timestamp": 1769587571,
             "include_path": "assist/visual/custom_gui/BaseCustomGUI.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/CustomGuiContext.h": {
@@ -131,7 +131,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1750947052,
+            "file_timestamp": 1763158908,
             "include_path": "assist/visual/custom_gui/CustomGUI/CustomGuiContext.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h": {
@@ -151,20 +151,23 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772437439,
+            "file_timestamp": 1772048662,
             "include_path": "assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/SchedulerInspector.cpp": {
-            "factory": {
-                "add": {
-                    "SchedulerInspector": {
-                        "docs": [
-                            "Gui for Scheduler Inspector"
-                        ]
-                    }
+            "factories": {
+                "CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "SchedulerInspector",
+                            "params": [
+                                "\"Gui for Scheduler Inspector\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1768904856,
+            "file_timestamp": 1768900893,
             "include_path": "assist/visual/custom_gui/CustomGUI/SchedulerInspector.cpp"
         },
         "src/assist/visual/custom_gui/CustomGUI/SchedulerInspector.h": {
@@ -179,20 +182,23 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1769514379,
+            "file_timestamp": 1769587571,
             "include_path": "assist/visual/custom_gui/CustomGUI/SchedulerInspector.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/SelectionInternalData.cpp": {
-            "factory": {
-                "add": {
-                    "InternalDataViewer": {
-                        "docs": [
-                            "InternalDataViewer"
-                        ]
-                    }
+            "factories": {
+                "CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "InternalDataViewer",
+                            "params": [
+                                "\"InternalDataViewer\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403888,
+            "file_timestamp": 1763158908,
             "include_path": "assist/visual/custom_gui/CustomGUI/SelectionInternalData.cpp"
         },
         "src/assist/visual/custom_gui/CustomGUI/SelectionInternalData.h": {
@@ -214,20 +220,23 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1773217254,
+            "file_timestamp": 1773056325,
             "include_path": "assist/visual/custom_gui/CustomGUI/SelectionInternalData.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/TypeConvInspector.cpp": {
-            "factory": {
-                "add": {
-                    "TypeConvInspector": {
-                        "docs": [
-                            "Gui for inspection typeconv in the factory"
-                        ]
-                    }
+            "factories": {
+                "CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "TypeConvInspector",
+                            "params": [
+                                "\"Gui for inspection typeconv in the factory\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403888,
+            "file_timestamp": 1763158908,
             "include_path": "assist/visual/custom_gui/CustomGUI/TypeConvInspector.cpp"
         },
         "src/assist/visual/custom_gui/CustomGUI/TypeConvInspector.h": {
@@ -243,20 +252,23 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1768904856,
+            "file_timestamp": 1768896243,
             "include_path": "assist/visual/custom_gui/CustomGUI/TypeConvInspector.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/WidgetInspector.cpp": {
-            "factory": {
-                "add": {
-                    "WidgetInspector": {
-                        "docs": [
-                            "Widget"
-                        ]
-                    }
+            "factories": {
+                "CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "WidgetInspector",
+                            "params": [
+                                "\"Widget\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403888,
+            "file_timestamp": 1763158908,
             "include_path": "assist/visual/custom_gui/CustomGUI/WidgetInspector.cpp"
         },
         "src/assist/visual/custom_gui/CustomGUI/WidgetInspector.h": {
@@ -285,11 +297,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1773217254,
+            "file_timestamp": 1773056176,
             "include_path": "assist/visual/custom_gui/CustomGUI/WidgetInspector.h"
         },
         "src/assist/visual/custom_gui/CustomGUIFactory.cpp": {
-            "file_timestamp": 1750403888,
+            "file_timestamp": 1763158908,
             "include_path": "assist/visual/custom_gui/CustomGUIFactory.cpp"
         },
         "src/assist/visual/custom_gui/CustomGUIFactory.h": {
@@ -374,20 +386,23 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1752223366,
+            "file_timestamp": 1763158908,
             "include_path": "assist/visual/custom_gui/CustomGUIFactory.h"
         },
         "src/assist/visual/custom_gui/FactoryInspectorGui.cpp": {
-            "factory": {
-                "add": {
-                    "FactoryInspectorGui": {
-                        "docs": [
-                            "Custom gui to inspect registered factories"
-                        ]
-                    }
+            "factories": {
+                "visual::CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "FactoryInspectorGui",
+                            "params": [
+                                "\"Custom gui to inspect registered factories\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1765265908,
+            "file_timestamp": 1765220114,
             "include_path": "assist/visual/custom_gui/FactoryInspectorGui.cpp"
         },
         "src/assist/visual/custom_gui/FactoryInspectorGui.h": {
@@ -404,7 +419,7 @@
                     "namespace": "assist::visual::imgui"
                 }
             },
-            "file_timestamp": 1765265908,
+            "file_timestamp": 1765220114,
             "include_path": "assist/visual/custom_gui/FactoryInspectorGui.h"
         },
         "src/assist/visual/custom_gui/MainMenuBar.cpp": {
@@ -433,17 +448,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "factory": {
-                "get_or_create": {
-                    "Backend": {
-                        "docs": []
-                    },
-                    "CustomGui": {
-                        "docs": []
-                    }
-                }
-            },
-            "file_timestamp": 1761831758,
+            "file_timestamp": 1763158908,
             "include_path": "assist/visual/custom_gui/MainMenuBar.cpp"
         },
         "src/assist/visual/custom_gui/MainMenuBar.h": {
@@ -513,70 +518,147 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1767600818,
+            "file_timestamp": 1765787240,
             "include_path": "assist/visual/custom_gui/MainMenuBar.h"
         },
         "src/assist/visual/imgui.h": {
-            "file_timestamp": 1772437439,
+            "file_timestamp": 1771707388,
             "include_path": "assist/visual/imgui.h"
         },
         "src/assist/visual/widget/WidgetData.cpp": {
-            "factory": {
-                "add_widget": {
-                    "FilenameWidget": {
-                        "docs": []
-                    },
-                    "QuatDataWidget": {
-                        "docs": []
-                    },
-                    "RigidDataWidget": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<2,double>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<2,float>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<2,int>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<2,unsigned>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<3,float>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<3,int>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<3,unsigned>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<4,double>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<4,float>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<4,int>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<4,unsigned>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<6,double>": {
-                        "docs": []
-                    },
-                    "VectorVecDataTextWidget<6,float>": {
-                        "docs": []
-                    },
-                    "VectorVecDataWidget<3,double>": {
-                        "docs": []
-                    }
+            "factories": {
+                "WidgetFactory": {
+                    "RegisterWidget": [
+                        {
+                            "class": "BooleanDataWidget ",
+                            "params": []
+                        },
+                        {
+                            "class": "DataListOptionWidget",
+                            "params": [],
+                            "template": "std::string"
+                        },
+                        {
+                            "class": "DataListOptionWidget",
+                            "params": [],
+                            "template": "std::pair<std::string,std::string"
+                        },
+                        {
+                            "class": "RangeDataWidget",
+                            "params": [],
+                            "template": "1,int"
+                        },
+                        {
+                            "class": "RangeDataWidget",
+                            "params": [],
+                            "template": "2,int"
+                        },
+                        {
+                            "class": "RangeDataWidget",
+                            "params": [],
+                            "template": "3,int"
+                        },
+                        {
+                            "class": "RangeDataWidget",
+                            "params": [],
+                            "template": "1,float"
+                        },
+                        {
+                            "class": "RangeDataWidget",
+                            "params": [],
+                            "template": "2,float"
+                        },
+                        {
+                            "class": "RangeDataWidget",
+                            "params": [],
+                            "template": "3,float"
+                        },
+                        {
+                            "class": "FilenameWidget",
+                            "params": []
+                        },
+                        {
+                            "class": "VectorVecDataWidget",
+                            "params": [],
+                            "template": "3,double"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "4,double"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "2,double"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "6,double"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "3,float"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "4,float"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "2,float"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "6,float"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "2,int"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "3,int"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "4,int"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "2,unsigned"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "3,unsigned"
+                        },
+                        {
+                            "class": "VectorVecDataTextWidget",
+                            "params": [],
+                            "template": "4,unsigned"
+                        },
+                        {
+                            "class": "QuatDataWidget",
+                            "params": []
+                        },
+                        {
+                            "class": "RigidDataWidget",
+                            "params": []
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1765265908,
+            "file_timestamp": 1774702160,
             "include_path": "assist/visual/widget/WidgetData.cpp"
         },
         "src/assist/visual/widget/WidgetData.h": {
@@ -867,21 +949,21 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1765265908,
+            "file_timestamp": 1765220114,
             "include_path": "assist/visual/widget/WidgetData.h"
         },
         "src/assist/visual/widget/WidgetFactory.cpp": {
-            "file_timestamp": 1765265908,
+            "file_timestamp": 1765220114,
             "include_path": "assist/visual/widget/WidgetFactory.cpp"
         },
         "src/assist/visual/widget/WidgetFactory.h": {
             "classes": {
-                "RegisterClass": {
+                "RegisterWidget": {
                     "internal-class": "WidgetFactory",
                     "methods": [
-                        "RegisterClass()",
+                        "RegisterWidget()",
                         "visual::BaseWidget * create_widget(core::ConnectableData<T> * d)",
-                        "RegisterClass add_widget()",
+                        "RegisterWidget add()",
                         "operator int()"
                     ],
                     "namespace": "assist::visual"
@@ -891,9 +973,9 @@
                         "assist::core::TreeFactory<\n    struct WidgetFactoryTag,    \n    visual::BaseWidget*                 \n>"
                     ],
                     "methods": [
-                        "RegisterClass()",
+                        "RegisterWidget()",
                         "visual::BaseWidget * create_widget(core::ConnectableData<T> * d)",
-                        "RegisterClass add_widget()",
+                        "RegisterWidget add()",
                         "operator int()"
                     ],
                     "namespace": "assist::visual"
@@ -905,11 +987,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1765440329,
+            "file_timestamp": 1774702126,
             "include_path": "assist/visual/widget/WidgetFactory.h"
         },
         "src/assist/visual/window/ImguiWindow.cpp": {
-            "file_timestamp": 1759483411,
+            "file_timestamp": 1763158908,
             "include_path": "assist/visual/window/ImguiWindow.cpp"
         },
         "src/assist/visual/window/ImguiWindow.h": {
@@ -953,11 +1035,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772437439,
+            "file_timestamp": 1772048619,
             "include_path": "assist/visual/window/ImguiWindow.h"
         },
         "src/assist/visual/window/MainWindow.cpp": {
-            "file_timestamp": 1756796262,
+            "file_timestamp": 1763158908,
             "include_path": "assist/visual/window/MainWindow.cpp"
         },
         "src/assist/visual/window/MainWindow.h": {
@@ -1040,7 +1122,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772437439,
+            "file_timestamp": 1772048622,
             "include_path": "assist/visual/window/MainWindow.h"
         },
         "src/assist/visual/window/WindowBackend.h": {
@@ -1063,11 +1145,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772437439,
+            "file_timestamp": 1772048631,
             "include_path": "assist/visual/window/WindowBackend.h"
         },
         "src/initPlugin.cpp": {
-            "file_timestamp": 1752245110,
+            "file_timestamp": 1763158908,
             "include_path": "initPlugin.cpp"
         }
     }

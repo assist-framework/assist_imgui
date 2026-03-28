@@ -3,20 +3,47 @@
     "module": "assist_pylib_imgui",
     "sources": {
         "src/assist/pylib/visual/imgui/MainWindow.cpp": {
-            "file_timestamp": 1758543110,
+            "factories": {
+                "AssistPython": {
+                    "RegisterPyBinding": [
+                        {
+                            "class": "MainWindow",
+                            "namespace": "assist::visual",
+                            "params": [
+                                "\"get_id\"",
+                                "\"Get the id of the main window\"",
+                                "[] (PyObject * self, PyObject * ,PyObject * ) -> PyObject * {    assist::visual::MainWindow * mw = AssistPython::reinterpret_self<assist::visual::MainWindow>(self);    if (mw == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    return AssistPython::makePy((unsigned) mw->getId());}"
+                            ]
+                        },
+                        {
+                            "class": "MainWindow",
+                            "namespace": "assist::visual",
+                            "params": [
+                                "\"add_custom_gui\"",
+                                "\"Get the id of the main window\"",
+                                "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {    assist::visual::MainWindow * mw = AssistPython::reinterpret_self<assist::visual::MainWindow>(self);    if (mw == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    auto pargs = AssistPython::parseArguments<visual::BaseCustomGUI>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    visual::BaseCustomGUI *gui = pargs->get<0>();    if (gui==NULL) {        return AssistPython::returnError(\"Gui is null\");    }    gui->setWindowId(mw->getId());    return AssistPython::returnNone();}"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774702441,
             "include_path": "assist/pylib/visual/imgui/MainWindow.cpp"
         },
         "src/assist/pylib/visual/imgui/PyInspectorGui.cpp": {
-            "factory": {
-                "add": {
-                    "PyInspectorGui": {
-                        "docs": [
-                            "Widget"
-                        ]
-                    }
+            "factories": {
+                "visual::CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "PyInspectorGui",
+                            "params": [
+                                "\"Widget\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403888,
+            "file_timestamp": 1763158908,
             "include_path": "assist/pylib/visual/imgui/PyInspectorGui.cpp"
         },
         "src/assist/pylib/visual/imgui/PyInspectorGui.h": {
@@ -36,11 +63,25 @@
                     "namespace": "assist::visual::imgui"
                 }
             },
-            "file_timestamp": 1750403888,
+            "file_timestamp": 1763158908,
             "include_path": "assist/pylib/visual/imgui/PyInspectorGui.h"
         },
         "src/assist/pylib/widget/PyFunctionWidget.cpp": {
-            "file_timestamp": 1762156573,
+            "factories": {
+                "visual::WidgetFactory": {
+                    "RegisterWidget": [
+                        {
+                            "class": "PyFunctionWidget ",
+                            "params": []
+                        },
+                        {
+                            "class": "PyRunFunctionWidget ",
+                            "params": []
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774702213,
             "include_path": "assist/pylib/widget/PyFunctionWidget.cpp"
         },
         "src/assist/pylib/widget/PyFunctionWidget.h": {
@@ -99,11 +140,11 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_timestamp": 1765265908,
+            "file_timestamp": 1765220114,
             "include_path": "assist/pylib/widget/PyFunctionWidget.h"
         },
         "src/initPlugin.cpp": {
-            "file_timestamp": 1758543110,
+            "file_timestamp": 1763158908,
             "include_path": "initPlugin.cpp"
         }
     }

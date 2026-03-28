@@ -3,32 +3,35 @@
     "module": "assist_xml_imgui",
     "sources": {
         "src/assist/xml/XML_Backend.h": {
-            "file_timestamp": 1773217254,
+            "file_timestamp": 1773056437,
             "include_path": "assist/xml/XML_Backend.h"
         },
         "src/assist/xml/XML_BaseCustomGUI.h": {
-            "file_timestamp": 1773217254,
+            "file_timestamp": 1773056447,
             "include_path": "assist/xml/XML_BaseCustomGUI.h"
         },
         "src/assist/xml/XML_CustomGUI.h": {
-            "file_timestamp": 1773217254,
+            "file_timestamp": 1773056456,
             "include_path": "assist/xml/XML_CustomGUI.h"
         },
         "src/assist/xml/XML_WidgetInspector.h": {
-            "file_timestamp": 1765265908,
+            "file_timestamp": 1770736477,
             "include_path": "assist/xml/XML_WidgetInspector.h"
         },
         "src/assist/xml/custom_gui/XMLLoadSaveGui.cpp": {
-            "factory": {
-                "add": {
-                    "XMLLoadSaveGui": {
-                        "docs": [
-                            "Custom gui to inspect registered factories"
-                        ]
-                    }
+            "factories": {
+                "visual::CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "XMLLoadSaveGui",
+                            "params": [
+                                "\"Custom gui to inspect registered factories\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1770709910,
+            "file_timestamp": 1770736477,
             "include_path": "assist/xml/custom_gui/XMLLoadSaveGui.cpp"
         },
         "src/assist/xml/custom_gui/XMLLoadSaveGui.h": {
@@ -50,7 +53,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772437439,
+            "file_timestamp": 1772048676,
             "include_path": "assist/xml/custom_gui/XMLLoadSaveGui.h"
         },
         "src/assist/xml/initPlugin.cpp": {
@@ -130,7 +133,7 @@
                     "namespace": "assist::xml::imgui"
                 }
             },
-            "file_timestamp": 1774276065,
+            "file_timestamp": 1774288568,
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }
