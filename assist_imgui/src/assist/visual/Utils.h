@@ -40,13 +40,13 @@ inline static bool comboSelection(const std::vector<std::string> & input, unsign
         for (unsigned n = 0; n < input.size(); n++)
         {
             const bool is_selected = (item_current_idx == n);
-            ImGui::PushID(input.data()+n);
+//            ImGui::PushID(input.data()+n);
             if (ImGui::Selectable((input[n].empty()) ? "None" : input[n].c_str(), is_selected))
             {
                 item_current_idx = n;
                 hasSelected = true;
             }
-            ImGui::PopID();
+//            ImGui::PopID();
 
             // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
             if (is_selected)
