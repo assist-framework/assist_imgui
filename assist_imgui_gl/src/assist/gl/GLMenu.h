@@ -15,7 +15,7 @@ namespace assist::gl {
 class OpenGlViewer;
 class GLMenu;
 
-class BaseMenuGL {
+class BaseMenuGL : public core::ParamsContainer {
     friend class GLMenu;
 public:
     typedef std::shared_ptr<BaseMenuGL> SPtr;
