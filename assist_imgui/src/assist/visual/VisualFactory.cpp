@@ -30,16 +30,17 @@ static void defaultTreeNode(core::BaseNode * node) {
 static void dataTreeView(core::BaseDataNode * data) {
     ImGui::PushID(data);
     if (ImGui::TreeNodeEx(data->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::Text("ClassName : %s",data->getClassName().c_str());
+        if (!data->getTemplateName().empty()) ImGui::Text("TemaplteName : %s",data->getTemplateName().c_str());
+        if (!data->getNamespaceName().empty()) ImGui::Text("NameSpaceName : %s",data->getNamespaceName().c_str());
+        ImGui::Separator();
+
         draw_tree_param(data,"value");
 
         for (auto p : data->getParams()) {
             draw_tree_param(p);
         }
 
-        ImGui::Separator();
-        ImGui::Text("ClassName : %s",data->getClassName().c_str());
-        if (!data->getTemplateName().empty()) ImGui::Text("TemaplteName : %s",data->getTemplateName().c_str());
-        if (!data->getNamespaceName().empty()) ImGui::Text("NameSpaceName : %s",data->getNamespaceName().c_str());
 
         ImGui::TreePop();
     }
@@ -93,33 +94,23 @@ static void dataTabView(core::BaseDataNode * data) {
 static void taskTreeView(core::TaskNode * task) {
     ImGui::PushID(task);
     if (ImGui::TreeNodeEx(task->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::Text("ClassName : %s",task->getClassName().c_str());
+        if (!task->getTemplateName().empty()) ImGui::Text("TemaplteName : %s",task->getTemplateName().c_str());
+        if (!task->getNamespaceName().empty()) ImGui::Text("NameSpaceName : %s",task->getNamespaceName().c_str());
+        ImGui::Separator();
+
         for (auto p : task->getParams()) {
-            //            if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
-            //                draw_widget(*it);
-            //                ImGui::TreePop();
-            //            }
             draw_tree_param(p);
         }
 
-//        ImGui::Text("Inout:");
         for (auto it=task->getLinks().cbegin();it!=task->getLinks().cend();it++) {
             if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
                 draw_tree_param(link);
         }
 
-//        ImGui::Text("DataOut:");
         for (auto it=task->getDataOuts().cbegin();it!=task->getDataOuts().cend();it++) {
-            //            if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
-            //                draw_widget(*it);
-            //                ImGui::TreePop();
-            //            }
             draw_tree_param(*it);
         }
-
-        ImGui::Separator();
-        ImGui::Text("ClassName : %s",task->getClassName().c_str());
-        if (!task->getTemplateName().empty()) ImGui::Text("TemaplteName : %s",task->getTemplateName().c_str());
-        if (!task->getNamespaceName().empty()) ImGui::Text("NameSpaceName : %s",task->getNamespaceName().c_str());
 
         ImGui::TreePop();
     }

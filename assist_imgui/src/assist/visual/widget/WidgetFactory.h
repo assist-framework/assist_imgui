@@ -21,7 +21,7 @@ struct WidgetFactoryTag{
         return NULL;
     }
 
-    static WidgetCreator defaultHandler(void * data, const std::type_info & runtime_type) {
+    static WidgetCreator defaultHandler(void * , const std::type_info & ) {
         return &defaultWidgetCreator;
     }
 
