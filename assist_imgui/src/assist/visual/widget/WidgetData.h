@@ -77,7 +77,7 @@ public:
 
     typedef T DATA_WIDGET;
 
-    TBaseWidgetData(core::TBaseData<T> * d)
+    TBaseWidgetData(core::BaseData* d)
     : m_data(d) {}
 
     virtual void update() {}
@@ -90,15 +90,15 @@ public:
     }
 
     inline const T * getValue() {
-//        const T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->getValueVoid(),m_data->getTypeInfo());
-//        return ptr;
-        return &m_data->getValue();
+        const T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->getValueVoid(),m_data->getDataTypeInfo());
+        return ptr;
+//        return &m_data->getValue();
     }
 
     inline T * beginEdit() {
-//        T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->beginEditVoid(),m_data->getTypeInfo());
-//        return ptr;
-        return &m_data->beginEdit();
+        T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->beginEditVoid(),m_data->getDataTypeInfo());
+        return ptr;
+//        return &m_data->beginEdit();
     }
 
     void endEdit() {
@@ -106,10 +106,10 @@ public:
     }
 
     inline void setValue(const T & v) {
-//        T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->beginEditVoid(),m_data->getTypeInfo());
-//        if (ptr) (*ptr) = v;
-//        m_data->endEdit();
-        m_data->setValue(v);
+        T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->beginEditVoid(),m_data->getDataTypeInfo());
+        if (ptr) (*ptr) = v;
+        m_data->endEdit();
+//        m_data->setValue(v);
     }
 
     std::string getValueString() {
@@ -125,7 +125,7 @@ public:
     }
 
 protected:
-    core::TBaseData<T> * m_data;
+    core::BaseData * m_data;
     long m_last_modif;
 };
 
@@ -169,7 +169,7 @@ private:
 class FilenameWidget : public TBaseWidgetData<core::Filename> {
 public:
 
-    FilenameWidget(core::TBaseData<core::Filename> * d)
+    FilenameWidget(core::BaseData * d)
     : TBaseWidgetData(d) {}
 
     void draw(float, float) override {
@@ -213,7 +213,7 @@ template<class T>
 class DataListOptionWidget : public TBaseWidgetData<core::ListOption<T>> {
 public:
 
-    DataListOptionWidget(core::TBaseData<core::ListOption<T>> * d)
+    DataListOptionWidget(core::BaseData * d)
     : TBaseWidgetData<core::ListOption<T>>(d) {}
 
     void draw(float, float) override {
@@ -262,7 +262,7 @@ public:
 class BooleanDataWidget : public TBaseWidgetData<bool> {
 public:
 
-    BooleanDataWidget(core::TBaseData<bool> * d)
+    BooleanDataWidget(core::BaseData * d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -293,7 +293,7 @@ public:
 class QuatDataWidget : public TBaseWidgetData<Quat> {
 public:
 
-    QuatDataWidget(core::TBaseData<Quat> * d)
+    QuatDataWidget(core::BaseData* d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -372,7 +372,7 @@ public:
 class RigidDataWidget : public TBaseWidgetData<Rigid3d> {
 public:
 
-    RigidDataWidget(core::TBaseData<Rigid3d> * d)
+    RigidDataWidget(core::BaseData * d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -471,7 +471,7 @@ template <int C, class T>
 class RangeDataWidget : public TBaseWidgetData<core::TRange<C,T>> {
 public:
 
-    RangeDataWidget(core::TBaseData<core::TRange<C,T>> * d)
+    RangeDataWidget(core::BaseData * d)
     : TBaseWidgetData<core::TRange<C,T>>(d) {}
 
     void draw(float width, float /*height*/) override {
@@ -507,7 +507,7 @@ template <int C, class T>
 class VectorVecDataTextWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> >> {
 public:
 
-    VectorVecDataTextWidget(core::TBaseData<std::vector<core::Vec<C,T> >> * d)
+    VectorVecDataTextWidget(core::BaseData * d)
     : TBaseWidgetData<std::vector<core::Vec<C,T> >>(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -533,7 +533,7 @@ template <int C, class T>
 class VectorVecDataWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> > > {
 public:
 
-    VectorVecDataWidget(core::TBaseData<std::vector<core::Vec<C,T> >> * d)
+    VectorVecDataWidget(core::BaseData * d)
     : TBaseWidgetData<std::vector<core::Vec<C,T> > >(d)
     , m_nbElem(0)
 	, m_insertId(0)
@@ -692,7 +692,7 @@ template <class T>
 class VectorDataWidget : public TBaseWidgetData<std::vector<T> > {
 public:
 
-    VectorDataWidget(core::Base * d)
+    VectorDataWidget(core::BaseData * d)
     : TBaseWidgetData<std::vector<T> >(d)
 	, m_nbElem(0)
 	, m_insertId(0)

@@ -14,19 +14,22 @@ namespace assist::visual {
 
 struct WidgetFactoryTag{
 
-    static visual::BaseWidget* defaultHandler(void * /*data*/, const std::type_info & runtime_type) {
-        // not found in top-level children
-        std::cerr << "[WidgetFactoryTag] : Cannot find handler for type "
-                  << core::helper::NameDecoder::decodeFullName(runtime_type)
-                  << std::endl;
+    using WidgetCreator = visual::BaseWidget* (*)(core::InternalDataOwner*);
+
+    static visual::BaseWidget* defaultWidgetCreator(core::InternalDataOwner* o) {
+        if (auto data = dynamic_cast<core::BaseData*>(o)) return new GenericDataWidget(data);
         return NULL;
+    }
+
+    static WidgetCreator defaultHandler(void * data, const std::type_info & runtime_type) {
+        return &defaultWidgetCreator;
     }
 
 
     // Factory pour le SAVE de n’importe quel type T
     class Factory : public assist::core::TreeFactory<
         WidgetFactoryTag,    // Tag unique
-        visual::BaseWidget*                 // RETURN
+        WidgetCreator        // RETURN
     > {
     public:
 
@@ -36,14 +39,19 @@ struct WidgetFactoryTag{
             RegisterWidget() {}
 
             template<class T,class WIDGET>
-            static visual::BaseWidget* create_widget(core::TBaseData<T> * d) {
-                return new WIDGET(d);
+            static visual::BaseWidget* create_widget(core::InternalDataOwner* d) {
+                return new WIDGET(dynamic_cast<core::BaseData*>(d));
+            }
+
+            template<class T,class WIDGET>
+            static WidgetCreator widget_functor(T*) {
+                return &create_widget<T,WIDGET>;
             }
 
             template<class WIDGET>
             RegisterWidget add() {
                 typedef typename WIDGET::DATA_WIDGET DATA_WIDGET;
-                Factory::add<core::TBaseData<DATA_WIDGET>>(&create_widget<DATA_WIDGET,WIDGET>);
+                Factory::add<DATA_WIDGET>(&widget_functor<DATA_WIDGET,WIDGET>);
                 return RegisterWidget();
             }
 
@@ -61,14 +69,15 @@ inline visual::BaseWidget::SPtr get_widget(core::InternalDataOwner * d) {
     auto w = d->internalData().template get<visual::BaseWidget>();
     if (w!=NULL) return w;
 
-    auto widget = visual::WidgetFactory::invoke(d);
+    auto widget_func = visual::WidgetFactory::invoke(d);
+    if (widget_func==NULL) return NULL;
+
+    auto widget = widget_func(d);
     if (widget==NULL) return NULL;
 
     auto sw = visual::BaseWidget::SPtr(widget);
     d->internalData().template set<visual::BaseWidget>(sw);
-    if (widget != NULL) return sw;
-
-    return NULL;
+    return sw;
 }
 
 template<class T>
