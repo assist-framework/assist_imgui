@@ -59,7 +59,9 @@ private:
         if (!root) return;
 
         unsigned sz = 0;
-        for (const auto & c : root->getChilds()) sz++;
+        for (const auto & c : root->getChilds()) {
+            if (c) sz++;
+        }
 
         std::string name = core::helper::NameDecoder::decodeFullClassName(root->getType());
         name += " (" + std::to_string(sz) + " children)";
