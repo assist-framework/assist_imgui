@@ -12,59 +12,6 @@
 
 namespace assist::visual {
 
-//class WidgetFactory {
-//public:
-//    static WidgetFactory * getFactory();
-
-//private:
-
-//    template<class WIDGET>
-//    static visual::BaseWidget * create_widget(core::Base * base) {
-//        return new WIDGET(base);
-//    }
-
-//public:
-//    class RegisterClass {
-//    public:
-
-//        RegisterClass() {}
-
-//        template<class WIDGET>
-//        RegisterClass add_widget() {
-//            typedef typename WIDGET::DATA_WIDGET DATA_WIDGET;
-
-//            getFactory()->m_creators[&typeid(DATA_WIDGET)] = std::bind(&WidgetFactory::create_widget<WIDGET>,std::placeholders::_1);
-//            return RegisterClass();
-//        }
-
-//        operator int() { return 0; }
-//    };
-
-//    visual::BaseWidget::SPtr create(core::InternalDataOwner * d) {
-//        auto it = m_creators.find(&d->getTypeInfo());
-//        if (it != m_creators.cend()) {
-//            visual::BaseWidget::SPtr widget(it->second(d));
-//            d->internalData().set<visual::BaseWidget>(widget);
-//            return widget;
-//        }
-
-//        //Fallback on generaic datawidget
-//        if (auto data = dynamic_cast<core::BaseData*>(d)) {
-//            visual::BaseWidget::SPtr widget(new GenericDataWidget(data));
-//            d->internalData().set<visual::BaseWidget>(widget);
-//            return widget;
-//        }
-
-//        return NULL;
-//    }
-
-//private:
-//    std::map<const std::type_info*, std::function<visual::BaseWidget*(core::Base *)> > m_creators;
-
-//    WidgetFactory() {}
-
-//};
-
 struct WidgetFactoryTag{
 
     static visual::BaseWidget* defaultHandler(void * /*data*/, const std::type_info & runtime_type) {
@@ -75,37 +22,40 @@ struct WidgetFactoryTag{
         return NULL;
     }
 
-};
 
-// Factory pour le SAVE de n’importe quel type T
-class WidgetFactory : public assist::core::TreeFactory<
-    struct WidgetFactoryTag,    // Tag unique
-    visual::BaseWidget*                 // RETURN
-> {
-public:
-
-    class RegisterWidget {
+    // Factory pour le SAVE de n’importe quel type T
+    class Factory : public assist::core::TreeFactory<
+        WidgetFactoryTag,    // Tag unique
+        visual::BaseWidget*                 // RETURN
+    > {
     public:
 
-        RegisterWidget() {}
+        class RegisterWidget {
+        public:
 
-        template<class T,class WIDGET>
-        static visual::BaseWidget* create_widget(core::ConnectableData<T> * d) {
-            return new WIDGET(d);
-        }
+            RegisterWidget() {}
 
-        template<class WIDGET>
-        RegisterWidget add() {
-            typedef typename WIDGET::DATA_WIDGET DATA_WIDGET;
-            WidgetFactory::add<core::ConnectableData<DATA_WIDGET>>(&create_widget<DATA_WIDGET,WIDGET>);
-            return RegisterWidget();
-        }
+            template<class T,class WIDGET>
+            static visual::BaseWidget* create_widget(core::TBaseData<T> * d) {
+                return new WIDGET(d);
+            }
 
-        operator int() { return 0; }
+            template<class WIDGET>
+            RegisterWidget add() {
+                typedef typename WIDGET::DATA_WIDGET DATA_WIDGET;
+                Factory::add<core::TBaseData<DATA_WIDGET>>(&create_widget<DATA_WIDGET,WIDGET>);
+                return RegisterWidget();
+            }
+
+            operator int() { return 0; }
+        };
+
+
     };
 
-
 };
+
+using WidgetFactory=WidgetFactoryTag::Factory;
 
 inline visual::BaseWidget::SPtr get_widget(core::InternalDataOwner * d) {
     auto w = d->internalData().template get<visual::BaseWidget>();

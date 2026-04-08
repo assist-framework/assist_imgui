@@ -77,7 +77,7 @@ public:
 
     typedef T DATA_WIDGET;
 
-    TBaseWidgetData(core::ConnectableData<T> * d)
+    TBaseWidgetData(core::TBaseData<T> * d)
     : m_data(d) {}
 
     virtual void update() {}
@@ -125,7 +125,7 @@ public:
     }
 
 protected:
-    core::ConnectableData<T> * m_data;
+    core::TBaseData<T> * m_data;
     long m_last_modif;
 };
 
@@ -169,7 +169,7 @@ private:
 class FilenameWidget : public TBaseWidgetData<core::Filename> {
 public:
 
-    FilenameWidget(core::ConnectableData<core::Filename> * d)
+    FilenameWidget(core::TBaseData<core::Filename> * d)
     : TBaseWidgetData(d) {}
 
     void draw(float, float) override {
@@ -213,7 +213,7 @@ template<class T>
 class DataListOptionWidget : public TBaseWidgetData<core::ListOption<T>> {
 public:
 
-    DataListOptionWidget(core::ConnectableData<core::ListOption<T>> * d)
+    DataListOptionWidget(core::TBaseData<core::ListOption<T>> * d)
     : TBaseWidgetData<core::ListOption<T>>(d) {}
 
     void draw(float, float) override {
@@ -262,7 +262,7 @@ public:
 class BooleanDataWidget : public TBaseWidgetData<bool> {
 public:
 
-    BooleanDataWidget(core::ConnectableData<bool> * d)
+    BooleanDataWidget(core::TBaseData<bool> * d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -293,7 +293,7 @@ public:
 class QuatDataWidget : public TBaseWidgetData<Quat> {
 public:
 
-    QuatDataWidget(core::ConnectableData<Quat> * d)
+    QuatDataWidget(core::TBaseData<Quat> * d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -372,7 +372,7 @@ public:
 class RigidDataWidget : public TBaseWidgetData<Rigid3d> {
 public:
 
-    RigidDataWidget(core::ConnectableData<Rigid3d> * d)
+    RigidDataWidget(core::TBaseData<Rigid3d> * d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -471,7 +471,7 @@ template <int C, class T>
 class RangeDataWidget : public TBaseWidgetData<core::TRange<C,T>> {
 public:
 
-    RangeDataWidget(core::ConnectableData<core::TRange<C,T>> * d)
+    RangeDataWidget(core::TBaseData<core::TRange<C,T>> * d)
     : TBaseWidgetData<core::TRange<C,T>>(d) {}
 
     void draw(float width, float /*height*/) override {
@@ -507,7 +507,7 @@ template <int C, class T>
 class VectorVecDataTextWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> >> {
 public:
 
-    VectorVecDataTextWidget(core::ConnectableData<std::vector<core::Vec<C,T> >> * d)
+    VectorVecDataTextWidget(core::TBaseData<std::vector<core::Vec<C,T> >> * d)
     : TBaseWidgetData<std::vector<core::Vec<C,T> >>(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -533,7 +533,7 @@ template <int C, class T>
 class VectorVecDataWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> > > {
 public:
 
-    VectorVecDataWidget(core::ConnectableData<std::vector<core::Vec<C,T> >> * d)
+    VectorVecDataWidget(core::TBaseData<std::vector<core::Vec<C,T> >> * d)
     : TBaseWidgetData<std::vector<core::Vec<C,T> > >(d)
     , m_nbElem(0)
 	, m_insertId(0)
