@@ -52,7 +52,8 @@ void draw_data(core::BaseDataNode::SPtr data) {
 
 
 int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::BaseVisualModel * node) {
-    if (ImGui::TreeNodeEx(node->getClassName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
+    std::string name = node->getClassName() + " visual model";
+    if (ImGui::TreeNodeEx(name.c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
 //        if (ImGui::TreeNode(node->getFullName().c_str())) {
 
         ImGuiID id = (size_t) node;
@@ -62,33 +63,12 @@ int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::Ba
         for (auto p : node->getParams()) {
             drawParam(node, p);
         }
-
-        ImGui::Text("BBox : %f %f %f \n %f %f %f",node->getBBox().minBBoxPtr()[0],node->getBBox().minBBoxPtr()[1],node->getBBox().minBBoxPtr()[2]
-                                                 ,node->getBBox().maxBBoxPtr()[0],node->getBBox().maxBBoxPtr()[1],node->getBBox().maxBBoxPtr()[2]);
         ImGui::EndChild();
-
-        // if (auto * owner = dynamic_cast<BaseVisualModelOwner*>(node)) {
-        //     ImGui::Separator();
-        //     visual::TreeViewFactory::invoke(owner->getOwner());
-        // }
-
-//        auto assist = node->getNode().lock();
-//        if (assist) {
-//            ImGuiID id_assist = (size_t) assist.get();
-//            ImGui::BeginChild(id_assist,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
-//            ImGui::Text("Assist Node");
-//            ImGui::Separator();
-
-//            if (core::TaskNode::SPtr task = std::dynamic_pointer_cast<core::TaskNode>(assist)) draw_task(task);
-//            else if (core::BaseDataNode::SPtr data = std::dynamic_pointer_cast<core::BaseDataNode>(assist)) draw_data(data);
-
-//            ImGui::EndChild();
-//        }
-
-//            visual::drawSelectedNode(node->getNode(),m_widget_node,m_widget_draw);
-
         ImGui::TreePop();
     }
+
+    ImGui::Separator();
+    visual::TreeViewFactory::invoke(node->getOwner());
 });
 
 }

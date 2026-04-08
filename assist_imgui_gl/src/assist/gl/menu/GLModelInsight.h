@@ -155,12 +155,12 @@ public:
         }
 
         if (opened) {
-            for (auto &c : model->getChilds()) {
-                if (c->getChilds().size()) continue;
+            for (auto c : model->getChilds()) {
+                if (! c->getChilds().empty()) continue;
                 showObject(c, filter);
             }
 
-            for (auto &c : model->getChilds()) {
+            for (auto c : model->getChilds()) {
                 if (c->getChilds().empty()) continue;
                 showObject(c, filter);
             }
@@ -191,7 +191,7 @@ public:
             // ImGui::TableHeadersRow();
 
             // showObject(gl::GLContext::getGlContext(),filter);
-            for (auto &c : gl::GLContext::getGlContext()->getChilds())
+            for (auto c : gl::GLContext::getGlContext()->getChilds())
                 showObject(c, filter);
 
             ImGui::EndTable();
