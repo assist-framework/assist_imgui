@@ -529,17 +529,20 @@ public:
         ImVec2 tableSize(ImGui::GetContentRegionAvail().x,
                          std::max(ImGui::GetContentRegionAvail().y, 1.0f));
 
+        float id_size = 0.1 * width;
+        float w = (width - id_size) * 1.0 / N;
+
         if (ImGui::BeginTable("vector_table", (int)columnCount,
                               ImGuiTableFlags_Borders | ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg,
                               tableSize))
         {
             // Setup columns
-            ImGui::TableSetupColumn("Index", ImGuiTableColumnFlags_WidthFixed, 30);
+            ImGui::TableSetupColumn("Index", ImGuiTableColumnFlags_WidthFixed, id_size);
             for (size_t c = 0; c < N; ++c)
             {
                 char colName[16];
                 snprintf(colName, sizeof(colName), "V%zu", c);
-                ImGui::TableSetupColumn(colName, ImGuiTableColumnFlags_WidthStretch);
+                ImGui::TableSetupColumn(colName, ImGuiTableColumnFlags_WidthFixed, w);
             }
 
             // Use clipper for large vectors
@@ -586,60 +589,58 @@ public:
                 }
             }
 
-            // Ligne finale pour le bouton "Add / Remove"
-            ImGui::TableNextRow();
-            ImGui::TableSetColumnIndex(0);
-            if (ImGui::Button("+/-##popup"))
-                ImGui::OpenPopup("EditVectorPopup");
+            ImGui::EndTable();
+        }
 
-            if (ImGui::BeginPopup("EditVectorPopup"))
+        // Ligne finale pour le bouton "Add / Remove"
+        if (ImGui::Button("+/-##popup"))
+            ImGui::OpenPopup("EditVectorPopup");
+
+        if (ImGui::BeginPopup("EditVectorPopup"))
+        {
+            ImGui::Text("Add elements:");
+            ImGui::PushItemWidth(60.0f);
+            ImGui::InputScalar("##numAdd", ImGuiDataType_U32, &m_nbElem, nullptr, nullptr, "%u");
+            ImGui::PopItemWidth();
+            ImGui::SameLine();
+            ImGui::Text("at index:");
+            ImGui::SameLine();
+            ImGui::PushItemWidth(60.0f);
+            ImGui::InputScalar("##insertId", ImGuiDataType_U32, &m_insertId, nullptr, nullptr, "%u");
+            ImGui::PopItemWidth();
+            ImGui::SameLine();
+            if (ImGui::Button("Add"))
             {
-                ImGui::Text("Add elements:");
-                ImGui::PushItemWidth(60.0f);
-                ImGui::InputScalar("##numAdd", ImGuiDataType_U32, &m_nbElem, nullptr, nullptr, "%u");
-                ImGui::PopItemWidth();
-                ImGui::SameLine();
-                ImGui::Text("at index:");
-                ImGui::SameLine();
-                ImGui::PushItemWidth(60.0f);
-                ImGui::InputScalar("##insertId", ImGuiDataType_U32, &m_insertId, nullptr, nullptr, "%u");
-                ImGui::PopItemWidth();
-                ImGui::SameLine();
-                if (ImGui::Button("Add"))
-                {
-                    auto buffer = this->beginEdit();
-                    m_insertId = std::min(m_insertId, (unsigned)buffer->size());
-                    buffer->insert(buffer->begin() + m_insertId, m_nbElem, typename Container::value_type{});
-                    this->endEdit();
-                }
-
-                ImGui::Separator();
-
-                ImGui::Text("Remove elements:");
-                ImGui::PushItemWidth(60.0f);
-                ImGui::InputScalar("##delMin", ImGuiDataType_U32, &m_delIdMin, nullptr, nullptr, "%u");
-                ImGui::PopItemWidth();
-                ImGui::SameLine();
-                ImGui::Text("to");
-                ImGui::SameLine();
-                ImGui::PushItemWidth(60.0f);
-                ImGui::InputScalar("##delMax", ImGuiDataType_U32, &m_delIdMax, nullptr, nullptr, "%u");
-                ImGui::PopItemWidth();
-                ImGui::SameLine();
-                if (ImGui::Button("Remove") && !data->empty())
-                {
-                    auto buffer = this->beginEdit();
-                    m_delIdMin = std::max(m_delIdMin, (unsigned)0);
-                    m_delIdMax = std::min(m_delIdMax, (unsigned)buffer->size());
-                    if (m_delIdMax > m_delIdMin)
-                        buffer->erase(buffer->begin() + m_delIdMin, buffer->begin() + m_delIdMax);
-                    this->endEdit();
-                }
-
-                ImGui::EndPopup();
+                auto buffer = this->beginEdit();
+                m_insertId = std::min(m_insertId, (unsigned)buffer->size());
+                buffer->insert(buffer->begin() + m_insertId, m_nbElem, typename Container::value_type{});
+                this->endEdit();
             }
 
-            ImGui::EndTable();
+            ImGui::Separator();
+
+            ImGui::Text("Remove elements:");
+            ImGui::PushItemWidth(60.0f);
+            ImGui::InputScalar("##delMin", ImGuiDataType_U32, &m_delIdMin, nullptr, nullptr, "%u");
+            ImGui::PopItemWidth();
+            ImGui::SameLine();
+            ImGui::Text("to");
+            ImGui::SameLine();
+            ImGui::PushItemWidth(60.0f);
+            ImGui::InputScalar("##delMax", ImGuiDataType_U32, &m_delIdMax, nullptr, nullptr, "%u");
+            ImGui::PopItemWidth();
+            ImGui::SameLine();
+            if (ImGui::Button("Remove") && !data->empty())
+            {
+                auto buffer = this->beginEdit();
+                m_delIdMin = std::max(m_delIdMin, (unsigned)0);
+                m_delIdMax = std::min(m_delIdMax, (unsigned)buffer->size());
+                if (m_delIdMax > m_delIdMin)
+                    buffer->erase(buffer->begin() + m_delIdMin, buffer->begin() + m_delIdMax);
+                this->endEdit();
+            }
+
+            ImGui::EndPopup();
         }
 
         ImGui::PopID();
