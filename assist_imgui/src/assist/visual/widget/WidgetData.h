@@ -503,343 +503,153 @@ private:
 	fixed_array<T, C> m_internalValues;
 };
 
-template <int C, class T>
-class VectorVecDataTextWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> >> {
+template <typename Container, typename ValueType, size_t N = 1>
+class VectorDataWidgetTemplate : public TBaseWidgetData<Container> {
 public:
-
-    VectorVecDataTextWidget(core::BaseData * d)
-    : TBaseWidgetData<std::vector<core::Vec<C,T> >>(d) {}
-
-    void draw(float /*width*/, float /*height*/) override {
-        const std::vector<core::Vec<C,T> > * data = this->getValue();
-        if (!data) return;
-
-        int width = ImGui::CalcTextSize("0.000000000").x;
-        int x = ImGui::GetCursorPosX();
-        int y = ImGui::GetCursorPosY();
-
-        for (int j = 0; j < C; ++j) {
-            ImGui::SetCursorPosY(y);
-            for (unsigned i = 0; i < data->size(); ++i) {
-                ImGui::SetCursorPosX(x + j*width);
-                ImGui::Text("%f",(float) (*data)[i][j]);
-            }
-
-        }
-    }
-};
-
-template <int C, class T>
-class VectorVecDataWidget : public TBaseWidgetData<std::vector<core::Vec<C,T> > > {
-public:
-
-    VectorVecDataWidget(core::BaseData * d)
-    : TBaseWidgetData<std::vector<core::Vec<C,T> > >(d)
-    , m_nbElem(0)
-	, m_insertId(0)
-	, m_delIdMax(0)
-    , m_delIdMin(0) {}
-
-    void draw(float /*width*/, float /*height*/) override {
-        const std::vector<core::Vec<C,T> > * data = this->getValue();
-        if (!data) return;
-//        if (height < 0) //Draw real widget
-//        {
-//            ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
-//                                                    fmin(ImGui::GetContentRegionAvail().y,(data->beginEdit().size() + 2)*ImGui::GetTextLineHeightWithSpacing()*1.5)));
-
-
-//			ImGui::Text("Input");
-//			ImGui::SameLine();
-//			ImGui::PushItemWidth(90);
-//			ImGui::PushID(&m_nbElem);
-//			ImGui::InputScalar("elems",ImGuiDataType_U32,&m_nbElem, NULL, NULL, "%u");
-//			ImGui::PopID();
-//			ImGui::SameLine();
-//			ImGui::PopItemWidth();
-//			ImGui::Text("in position");
-//			ImGui::SameLine();
-//			ImGui::PushItemWidth(90);
-//			ImGui::PushID(&m_insertId);
-//			ImGui::InputScalar("id",ImGuiDataType_U32,&m_insertId, NULL, NULL, "%u");
-//			ImGui::PopID();
-//			ImGui::PopItemWidth();
-
-//			ImGui::SameLine();
-//			if(ImGui::Button("ADD"))
-//			{
-//				std::vector<core::Vec<C,T> > temp;
-//				temp.resize(m_nbElem);
-//                m_insertId = std::min(m_insertId,(unsigned) data->beginEdit().size());
-//                data->beginEdit().insert(std::next(data->beginEdit().begin(),m_insertId),temp.begin(),temp.end());
-//                data->endEdit();
-//			}
-
-//			ImGui::Text("Delete elems from");
-//			ImGui::SameLine();
-//			ImGui::PushItemWidth(90);
-//			ImGui::PushID(&m_delIdMin);
-//			ImGui::InputScalar("id min",ImGuiDataType_U32,&m_delIdMin, NULL, NULL, "%u");
-//			ImGui::PopID();
-//			ImGui::SameLine();
-//			ImGui::PopItemWidth();
-//			ImGui::Text("to");
-//			ImGui::SameLine();
-//			ImGui::PushItemWidth(90);
-//			ImGui::PushID(&m_delIdMax);
-//			ImGui::InputScalar("id max (not included)",ImGuiDataType_U32,&m_delIdMax, NULL, NULL, "%u");
-//			ImGui::PopID();
-//			ImGui::PopItemWidth();
-
-//			ImGui::SameLine();
-//            if(ImGui::Button("DEL") && data->beginEdit().size())
-//			{
-//				m_delIdMin = std::max(m_delIdMin,(unsigned) 0);
-//                m_delIdMax = std::min(m_delIdMax,(unsigned) data->beginEdit().size() );
-//				m_delIdMax = std::max(m_delIdMax,m_delIdMin);
-//                data->beginEdit().erase(std::next(data->beginEdit().begin(),m_delIdMin),std::next(data->beginEdit().begin(),m_delIdMax));
-//                data->endEdit();
-//			}
-
-        int size = data->size();
-        if (ImGui::InputInt("Size",&size)) {
-            if (size<0) size=0;
-
-            if (auto d = this->beginEdit()) {
-                d->resize(size);
-                this->endEdit();
-            }
-        }
-
-        const auto & vec_data = (*data);
-        if (vec_data.empty()) return;
-//        if (width<5) return;
-//        if (height<5) return;
-
-//        float column_width = (ImGui::GetContentRegionAvail().x-15)/C;
-//        if (column_width<10) return;
-
-        if (ImGui::BeginTable((char*) this, C,
-                          ImGuiTableFlags_SizingStretchSame |
-                          ImGuiTableFlags_NoClip |
-//                          ImGuiTableFlags_ScrollX |
-                          ImGuiTableFlags_BordersInnerH |
-                          ImGuiTableFlags_BordersOuterH |
-                          ImGuiTableFlags_BordersInnerV |
-                          ImGuiTableFlags_BordersOuterV)) {
-            for (unsigned i = 0; i < data->size(); ++i) {
-                ImGui::TableNextRow();
-
-                for (int j = 0; j < C; ++j) {
-                    ImGui::TableSetColumnIndex(j);
-
-                    ImGui::PushID(&vec_data[i][j]);
-//                    ImGui::PushItemWidth(column_width);
-
-                    if(std::is_same_v<double,T>) {
-                        double v = vec_data[i][j];
-                        if (ImGui::InputDouble("##v", (double *) &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                            if (auto d = this->beginEdit()) {
-                                (*d)[i][j] = v;
-                                this->endEdit();
-                            }
-                        }
-                    } else if(std::is_same_v<float,T>) {
-                        float v = vec_data[i][j];
-                        if(ImGui::InputFloat("##v", (float*)  &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                            if (auto d = this->beginEdit()) {
-                                (*d)[i][j] = v;
-                                this->endEdit();
-                            }
-                        }
-                    } else if(std::is_same_v<int,T> ) {
-                        int v = vec_data[i][j];
-                        if(ImGui::InputInt("##v", (int*) &v,0,0,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                            if (auto d = this->beginEdit()) {
-                                (*d)[i][j] = v;
-                                this->endEdit();
-                            }
-                        }
-                    } else if(std::is_same_v<unsigned,T> ) {
-                        unsigned v = vec_data[i][j];
-                        if(ImGui::InputScalar("##v", ImGuiDataType_U32, &v, NULL, NULL, "%u",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                            if (auto d = this->beginEdit()) {
-                                (*d)[i][j] = v;
-                                this->endEdit();
-                            }
-                        }
-                    }
-
-//                    ImGui::PopItemWidth();
-                    ImGui::PopID();
-                }
-            }
-
-            ImGui::EndTable();
-        }
-    }
-
-
-private:
-    std::vector<char> m_buf; // WARNING Overflow
-	unsigned m_nbElem;
-	unsigned m_insertId;
-    unsigned m_delIdMax;
-	unsigned m_delIdMin;
-};
-
-template <class T>
-class VectorDataWidget : public TBaseWidgetData<std::vector<T> > {
-public:
-
-    VectorDataWidget(core::BaseData * d)
-    : TBaseWidgetData<std::vector<T> >(d)
-	, m_nbElem(0)
-	, m_insertId(0)
-	, m_delIdMax(0)
-	, m_delIdMin(0)
+    VectorDataWidgetTemplate(core::BaseData* d)
+        : TBaseWidgetData<Container>(d)
+        , m_nbElem(0)
+        , m_insertId(0)
+        , m_delIdMin(0)
+        , m_delIdMax(0)
     {}
 
-    bool draw(float /*width*/, float /*height*/) override {
-        const std::vector<T> * data = this->getValue();
-        if (!data) return false;
+    void draw(float width, float height) override
+    {
+        const Container* data = this->getValue();
+        if (!data) return;
+        if (height < 15.0f) return;
 
-//        if (height < 0) //Draw real widget
-//        {
-//            ImGui::BeginChild("vectorChild", ImVec2(ImGui::GetContentRegionAvail().x,
-//                                                    fmin(ImGui::GetContentRegionAvail().y,(data->beginEdit().size() + 2)*ImGui::GetTextLineHeightWithSpacing()*1.5)));
+        ImGui::PushID(this);
 
-            ImGui::Text("Input");
-            ImGui::SameLine();
-            ImGui::PushItemWidth(90);
-            ImGui::PushID(&m_nbElem);
-            ImGui::InputScalar("elems",ImGuiDataType_U32,&m_nbElem, NULL, NULL, "%u");
-            ImGui::PopID();
-            ImGui::SameLine();
-            ImGui::PopItemWidth();
-            ImGui::Text("in position");
-            ImGui::SameLine();
-            ImGui::PushItemWidth(90);
-            ImGui::PushID(&m_insertId);
-            ImGui::InputScalar("id",ImGuiDataType_U32,&m_insertId, NULL, NULL, "%u");
-            ImGui::PopID();
-            ImGui::PopItemWidth();
+        //---------------------------------
+        // TABLE DISPLAY
+        //---------------------------------
+        size_t columnCount = 1 + N; // Index + N values
+        ImVec2 tableSize(ImGui::GetContentRegionAvail().x,
+                         std::max(ImGui::GetContentRegionAvail().y, 1.0f));
 
-            ImGui::SameLine();
-            if(ImGui::Button("ADD"))
+        if (ImGui::BeginTable("vector_table", (int)columnCount,
+                              ImGuiTableFlags_Borders | ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg,
+                              tableSize))
+        {
+            // Setup columns
+            ImGui::TableSetupColumn("Index", ImGuiTableColumnFlags_WidthFixed, 30);
+            for (size_t c = 0; c < N; ++c)
             {
-                std::vector<T > temp;
-                temp.resize(m_nbElem);
-                m_insertId = std::min(m_insertId,(unsigned) data->beginEdit().size());
-                data->beginEdit().insert(std::next(data->beginEdit().begin(),m_insertId),temp.begin(),temp.end());
-                data->endEdit();
+                char colName[16];
+                snprintf(colName, sizeof(colName), "V%zu", c);
+                ImGui::TableSetupColumn(colName, ImGuiTableColumnFlags_WidthStretch);
             }
 
-            ImGui::Text("Delete elems from");
-            ImGui::SameLine();
-            ImGui::PushItemWidth(90);
-            ImGui::PushID(&m_delIdMin);
-            ImGui::InputScalar("id min",ImGuiDataType_U32,&m_delIdMin, NULL, NULL, "%u");
-            ImGui::PopID();
-            ImGui::SameLine();
-            ImGui::PopItemWidth();
-            ImGui::Text("to");
-            ImGui::SameLine();
-            ImGui::PushItemWidth(90);
-            ImGui::PushID(&m_delIdMax);
-            ImGui::InputScalar("id max (not included)",ImGuiDataType_U32,&m_delIdMax, NULL, NULL, "%u");
-            ImGui::PopID();
-            ImGui::PopItemWidth();
+            // Use clipper for large vectors
+            ImGuiListClipper clipper;
+            clipper.Begin(data->size());
 
-            ImGui::SameLine();
-            if(ImGui::Button("DEL") && data->beginEdit().size())
+            while (clipper.Step())
             {
-                m_delIdMin = std::max(m_delIdMin,(unsigned) 0);
-                m_delIdMax = std::min(m_delIdMax,(unsigned) data->beginEdit().size() );
-                m_delIdMax = std::max(m_delIdMax,m_delIdMin);
-                data->beginEdit().erase(std::next(data->beginEdit().begin(),m_delIdMin),std::next(data->beginEdit().begin(),m_delIdMax));
-                data->endEdit();
+                for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i)
+                {
+                    ImGui::TableNextRow();
+                    ImGui::TableSetColumnIndex(0);
+                    ImGui::Text("%d", i);
 
+                    ValueType* ptr = (ValueType*) &(*data)[i];
+
+                    for (size_t j = 0; j < N; ++j)
+                    {
+                        ImGui::TableSetColumnIndex((int)(1 + j));
+                        ImGui::PushID(int(i * N + j));
+                        ImGui::SetNextItemWidth(-FLT_MIN); // stretch to column
+
+                        ValueType* val = ptr + j;
+                        bool changed = false;
+
+                        if constexpr (std::is_same_v<ValueType, double>)
+                            changed = ImGui::InputDouble("##v", val, 0, 0, "%.6f", ImGuiInputTextFlags_EnterReturnsTrue);
+                        else if constexpr (std::is_same_v<ValueType, float>)
+                            changed = ImGui::InputFloat("##v", val, 0, 0, "%.6f", ImGuiInputTextFlags_EnterReturnsTrue);
+                        else if constexpr (std::is_same_v<ValueType, int>)
+                            changed = ImGui::InputInt("##v", val, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue);
+                        else if constexpr (std::is_same_v<ValueType, unsigned>)
+                            changed = ImGui::InputScalar("##v", ImGuiDataType_U32, val, nullptr, nullptr, "%u", ImGuiInputTextFlags_EnterReturnsTrue);
+
+                        if (changed)
+                        {
+                            ValueType* buffer = (ValueType*) &(*this->beginEdit())[i];
+                            buffer[j] = *val;
+                            this->endEdit();
+                        }
+
+                        ImGui::PopID();
+                    }
+                }
             }
 
+            // Ligne finale pour le bouton "Add / Remove"
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            if (ImGui::Button("+/-##popup"))
+                ImGui::OpenPopup("EditVectorPopup");
 
-
-
-
-            ImGui::BeginTable((char*) this, 1,
-                              ImGuiTableFlags_SizingFixedSame | ImGuiTableFlags_NoClip | ImGuiTableFlags_ScrollX |
-                              ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_BordersOuterH |
-                              ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_BordersOuterV ,
-                              ImVec2(ImGui::GetContentRegionAvail().x,
-                                     ImGui::GetContentRegionAvail().y));
-//            ImGui::TableHeadersRow();
-
-
-
-
-            for (unsigned i = 0; i < data->getValue().size(); ++i)
+            if (ImGui::BeginPopup("EditVectorPopup"))
             {
-//                    ImGui::TableSetColumnWidth(i, 100);
-                ImGui::TableNextRow();
-                ImGui::TableSetColumnIndex(0);
-
-                ImGui::PushID(&(data->beginEdit()[i]));
-                ImGui::PushItemWidth(98);
-
-                if(std::is_same_v<double,T>)
-                {
-                    if (ImGui::InputDouble("##v", (double *) &(data->beginEdit()[i]),0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue))
-                        data->endEdit();
-
-                }
-                else if(std::is_same_v<float,T>)
-                {
-                    if(ImGui::InputFloat("##v", (float*)  &(data->beginEdit()[i]),0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue))
-                        data->endEdit();
-                }
-                else if(std::is_same_v<int,T> )
-                {
-                    if(ImGui::InputInt("##v", (int*) &(data->beginEdit()[i]),0,0,ImGuiInputTextFlags_EnterReturnsTrue))
-                        data->endEdit();
-                }
-                else if(std::is_same_v<unsigned,T> )
-                {
-                    if(ImGui::InputScalar("##v", ImGuiDataType_U32, &(data->beginEdit()[i]), NULL, NULL, "%u",ImGuiInputTextFlags_EnterReturnsTrue))
-                        data->endEdit();
-                }
-
+                ImGui::Text("Add elements:");
+                ImGui::PushItemWidth(60.0f);
+                ImGui::InputScalar("##numAdd", ImGuiDataType_U32, &m_nbElem, nullptr, nullptr, "%u");
                 ImGui::PopItemWidth();
-                ImGui::PopID();
+                ImGui::SameLine();
+                ImGui::Text("at index:");
+                ImGui::SameLine();
+                ImGui::PushItemWidth(60.0f);
+                ImGui::InputScalar("##insertId", ImGuiDataType_U32, &m_insertId, nullptr, nullptr, "%u");
+                ImGui::PopItemWidth();
+                ImGui::SameLine();
+                if (ImGui::Button("Add"))
+                {
+                    auto buffer = this->beginEdit();
+                    m_insertId = std::min(m_insertId, (unsigned)buffer->size());
+                    buffer->insert(buffer->begin() + m_insertId, m_nbElem, typename Container::value_type{});
+                    this->endEdit();
+                }
 
+                ImGui::Separator();
+
+                ImGui::Text("Remove elements:");
+                ImGui::PushItemWidth(60.0f);
+                ImGui::InputScalar("##delMin", ImGuiDataType_U32, &m_delIdMin, nullptr, nullptr, "%u");
+                ImGui::PopItemWidth();
+                ImGui::SameLine();
+                ImGui::Text("to");
+                ImGui::SameLine();
+                ImGui::PushItemWidth(60.0f);
+                ImGui::InputScalar("##delMax", ImGuiDataType_U32, &m_delIdMax, nullptr, nullptr, "%u");
+                ImGui::PopItemWidth();
+                ImGui::SameLine();
+                if (ImGui::Button("Remove") && !data->empty())
+                {
+                    auto buffer = this->beginEdit();
+                    m_delIdMin = std::max(m_delIdMin, (unsigned)0);
+                    m_delIdMax = std::min(m_delIdMax, (unsigned)buffer->size());
+                    if (m_delIdMax > m_delIdMin)
+                        buffer->erase(buffer->begin() + m_delIdMin, buffer->begin() + m_delIdMax);
+                    this->endEdit();
+                }
+
+                ImGui::EndPopup();
             }
-
 
             ImGui::EndTable();
-//            ImGui::EndChild();
-//		}
-//		else
-//		{
-//            m_buf.resize(data->getValueString().size()+BUFFER_REDRAW_SIZE);
-//            strcpy(m_buf.data(),data->getValueString().c_str());
+        }
 
-//            ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-//            if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), input_text_flags)) {
-//                data->setValueString(m_buf.data());
-//			}
-//		}
-
-        return true;
-
+        ImGui::PopID();
     }
 
-
 private:
-    std::vector<char> m_buf; // WARNING Overflow
-	unsigned m_nbElem;
-	unsigned m_insertId;
+    unsigned m_nbElem;
+    unsigned m_insertId;
+    unsigned m_delIdMin;
     unsigned m_delIdMax;
-	unsigned m_delIdMin;
-
 };
 
 }
