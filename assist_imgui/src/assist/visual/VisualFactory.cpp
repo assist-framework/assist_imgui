@@ -22,6 +22,14 @@ static void defaultTreeNode(core::BaseNode * node) {
             draw_tree_param(p);
         }
 
+        ImGui::Separator();
+
+        if (auto sc = dynamic_cast<core::SignalContainer*>(node)) {
+            for (auto s : sc->getSignals()) {
+                draw_tree_signal(s);
+            }
+        }
+
         ImGui::TreePop();
     }
 }

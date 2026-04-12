@@ -163,4 +163,30 @@ static inline void draw_tree_param(core::BaseData * d,const char * label = NULL)
     ImGui::EndChild();
 }
 
+
+static inline void draw_tree_signal(core::BaseSignal * sig) {
+    std::string name = core::helper::NameDecoder::decodeFullName(sig->getTypeInfo());
+    if (ImGui::TreeNodeEx(name.c_str())) {
+        const auto & requirements = sig->getInstalledRequirements();
+        if (! requirements.empty()) {
+    //        msg << "\t-Test Requirement on :" << std::endl;
+            for (auto req: requirements) {
+                if (auto r = dynamic_cast<core::BaseTaskRequirement*>(req))
+                    ImGui::Text(" - [R] %s : %s",r->getTask()->getName(),core::helper::NameDecoder::decodeFullName(r->getTypeInfo()).c_str());
+                else
+                    ImGui::Text(" - [R] %s",core::helper::NameDecoder::decodeFullName(typeid(*req)).c_str());
+            }
+        }
+
+        const auto & tasks = sig->getInstalledInputs();
+        if (! tasks.empty()) {
+    //        msg << "\t-Exec :" << std::endl;
+            for (const auto & in: tasks) {
+                ImGui::Text(" - [I] %s : %s",in->getTask()->getName(),core::helper::NameDecoder::decodeFullName(in->getTypeInfo()).c_str());
+            }
+        }
+        ImGui::TreePop(); // for the hidden tree push above
+    }
+}
+
 }
