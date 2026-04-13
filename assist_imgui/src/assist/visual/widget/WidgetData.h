@@ -514,11 +514,10 @@ public:
         , m_delIdMax(0)
     {}
 
-    void draw(float width, float height) override
+    void draw(float width, float /*height*/) override
     {
         const Container* data = this->getValue();
         if (!data) return;
-        if (height < 15.0f) return;
 
         ImGui::PushID(this);
 
@@ -526,8 +525,14 @@ public:
         // TABLE DISPLAY
         //---------------------------------
         size_t columnCount = 1 + N; // Index + N values
-        ImVec2 tableSize(ImGui::GetContentRegionAvail().x,
-                         std::max(ImGui::GetContentRegionAvail().y, 1.0f));
+
+        float rowHeight = ImGui::GetTextLineHeightWithSpacing();
+        int rowCount = static_cast<int>(data->size());
+        int maxRows = 20;
+        int visibleRows = std::min(rowCount, maxRows);
+        float tableHeight = visibleRows * rowHeight;
+
+        ImVec2 tableSize(width,tableHeight);
 
         float id_size = 0.1 * width;
         float w = (width - id_size) * 1.0 / N;
