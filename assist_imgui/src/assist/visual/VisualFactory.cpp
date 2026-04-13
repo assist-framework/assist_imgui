@@ -74,9 +74,9 @@ static void dataTabView(core::BaseDataNode * data) {
             ImGui::EndTabItem();
         }
 
-        if (! data->getInternalStream().str().empty()) {
+        if (! data->getInternalStream().empty()) {
             if (ImGui::BeginTabItem("Log")) {
-                ImGui::Text("%s",data->getInternalStream().str().c_str());
+                ImGui::Text("%s",data->getInternalStream().c_str());
                 ImGui::EndTabItem();
             }
         }
@@ -151,9 +151,9 @@ static void taskTabView(core::TaskNode * task) {
             ImGui::EndTabItem();
         }
 
-        if (! task->getInternalStream().str().empty()) {
+        if (! task->getInternalStream().empty()) {
             if (ImGui::BeginTabItem("Log")) {
-                ImGui::Text("%s",task->getInternalStream().str().c_str());
+                ImGui::Text("%s",task->getInternalStream().c_str());
                 ImGui::EndTabItem();
             }
         }
@@ -213,9 +213,9 @@ static void blockTreeView(core::BlockNode * node) {
             ImGui::EndTabItem();
         }
 
-        if (! node->getInternalStream().str().empty()) {
+        if (! node->getInternalStream().empty()) {
             if (ImGui::BeginTabItem("Log")) {
-                ImGui::Text("%s",node->getInternalStream().str().c_str());
+                ImGui::Text("%s",node->getInternalStream().c_str());
                 ImGui::EndTabItem();
             }
         }
