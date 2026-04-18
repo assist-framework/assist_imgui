@@ -514,7 +514,7 @@ public:
         , m_delIdMax(0)
     {}
 
-    void draw(float width, float /*height*/) override
+    void draw(float width, float height) override
     {
         const Container* data = this->getValue();
         if (!data) return;
@@ -527,10 +527,10 @@ public:
         size_t columnCount = 1 + N; // Index + N values
 
         float rowHeight = ImGui::GetTextLineHeightWithSpacing();
-        int rowCount = static_cast<int>(data->size());
-        int maxRows = 20;
-        int visibleRows = std::min(rowCount, maxRows);
-        float tableHeight = visibleRows * rowHeight;
+        int rowCount = std::max(2,(int) data->size());// au moins 1-2 lignes visibles
+        float visibleRows = std::min(20,rowCount) * rowHeight;//max 20 lignes visibles
+        float minHeight = height - rowHeight * 2;//let button visible
+        float tableHeight = std::max(visibleRows, minHeight);
 
         ImVec2 tableSize(width,tableHeight);
 
