@@ -50,6 +50,10 @@ BaseCustomGUI* CustomGui::createCustomGUI(const std::string & cam_type) {
     }
 }
 
+void CustomGui::draw_default_gui(MainWindow * mw) {
+    m_context->draw_from_window(mw);
+}
+
 
 
 

@@ -6,6 +6,8 @@
 #include <map>
 #include <string>
 #include <assist/visual/imgui.h>
+#include <assist/core/helper/Scheduler.h>
+#include <assist/visual/window/MainWindow.h>
 
 namespace assist::visual {
 
@@ -105,7 +107,7 @@ public:
         if (ImGui::BeginMainMenuBar()) {
             getMenu().draw_child();
 
-            float rightAlignX = ImGui::GetWindowContentRegionMax().x - 100;
+            float rightAlignX = ImGui::GetWindowContentRegionMax().x - 120;
             ImGui::SetCursorScreenPos(ImVec2(rightAlignX, ImGui::GetCursorScreenPos().y));
 
             float s = ImGui::GetStyle().FontScaleDpi;
@@ -114,6 +116,22 @@ public:
                 ImGui::GetStyle().FontScaleDpi = s;
             }
             ImGui::PopItemWidth();
+
+
+            // Bouton rouge à droite
+            ImGui::SameLine();
+
+            ImGui::PushStyleColor(ImGuiCol_Button,        ImVec4(0.8f, 0.1f, 0.1f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.9f, 0.2f, 0.2f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive,  ImVec4(0.7f, 0.0f, 0.0f, 1.0f));
+
+            if (ImGui::Button("X", ImVec2(20, 20))) {
+                // assist::visual::
+                assist::core::helper::Scheduler::stop();
+            }
+
+            ImGui::PopStyleColor(3);
+
 
             ImGui::EndMainMenuBar();
         }

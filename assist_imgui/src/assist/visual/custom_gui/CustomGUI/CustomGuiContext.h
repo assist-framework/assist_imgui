@@ -5,7 +5,6 @@
 #include <assist/core/model/Base.h>
 // #include <assist/core/helper/XmlLoader.h>
 #include <assist/visual/window/ImguiWindow.h>
-#include <assist/visual/window/MainWindow.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
 

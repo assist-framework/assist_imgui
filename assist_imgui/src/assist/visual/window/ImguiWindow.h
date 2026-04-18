@@ -132,7 +132,9 @@ public:
             if (cgui->getWindowId() == getId()) gui.push_back(cgui.get());
         }
 
-        if (gui.size()>1) {
+        if (gui.size()==0) {
+            custom_gui->draw_default_gui(this);
+        } else if (gui.size()>1) {
             ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable);
 
             std::set<BaseCustomGUI*> toClose;
