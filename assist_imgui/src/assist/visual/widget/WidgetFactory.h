@@ -14,9 +14,9 @@ namespace assist::visual {
 
 struct WidgetFactoryTag{
 
-    using WidgetCreator = visual::BaseWidget* (*)(core::InternalDataOwner*);
+    using WidgetCreator = visual::BaseWidget* (*)(core::Base*);
 
-    static visual::BaseWidget* defaultWidgetCreator(core::InternalDataOwner* o) {
+    static visual::BaseWidget* defaultWidgetCreator(core::Base* o) {
         if (auto data = dynamic_cast<core::BaseData*>(o)) return new GenericDataWidget(data);
         return NULL;
     }
@@ -39,8 +39,8 @@ struct WidgetFactoryTag{
             RegisterWidget() {}
 
             template<class T,class WIDGET>
-            static visual::BaseWidget* create_widget(core::InternalDataOwner* d) {
-                return new WIDGET(dynamic_cast<core::BaseData*>(d));
+            static visual::BaseWidget* create_widget(core::Base* d) {
+                return new WIDGET(d);
             }
 
             template<class T,class WIDGET>

@@ -45,7 +45,7 @@ private:
 class EmptyWidget : public BaseWidget {
 public:
 
-    EmptyWidget(core::InternalDataOwner * o)
+    EmptyWidget(core::Base * o)
     : m_type(&typeid(*o)) {}
 
     void draw(float /*w*/, float /*h*/) override {
@@ -77,8 +77,8 @@ public:
 
     typedef T DATA_WIDGET;
 
-    TBaseWidgetData(core::BaseData* d)
-    : m_data(d) {}
+    TBaseWidgetData(core::Base * d)
+    : m_data(dynamic_cast<core::BaseData*>(d)) {}
 
     virtual void update() {}
 
@@ -132,8 +132,8 @@ protected:
 class GenericDataWidget : public BaseWidget {
 public:
 
-    GenericDataWidget(core::BaseData * d)
-    : m_data(d) {}
+    GenericDataWidget(core::Base * d)
+        : m_data(dynamic_cast<core::BaseData*>(d)) {}
 
     unsigned getNbLines() {
         unsigned res = 0;
@@ -169,7 +169,7 @@ private:
 class FilenameWidget : public TBaseWidgetData<core::Filename> {
 public:
 
-    FilenameWidget(core::BaseData * d)
+    FilenameWidget(core::Base * d)
     : TBaseWidgetData(d) {}
 
     void draw(float, float) override {
@@ -213,7 +213,7 @@ template<class T>
 class DataListOptionWidget : public TBaseWidgetData<core::ListOption<T>> {
 public:
 
-    DataListOptionWidget(core::BaseData * d)
+    DataListOptionWidget(core::Base * d)
     : TBaseWidgetData<core::ListOption<T>>(d) {}
 
     void draw(float, float) override {
@@ -262,7 +262,7 @@ public:
 class BooleanDataWidget : public TBaseWidgetData<bool> {
 public:
 
-    BooleanDataWidget(core::BaseData * d)
+    BooleanDataWidget(core::Base * d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -293,7 +293,7 @@ public:
 class QuatDataWidget : public TBaseWidgetData<Quat> {
 public:
 
-    QuatDataWidget(core::BaseData* d)
+    QuatDataWidget(core::Base* d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -372,7 +372,7 @@ public:
 class RigidDataWidget : public TBaseWidgetData<Rigid3d> {
 public:
 
-    RigidDataWidget(core::BaseData * d)
+    RigidDataWidget(core::Base * d)
     : TBaseWidgetData(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
@@ -466,12 +466,11 @@ public:
     }
 };
 
-
 template <int C, class T>
 class RangeDataWidget : public TBaseWidgetData<core::TRange<C,T>> {
 public:
 
-    RangeDataWidget(core::BaseData * d)
+    RangeDataWidget(core::Base * d)
     : TBaseWidgetData<core::TRange<C,T>>(d) {}
 
     void draw(float width, float /*height*/) override {
@@ -506,7 +505,7 @@ private:
 template <typename Container, typename ValueType, size_t N = 1>
 class VectorDataWidgetTemplate : public TBaseWidgetData<Container> {
 public:
-    VectorDataWidgetTemplate(core::BaseData* d)
+    VectorDataWidgetTemplate(core::Base* d)
         : TBaseWidgetData<Container>(d)
         , m_nbElem(0)
         , m_insertId(0)
