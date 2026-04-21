@@ -96,7 +96,7 @@ public:
     }
 
 
-    void draw(MainWindow *) {
+    void draw(MainWindow * w) {
         ImGui::PushID(this);
         ImGui::Text("Info:");
 
@@ -146,7 +146,7 @@ public:
             if (m_custom_create_idx<custom_gui.size()) {
                 auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
                 auto gui = c_gui->createCustomGUI(custom_gui[m_custom_create_idx]);
-                if (gui) gui->setWindowId(getWindowId());
+                if (gui) gui->setWindowId(w->getId());
             }
         }
 
