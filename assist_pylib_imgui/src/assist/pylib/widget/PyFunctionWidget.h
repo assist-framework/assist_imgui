@@ -41,7 +41,7 @@ public:
     }
 
 private:
-    unsigned m_item_current_idx_resolution;
+//    unsigned m_item_current_idx_resolution;
     std::vector<char> m_buf;
 
 };

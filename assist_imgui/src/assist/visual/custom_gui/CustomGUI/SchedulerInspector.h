@@ -10,6 +10,9 @@ namespace assist::visual {
 
 class SchedulerInspector : public assist::visual::BaseCustomGUI {
 public:
+
+    virtual ~SchedulerInspector() {}
+
     void draw(assist::visual::MainWindow *) override {
         ImGui::Text("Scheduler Inspector - Running: %s, FPS: %u",
                     core::helper::Scheduler::isRunning() ? "Yes" : "No", core::helper::Scheduler::getFPS());

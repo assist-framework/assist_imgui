@@ -14,21 +14,23 @@ class CustomGUIFactory {
     friend class CustomGui;
 public:
 
-	class BaseCreator
-	{
+    class BaseCreator {
 	public:
 		typedef std::shared_ptr <BaseCreator> SPtr;
+
+        virtual ~BaseCreator() {}
 
 		virtual BaseCustomGUI* createCustomGUI() const = 0;
 	};
 
 	template<class GUI>
-	class Creator : public BaseCreator
-	{
+    class Creator : public BaseCreator {
 	public:
 
 		Creator()
 		{}
+
+        virtual ~Creator() {}
 
         virtual BaseCustomGUI* createCustomGUI() const override {
 			BaseCustomGUI * gui =  dynamic_cast<BaseCustomGUI*>(new GUI());
@@ -37,19 +39,18 @@ public:
 		}
 	};
 
-	class ClassEntry
-	{
+    class ClassEntry {
 	public:
-		ClassEntry() = default;
+        ClassEntry() {}
 
-		ClassEntry(std::string className,std::string classNamespace, size_t typeHash, BaseCreator::SPtr creator)
+        ClassEntry(std::string className,std::string classNamespace, size_t typeHash, BaseCreator::SPtr creator)
 		: m_className(className)
 		, m_classNamespace(classNamespace)
 		, m_typeHash(typeHash)
 		, m_creator(creator)
-		{
-//		 	m_typeInfo = typeInfo;
-        }
+        {}
+
+        virtual ~ClassEntry() {}
 
 		const std::string & getClassName() const { return m_className; }
 		const std::string & getClassNamespace() const { return m_classNamespace; }

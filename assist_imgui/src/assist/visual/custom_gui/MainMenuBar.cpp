@@ -8,6 +8,8 @@ namespace assist::visual {
 class MenuContext: public BaseMenuBar {
 public:
 
+    virtual ~MenuContext() {}
+
     void draw() override {
         auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
         auto custom_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
@@ -31,6 +33,8 @@ public:
 class LoadPluginMenu : public BaseMenuBar {
 public:
 
+    virtual ~LoadPluginMenu() {}
+
     void doLoadPlugin() {
         m_pluginFileDialog.SetPwd(assist::core::helper::PluginRepository::getPluginDirPath());
 
@@ -41,7 +45,7 @@ public:
             m_pluginFileDialog.Open();
     }
 
-    void update() {
+    void update() override {
         m_pluginFileDialog.Display();
     }
 

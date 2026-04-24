@@ -164,7 +164,7 @@ static inline void draw_tree_param(core::BaseData * d,const char * label = NULL)
 }
 
 
-static inline void draw_tree_signal(core::BaseSignal * sig) {
+static inline void draw_tree_signal(core::BaseInternalSignal * sig) {
     std::string name = core::helper::NameDecoder::decodeFullName(sig->getTypeInfo());
     if (ImGui::TreeNodeEx(name.c_str())) {
         const auto & requirements = sig->getInstalledRequirements();

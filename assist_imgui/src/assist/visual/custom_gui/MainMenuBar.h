@@ -15,6 +15,8 @@ class BaseMenuBar {
 public:
     typedef std::shared_ptr<BaseMenuBar>SPtr;
 
+    virtual ~BaseMenuBar() {}
+
     virtual void draw() = 0;
 
     virtual void update() {}
@@ -27,6 +29,8 @@ public:
 
     MenuBarItem(std::string n)
     : m_name(n) {}
+
+    virtual ~MenuBarItem() {}
 
     virtual void draw() {
         if (ImGui::MenuItem(m_name.c_str())) {
@@ -100,6 +104,8 @@ class MenuBar {
 public:
 
     typedef std::shared_ptr<MenuBar> SPtr;
+
+    virtual ~MenuBar() {}
 
     static void draw_menu() {
         getMenu().update();

@@ -277,7 +277,7 @@ public:
 
 
 
-    void post_draw_gl() {
+//    void post_draw_gl() override {
 //        m_context_gl.setScreenSize(m_currScreenSize.x,m_currScreenSize.y);
 //        m_context_gl.clear();
 //        m_context_gl.draw();
@@ -292,7 +292,7 @@ public:
 //            model->drawTransparent(&flag);
 //            model->postDraw(&flag);
 //        }
-    }
+//    }
 
 //    void selectModel(BaseVisualModel * v) {
 //        m_selected_models = v;

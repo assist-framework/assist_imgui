@@ -228,10 +228,7 @@ public:
 		// stored in the object itself, etc.)
 		unsigned item_current_idx = 0; // Here we store our selection data as an index.
 		bool hasSelected = false;
-		std::stringstream ss;
-        ss << (*(data->getVector()))[data->getSelectedIndex()];
-		const char* combo_preview_value = ss.str().c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
-        if (ImGui::BeginCombo(" ", combo_preview_value, flags))
+        if (ImGui::BeginCombo(" ", data->toString().c_str(), flags))
 		{
             for (unsigned n = 0; n < data->getVector()->size(); n++)
 			{

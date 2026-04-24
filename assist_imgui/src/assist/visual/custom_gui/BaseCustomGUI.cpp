@@ -28,7 +28,9 @@ void CustomGui::del_custom_gui(BaseCustomGUI* g) {
 }
 
 void CustomGui::addCustomGui(BaseCustomGUI::SPtr g) {
-    callback_created(g.get(),typeid(*g.get()));
+    BaseCustomGUI * gui = g.get();
+    const std::type_info & type = typeid(*gui);
+    callback_created(gui,type);
     m_custom_gui.push_back(g);
 }
 
