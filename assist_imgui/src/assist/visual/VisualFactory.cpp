@@ -12,7 +12,7 @@ namespace assist::visual {
 //     return "NO INFO IN FACTORY";
 // }
 
-static void defaultActionNode (core::BaseNode * ) {}
+// static void defaultActionNode (core::BaseNode * ) {}
 
 static void defaultTabNode (core::BaseNode * ) {}
 
