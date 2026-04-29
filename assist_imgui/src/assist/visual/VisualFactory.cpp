@@ -173,33 +173,6 @@ static void taskTabView(core::TaskNode * task) {
     ImGui::PopID();
 }
 
-
-
-static void taskActionView(core::TaskNode * node) {
-    if (ImGui::BeginPopup("Node Menu")) {
-        ImGui::Text("%s",node->getName());
-        ImGui::Separator();
-
-        if (ImGui::TreeNode("Params")) {
-            // for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-            //     ImGui::Checkbox()
-            // }
-            // ActionMenuFactory::draw_as_tree(m_node.lock());
-            ImGui::TreePop();
-
-            // for (auto it=node->getInputSignals().cbegin();it!=node->getInputSignals().cend();it++) {
-            //     savePinExport(*it,e);
-            // }
-
-            // for (auto it=node->getOutputSignals().cbegin();it!=node->getOutputSignals().cend();it++) {
-            //     savePinExport(*it,e);
-            // }
-        }
-
-        ImGui::EndPopup();
-    }
-}
-
 static void blockTreeView(core::BlockNode * node) {
     ImGuiID id((long) node);
 
@@ -236,7 +209,7 @@ static void blockTreeView(core::BlockNode * node) {
 }
 
 static int initialize_menus() {
-    ActionMenuFactory::add<core::BaseNode>(&defaultActionNode);
+    // ActionMenuFactory::add<core::BaseNode>(&defaultActionNode);
     TabViewFactory::add<core::BaseNode>(&defaultTabNode);
     TreeViewFactory::add<core::BaseNode>(&defaultTreeNode);
 
@@ -244,7 +217,7 @@ static int initialize_menus() {
     TreeViewFactory::add<core::BaseDataNode>(&dataTreeView);
     TabViewFactory::add<core::BaseDataNode>(&dataTabView);
 
-    ActionMenuFactory::add<core::TaskNode>(&taskActionView);
+    // ActionMenuFactory::add<core::TaskNode>(&taskActionView);
     TreeViewFactory::add<core::TaskNode>(&taskTreeView);
     TabViewFactory::add<core::TaskNode>(&taskTabView);
 

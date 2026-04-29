@@ -65,23 +65,20 @@ struct WidgetFactoryTag{
 
 using WidgetFactory=WidgetFactoryTag::Factory;
 
-inline visual::BaseWidget::SPtr get_widget(core::InternalDataOwner * d) {
-    auto w = d->internalData().template get<visual::BaseWidget>();
-    if (w!=NULL) return w;
+inline visual::BaseWidget * get_widget(core::InternalDataOwner * d) {
+    if (auto w = d->internalData().get<visual::BaseWidget>()) return w;
 
     auto widget_func = visual::WidgetFactory::invoke(d);
     if (widget_func==NULL) return NULL;
 
     auto widget = widget_func(d);
     if (widget==NULL) return NULL;
-
-    auto sw = visual::BaseWidget::SPtr(widget);
-    d->internalData().template set<visual::BaseWidget>(sw);
-    return sw;
+    d->internalData().set<visual::BaseWidget>(widget);
+    return widget;
 }
 
 template<class T>
-inline visual::BaseWidget::SPtr get_widget(std::shared_ptr<T> d) { return get_widget(d.get()); }
+inline visual::BaseWidget * get_widget(std::shared_ptr<T> d) { return get_widget(d.get()); }
 
 
 }

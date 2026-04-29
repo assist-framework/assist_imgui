@@ -31,7 +31,7 @@ static PyObject * create_gui(PyObject */*self*/, PyObject * args, PyObject * kwd
 
     std::string & gui_name = *pargs->get<0>();
 
-    assist::visual::CustomGui::SPtr c_gui_ctx = core::Context::getRootContext()->internalData().get_or_create<assist::visual::CustomGui>();
+    assist::visual::CustomGui * c_gui_ctx = core::Context::getRootContext()->internalData().get_or_create<assist::visual::CustomGui>();
     visual::BaseCustomGUI * cgui = c_gui_ctx->createCustomGUI(gui_name);
     if (cgui == NULL) {
         std::string err = "Cannot create custom gui with name " + gui_name + "\n";

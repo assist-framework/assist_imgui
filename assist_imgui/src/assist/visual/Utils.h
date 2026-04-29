@@ -147,7 +147,7 @@ static inline void draw_tree_param(core::BaseData * d,const char * label = NULL)
     if (click == NULL)  {
         ImGui::Text("%s",text);
     } else {
-        save_status_controller(d,text,click.get());
+        save_status_controller(d,text,click);
     }
 
     ImGui::Separator();

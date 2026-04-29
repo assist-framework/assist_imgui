@@ -29,7 +29,7 @@ public:
         float m_height,m_bottom_height;
         bool m_show;
         core::BaseData * m_data;
-        visual::BaseWidget::SPtr m_widget;
+        visual::BaseWidget * m_widget;
     } WidgetInspectorInfo;
 
     WidgetInspector() {

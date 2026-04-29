@@ -76,7 +76,7 @@ public:
     }
 
     void openFlow() {
-        CustomGui::SPtr c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+        CustomGui * c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
         auto gui = c_gui->createCustomGUI("GuiTextEditor");
         gui->setParam("filename",core::helper::FileRepository::getScenePath());
         if (gui) {
