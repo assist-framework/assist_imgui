@@ -67,8 +67,10 @@ int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::Ba
         ImGui::TreePop();
     }
 
-    ImGui::Separator();
-    visual::TreeViewFactory::invoke(node->getOwner());
+    if (auto o = dynamic_cast<OwnerVisualModel*>(node)) {
+        ImGui::Separator();
+        visual::TreeViewFactory::invoke(o->getOwner());
+    }
 });
 
 }
