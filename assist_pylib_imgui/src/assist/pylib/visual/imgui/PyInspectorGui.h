@@ -61,7 +61,7 @@ public:
         auto & fact = pylib::AssistPythonModule::getBuiltMethodDef();
 
         for (auto it=fact.cbegin();it!=fact.cend();it++) {
-            if (ImGui::TreeNode(core::helper::NameDecoder::decodeFullName(*it->first).c_str())) {
+            if (ImGui::TreeNode(core::helper::NameDecoder::decodeFullName(it->first).c_str())) {
                 for (unsigned i=0;i<it->second.size();i++) {
                     if (it->second[i].ml_name) ImGui::Text("%s : %s",it->second[i].ml_name,it->second[i].ml_doc);
                     else ImGui::Text("NULL");
@@ -88,7 +88,7 @@ public:
         auto & fact = pylib::AssistPythonModule::getBuiltAttributeDef();
 
         for (auto it=fact.cbegin();it!=fact.cend();it++) {
-            if (ImGui::TreeNode(core::helper::NameDecoder::decodeFullName(*it->first).c_str())) {
+            if (ImGui::TreeNode(core::helper::NameDecoder::decodeFullName(it->first).c_str())) {
                 for (unsigned i=0;i<it->second.size();i++) {
                     PyGetSetDef * data = it->second.data();
                     if (data[i].name) ImGui::Text("%s : %s",data[i].name,data[i].doc);
