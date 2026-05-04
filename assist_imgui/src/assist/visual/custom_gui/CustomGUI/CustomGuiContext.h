@@ -7,6 +7,7 @@
 #include <assist/visual/window/ImguiWindow.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
+#include <assist/core/helper/PluginRepository.h>
 
 namespace assist::visual {
 
@@ -266,6 +267,11 @@ public:
 //        for (auto it=draw_p.begin();it!=draw_p.end();it++) {
 //            draw_parametrize(*it);
 //        }
+
+        ImGui::Separator();
+
+        ImGui::Text("Binary Dir: %s",core::helper::PluginRepository::getBinaryDir().c_str());
+        ImGui::Text("Plugin Dir: %s",core::helper::PluginRepository::getPluginDirPath().c_str());
 
         ImGui::PopID();
     }
