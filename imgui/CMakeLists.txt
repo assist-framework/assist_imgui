@@ -94,5 +94,5 @@ find_package(Freetype REQUIRED)
 include_directories(${FREETYPE_INCLUDE_DIRS})
 
 add_library(${PROJECT_NAME} SHARED ${IMGUI_SOURCE_FILES} ${IMGUI_HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} freetype)
+target_link_libraries(${PROJECT_NAME} Freetype::Freetype)
 
