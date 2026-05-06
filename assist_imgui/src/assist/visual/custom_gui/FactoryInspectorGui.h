@@ -108,7 +108,6 @@ private:
 
         std::string name = core::helper::NameDecoder::decodeFullClassName(root->getType());
         name += " (" + std::to_string(sz) + " children)";
-        if (root->hasHandler()) name += " [H]";
 
         ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
         if (root->getChilds().empty())
