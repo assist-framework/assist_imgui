@@ -230,11 +230,11 @@ public:
 		bool hasSelected = false;
         if (ImGui::BeginCombo(" ", data->toString().c_str(), flags))
 		{
-            for (unsigned n = 0; n < data->getVector()->size(); n++)
+            for (unsigned n = 0; n < data->getVector().size(); n++)
 			{
 				const bool is_selected = (item_current_idx == n);
 				std::stringstream ss2;
-                ss2 << (*(data->getVector()))[n];
+                ss2 << data->getVector()[n];
 				if (ImGui::Selectable(ss2.str().c_str(), is_selected))
 				{
 					item_current_idx = n;
