@@ -45,7 +45,7 @@ public:
             float y = c.y + sinf(t) * h;
             dl->PathLineTo(ImVec2(x, y));
         }
-        dl->PathStroke(color, true, 2.0f);
+        dl->PathStroke(color, ImDrawFlags_Closed, 2.0f);
 
         // Pupil (only when visible)
         if (visible)
