@@ -11,21 +11,15 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772048606,
+            "file_hash": "a50091c727192f15",
             "include_path": "assist/visual/Utils.h"
         },
         "src/assist/visual/VisualFactory.cpp": {
-            "file_timestamp": 1773056223,
+            "file_hash": "be7439711ac309bf",
             "include_path": "assist/visual/VisualFactory.cpp"
         },
         "src/assist/visual/VisualFactory.h": {
             "classes": {
-                "ActionMenuFactoryTag": {
-                    "methods": [
-                        "void defaultHandler(void * , const std::type_info & runtime_type)"
-                    ],
-                    "namespace": "assist::visual"
-                },
                 "TabViewFactoryTag": {
                     "methods": [
                         "void defaultHandler(void * , const std::type_info & runtime_type)"
@@ -39,11 +33,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1770916217,
+            "file_hash": "6e6040939b20c4b4",
             "include_path": "assist/visual/VisualFactory.h"
         },
         "src/assist/visual/custom_gui/BaseCustomGUI.cpp": {
-            "file_timestamp": 1763158908,
+            "file_hash": "bd517ff3316d6e46",
             "include_path": "assist/visual/custom_gui/BaseCustomGUI.cpp"
         },
         "src/assist/visual/custom_gui/BaseCustomGUI.h": {
@@ -94,7 +88,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1769587571,
+            "file_hash": "fe52e16b00ff7f4c",
             "include_path": "assist/visual/custom_gui/BaseCustomGUI.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/CustomGuiContext.h": {
@@ -125,33 +119,32 @@
                         "void draw_custom_gui(BaseCustomGUI * custom_gui)",
                         "void openFlow()",
                         "void openView()",
-                        "void draw(MainWindow *)",
+                        "void draw(MainWindow * w)",
                         "std::type_info & getTypeInfo() const"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1763158908,
+            "file_hash": "8f044d03e9344e8e",
             "include_path": "assist/visual/custom_gui/CustomGUI/CustomGuiContext.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h": {
             "classes": {
                 "NamespaceMapEntries": {
                     "members": {
-                        "m_childs": "std::map<std::string, std::shared_ptr<NamespaceMapEntries<CREATOR> > >",
+                        "m_childs": "std::map<std::string, std::shared_ptr<NamespaceMapEntries<ENTRY> > >",
                         "m_class_template": "std::map<std::string, std::pair<std::string,std::vector<EntryInfo> > >",
-                        "m_creator": "std::shared_ptr<CREATOR>",
                         "m_template": "std::string"
                     },
                     "methods": [
-                        "NamespaceMapEntries<CREATOR>::SPtr parse(core::FactoryIterator<CREATOR>::SPtr it)",
+                        "NamespaceMapEntries<ENTRY>::SPtr parse(const ENTRY_CONTAINER & iterable)",
                         "bool empty()",
-                        "void add(const std::string & split_name_space,const std::string & class_name, const std::string & template_name, std::shared_ptr<CREATOR> creator, const std::string & full_namespace)"
+                        "void add(const std::string & split_name_space,const std::string & class_name, const std::string & template_name, ENTRY * entry, const std::string & full_namespace)"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772048662,
+            "file_hash": "be302a4dce4a4559",
             "include_path": "assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/SchedulerInspector.cpp": {
@@ -167,7 +160,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1768900893,
+            "file_hash": "b979d555f74bc70",
             "include_path": "assist/visual/custom_gui/CustomGUI/SchedulerInspector.cpp"
         },
         "src/assist/visual/custom_gui/CustomGUI/SchedulerInspector.h": {
@@ -177,12 +170,13 @@
                         "assist::visual::BaseCustomGUI"
                     ],
                     "methods": [
+                        "~SchedulerInspector()",
                         "void draw(assist::visual::MainWindow *) override"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1769587571,
+            "file_hash": "63302522d042b6b7",
             "include_path": "assist/visual/custom_gui/CustomGUI/SchedulerInspector.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/SelectionInternalData.cpp": {
@@ -198,7 +192,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1763158908,
+            "file_hash": "89c2ece520d6dc06",
             "include_path": "assist/visual/custom_gui/CustomGUI/SelectionInternalData.cpp"
         },
         "src/assist/visual/custom_gui/CustomGUI/SelectionInternalData.h": {
@@ -220,7 +214,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1773056325,
+            "file_hash": "4367e7174b5a182",
             "include_path": "assist/visual/custom_gui/CustomGUI/SelectionInternalData.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/TypeConvInspector.cpp": {
@@ -236,7 +230,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1763158908,
+            "file_hash": "b5bf3236d0c7e2e4",
             "include_path": "assist/visual/custom_gui/CustomGUI/TypeConvInspector.cpp"
         },
         "src/assist/visual/custom_gui/CustomGUI/TypeConvInspector.h": {
@@ -252,7 +246,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1768896243,
+            "file_hash": "6a07a9068b804efa",
             "include_path": "assist/visual/custom_gui/CustomGUI/TypeConvInspector.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/WidgetInspector.cpp": {
@@ -268,7 +262,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1763158908,
+            "file_hash": "9d199657bfe8c72f",
             "include_path": "assist/visual/custom_gui/CustomGUI/WidgetInspector.cpp"
         },
         "src/assist/visual/custom_gui/CustomGUI/WidgetInspector.h": {
@@ -286,7 +280,6 @@
                         "m_owner_name": "std::string",
                         "m_show": "bool",
                         "m_type": "std::string",
-                        "m_widget": "visual::BaseWidget::SPtr",
                         "m_widgets": "std::vector<WidgetInspectorInfo>"
                     },
                     "methods": [
@@ -297,17 +290,20 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1773056176,
+            "file_hash": "f95c71f588428288",
             "include_path": "assist/visual/custom_gui/CustomGUI/WidgetInspector.h"
         },
         "src/assist/visual/custom_gui/CustomGUIFactory.cpp": {
-            "file_timestamp": 1763158908,
+            "file_hash": "9ba960bb4d69861f",
             "include_path": "assist/visual/custom_gui/CustomGUIFactory.cpp"
         },
         "src/assist/visual/custom_gui/CustomGUIFactory.h": {
             "classes": {
                 "BaseCreator": {
                     "internal-class": "CustomGUIFactory",
+                    "methods": [
+                        "~BaseCreator()"
+                    ],
                     "namespace": "assist::visual"
                 },
                 "ClassEntry": {
@@ -332,6 +328,7 @@
                     "methods": [
                         "ClassEntry()",
                         "ClassEntry(std::string className,std::string classNamespace, size_t typeHash, BaseCreator::SPtr creator)",
+                        "~ClassEntry()",
                         "std::string & getClassName() const",
                         "std::string & getClassNamespace() const",
                         "BaseCreator::SPtr & getCreator() const",
@@ -346,6 +343,7 @@
                     "internal-class": "CustomGUIFactory",
                     "methods": [
                         "Creator()",
+                        "~Creator()",
                         "BaseCustomGUI * createCustomGUI() const override"
                     ],
                     "namespace": "assist::visual"
@@ -362,10 +360,13 @@
                         "m_typeHash": "size_t"
                     },
                     "methods": [
+                        "~BaseCreator()",
                         "Creator()",
+                        "~Creator()",
                         "BaseCustomGUI * createCustomGUI() const override",
                         "ClassEntry()",
                         "ClassEntry(std::string className,std::string classNamespace, size_t typeHash, BaseCreator::SPtr creator)",
+                        "~ClassEntry()",
                         "std::string & getClassName() const",
                         "std::string & getClassNamespace() const",
                         "BaseCreator::SPtr & getCreator() const",
@@ -386,7 +387,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1763158908,
+            "file_hash": "9faa7c5ff8c39e2",
             "include_path": "assist/visual/custom_gui/CustomGUIFactory.h"
         },
         "src/assist/visual/custom_gui/FactoryInspectorGui.cpp": {
@@ -402,7 +403,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1765220114,
+            "file_hash": "eb1e3a863ea8e629",
             "include_path": "assist/visual/custom_gui/FactoryInspectorGui.cpp"
         },
         "src/assist/visual/custom_gui/FactoryInspectorGui.h": {
@@ -413,13 +414,14 @@
                     ],
                     "methods": [
                         "FactoryInspectorGui()",
-                        "void drawTree(assist::core::TreeFactoryBase* root)",
-                        "void draw(visual::MainWindow*) override"
+                        "void draw(visual::MainWindow*) override",
+                        "std::string extractTagName(const std::type_info & type)",
+                        "void drawTree(assist::core::TreeFactoryBase* root)"
                     ],
                     "namespace": "assist::visual::imgui"
                 }
             },
-            "file_timestamp": 1765220114,
+            "file_hash": "7cf7f3a426a2c453",
             "include_path": "assist/visual/custom_gui/FactoryInspectorGui.h"
         },
         "src/assist/visual/custom_gui/MainMenuBar.cpp": {
@@ -432,8 +434,9 @@
                         "m_pluginFileDialog": "ImGui::FileBrowser"
                     },
                     "methods": [
+                        "~LoadPluginMenu()",
                         "void doLoadPlugin()",
-                        "void update()",
+                        "void update() override",
                         "void draw() override"
                     ],
                     "namespace": "assist::visual"
@@ -443,24 +446,27 @@
                         "BaseMenuBar"
                     ],
                     "methods": [
+                        "~MenuContext()",
                         "void draw() override"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1763158908,
+            "file_hash": "ae564550d226f179",
             "include_path": "assist/visual/custom_gui/MainMenuBar.cpp"
         },
         "src/assist/visual/custom_gui/MainMenuBar.h": {
             "classes": {
                 "BaseMenuBar": {
                     "methods": [
+                        "~BaseMenuBar()",
                         "void update()"
                     ],
                     "namespace": "assist::visual"
                 },
                 "MenuBar": {
                     "methods": [
+                        "~MenuBar()",
                         "void draw_menu()",
                         "SubMenuBar & getMenu()",
                         "std::map<ImGuiKey,std::function<void()> > & getShortCut()"
@@ -484,6 +490,7 @@
                     },
                     "methods": [
                         "MenuBarItem(std::string n)",
+                        "~MenuBarItem()",
                         "void draw()"
                     ],
                     "namespace": "assist::visual"
@@ -518,11 +525,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1765787240,
+            "file_hash": "f937c76dafaca835",
             "include_path": "assist/visual/custom_gui/MainMenuBar.h"
         },
         "src/assist/visual/imgui.h": {
-            "file_timestamp": 1771707388,
+            "file_hash": "e89a630af008ff7b",
             "include_path": "assist/visual/imgui.h"
         },
         "src/assist/visual/widget/WidgetData.cpp": {
@@ -578,74 +585,94 @@
                             "params": []
                         },
                         {
-                            "class": "VectorVecDataWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "3,double"
+                            "template": "std::vector<double"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "4,double"
+                            "template": "std::vector<float"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "2,double"
+                            "template": "std::vector<int"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "6,double"
+                            "template": "std::vector<unsigned"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "3,float"
+                            "template": "std::vector<Vec3d"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "4,float"
+                            "template": "std::vector<Vec4d"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "2,float"
+                            "template": "std::vector<Vec2d"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "6,float"
+                            "template": "std::vector<Vec6d"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "2,int"
+                            "template": "std::vector<Vec3f"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "3,int"
+                            "template": "std::vector<Vec4f"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "4,int"
+                            "template": "std::vector<Vec2f"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "2,unsigned"
+                            "template": "std::vector<Vec6f"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "3,unsigned"
+                            "template": "std::vector<Vec2i"
                         },
                         {
-                            "class": "VectorVecDataTextWidget",
+                            "class": "VectorDataWidgetTemplate",
                             "params": [],
-                            "template": "4,unsigned"
+                            "template": "std::vector<Vec3i"
+                        },
+                        {
+                            "class": "VectorDataWidgetTemplate",
+                            "params": [],
+                            "template": "std::vector<Vec4i"
+                        },
+                        {
+                            "class": "VectorDataWidgetTemplate",
+                            "params": [],
+                            "template": "std::vector<Vec2u"
+                        },
+                        {
+                            "class": "VectorDataWidgetTemplate",
+                            "params": [],
+                            "template": "std::vector<Vec3u"
+                        },
+                        {
+                            "class": "VectorDataWidgetTemplate",
+                            "params": [],
+                            "template": "std::vector<Vec4u"
                         },
                         {
                             "class": "QuatDataWidget",
@@ -658,7 +685,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702160,
+            "file_hash": "be94894f46511b71",
             "include_path": "assist/visual/widget/WidgetData.cpp"
         },
         "src/assist/visual/widget/WidgetData.h": {
@@ -688,7 +715,7 @@
                         }
                     ],
                     "methods": [
-                        "BooleanDataWidget(core::ConnectableData<bool> * d)",
+                        "BooleanDataWidget(core::Base * d)",
                         "void draw(float , float ) override"
                     ],
                     "namespace": "assist::visual"
@@ -706,7 +733,7 @@
                         }
                     ],
                     "methods": [
-                        "DataListOptionWidget(core::ConnectableData<core::ListOption<T>> * d)",
+                        "DataListOptionWidget(core::Base * d)",
                         "void draw(float, float) override"
                     ],
                     "namespace": "assist::visual"
@@ -724,7 +751,7 @@
                         }
                     ],
                     "methods": [
-                        "EmptyWidget(core::InternalDataOwner * o)",
+                        "EmptyWidget(core::Base * o)",
                         "void draw(float , float ) override"
                     ],
                     "namespace": "assist::visual"
@@ -746,7 +773,7 @@
                         "m_openFileDialog": "ImGui::FileBrowser"
                     },
                     "methods": [
-                        "FilenameWidget(core::ConnectableData<core::Filename> * d)",
+                        "FilenameWidget(core::Base * d)",
                         "void draw(float, float) override"
                     ],
                     "namespace": "assist::visual"
@@ -759,7 +786,7 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_data(d)"
+                                "m_data(dynamic_cast<core::BaseData*>(d))"
                             ]
                         }
                     ],
@@ -767,7 +794,7 @@
                         "m_buf": "std::vector<char>"
                     },
                     "methods": [
-                        "GenericDataWidget(core::BaseData * d)",
+                        "GenericDataWidget(core::Base * d)",
                         "unsigned getNbLines()",
                         "std::string getPathName() const",
                         "void draw(float width, float height) override"
@@ -787,7 +814,7 @@
                         }
                     ],
                     "methods": [
-                        "QuatDataWidget(core::ConnectableData<Quat> * d)",
+                        "QuatDataWidget(core::Base* d)",
                         "void draw(float , float ) override"
                     ],
                     "namespace": "assist::visual"
@@ -808,7 +835,7 @@
                         "m_internalValues": "fixed_array<T, C>"
                     },
                     "methods": [
-                        "RangeDataWidget(core::ConnectableData<core::TRange<C,T>> * d)",
+                        "RangeDataWidget(core::Base * d)",
                         "void draw(float width, float ) override"
                     ],
                     "namespace": "assist::visual"
@@ -826,7 +853,7 @@
                         }
                     ],
                     "methods": [
-                        "RigidDataWidget(core::ConnectableData<Rigid3d> * d)",
+                        "RigidDataWidget(core::Base * d)",
                         "void draw(float , float ) override"
                     ],
                     "namespace": "assist::visual"
@@ -849,7 +876,7 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_data(d)"
+                                "m_data(dynamic_cast<core::BaseData*>(d))"
                             ]
                         }
                     ],
@@ -857,7 +884,7 @@
                         "m_last_modif": "long"
                     },
                     "methods": [
-                        "TBaseWidgetData(core::ConnectableData<T> * d)",
+                        "TBaseWidgetData(core::Base * d)",
                         "void update()",
                         "void update_widget() override",
                         "T * getValue()",
@@ -870,128 +897,91 @@
                     ],
                     "namespace": "assist::visual"
                 },
-                "VectorDataWidget": {
+                "VectorDataWidgetTemplate": {
                     "bases": [
-                        "TBaseWidgetData<std::vector<T> >"
+                        "TBaseWidgetData<Container>"
                     ],
                     "constructors": [
                         {
                             "base_calls": [
-                                "TBaseWidgetData<std::vector<T> >(d)"
+                                "TBaseWidgetData<Container>(d)"
                             ],
                             "initializers": [
                                 "m_nbElem(0)",
                                 "m_insertId(0)",
-                                "m_delIdMax(0)",
-                                "m_delIdMin(0)"
+                                "m_delIdMin(0)",
+                                "m_delIdMax(0)"
                             ]
                         }
                     ],
                     "members": {
-                        "m_buf": "std::vector<char>",
                         "m_delIdMax": "unsigned",
                         "m_delIdMin": "unsigned",
                         "m_insertId": "unsigned",
                         "m_nbElem": "unsigned"
                     },
                     "methods": [
-                        "VectorDataWidget(core::Base * d)",
-                        "bool draw(float , float ) override"
-                    ],
-                    "namespace": "assist::visual"
-                },
-                "VectorVecDataTextWidget": {
-                    "bases": [
-                        "TBaseWidgetData<std::vector<core::Vec<C,T> >>"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [
-                                "TBaseWidgetData<std::vector<core::Vec<C,T> >>(d)"
-                            ],
-                            "initializers": []
-                        }
-                    ],
-                    "methods": [
-                        "VectorVecDataTextWidget(core::ConnectableData<std::vector<core::Vec<C,T> >> * d)",
-                        "void draw(float , float ) override"
-                    ],
-                    "namespace": "assist::visual"
-                },
-                "VectorVecDataWidget": {
-                    "bases": [
-                        "TBaseWidgetData<std::vector<core::Vec<C,T> > >"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [
-                                "TBaseWidgetData<std::vector<core::Vec<C,T> > >(d)"
-                            ],
-                            "initializers": [
-                                "m_nbElem(0)",
-                                "m_insertId(0)",
-                                "m_delIdMax(0)",
-                                "m_delIdMin(0)"
-                            ]
-                        }
-                    ],
-                    "members": {
-                        "m_buf": "std::vector<char>",
-                        "m_delIdMax": "unsigned",
-                        "m_delIdMin": "unsigned",
-                        "m_insertId": "unsigned",
-                        "m_nbElem": "unsigned"
-                    },
-                    "methods": [
-                        "VectorVecDataWidget(core::ConnectableData<std::vector<core::Vec<C,T> >> * d)",
-                        "void draw(float , float ) override"
+                        "VectorDataWidgetTemplate(core::Base* d)",
+                        "void draw(float width, float height) override"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1765220114,
+            "file_hash": "e291415b625f4c4d",
             "include_path": "assist/visual/widget/WidgetData.h"
         },
         "src/assist/visual/widget/WidgetFactory.cpp": {
-            "file_timestamp": 1765220114,
+            "file_hash": "9e4135180e39d433",
             "include_path": "assist/visual/widget/WidgetFactory.cpp"
         },
         "src/assist/visual/widget/WidgetFactory.h": {
             "classes": {
-                "RegisterWidget": {
-                    "internal-class": "WidgetFactory",
+                "Factory": {
+                    "bases": [
+                        "assist::core::TreeFactory<\n        WidgetFactoryTag,    \n        WidgetCreator        \n    >"
+                    ],
+                    "internal-class": "WidgetFactoryTag",
                     "methods": [
                         "RegisterWidget()",
-                        "visual::BaseWidget * create_widget(core::ConnectableData<T> * d)",
+                        "visual::BaseWidget * create_widget(core::Base* d)",
+                        "WidgetCreator widget_functor(T*)",
                         "RegisterWidget add()",
                         "operator int()"
                     ],
                     "namespace": "assist::visual"
                 },
-                "WidgetFactory": {
-                    "bases": [
-                        "assist::core::TreeFactory<\n    struct WidgetFactoryTag,    \n    visual::BaseWidget*                 \n>"
-                    ],
+                "RegisterWidget": {
+                    "internal-class": "Factory",
                     "methods": [
                         "RegisterWidget()",
-                        "visual::BaseWidget * create_widget(core::ConnectableData<T> * d)",
+                        "visual::BaseWidget * create_widget(core::Base* d)",
+                        "WidgetCreator widget_functor(T*)",
                         "RegisterWidget add()",
                         "operator int()"
                     ],
                     "namespace": "assist::visual"
                 },
                 "WidgetFactoryTag": {
+                    "bases": [
+                        "assist::core::TreeFactory<\n        WidgetFactoryTag,    \n        WidgetCreator        \n    >"
+                    ],
                     "methods": [
-                        "visual::BaseWidget * defaultHandler(void * , const std::type_info & runtime_type)"
+                        "visual::BaseWidget * defaultWidgetCreator(core::Base* o)",
+                        "WidgetCreator defaultHandler(void * , const std::type_info & )",
+                        "RegisterWidget()",
+                        "visual::BaseWidget * create_widget(core::Base* d)",
+                        "WidgetCreator widget_functor(T*)",
+                        "RegisterWidget add()",
+                        "operator int()"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1774702126,
+            "file_hash": "44d73f1976b9e1a1",
             "include_path": "assist/visual/widget/WidgetFactory.h"
         },
         "src/assist/visual/window/ImguiWindow.cpp": {
-            "file_timestamp": 1763158908,
+            "file_hash": "3051cc5f93302236",
             "include_path": "assist/visual/window/ImguiWindow.cpp"
         },
         "src/assist/visual/window/ImguiWindow.h": {
@@ -1035,11 +1025,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772048619,
+            "file_hash": "1efe03d0fd100e2f",
             "include_path": "assist/visual/window/ImguiWindow.h"
         },
         "src/assist/visual/window/MainWindow.cpp": {
-            "file_timestamp": 1763158908,
+            "file_hash": "e806c115f02dc10",
             "include_path": "assist/visual/window/MainWindow.cpp"
         },
         "src/assist/visual/window/MainWindow.h": {
@@ -1122,7 +1112,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772048622,
+            "file_hash": "76e6a41eaf7a091e",
             "include_path": "assist/visual/window/MainWindow.h"
         },
         "src/assist/visual/window/WindowBackend.h": {
@@ -1145,11 +1135,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772048631,
+            "file_hash": "2480dd54621ace80",
             "include_path": "assist/visual/window/WindowBackend.h"
         },
         "src/initPlugin.cpp": {
-            "file_timestamp": 1763158908,
+            "file_hash": "8fc114d278d092cf",
             "include_path": "initPlugin.cpp"
         }
     }

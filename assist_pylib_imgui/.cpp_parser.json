@@ -27,7 +27,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702441,
+            "file_hash": "94822261bc21e0c4",
             "include_path": "assist/pylib/visual/imgui/MainWindow.cpp"
         },
         "src/assist/pylib/visual/imgui/PyInspectorGui.cpp": {
@@ -43,7 +43,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1763158908,
+            "file_hash": "4b2a82b1cef9ff66",
             "include_path": "assist/pylib/visual/imgui/PyInspectorGui.cpp"
         },
         "src/assist/pylib/visual/imgui/PyInspectorGui.h": {
@@ -63,7 +63,7 @@
                     "namespace": "assist::visual::imgui"
                 }
             },
-            "file_timestamp": 1763158908,
+            "file_hash": "1dc5c26f10c4a91a",
             "include_path": "assist/pylib/visual/imgui/PyInspectorGui.h"
         },
         "src/assist/pylib/widget/PyFunctionWidget.cpp": {
@@ -81,15 +81,14 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702213,
+            "file_hash": "ff7b0d6e0a0fb28b",
             "include_path": "assist/pylib/widget/PyFunctionWidget.cpp"
         },
         "src/assist/pylib/widget/PyFunctionWidget.h": {
             "classes": {
                 "BasePyFunctionWidget": {
                     "members": {
-                        "m_buf": "std::vector<char>",
-                        "m_item_current_idx_resolution": "unsigned"
+                        "m_buf": "std::vector<char>"
                     },
                     "methods": [
                         "BasePyFunctionWidget()",
@@ -111,7 +110,7 @@
                         }
                     ],
                     "methods": [
-                        "PyFunctionWidget(core::ConnectableData<DataPyFunction> * d)",
+                        "PyFunctionWidget(core::Base * d)",
                         "void setModule(const char * module) override",
                         "void setFunction(const char * fct) override",
                         "void draw(float , float ) override"
@@ -140,11 +139,11 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_timestamp": 1765220114,
+            "file_hash": "b0816e139e45f16d",
             "include_path": "assist/pylib/widget/PyFunctionWidget.h"
         },
         "src/initPlugin.cpp": {
-            "file_timestamp": 1763158908,
+            "file_hash": "78a60d10912eec11",
             "include_path": "initPlugin.cpp"
         }
     }

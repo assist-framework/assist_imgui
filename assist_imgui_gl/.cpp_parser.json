@@ -3,12 +3,15 @@
     "module": "assist_imgui_gl",
     "sources": {
         "src/assist/gl/GLMenu.cpp": {
-            "file_timestamp": 1770407154,
+            "file_hash": "8a33a3f5fc5276d0",
             "include_path": "assist/gl/GLMenu.cpp"
         },
         "src/assist/gl/GLMenu.h": {
             "classes": {
                 "BaseMenuGL": {
+                    "bases": [
+                        "core::ParamsContainer"
+                    ],
                     "methods": [
                         "void init()",
                         "void pre_draw_gl( )",
@@ -42,7 +45,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1770404554,
+            "file_hash": "f24d6cdd3f8f3a26",
             "include_path": "assist/gl/GLMenu.h"
         },
         "src/assist/gl/GLRenderingFrame.h": {
@@ -102,7 +105,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1769587571,
+            "file_hash": "f7d27118069ae091",
             "include_path": "assist/gl/GLRenderingFrame.h"
         },
         "src/assist/gl/OpenGlViewer.cpp": {
@@ -118,7 +121,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1763158908,
+            "file_hash": "3ee066b582b3bde1",
             "include_path": "assist/gl/OpenGlViewer.cpp"
         },
         "src/assist/gl/OpenGlViewer.h": {
@@ -163,11 +166,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1766087577,
+            "file_hash": "ffe93ad8f81e1525",
             "include_path": "assist/gl/OpenGlViewer.h"
         },
         "src/assist/gl/menu/GLInteractionMenu.cpp": {
-            "file_timestamp": 1763158908,
+            "file_hash": "711c97f596322fa6",
             "include_path": "assist/gl/menu/GLInteractionMenu.cpp"
         },
         "src/assist/gl/menu/GLInteractionMenu.h": {
@@ -204,11 +207,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1773059850,
+            "file_hash": "608d7a7c7951d114",
             "include_path": "assist/gl/menu/GLInteractionMenu.h"
         },
         "src/assist/gl/menu/GLModelInsight.cpp": {
-            "file_timestamp": 1773056575,
+            "file_hash": "96b2683203e734a2",
             "include_path": "assist/gl/menu/GLModelInsight.cpp"
         },
         "src/assist/gl/menu/GLModelInsight.h": {
@@ -238,17 +241,16 @@
                         "void draw_menu() override",
                         "void showObject(BaseVisualModel * model, const std::string & filter)",
                         "void showNavigation()",
-                        "void showSelection()",
-                        "void post_draw_gl()"
+                        "void showSelection()"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1770456000,
+            "file_hash": "1b53856172db2110",
             "include_path": "assist/gl/menu/GLModelInsight.h"
         },
         "src/assist/gl/menu/GLRenderingMenu.cpp": {
-            "file_timestamp": 1770407154,
+            "file_hash": "e5d53db4e4050284",
             "include_path": "assist/gl/menu/GLRenderingMenu.cpp"
         },
         "src/assist/gl/menu/GLRenderingMenu.h": {
@@ -265,11 +267,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1768464350,
+            "file_hash": "a34690805e1a021a",
             "include_path": "assist/gl/menu/GLRenderingMenu.h"
         },
         "src/assist/initPlugin.cpp": {
-            "file_timestamp": 1770407154,
+            "file_hash": "682d9fec2eb77da2",
             "include_path": "assist/initPlugin.cpp"
         }
     }

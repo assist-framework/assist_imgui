@@ -3,27 +3,27 @@
     "module": "assist_xml_imgui_gl",
     "sources": {
         "src/assist/xml/GLMainMenu.h": {
-            "file_timestamp": 1766077778,
+            "file_hash": "42677d34ca48f0ae",
             "include_path": "assist/xml/GLMainMenu.h"
         },
         "src/assist/xml/GLMenu.h": {
-            "file_timestamp": 1771613685,
+            "file_hash": "bff4ae837cfdf9da",
             "include_path": "assist/xml/GLMenu.h"
         },
         "src/assist/xml/GLRenderingFrame.h": {
-            "file_timestamp": 1770736477,
+            "file_hash": "887340ace5125ddc",
             "include_path": "assist/xml/GLRenderingFrame.h"
         },
         "src/assist/xml/OpenGlViewer.h": {
-            "file_timestamp": 1772059684,
+            "file_hash": "3338d316eb5930ce",
             "include_path": "assist/xml/OpenGlViewer.h"
         },
         "src/assist/xml/VisualFlags.h": {
-            "file_timestamp": 1770736477,
+            "file_hash": "d54001788b724df8",
             "include_path": "assist/xml/VisualFlags.h"
         },
         "src/assist/xml/initPlugin.cpp": {
-            "file_timestamp": 1766085870,
+            "file_hash": "b07da2932d476ca7",
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }

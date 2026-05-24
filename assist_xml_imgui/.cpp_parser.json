@@ -3,19 +3,19 @@
     "module": "assist_xml_imgui",
     "sources": {
         "src/assist/xml/XML_Backend.h": {
-            "file_timestamp": 1773056437,
+            "file_hash": "8cfb9db04e30580e",
             "include_path": "assist/xml/XML_Backend.h"
         },
         "src/assist/xml/XML_BaseCustomGUI.h": {
-            "file_timestamp": 1773056447,
+            "file_hash": "b746f739e7b7d843",
             "include_path": "assist/xml/XML_BaseCustomGUI.h"
         },
         "src/assist/xml/XML_CustomGUI.h": {
-            "file_timestamp": 1773056456,
+            "file_hash": "dba2aee2b4a09090",
             "include_path": "assist/xml/XML_CustomGUI.h"
         },
         "src/assist/xml/XML_WidgetInspector.h": {
-            "file_timestamp": 1770736477,
+            "file_hash": "28c373820553dc2e",
             "include_path": "assist/xml/XML_WidgetInspector.h"
         },
         "src/assist/xml/custom_gui/XMLLoadSaveGui.cpp": {
@@ -31,7 +31,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1770736477,
+            "file_hash": "aafa30d4fb8dc842",
             "include_path": "assist/xml/custom_gui/XMLLoadSaveGui.cpp"
         },
         "src/assist/xml/custom_gui/XMLLoadSaveGui.h": {
@@ -53,7 +53,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772048676,
+            "file_hash": "af19dadea6d52410",
             "include_path": "assist/xml/custom_gui/XMLLoadSaveGui.h"
         },
         "src/assist/xml/initPlugin.cpp": {
@@ -133,7 +133,7 @@
                     "namespace": "assist::xml::imgui"
                 }
             },
-            "file_timestamp": 1774288568,
+            "file_hash": "bb2917c343568bc1",
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }
