@@ -3,7 +3,6 @@
 
 #include <string>
 #include <vector>
-#include <utility>
 #include <assist/core/model/Base.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/widget/WidgetFactory.h>
@@ -83,9 +82,9 @@ public:
             other.erase(&p->internalData());
         }
 
-        for (auto it=task->getLinks().cbegin();it!=task->getLinks().cend();it++) {
-            nb_internal+=(*it)->internalData().size();
-            other.erase(&(*it)->internalData());
+        for (auto l : task->getLinks()) {
+            nb_internal+=l->internalData().size();
+            other.erase(&l->internalData());
         }
 
         // for (auto it=task->getInputSignals().cbegin();it!=task->getInputSignals().cend();it++) {
@@ -117,11 +116,11 @@ public:
                 }
             }
 
-            for (auto it=task->getLinks().cbegin();it!=task->getLinks().cend();it++) {
-                if ((*it)->internalData().size() == 0) continue;
+            for (auto l : task->getLinks()) {
+                if (l->internalData().size() == 0) continue;
 
-                if (ImGui::TreeNodeEx((*it)->getName())) {
-                    drawInternalDatas((*it)->internalData());
+                if (ImGui::TreeNodeEx(l->getName())) {
+                    drawInternalDatas(l->internalData());
                     ImGui::TreePop();
                 }
             }

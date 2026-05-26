@@ -111,9 +111,8 @@ static void taskTreeView(core::TaskNode * task) {
             draw_tree_param(p);
         }
 
-        for (auto it=task->getLinks().cbegin();it!=task->getLinks().cend();it++) {
-            if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
-                draw_tree_param(link);
+        for (auto link : task->getInOutputLinks()) {
+            draw_tree_param(link);
         }
 
         for (auto it=task->getDataOuts().cbegin();it!=task->getDataOuts().cend();it++) {
@@ -139,9 +138,8 @@ static void taskTabView(core::TaskNode * task) {
         }
 
         if (ImGui::BeginTabItem("Links")) {
-            for (auto it=task->getLinks().cbegin();it!=task->getLinks().cend();it++) {
-                if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
-                    draw_tree_param(link);
+            for (auto link : task->getInOutputLinks()) {
+                draw_tree_param(link);
             }
             
             for (auto it=task->getDataOuts().cbegin();it!=task->getDataOuts().cend();it++) {
