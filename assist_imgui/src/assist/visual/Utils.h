@@ -1,9 +1,6 @@
 #pragma once
 
-#include <memory>
 #include <vector>
-#include <memory>
-
 #include <assist/core/model/Context.h>
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/type/vector.h>
@@ -172,7 +169,7 @@ static inline void draw_tree_signal(core::BaseInternalSignal * sig) {
     //        msg << "\t-Test Requirement on :" << std::endl;
             for (auto req: requirements) {
                 if (auto r = dynamic_cast<core::BaseTaskRequirement*>(req))
-                    ImGui::Text(" - [R] %s : %s",r->getTask()->getName(),core::helper::NameDecoder::decodeFullName(r->getTypeInfo()).c_str());
+                    ImGui::Text(" - [R] %s : %s",r->getTask()->getName(),core::helper::NameDecoder::decodeFullName(typeid(*r)).c_str());
                 else
                     ImGui::Text(" - [R] %s",core::helper::NameDecoder::decodeFullName(typeid(*req)).c_str());
             }
@@ -182,7 +179,7 @@ static inline void draw_tree_signal(core::BaseInternalSignal * sig) {
         if (! tasks.empty()) {
     //        msg << "\t-Exec :" << std::endl;
             for (const auto & in: tasks) {
-                ImGui::Text(" - [I] %s : %s",in->getTask()->getName(),core::helper::NameDecoder::decodeFullName(in->getTypeInfo()).c_str());
+                ImGui::Text(" - [I] %s : %s",in->getTask()->getName(),core::helper::NameDecoder::decodeFullName(typeid(*in)).c_str());
             }
         }
         ImGui::TreePop(); // for the hidden tree push above
