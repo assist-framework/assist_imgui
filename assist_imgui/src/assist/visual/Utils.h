@@ -168,10 +168,7 @@ static inline void draw_tree_signal(core::BaseInternalSignal * sig) {
         if (! requirements.empty()) {
     //        msg << "\t-Test Requirement on :" << std::endl;
             for (auto req: requirements) {
-                if (auto r = dynamic_cast<core::BaseTaskRequirement*>(req))
-                    ImGui::Text(" - [R] %s : %s",r->getTask()->getName(),core::helper::NameDecoder::decodeFullName(typeid(*r)).c_str());
-                else
-                    ImGui::Text(" - [R] %s",core::helper::NameDecoder::decodeFullName(typeid(*req)).c_str());
+                ImGui::Text(" - [R] %s",core::helper::NameDecoder::decodeFullName(typeid(*req)).c_str());
             }
         }
 
@@ -180,6 +177,14 @@ static inline void draw_tree_signal(core::BaseInternalSignal * sig) {
     //        msg << "\t-Exec :" << std::endl;
             for (const auto & in: tasks) {
                 ImGui::Text(" - [I] %s : %s",in->getTask()->getName(),core::helper::NameDecoder::decodeFullName(typeid(*in)).c_str());
+            }
+        }
+
+        const auto & cb = sig->getInstalledCallbacks();
+        if (! cb.empty()) {
+            //        msg << "\t-Test Requirement on :" << std::endl;
+            for (auto c: cb) {
+                ImGui::Text(" - [C] %s",core::helper::NameDecoder::decodeFullName(typeid(*c)).c_str());
             }
         }
         ImGui::TreePop(); // for the hidden tree push above
