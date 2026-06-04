@@ -43,8 +43,7 @@ public:
                 set_rendering_factor(0.25);
         });
 
-        m_visual_flags.create<GeneralFlags>();
-        m_visual_flags.create<LightFlags>();
+        m_visual_flags.get<GeneralFlags>();
     }
 
     double get_rendering_factor() { return m_rendering_factor; }
