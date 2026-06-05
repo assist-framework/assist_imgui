@@ -18,8 +18,6 @@ public:
 
     CustomGuiContext()
     : visual::BaseCustomGUI()
-    , m_text_flow(NULL)
-    , m_text_flow_view(NULL)
     , m_move_custom(NULL)
     , m_delete_custom(NULL)
     , m_custom_create_idx(0)
@@ -80,20 +78,14 @@ public:
         CustomGui * c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
         auto gui = c_gui->createCustomGUI("GuiTextEditor");
         gui->setParam("filename",core::helper::FileRepository::getScenePath());
-        if (gui) {
-            m_text_flow = gui;
-            gui->setWindowId(getWindowId());
-        }
+        if (gui) gui->setWindowId(getWindowId());
     }
 
     void openView() {
         auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
         auto gui = c_gui->createCustomGUI("GuiTextEditor");
         gui->setParam("filename",core::helper::FileRepository::getParentDirectory(core::helper::FileRepository::getScenePath()) + "/." + core::helper::FileRepository::fileName(core::helper::FileRepository::getScenePath()) + ".view");
-        if (gui) {
-            m_text_flow_view = gui;
-            gui->setWindowId(getWindowId());
-        }
+        if (gui) gui->setWindowId(getWindowId());
     }
 
 
@@ -107,19 +99,11 @@ public:
         auto texed = CustomGUIFactory::getFactory()->getEntries().find("GuiTextEditor");
 
         if (texed != CustomGUIFactory::getFactory()->getEntries().cend()) {
-            if (m_text_flow == NULL) {
-                ImGui::SameLine();
-                if (ImGui::Button("Open.flow")) {
-                    openFlow();
-                }
-            }
+            ImGui::SameLine();
+            if (ImGui::Button("Open.flow")) openFlow();
 
-            if (m_text_flow_view == NULL) {
-                ImGui::SameLine();
-                if (ImGui::Button("Open.vew")) {
-                    openView();
-                }
-            }
+            ImGui::SameLine();
+            if (ImGui::Button("Open.vew")) openView();
         }
 
         ImGui::SetCursorPosX(50);
@@ -281,8 +265,6 @@ public:
     }
 
 private:
-    BaseCustomGUI* m_text_flow;
-    BaseCustomGUI* m_text_flow_view;
     BaseCustomGUI* m_move_custom; // custom_gui_to_move from menu
     BaseCustomGUI* m_delete_custom; // custom_gui_to_delete from menu
     unsigned m_custom_create_idx;
