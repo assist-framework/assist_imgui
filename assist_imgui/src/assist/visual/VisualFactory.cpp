@@ -115,7 +115,11 @@ static void taskTreeView(core::TaskNode * task) {
             draw_tree_param(link);
         }
 
-        for (auto it=task->getDataOuts().cbegin();it!=task->getDataOuts().cend();it++) {
+        for (auto it=task->getDataIn().cbegin();it!=task->getDataIn().cend();it++) {
+            draw_tree_param(*it);
+        }
+
+        for (auto it=task->getDataOut().cbegin();it!=task->getDataOut().cend();it++) {
             draw_tree_param(*it);
         }
 
@@ -142,7 +146,11 @@ static void taskTabView(core::TaskNode * task) {
                 draw_tree_param(link);
             }
             
-            for (auto it=task->getDataOuts().cbegin();it!=task->getDataOuts().cend();it++) {
+            for (auto it=task->getDataIn().cbegin();it!=task->getDataIn().cend();it++) {
+                draw_tree_param(*it);
+            }
+
+            for (auto it=task->getDataOut().cbegin();it!=task->getDataOut().cend();it++) {
                 draw_tree_param(*it);
             }
 
