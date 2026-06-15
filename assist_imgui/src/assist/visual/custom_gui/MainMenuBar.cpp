@@ -128,9 +128,7 @@ static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
 
     auto & main_menu = MenuBar::getMenu();
-
     main_menu.childMenu("File");
-
     main_menu.addItem(BaseMenuBar::SPtr(new LoadPluginMenu()));
     main_menu.addItem(BaseMenuBar::SPtr(new MenuContext()));
 
