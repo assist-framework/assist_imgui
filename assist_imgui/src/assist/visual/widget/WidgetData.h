@@ -6,12 +6,14 @@
 #include <sstream>
 #include <assist/visual/imgui.h>
 #include <assist/core/model/Base.h>
+#include <assist/core/model/InternalData.h>
+#include <assist/core/model/links/DataOut.h>
+#include <assist/core/model/links/Signals.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/type/Vec.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/type/RangeData.h>
-#include <assist/core/components/RTScheduler.h>
 #include <imfilebrowser.h>
 #include <assist/core/type/RigidTypes.h>
 

@@ -11,11 +11,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "a50091c727192f15",
+            "file_hash": "a6e1df5d373475a5",
             "include_path": "assist/visual/Utils.h"
         },
         "src/assist/visual/VisualFactory.cpp": {
-            "file_hash": "be7439711ac309bf",
+            "file_hash": "a1424139a5125c1b",
             "include_path": "assist/visual/VisualFactory.cpp"
         },
         "src/assist/visual/VisualFactory.h": {
@@ -102,8 +102,6 @@
                             "base_calls": [],
                             "initializers": [
                                 "visual::BaseCustomGUI()",
-                                "m_text_flow(NULL)",
-                                "m_text_flow_view(NULL)",
                                 "m_move_custom(NULL)",
                                 "m_delete_custom(NULL)",
                                 "m_custom_create_idx(0)"
@@ -125,7 +123,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "8f044d03e9344e8e",
+            "file_hash": "388dd7cb5af4430d",
             "include_path": "assist/visual/custom_gui/CustomGUI/CustomGuiContext.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h": {
@@ -214,7 +212,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "4367e7174b5a182",
+            "file_hash": "11241dd296a54ed",
             "include_path": "assist/visual/custom_gui/CustomGUI/SelectionInternalData.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/TypeConvInspector.cpp": {
@@ -452,7 +450,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "ae564550d226f179",
+            "file_hash": "1b82940bd4759e5e",
             "include_path": "assist/visual/custom_gui/MainMenuBar.cpp"
         },
         "src/assist/visual/custom_gui/MainMenuBar.h": {

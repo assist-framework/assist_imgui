@@ -105,7 +105,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "f7d27118069ae091",
+            "file_hash": "16fec403b794027f",
             "include_path": "assist/gl/GLRenderingFrame.h"
         },
         "src/assist/gl/OpenGlViewer.cpp": {
