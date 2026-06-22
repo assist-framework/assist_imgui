@@ -107,6 +107,7 @@ public:
         return m_data->endEdit();
     }
 
+    template<class U = T, std::enable_if_t<std::is_copy_assignable<U>::value, int> = 0>
     inline void setValue(const T & v) {
         T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->beginEditVoid(),m_data->getDataTypeInfo());
         if (ptr) (*ptr) = v;

@@ -150,6 +150,15 @@ static inline void draw_tree_param(core::BaseData * d,const char * label = NULL)
     ImGui::Separator();
 
     if (show_widget) {
+        const core::ParamsContainer* pc = core::helper::AbiCast::abi_dynamic_cast<core::ParamsContainer>(d->getValueVoid(),d->getDataTypeInfo());
+        if (pc) {
+            ImGui::Indent();
+            for (auto p : pc->getParams()) {
+                draw_tree_param(p);
+            }
+            ImGui::Unindent();
+        }
+
         auto widget = get_widget(d);
         if (widget) widget->draw();
 

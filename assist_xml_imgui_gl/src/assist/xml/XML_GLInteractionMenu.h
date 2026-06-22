@@ -14,7 +14,6 @@ namespace assist::xml {
      void read_camera(gl::OpenGlViewer * viewer, TreeElement * e) {
          auto local_camera = gl::CameraFactory::create(e->Value());
          if (local_camera) xml::XMLLoadFactory::invoke(local_camera,e);
-         local_camera->set_need_init(false);
          viewer->setDynamicCamera(local_camera);
      }
 
