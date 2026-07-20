@@ -28,7 +28,6 @@ GLMenu::GLMenu(OpenGlViewer *f)
             auto menu = it->second();
             menu->m_menu = this;
             menu->init();
-//            initFromXml(menu.get());
             m_menu[it->first] = menu;
         }
     }
@@ -42,7 +41,6 @@ void GLMenu::draw_menu() {
             auto menu = it->second();
             menu->m_menu = this;
             menu->init();
-//            initFromXml(menu.get());
             m_menu[it->first] = menu;
         }
     }

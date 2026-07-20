@@ -1,13 +1,13 @@
 #pragma once
 
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/gl/GLContext.h>
 #include <assist/gl/GLContext.h>
 #include <assist/gl/menu/GLRenderingMenu.h>
 
-namespace assist::xml {
+namespace assist::treeio {
  
-// namespace XML_BaseMenuGL {
+// namespace TreeIO_BaseMenuGL {
 
 //     bool load(gl::BaseMenuGL * , TreeElement * ) {
 //     //    rendering_menu->getAttribute("GL_CULL_FACE",m_GL_CULL_FACE);
@@ -81,16 +81,16 @@ namespace assist::xml {
 
 //     //        auto & light = m_scene_lights.getLights(i);
 
-//     //        auto light_xml = core::helper::TreeElement::create("Light");
+//     //        auto light_elm = core::helper::TreeElement::create("Light");
 
-//     //        light_xml->setAttribute("num",i);
-//     //        light_xml->setAttribute("ambient",light.ambientLight);
-//     //        light_xml->setAttribute("diffuseLight",light.diffuseLight);
-//     //        light_xml->setAttribute("specular",light.specular);
-//     //        light_xml->setAttribute("lightPosition",light.lightPosition);
-//     //        light_xml->setAttribute("draw",light.draw);
+//     //        light_elm->setAttribute("num",i);
+//     //        light_elm->setAttribute("ambient",light.ambientLight);
+//     //        light_elm->setAttribute("diffuseLight",light.diffuseLight);
+//     //        light_elm->setAttribute("specular",light.specular);
+//     //        light_elm->setAttribute("lightPosition",light.lightPosition);
+//     //        light_elm->setAttribute("draw",light.draw);
 
-//     //        rendering_menu->insertEndChild(light_xml);
+//     //        rendering_menu->insertEndChild(light_elm);
 //     //    }
 
 //     //    menu->insertEndChild(rendering_menu);.
@@ -100,8 +100,8 @@ namespace assist::xml {
 
 //     static void initPlugin(void) __attribute__((constructor));
 //     static void initPlugin(void) {
-//         XMLSaveFactory::add<gl::BaseMenuGL>(&save);
-//         XMLLoadFactory::add<gl::BaseMenuGL>(&load);
+//         TreeIOSaveFactory::add<gl::BaseMenuGL>(&save);
+//         TreeIOLoadFactory::add<gl::BaseMenuGL>(&load);
 //     }
 
 // }

@@ -10,17 +10,17 @@
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
-#include <assist/xml/XmlLoader.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOParser.h>
+#include <assist/treeio/TreeIOFactory.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_CustomGui {
+namespace TreeIO_CustomGui {
 
     void create_custom_gui(visual::CustomGui* cg, TreeElement * parent) {
         auto gui = cg->createCustomGUI(parent->Value());
         if (!gui) return;
-        xml::XMLLoadFactory::invoke(gui,parent);
+        TreeIOLoadFactory::invoke(gui,parent);
     }
 
     bool load(visual::CustomGui* cg, TreeElement * e) {
@@ -33,24 +33,23 @@ namespace XML_CustomGui {
         return true;
     }
 
-    bool save(visual::CustomGui * gui, TreeElement * currXmlElem) {
+    bool save(visual::CustomGui * gui, TreeElement * currElem) {
         for (auto d : gui->getParams()) {
-            currXmlElem->writeAttribute(d->getName(), d->getValueString());
+            currElem->writeAttribute(d->getName(), d->getValueString());
         }
 
         for (auto it=gui->getCustomGui().cbegin();it!=gui->getCustomGui().cend();it++) {
-            TreeElement * gui = currXmlElem->addChild((*it)->getClassName());
-            xml::XMLSaveFactory::invoke(*it,gui);
+            TreeElement * gui = currElem->addChild((*it)->getClassName());
+            TreeIOSaveFactory::invoke(*it,gui);
         }
 
         return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void)
-    {
-        xml::XMLLoadFactory::add<visual::CustomGui>(&load);
-        xml::XMLSaveFactory::add<visual::CustomGui>(&save);
+    static void initPlugin(void) {
+        TreeIOLoadFactory::add<visual::CustomGui>(&load);
+        TreeIOSaveFactory::add<visual::CustomGui>(&save);
     }
 
 }

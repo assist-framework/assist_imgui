@@ -10,17 +10,17 @@
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
-#include <assist/xml/XmlLoader.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOParser.h>
+#include <assist/treeio/TreeIOFactory.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_BaseCustomGUI {
+namespace TreeIO_BaseCustomGUI {
 
     bool load(visual::BaseCustomGUI* v, TreeElement * parent) {
         for (auto attr : parent->attributes()) {
             if (auto p = v->getParam(attr->Value())) {
-                xml::XMLLoadFactory::invoke(p,parent);
+                TreeIOLoadFactory::invoke(p,parent);
             } else {
                 std::cerr << "BaseCustomGUI has no attribute " << attr->Value() << ". cannot load attribute in node " << v->getName() << std::endl;
             }
@@ -29,19 +29,18 @@ namespace XML_BaseCustomGUI {
         return false;
     }
 
-    bool save(visual::BaseCustomGUI * gui, TreeElement * currXmlElem) {
+    bool save(visual::BaseCustomGUI * gui, TreeElement * currElem) {
         for (auto d : gui->getParams()) {
-            currXmlElem->writeAttribute(d->getName(), d->getValueString());
+            currElem->writeAttribute(d->getName(), d->getValueString());
         }
 
         return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void)
-    {
-        xml::XMLLoadFactory::add<visual::BaseCustomGUI>(&load);
-        xml::XMLSaveFactory::add<visual::BaseCustomGUI>(&save);
+    static void initPlugin(void) {
+        TreeIOLoadFactory::add<visual::BaseCustomGUI>(&load);
+        TreeIOSaveFactory::add<visual::BaseCustomGUI>(&save);
     }
 
 }

@@ -1,17 +1,17 @@
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/gl/GLContext.h>
 #include <assist/gl/GLRenderingFrame.h>
-#include <assist/xml/XML_Container.h>
+#include <assist/treeio/binding/TreeIO_Container.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-//namespace XML_VisualFlags {
+//namespace TreeIO_VisualFlags {
 
 //    bool save(gl::VisualFlags * frame, TreeElement * e) {
 //        for (auto it = frame->cbegin();it!=frame->cend();it++) {
 //            auto c = e->createChild(it->second->getClassName());
-//            xml::XMLSaveFactory::invoke(it->second.get(),c);
+//            TreeIOSaveFactory::invoke(it->second.get(),c);
 //        }
 
 //        return true;
@@ -22,7 +22,7 @@ namespace assist::xml {
 //        for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
 //            for (auto it2=gl->getFlags().cbegin();it2!=gl->getFlags().cend();it2++) {
 //                if (it2->second->getName() == (*it)->Value()) {
-//                    xml::XMLLoadFactory::invoke(it2->second.get(),*it);
+//                    TreeIOLoadFactory::invoke(it2->second.get(),*it);
 //                }
 //            }
 //        }
@@ -32,28 +32,28 @@ namespace assist::xml {
 
 //    static void initPlugin(void) __attribute__((constructor));
 //    static void initPlugin(void) {
-//        XMLSaveFactory::add<gl::VisualFlags>(&save);
-//        XMLLoadFactory::add<gl::VisualFlags>(&load);
+//        TreeIOSaveFactory::add<gl::VisualFlags>(&save);
+//        TreeIOLoadFactory::add<gl::VisualFlags>(&load);
 //    }
 
 //}
 
 
 
-namespace XML_DisplayFlag {
+namespace TreeIO_DisplayFlag {
 
     bool save(gl::DisplayFlag * c, TreeElement * parent) {
-        return XML_ParamsContainer::save(c,parent);
+        return TreeIO_ParamsContainer::save(c,parent);
     }
 
     bool load(gl::DisplayFlag * c, TreeElement * parent) {
-        return XML_ParamsContainer::load(c,parent);
+        return TreeIO_ParamsContainer::load(c,parent);
     }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLSaveFactory::add<gl::DisplayFlag>(&save);
-        XMLLoadFactory::add<gl::DisplayFlag>(&load);
+        TreeIOSaveFactory::add<gl::DisplayFlag>(&save);
+        TreeIOLoadFactory::add<gl::DisplayFlag>(&load);
     }
 
 }

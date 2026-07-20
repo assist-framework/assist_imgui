@@ -1,12 +1,7 @@
 #pragma once
 
-#include <memory>
 #include <iostream>
-#include <set>
-#include <vector>
 #include <typeinfo>
-#include <type_traits>
-#include <functional>
 
 #include <assist/core/factory/TreeFactory.h>
 

@@ -1,22 +1,22 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/gl/GLMenu.h>
 #include <assist/gl/menu/GLRenderingMenu.h>
-#include <assist/xml/XML_Container.h>
+#include <assist/treeio/binding/TreeIO_Container.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_GLMenu {
+namespace TreeIO_GLMenu {
 
     bool load(gl::GLMenu * m, TreeElement * parent) {
-        XML_ParamsContainer::load(m,parent);
+        TreeIO_ParamsContainer::load(m,parent);
 
         for (auto c : parent->childs()) {
             for (auto it2=m->getMenu().cbegin();it2!=m->getMenu().cend();it2++) {
                 if (it2->second->className() == c->Value()) {
-                    xml::XMLLoadFactory::invoke(it2->second.get(),c);
+                    TreeIOLoadFactory::invoke(it2->second.get(),c);
                 }
             }
         }
@@ -25,11 +25,11 @@ namespace XML_GLMenu {
     }
 
     bool save(gl::GLMenu * menu, TreeElement * parent) {
-        XML_ParamsContainer::save(menu,parent);
+        TreeIO_ParamsContainer::save(menu,parent);
 
         for (auto it=menu->getMenu().cbegin();it!=menu->getMenu().cend();it++) {
             auto menu = parent->addChild(it->second->className());
-            xml::XMLSaveFactory::invoke(it->second.get(),menu);
+            TreeIOSaveFactory::invoke(it->second.get(),menu);
         }
 
         return true;
@@ -37,15 +37,15 @@ namespace XML_GLMenu {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLSaveFactory::add<gl::GLMenu>(&save);
-        XMLLoadFactory::add<gl::GLMenu>(&load);
+        TreeIOSaveFactory::add<gl::GLMenu>(&save);
+        TreeIOLoadFactory::add<gl::GLMenu>(&load);
     }
 
 }
 
 
 
-//namespace XML_BaseMenuGL {
+//namespace TreeIO_BaseMenuGL {
 
 //    bool load(gl::BaseMenuGL * m, TreeElement * parent) {
 //        return false;
@@ -58,8 +58,8 @@ namespace XML_GLMenu {
 
 //    static void initPlugin(void) __attribute__((constructor));
 //    static void initPlugin(void) {
-//        XMLSaveFactory::add<gl::BaseMenuGL>(&save);
-//        XMLLoadFactory::add<gl::BaseMenuGL>(&load);
+//        TreeIOSaveFactory::add<gl::BaseMenuGL>(&save);
+//        TreeIOLoadFactory::add<gl::BaseMenuGL>(&load);
 //    }
 
 //}
