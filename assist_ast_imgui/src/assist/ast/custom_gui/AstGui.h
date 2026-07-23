@@ -7,6 +7,7 @@
 #include <assist/core/model/Context.h>
 #include <assist/core/helper/NameDecoder.h>
 #include <assist/ast/AstParser.h>
+#include <assist/core/helper/FileRepository.h>
 
 namespace assist::visual {
 
@@ -59,7 +60,13 @@ public:
         ImGui::SameLine();
         ImGui::BeginChild("XML_LOADED_CURRENT", ImVec2(left, ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
 
-            ImGui::Text("TODO : show text saved");
+        auto p = ast::AstParserRegistry::getParserByFilename(core::helper::FileRepository::getScenePath());
+        if (!p) ImGui::Text("Cannot find parser for scene %s",core::helper::FileRepository::getScenePath().c_str());
+        else {
+            std::stringstream ss;
+            p->write(ss,root_saved.get());
+            ImGui::Text("%s",ss.str().c_str());
+        }
 
         ImGui::EndChild();
     }
@@ -71,20 +78,26 @@ public:
             m_width_left = ImGui::GetContentRegionAvail().x * 0.5;
         }
 
+        auto root_loaded = options->m_loaded_view;
+        auto root_saved = ast::AstInternalDataElement::create();
+        ast::AstSaveFactory::invoke(&core::Context::getRootContext()->internalData(),root_saved.get());
+
         float left = ImGui::GetContentRegionAvail().x - m_width_left;
         visual::Splitter("##XML_Splitter", true, 4.0f, &m_width_left, &left, 200.0f, 100.0f);
 
         ImGui::BeginChild("XML_LOADED", ImVec2(m_width_left,ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
-            auto root_loaded = options->m_loaded_view;
-            auto root_saved = ast::AstInternalDataElement::create();
-            ast::AstSaveFactory::invoke(&core::Context::getRootContext()->internalData(),root_saved.get());
-
             drawAst(root_loaded.get(),root_saved.get());
         ImGui::EndChild();
         ImGui::SameLine();
         ImGui::BeginChild("XML_LOADED_CURRENT", ImVec2(left, ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
 
-            ImGui::Text("TODO : show text saved");
+        auto p = ast::AstParserRegistry::getParserByExt(".view");
+        if (!p) ImGui::Text("Cannot find parser for ext .view");
+        else {
+            std::stringstream ss;
+            p->write(ss,root_saved.get());
+            ImGui::Text("%s",ss.str().c_str());
+        }
 
         ImGui::EndChild();
     }
