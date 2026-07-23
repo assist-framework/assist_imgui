@@ -228,18 +228,90 @@ private:
         if (attributes.empty())
             return;
 
-//        if (ImGui::TreeNode("Attributes"))
-//        {
-            for (auto& [key, attr] : attributes)
+        if (ImGui::TreeNode("Attributes"))
+        {
+            for (const auto& [key, attr] : attributes)
             {
-                if (attr->hasValue())
-                    ImGui::BulletText("%s = %s", key.c_str(), attr->getValue().c_str());
+                bool hasDetails =
+                    attr->hasValue() ||
+                    attr->hasInProxyExport() ||
+                    attr->hasOutProxyExport() ||
+                    !attr->getConnectionPaths().empty() ||
+                    !attr->getInMultiplexExport().empty() ||
+                    !attr->getOutMultiplexExport().empty();
+
+                if (hasDetails)
+                {
+                    if (ImGui::TreeNode(key.c_str()))
+                    {
+                        if (attr->hasValue())
+                        {
+                            ImGui::BulletText("Value: %s",
+                                              attr->getValue().c_str());
+                        }
+
+                        if (attr->hasInProxyExport())
+                        {
+                            ImGui::BulletText("Proxy In: %s",
+                                              attr->getInProxyExport().c_str());
+                        }
+
+                        if (attr->hasOutProxyExport())
+                        {
+                            ImGui::BulletText("Proxy Out: %s",
+                                              attr->getOutProxyExport().c_str());
+                        }
+
+                        const auto& connections = attr->getConnectionPaths();
+                        if (!connections.empty())
+                        {
+                            if (ImGui::TreeNode("Connections"))
+                            {
+                                for (const auto& c : connections)
+                                {
+                                    ImGui::BulletText("%s",c.c_str());
+                                }
+                                ImGui::TreePop();
+                            }
+                        }
+
+                        const auto& multiplexIn = attr->getInMultiplexExport();
+                        if (!multiplexIn.empty())
+                        {
+                            if (ImGui::TreeNode("Multiplex In"))
+                            {
+                                for (const auto& m : multiplexIn)
+                                {
+                                    ImGui::BulletText("%s", m.c_str());
+                                }
+                                ImGui::TreePop();
+                            }
+                        }
+
+                        const auto& multiplexOut = attr->getOutMultiplexExport();
+                        if (!multiplexOut.empty())
+                        {
+                            if (ImGui::TreeNode("Multiplex Out"))
+                            {
+                                for (const auto& m : multiplexOut)
+                                {
+                                    ImGui::BulletText("%s", m.c_str());
+                                }
+                                ImGui::TreePop();
+                            }
+                        }
+
+                        ImGui::TreePop();
+                    }
+                }
                 else
+                {
                     ImGui::BulletText("%s", key.c_str());
+                }
             }
 
-//            ImGui::TreePop();
-//        }
+            ImGui::TreePop();
+        }
     }
 
     void drawNode(ast::AstNodeElement* node) {
