@@ -10,37 +10,49 @@
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
-#include <assist/treeio/TreeIOParser.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstParser.h>
+#include <assist/ast/AstFactory.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_CustomGui {
+namespace AST_CustomGui {
 
-    void create_custom_gui(visual::CustomGui* cg, TreeElement * parent) {
-        auto gui = cg->createCustomGUI(parent->Value());
+    void create_custom_gui(visual::CustomGui* cg, AstElement * elmt) {
+        auto parent = elmt->as<AstInternalDataElement>();
+        if (!parent) return;
+
+        auto gui = cg->createCustomGUI(parent->getClassName());
         if (!gui) return;
-        TreeIOLoadFactory::invoke(gui,parent);
+        AstLoadFactory::invoke(gui,parent);
     }
 
-    bool load(visual::CustomGui* cg, TreeElement * e) {
+    bool load(visual::CustomGui* cg, AstElement * elmt) {
+        auto parent = elmt->as<AstInternalDataElement>();
+        if (!parent) return false;
+
         cg->clear_custom_gui();
 
-        for (auto c : e->childs()) {
-            create_custom_gui(cg,c);
+        for (auto c : parent->getChilds()) {
+            create_custom_gui(cg,c.get());
         }
 
         return true;
     }
 
-    bool save(visual::CustomGui * gui, TreeElement * currElem) {
+    bool save(visual::CustomGui * gui, AstElement * elmt) {
+        auto currElem = elmt->as<AstInternalDataElement>();
+        if (!currElem) return false;
+
         for (auto d : gui->getParams()) {
-            currElem->writeAttribute(d->getName(), d->getValueString());
+            auto attr = AstAttribute::create(d->getName());
+            attr->setValue(d->getValueString());
+            currElem->addAttribute(attr);
         }
 
         for (auto it=gui->getCustomGui().cbegin();it!=gui->getCustomGui().cend();it++) {
-            TreeElement * gui = currElem->addChild((*it)->getClassName());
-            TreeIOSaveFactory::invoke(*it,gui);
+            auto gui = AstInternalDataElement::create((*it)->getClassName());
+            if (AstSaveFactory::invoke(*it,gui.get()))
+                currElem->addChild(gui);
         }
 
         return true;
@@ -48,8 +60,8 @@ namespace TreeIO_CustomGui {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<visual::CustomGui>(&load);
-        TreeIOSaveFactory::add<visual::CustomGui>(&save);
+        AstLoadFactory::add<visual::CustomGui>(&load);
+        AstSaveFactory::add<visual::CustomGui>(&save);
     }
 
 }

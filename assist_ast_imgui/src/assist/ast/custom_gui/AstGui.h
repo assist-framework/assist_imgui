@@ -8,6 +8,7 @@
 #include <assist/core/helper/NameDecoder.h>
 #include <assist/ast/AstParser.h>
 #include <assist/core/helper/FileRepository.h>
+#include <assist/ast/AstSaveStatus.h>
 
 namespace assist::visual {
 
@@ -72,22 +73,20 @@ public:
     }
 
     void draw_view_tab() {
-        auto options = core::Context::getRootContext()->internalData().get_or_create<ast::AstWriteOptions>();
-
         if (m_width_left == 0) {
             m_width_left = ImGui::GetContentRegionAvail().x * 0.5;
         }
 
-        auto root_loaded = options->m_loaded_view;
-        auto root_saved = ast::AstInternalDataElement::create();
+        auto root_saved = ast::AstInternalDataContainer::create();
         ast::AstSaveFactory::invoke(&core::Context::getRootContext()->internalData(),root_saved.get());
 
         float left = ImGui::GetContentRegionAvail().x - m_width_left;
         visual::Splitter("##XML_Splitter", true, 4.0f, &m_width_left, &left, 200.0f, 100.0f);
 
         ImGui::BeginChild("XML_LOADED", ImVec2(m_width_left,ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
-            drawAst(root_loaded.get(),root_saved.get());
+            drawAst(root_saved.get());
         ImGui::EndChild();
+
         ImGui::SameLine();
         ImGui::BeginChild("XML_LOADED_CURRENT", ImVec2(left, ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
 
@@ -227,52 +226,55 @@ private:
             drawRoot(root);
         else if (auto node = dynamic_cast<ast::AstNodeElement*>(element))
             drawNode(node);
+        else if (auto node = dynamic_cast<ast::AstInternalDataElement*>(element))
+            drawInternalData(node);
+        else if (auto node = dynamic_cast<ast::AstInternalDataContainer*>(element))
+            drawInternalDataContainer(node);
+        else if (auto node = dynamic_cast<ast::AstCommentElement*>(element))
+            drawComment(node);
         else
-            drawElement(element);
+            ImGui::Text("Unknown AST element : %s",element->getTypeInfo().name());
 
         ImGui::PopID();
     }
 
 
-    void drawAttributes(ast::AstParamContainer* container)
-    {
-        const auto& attributes = container->getAttributes();
+    void drawAttributes(const std::unordered_map<std::string,ast::AstAttribute::SPtr> & attributes) {
+        if (attributes.empty()) return;
 
-        if (attributes.empty())
-            return;
-
-        if (ImGui::TreeNode("Attributes"))
-        {
+        if (ImGui::TreeNode("Attributes")) {
             for (const auto& [key, attr] : attributes)
             {
                 bool hasDetails =
                     attr->hasValue() ||
-                    attr->hasInProxyExport() ||
-                    attr->hasOutProxyExport() ||
-                    !attr->getConnectionPaths().empty() ||
-                    !attr->getInMultiplexExport().empty() ||
-                    !attr->getOutMultiplexExport().empty();
+                    attr->isInProxyExport() ||
+                    attr->isOutProxyExport() ||
+                    attr->isInMultiplexExport() ||
+                    attr->isOutMultiplexExport() ||
+                    !attr->getConnectionPaths().empty();
 
                 if (hasDetails)
                 {
                     if (ImGui::TreeNode(key.c_str()))
                     {
-                        if (attr->hasValue())
-                        {
-                            ImGui::BulletText("Value: %s",
-                                              attr->getValue().c_str());
+                        if (attr->hasValue()) {
+                            ImGui::BulletText("Value: %s", attr->getValue().c_str());
                         }
 
-                        if (attr->hasInProxyExport())
-                        {
-                            ImGui::BulletText("Proxy In: %s",
-                                              attr->getInProxyExport().c_str());
+                        if (attr->isInProxyExport()) {
+                            ImGui::BulletText("Proxy In: %s", attr->getInProxyExport().c_str());
                         }
 
-                        if (attr->hasOutProxyExport())
-                        {
-                            ImGui::BulletText("Proxy Out: %s",
-                                              attr->getOutProxyExport().c_str());
+                        if (attr->isOutProxyExport()) {
+                            ImGui::BulletText("Proxy Out: %s", attr->getOutProxyExport().c_str());
+                        }
+
+                        if (attr->isInMultiplexExport()) {
+                            ImGui::BulletText("Mplex In %s", attr->getInMultiplexExport().c_str());
+                        }
+
+                        if (attr->isOutMultiplexExport()) {
+                            ImGui::BulletText("Mplex Out %s", attr->getOutMultiplexExport().c_str());
                         }
 
                         const auto& connections = attr->getConnectionPaths();
@@ -282,33 +284,8 @@ private:
                             {
                                 for (const auto& c : connections)
                                 {
-                                    ImGui::BulletText("%s",c.c_str());
-                                }
-                                ImGui::TreePop();
-                            }
-                        }
-
-                        const auto& multiplexIn = attr->getInMultiplexExport();
-                        if (!multiplexIn.empty())
-                        {
-                            if (ImGui::TreeNode("Multiplex In"))
-                            {
-                                for (const auto& m : multiplexIn)
-                                {
-                                    ImGui::BulletText("%s", m.c_str());
-                                }
-                                ImGui::TreePop();
-                            }
-                        }
-
-                        const auto& multiplexOut = attr->getOutMultiplexExport();
-                        if (!multiplexOut.empty())
-                        {
-                            if (ImGui::TreeNode("Multiplex Out"))
-                            {
-                                for (const auto& m : multiplexOut)
-                                {
-                                    ImGui::BulletText("%s", m.c_str());
+                                    if (c.node_attribute.empty()) ImGui::BulletText("%s",c.path_node.c_str());
+                                    else ImGui::BulletText("%s | %s",c.path_node.c_str(),c.node_attribute.c_str());
                                 }
                                 ImGui::TreePop();
                             }
@@ -341,9 +318,30 @@ private:
         if (!hasChildren)
             return;
 
-        if (opened)
-        {
-            drawAttributes(node);
+        if (opened) {
+            drawAttributes(node->getAttributes());
+
+            for (auto& child : node->getChilds())
+                drawAst(child.get());
+
+            ImGui::TreePop();
+        }
+    }
+
+    void drawInternalData(ast::AstInternalDataElement * node) {
+        bool hasChildren = !node->getAttributes().empty() || !node->getChilds().empty();
+
+        ImGuiTreeNodeFlags flags =
+            hasChildren ? 0 :
+            ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
+
+        bool opened = ImGui::TreeNodeEx(node->getClassName().c_str(), flags);
+
+        if (!hasChildren)
+            return;
+
+        if (opened) {
+            drawAttributes(node->getAttributes());
 
             for (auto& child : node->getChilds())
                 drawAst(child.get());
@@ -367,9 +365,8 @@ private:
         if (!hasChildren)
             return;
 
-        if (opened)
-        {
-            drawAttributes(root);
+        if (opened) {
+            drawAttributes(root->getAttributes());
 
             if (!root->getPlugins().empty())
             {
@@ -389,53 +386,22 @@ private:
         }
     }
 
-    void drawElement(ast::AstElement * element)
-    {
-
-        // -----------------------------
-        // Section
-        // -----------------------------
-        if (auto section = dynamic_cast<ast::AstSectionElement *>(element))
-        {
-            bool opened = ImGui::TreeNode("Section");
-
-            if (opened)
+    void drawInternalDataContainer(ast::AstInternalDataContainer * element) {
+        if (ImGui::TreeNode("InternalData")) {
+            for (auto & child : element->getChilds())
             {
-                for (auto & child : section->getChilds())
-                {
-                    drawAst(child.get());
-                }
-
-                ImGui::TreePop();
+                drawAst(child.get());
             }
 
-            return;
+            ImGui::TreePop();
         }
+    }
 
-
-
-        // -----------------------------
-        // Comment
-        // -----------------------------
-        if (auto comment = dynamic_cast<ast::AstCommentElement *>(element))
-        {
-            ImGui::TextColored(
-                ImVec4(0.5f,0.5f,0.5f,1.0f),
-                "// comment"
-            );
-
-            return;
+    void drawComment(ast::AstCommentElement * element) {
+        if (ImGui::TreeNode("Comment")) {
+            ImGui::Text("%s",element->getComment().c_str());
+            ImGui::TreePop();
         }
-
-
-
-        // -----------------------------
-        // Unknown
-        // -----------------------------
-        ImGui::Text(
-            "Unknown AST element : %s",
-            element->getTypeInfo().name()
-        );
     }
 
 private:

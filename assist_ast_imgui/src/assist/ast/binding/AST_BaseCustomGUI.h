@@ -10,28 +10,36 @@
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
-#include <assist/treeio/TreeIOParser.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstParser.h>
+#include <assist/ast/AstFactory.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_BaseCustomGUI {
+namespace AST_BaseCustomGUI {
 
-    bool load(visual::BaseCustomGUI* v, TreeElement * parent) {
-        for (auto attr : parent->attributes()) {
-            if (auto p = v->getParam(attr->Value())) {
-                TreeIOLoadFactory::invoke(p,parent);
+    bool load(visual::BaseCustomGUI* v, AstElement * elmt) {
+        auto parent = elmt->as<AstInternalDataElement>();
+        if (!parent) return false;
+
+        for (auto attr : parent->getAttributes()) {
+            if (auto p = v->getParam(attr.second->getName())) {
+                AstLoadFactory::invoke(p,parent);
             } else {
-                std::cerr << "BaseCustomGUI has no attribute " << attr->Value() << ". cannot load attribute in node " << v->getName() << std::endl;
+                std::cerr << "BaseCustomGUI has no attribute " << attr.first << ". cannot load attribute in node " << v->getName() << std::endl;
             }
         }
 
         return false;
     }
 
-    bool save(visual::BaseCustomGUI * gui, TreeElement * currElem) {
+    bool save(visual::BaseCustomGUI * gui, AstElement * elmt) {
+        auto currElem = elmt->as<AstInternalDataElement>();
+        if (!currElem) return false;
+
         for (auto d : gui->getParams()) {
-            currElem->writeAttribute(d->getName(), d->getValueString());
+            auto attr = AstAttribute::create(d->getName());
+            attr->setValue(d->getValueString());
+            currElem->addAttribute(attr);
         }
 
         return true;
@@ -39,8 +47,8 @@ namespace TreeIO_BaseCustomGUI {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<visual::BaseCustomGUI>(&load);
-        TreeIOSaveFactory::add<visual::BaseCustomGUI>(&save);
+        AstLoadFactory::add<visual::BaseCustomGUI>(&load);
+        AstSaveFactory::add<visual::BaseCustomGUI>(&save);
     }
 
 }

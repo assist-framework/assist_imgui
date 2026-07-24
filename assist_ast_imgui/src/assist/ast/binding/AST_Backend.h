@@ -7,53 +7,44 @@
 
 #include <assist/visual/window/MainWindow.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
+#include <assist/ast/binding/AST_InternalData.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_Backend {
+namespace AST_Backend {
 
-    void loadBackend(assist::visual::Backend * mw,TreeElement * currElem) {
-    //    TreeIOInternalDataLoading::SPtr loader(new TreeIOInternalDataLoading(currElem));
-    //    mw->setInternalDataLoading(loader);
+    bool load(assist::visual::Backend * mw, AstElement * elmt) {
+        auto currElem = elmt->as<AstInternalDataElement>();
+        if (! currElem) return false;
 
-        for (auto c : currElem->childs()) {
-            if (c->Value() == mw->getBackend()->getClassName()) {
-                TreeIOLoadFactory::invoke(mw->getBackend(),c);
+        for (auto c : currElem->getChilds()) {
+            if (auto ast_backend = c->is<AstInternalDataElement>()) {
+                if (ast_backend->getClassName() == mw->getBackend()->getClassName()) {
+                    AstLoadFactory::invoke(mw->getBackend(),ast_backend);
+                }
             }
         }
-
-    }
-
-    bool load(assist::visual::Backend * mw, TreeElement * currElem) {
-        if (currElem == NULL) return false;
-        loadBackend(mw,currElem);
 
         return true;
     }
 
-    bool save(assist::visual::Backend * backend, TreeElement * currElem) {
-        for (auto d : backend->getParams()) {
-            currElem->writeAttribute(d->getName(), d->getValueString());
-        }
+    bool save(assist::visual::Backend * backend, AstElement * elmt) {
+        auto currElem = elmt->as<AstInternalDataElement>();
+        if (! currElem) return false;
 
-        TreeIOSaveFactory::invoke(backend->getBackend(),currElem);
+        AST_InternalData::save(backend,elmt);
+        AstSaveFactory::invoke(backend->getBackend(),currElem);
+
         return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void)
-    {
-        TreeIOLoadFactory::add<visual::Backend>(&load);
-        TreeIOSaveFactory::add<visual::Backend>(&save);
+    static void initPlugin(void) {
+        AstLoadFactory::add<visual::Backend>(&load);
+        AstSaveFactory::add<visual::Backend>(&save);
     }
 
 }
-
-// void loadWindowBackend(assist::visual::WindowBackend * mw, TreeElement * currElem) {}
-
-// void saveWindowBackend(assist::visual::WindowBackend * backend, TreeElement * currElem) {}
-
-// int window_backend = TreeIOFactory::add<visual::WindowBackend>(saveWindowBackend, loadWindowBackend);
 
 }
