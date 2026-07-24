@@ -193,11 +193,11 @@ private:
 //                    ImGui::Indent();
 //                    ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1),"<!-- %s -->",comment->Value().c_str());
 //                    ImGui::Unindent();
-//                } else if (dynamic_cast<ast::NewLineTreeElement*>(child)) {
+//                } else if (dynamic_cast<ast::NewLineAstElement*>(child)) {
 //                    ImGui::Indent();
 //                    ImGui::Text(" ");
 //                    ImGui::Unindent();
-//                } else if (auto node = dynamic_cast<ast::TreeElement*>(child)) {
+//                } else if (auto node = dynamic_cast<ast::AstElement*>(child)) {
 //                    drawNode(node);
 //                }
 //            }

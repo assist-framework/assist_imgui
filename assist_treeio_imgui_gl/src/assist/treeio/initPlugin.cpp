@@ -1,8 +1,8 @@
-#include <assist/treeio/binding/TreeIO_GLMainMenu.h>
-#include <assist/treeio/binding/TreeIO_GLMenu.h>
-#include <assist/treeio/binding/TreeIO_OpenGlViewer.h>
-#include <assist/treeio/binding/TreeIO_RenderingMenu.h>
-#include <assist/treeio/binding/TreeIO_GLInteractionMenu.h>
-#include <assist/treeio/binding/TreeIO_VisualFlags.h>
+#include <assist/ast/binding/AST_GLMainMenu.h>
+#include <assist/ast/binding/AST_GLMenu.h>
+#include <assist/ast/binding/AST_OpenGlViewer.h>
+#include <assist/ast/binding/AST_RenderingMenu.h>
+#include <assist/ast/binding/AST_GLInteractionMenu.h>
+#include <assist/ast/binding/AST_VisualFlags.h>
 
 

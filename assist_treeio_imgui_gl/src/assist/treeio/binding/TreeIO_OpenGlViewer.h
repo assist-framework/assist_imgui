@@ -1,31 +1,31 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/gl/GLContext.h>
 #include <assist/gl/OpenGlViewer.h>
-#include <assist/treeio/binding/TreeIO_Container.h>
+#include <assist/ast/binding/AST_Container.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
 namespace TreeIO_OpenGlViewer {
 
-    bool save(gl::OpenGlViewer * gl, TreeElement * e) {
+    bool save(gl::OpenGlViewer * gl, AstElement * e) {
         TreeIO_ParamsContainer::save(gl,e);
 
         auto frame = e->addChild("GLRenderingFrame");
-        TreeIOSaveFactory::invoke(gl->getFrame(),frame);
+        AstSaveFactory::invoke(gl->getFrame(),frame);
 
         auto menu = e->addChild("GLMenu");
-        TreeIOSaveFactory::invoke(gl->getMenu(),menu);
+        AstSaveFactory::invoke(gl->getMenu(),menu);
 
         return true;
     }
 
-    bool load(gl::OpenGlViewer * gl, TreeElement * parent) {
+    bool load(gl::OpenGlViewer * gl, AstElement * parent) {
         for (auto attr : parent->attributes()) {
             if (auto p = gl->getParam(attr->Value())) {
-                TreeIOLoadFactory::invoke(p,parent);
+                AstLoadFactory::invoke(p,parent);
             } else {
                 std::cerr << "OpenGlViewer has no attribute " << attr->Value() << std::endl;
             }
@@ -33,9 +33,9 @@ namespace TreeIO_OpenGlViewer {
 
         for (auto child : parent->childs()) {
            if (child->Value() == "GLRenderingFrame") {
-               TreeIOLoadFactory::invoke(gl->getFrame(),child);
+               AstLoadFactory::invoke(gl->getFrame(),child);
            } else if (child->Value() == "GLMenu") {
-               TreeIOLoadFactory::invoke(gl->getMenu(),child);
+               AstLoadFactory::invoke(gl->getMenu(),child);
            } else {
                std::cerr << "OpenGlViewer cannot load child " << child->Value() << std::endl;
            }
@@ -46,8 +46,8 @@ namespace TreeIO_OpenGlViewer {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOSaveFactory::add<gl::OpenGlViewer>(&save);
-        TreeIOLoadFactory::add<gl::OpenGlViewer>(&load);
+        AstSaveFactory::add<gl::OpenGlViewer>(&save);
+        AstLoadFactory::add<gl::OpenGlViewer>(&load);
     }
 
 }
