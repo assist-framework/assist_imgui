@@ -9,6 +9,7 @@
 #include <assist/ast/AstParser.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/ast/AstSaveStatus.h>
+#include <assist/visual/Utils.h>
 
 namespace assist::visual {
 
@@ -16,6 +17,8 @@ class AstGui : public BaseCustomGUI {
 public:
     AstGui() {
         m_width_left = 0;
+        m_selected_parser = 0;
+        m_model_parser = NULL;
     }
 
     virtual void draw(MainWindow *) override {
@@ -42,6 +45,16 @@ public:
             options->m_write_incremental_model = incremental;
         }
 
+        ImGui::SameLine();
+
+        auto parser_names = ast::AstParserRegistry::getRegisteredParsers();
+        if (comboSelection(parser_names,m_selected_parser,"Parser")) {
+            m_model_parser = ast::AstParserRegistry::getParserByName(parser_names[m_selected_parser]);
+        }
+        if (m_model_parser == NULL) {
+            m_model_parser = ast::AstParserRegistry::getParserByFilename(core::helper::FileRepository::getScenePath());
+        }
+
         if (m_width_left == 0) {
             m_width_left = ImGui::GetContentRegionAvail().x * 0.5;
         }
@@ -61,11 +74,11 @@ public:
         ImGui::SameLine();
         ImGui::BeginChild("XML_LOADED_CURRENT", ImVec2(left, ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
 
-        auto p = ast::AstParserRegistry::getParserByFilename(core::helper::FileRepository::getScenePath());
-        if (!p) ImGui::Text("Cannot find parser for scene %s",core::helper::FileRepository::getScenePath().c_str());
+
+        if (!m_model_parser) ImGui::Text("Cannot find parser for scene %s",core::helper::FileRepository::getScenePath().c_str());
         else {
             std::stringstream ss;
-            p->write(ss,root_saved.get());
+            m_model_parser->write(ss,root_saved.get());
             ImGui::Text("%s",ss.str().c_str());
         }
 
@@ -316,6 +329,8 @@ private:
 
 private:
     float m_width_left;
+    unsigned m_selected_parser;
+    ast::AstParserSPtr m_model_parser;
 };
 
 } // namespace assist::visual
