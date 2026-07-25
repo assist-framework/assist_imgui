@@ -40,14 +40,14 @@ namespace assist::ast {
 
 
 
-namespace TreeIO_DisplayFlag {
+namespace AST_DisplayFlag {
 
     bool save(gl::DisplayFlag * c, AstElement * parent) {
-        return TreeIO_ParamsContainer::save(c,parent);
+        return AST_ParamsContainer::save(c,parent);
     }
 
     bool load(gl::DisplayFlag * c, AstElement * parent) {
-        return TreeIO_ParamsContainer::load(c,parent);
+        return AST_ParamsContainer::load(c,parent);
     }
 
     static void initPlugin(void) __attribute__((constructor));

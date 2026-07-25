@@ -65,11 +65,11 @@ protected:
 
 class CustomGuiContext;
 
-class CustomGui : public core::InternalData, public core::CreationCallbackNotifyer {
+class CustomGuiContainer : public core::InternalData, public core::CreationCallbackNotifyer {
 public:
-    typedef std::shared_ptr<CustomGui> SPtr;
+    typedef std::shared_ptr<CustomGuiContainer> SPtr;
 
-    CustomGui();
+    CustomGuiContainer();
 
     const std::vector<std::shared_ptr<BaseCustomGUI> > & getCustomGui();
 

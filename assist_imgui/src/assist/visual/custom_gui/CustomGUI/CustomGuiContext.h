@@ -74,14 +74,14 @@ public:
     }
 
     void openFlow() {
-        CustomGui * c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+        CustomGuiContainer * c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
         auto gui = c_gui->createCustomGUI("GuiTextEditor");
         gui->setParam("filename",core::helper::FileRepository::getScenePath());
         if (gui) gui->setWindowId(getWindowId());
     }
 
     void openView() {
-        auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+        auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
         auto gui = c_gui->createCustomGUI("GuiTextEditor");
         gui->setParam("filename",core::helper::FileRepository::getParentDirectory(core::helper::FileRepository::getScenePath()) + "/." + core::helper::FileRepository::fileName(core::helper::FileRepository::getScenePath()) + ".view");
         if (gui) gui->setWindowId(getWindowId());
@@ -128,7 +128,7 @@ public:
 
         if (ImGui::Button("Create")) {
             if (m_custom_create_idx<custom_gui.size()) {
-                auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+                auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
                 auto gui = c_gui->createCustomGUI(custom_gui[m_custom_create_idx]);
                 if (gui) gui->setWindowId(w->getId());
             }
@@ -138,7 +138,7 @@ public:
 //        unsigned w = 0;
 
         m_open_popup = false;
-        auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+        auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
         for (auto it=c_gui->getCustomGui().cbegin();it!=c_gui->getCustomGui().cend();it++) {
             draw_custom_gui((*it).get());
         }

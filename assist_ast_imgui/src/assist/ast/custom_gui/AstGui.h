@@ -56,7 +56,7 @@ public:
         visual::Splitter("##XML_Splitter", true, 4.0f, &m_width_left, &left, 200.0f, 100.0f);
 
         ImGui::BeginChild("XML_LOADED", ImVec2(m_width_left,ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
-            drawAst(root_loaded.get(),root_saved.get());
+            drawAst(root_loaded.get());
         ImGui::EndChild();
         ImGui::SameLine();
         ImGui::BeginChild("XML_LOADED_CURRENT", ImVec2(left, ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
@@ -77,8 +77,9 @@ public:
             m_width_left = ImGui::GetContentRegionAvail().x * 0.5;
         }
 
-        auto root_saved = ast::AstInternalDataContainer::create();
-        ast::AstSaveFactory::invoke(&core::Context::getRootContext()->internalData(),root_saved.get());
+        // auto root_saved = ast::AstInternalDataContainer::create();
+        // ast::AstSaveFactory::invoke(&core::Context::getRootContext()->internalData(),root_saved.get());
+        auto root_saved = core::Context::getRootContext()->internalData().get_or_create<ast::AstWriteOptions>()->m_loaded_view;
 
         float left = ImGui::GetContentRegionAvail().x - m_width_left;
         visual::Splitter("##XML_Splitter", true, 4.0f, &m_width_left, &left, 200.0f, 100.0f);
@@ -123,97 +124,6 @@ private:
 //            ImGui::EndTooltip();
 //        }
 //    }
-
-    void drawAst(ast::AstElement* loaded,ast::AstElement* saved) {
-        if (!loaded || !saved) return;
-
-        drawAst(loaded);
-
-
-//        static ImVec4 XML_GRAY = ImVec4(0.75f, 0.75f, 0.75f, 1.0f);
-
-//        ImVec4 nodeColor = bindColor(node->getBind());
-
-//        // Check if node has real children
-//        bool hasChildren = node->hasChilds();
-
-//        // Hidden label, visible TreeNode
-//        std::string treeId = "##node_" + std::to_string((uintptr_t)node);
-
-//        bool opened = false;
-//        if (hasChildren) {
-//            opened = ImGui::TreeNodeEx(treeId.c_str(),ImGuiTreeNodeFlags_DefaultOpen);
-//        } else {
-//            // Leaf node (no arrow)
-//            ImGui::TreeNodeEx(
-//                treeId.c_str(),
-//                ImGuiTreeNodeFlags_Leaf |
-//                ImGuiTreeNodeFlags_NoTreePushOnOpen);
-//        }
-
-//        ImGui::SameLine(0, 0);
-
-//        // ---- <Node ... /> or <Node ...> ----
-//        ImGui::TextColored(XML_GRAY, "<");
-//        ImGui::SameLine(0, 0);
-
-//        ImGui::TextColored(nodeColor, "%s", node->Value().c_str());
-//        showBindTooltip(node->getBind());
-//        ImGui::SameLine(0, 0);
-
-//        // Attributes
-//        for (auto attr : node->attributes(true)) {
-//            if (!attr) continue;
-
-//            ImVec4 attrColor = bindColor(attr->getBind());
-
-//            ImGui::TextColored(XML_GRAY, " ");
-//            ImGui::SameLine(0, 0);
-
-//            ImGui::TextColored(attrColor, "%s", attr->Value().c_str());
-//            showBindTooltip(attr->getBind());
-//            ImGui::SameLine(0, 0);
-
-//            ImGui::TextColored(XML_GRAY, "=\"%s\"", attr->get().c_str());
-//            ImGui::SameLine(0, 0);
-//        }
-
-//        if (!hasChildren) {
-//            ImGui::TextColored(XML_GRAY, " />");
-//            return;
-//        } else {
-//            ImGui::TextColored(XML_GRAY, ">");
-//        }
-
-//        // ---- Children ----
-//        if (opened) {
-
-//            for (auto child : node->all_childs(true)) {
-//                if (auto comment = dynamic_cast<ast::AstCommentElement*>(child)) {
-//                    ImGui::Indent();
-//                    ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1),"<!-- %s -->",comment->Value().c_str());
-//                    ImGui::Unindent();
-//                } else if (dynamic_cast<ast::NewLineAstElement*>(child)) {
-//                    ImGui::Indent();
-//                    ImGui::Text(" ");
-//                    ImGui::Unindent();
-//                } else if (auto node = dynamic_cast<ast::AstElement*>(child)) {
-//                    drawNode(node);
-//                }
-//            }
-
-//            // ---- </Node> ----
-////            ImGui::Indent();
-//            ImGui::TextColored(XML_GRAY, "</");
-//            ImGui::SameLine(0, 0);
-//            ImGui::TextColored(nodeColor, "%s", node->Value().c_str());
-//            ImGui::SameLine(0, 0);
-//            ImGui::TextColored(XML_GRAY, ">");
-////            ImGui::Unindent();
-
-//            ImGui::TreePop();
-//        }
-    }
 
     void drawAst(ast::AstElement* element)
     {

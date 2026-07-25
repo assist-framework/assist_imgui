@@ -17,7 +17,7 @@ namespace assist::ast {
 
 namespace AST_CustomGui {
 
-    void create_custom_gui(visual::CustomGui* cg, AstElement * elmt) {
+    void create_custom_gui(visual::CustomGuiContainer* cg, AstElement * elmt) {
         auto parent = elmt->as<AstInternalDataElement>();
         if (!parent) return;
 
@@ -26,7 +26,7 @@ namespace AST_CustomGui {
         AstLoadFactory::invoke(gui,parent);
     }
 
-    bool load(visual::CustomGui* cg, AstElement * elmt) {
+    bool load(visual::CustomGuiContainer* cg, AstElement * elmt) {
         auto parent = elmt->as<AstInternalDataElement>();
         if (!parent) return false;
 
@@ -39,7 +39,7 @@ namespace AST_CustomGui {
         return true;
     }
 
-    bool save(visual::CustomGui * gui, AstElement * elmt) {
+    bool save(visual::CustomGuiContainer * gui, AstElement * elmt) {
         auto currElem = elmt->as<AstInternalDataElement>();
         if (!currElem) return false;
 
@@ -60,8 +60,8 @@ namespace AST_CustomGui {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        AstLoadFactory::add<visual::CustomGui>(&load);
-        AstSaveFactory::add<visual::CustomGui>(&save);
+        AstLoadFactory::add<visual::CustomGuiContainer>(&load);
+        AstSaveFactory::add<visual::CustomGuiContainer>(&save);
     }
 
 }

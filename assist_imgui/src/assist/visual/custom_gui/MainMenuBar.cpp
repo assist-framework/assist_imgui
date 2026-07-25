@@ -12,7 +12,7 @@ public:
 
     void draw() override {
         auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
-        auto custom_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+        auto custom_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
 
         auto gui_ctx = custom_gui->getContext();
         if (gui_ctx == NULL) return;

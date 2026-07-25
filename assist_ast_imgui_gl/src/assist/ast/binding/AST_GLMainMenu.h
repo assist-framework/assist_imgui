@@ -7,7 +7,7 @@
 
 namespace assist::ast {
  
-// namespace TreeIO_BaseMenuGL {
+// namespace AST_BaseMenuGL {
 
 //     bool load(gl::BaseMenuGL * , AstElement * ) {
 //     //    rendering_menu->getAttribute("GL_CULL_FACE",m_GL_CULL_FACE);
