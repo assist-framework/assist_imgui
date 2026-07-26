@@ -20,6 +20,7 @@ public:
         m_selected_parser = 0;
         m_model_parser = NULL;
         m_root_saved = NULL;
+        m_root_incremental = nullptr;
     }
 
     virtual void draw(MainWindow *) override {
@@ -82,21 +83,25 @@ public:
         if (m_root_saved == nullptr) {
             m_root_saved = ast::AstRootElement::create();
             ast::AstSaveFactory::invoke(core::Context::getRootContext(), m_root_saved.get());
-        }
-
-        if (modelView == ModelView::Incremental) {
-            ast::AstParserRegistry::increment(root_loaded, m_root_saved);
+            m_root_incremental = ast::AstParserRegistry::increment(root_loaded, m_root_saved);
         }
 
         ast::AstRootElement* root_to_draw = nullptr;
 
-        switch (modelView) {
+        switch(modelView)
+        {
         case ModelView::Loaded:
             root_to_draw = root_loaded.get();
             break;
+
+
         case ModelView::Saved:
-        case ModelView::Incremental:
             root_to_draw = m_root_saved.get();
+            break;
+
+
+        case ModelView::Incremental:
+            root_to_draw = m_root_incremental.get();
             break;
         }
 
@@ -188,10 +193,34 @@ private:
 //        }
 //    }
 
+    void drawBind(const ast::AstElement* element)
+    {
+        if (!element)
+            return;
+
+        ImGui::SameLine();
+
+        const void* bind = element->getBind();
+
+        ImGui::TextColored(
+            bindColor(bind),
+            "[%p]",
+            bind
+            );
+    }
+
     void drawAst(ast::AstElement* element)
     {
         if (!element)
             return;
+
+        if(!element->isEnable())
+        {
+            ImGui::PushStyleColor(
+                ImGuiCol_Text,
+                ImVec4(0.5f,0.5f,0.5f,1.0f)
+                );
+        }
 
         ImGui::PushID((int)(uintptr_t)element);
 
@@ -211,6 +240,11 @@ private:
             drawNewLine(node);
         else
             ImGui::Text("Unknown AST element : %s",element->getTypeInfo().name());
+
+        if(!element->isEnable())
+        {
+            ImGui::PopStyleColor();
+        }
 
         ImGui::PopID();
     }
@@ -290,7 +324,24 @@ private:
             hasChildren ? 0 :
             ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-        bool opened = ImGui::TreeNodeEx(node->getClassName().c_str(), flags);
+        std::string name = node->getClassName();
+
+        bool opened = ImGui::TreeNodeEx(
+            node->getClassName().c_str(),
+            flags
+            );
+
+        if (! node->getTemplateName().empty()) {
+            ImGui::SameLine();
+            ImGui::Text("t:%s ",node->getTemplateName().c_str());
+        }
+
+        if (! node->getNamespaceName().empty()) {
+            ImGui::SameLine();
+            ImGui::Text("n:%s ",node->getNamespaceName().c_str());
+        }
+
+        drawBind(node);
 
         if (!hasChildren)
             return;
@@ -312,7 +363,10 @@ private:
             hasChildren ? 0 :
                 ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-        if (ImGui::TreeNodeEx(section, flags,"Section : [%s]",section->getName().c_str())) {
+        bool opened = ImGui::TreeNodeEx(section, flags,"Section : [%s]",section->getName().c_str());
+        drawBind(section);
+
+        if (opened) {
             for (auto& child : section->getChilds())
                 drawAst(child.get());
 
@@ -328,7 +382,12 @@ private:
             hasChildren ? 0 :
             ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-        bool opened = ImGui::TreeNodeEx(node->getClassName().c_str(), flags);
+        bool opened = ImGui::TreeNodeEx(
+            node->getClassName().c_str(),
+            flags
+            );
+
+        drawBind(node);
 
         if (!hasChildren)
             return;
@@ -354,6 +413,8 @@ private:
             return;
 
         if (ImGui::TreeNodeEx("Root", flags)) {
+            drawBind(root);
+
             for (auto& child : root->getSections())
                 drawAst(child.get());
 
@@ -374,13 +435,15 @@ private:
 
     void drawComment(ast::AstCommentElement * element) {
         if (ImGui::TreeNode("COMMENT")) {
+            drawBind(element);
             ImGui::Text("%s",element->getComment().c_str());
             ImGui::TreePop();
         }
     }
 
-    void drawNewLine(ast::AstNewLineElement * ) {
+    void drawNewLine(ast::AstNewLineElement * element) {
         ImGui::Text("\t\t\tNEW_LINE");
+        drawBind(element);
     }
 
 
@@ -389,6 +452,7 @@ private:
     unsigned m_selected_parser;
     ast::AstParserSPtr m_model_parser;
     ast::AstRootElement::SPtr m_root_saved;
+    ast::AstRootElement::SPtr m_root_incremental;
 };
 
 } // namespace assist::visual
