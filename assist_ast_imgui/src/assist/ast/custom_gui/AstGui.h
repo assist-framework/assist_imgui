@@ -19,6 +19,7 @@ public:
         m_width_left = 0;
         m_selected_parser = 0;
         m_model_parser = NULL;
+        m_root_saved = NULL;
     }
 
     virtual void draw(MainWindow *) override {
@@ -38,48 +39,97 @@ public:
     }
 
     void draw_model_tab() {
+        enum class ModelView {
+            Loaded = 0,
+            Saved,
+            Incremental
+        };
+
+        static ModelView modelView = ModelView::Loaded;
+
         auto options = core::Context::getRootContext()->internalData().get_or_create<ast::AstWriteOptions>();
 
-        bool incremental = options->m_write_incremental_model;
-        if (ImGui::Checkbox("Incremental",&incremental)) {
-            options->m_write_incremental_model = incremental;
-        }
+        int view = static_cast<int>(modelView);
+
+        ImGui::TextUnformatted("Display:");
+        ImGui::SameLine();
+        ImGui::RadioButton("Loaded", &view, static_cast<int>(ModelView::Loaded));
+        ImGui::SameLine();
+        ImGui::RadioButton("Saved", &view, static_cast<int>(ModelView::Saved));
+        ImGui::SameLine();
+        ImGui::RadioButton("Incremental", &view, static_cast<int>(ModelView::Incremental));
+
+        modelView = static_cast<ModelView>(view);
+        options->m_write_incremental_model = (modelView == ModelView::Incremental);
 
         ImGui::SameLine();
 
         auto parser_names = ast::AstParserRegistry::getRegisteredParsers();
-        if (comboSelection(parser_names,m_selected_parser,"Parser")) {
+        if (comboSelection(parser_names, m_selected_parser, "Parser")) {
             m_model_parser = ast::AstParserRegistry::getParserByName(parser_names[m_selected_parser]);
         }
-        if (m_model_parser == NULL) {
+
+        if (m_model_parser == nullptr) {
             m_model_parser = ast::AstParserRegistry::getParserByFilename(core::helper::FileRepository::getScenePath());
         }
 
         if (m_width_left == 0) {
-            m_width_left = ImGui::GetContentRegionAvail().x * 0.5;
+            m_width_left = ImGui::GetContentRegionAvail().x * 0.5f;
         }
 
         auto root_loaded = options->m_loaded_model;
-        auto root_saved = ast::AstRootElement::create();
-        ast::AstSaveFactory::invoke(core::Context::getRootContext(),root_saved.get());
-        if (incremental) ast::AstParserRegistry::increment(root_loaded,root_saved);
 
+        if (m_root_saved == nullptr) {
+            m_root_saved = ast::AstRootElement::create();
+            ast::AstSaveFactory::invoke(core::Context::getRootContext(), m_root_saved.get());
+        }
+
+        if (modelView == ModelView::Incremental) {
+            ast::AstParserRegistry::increment(root_loaded, m_root_saved);
+        }
+
+        ast::AstRootElement* root_to_draw = nullptr;
+
+        switch (modelView) {
+        case ModelView::Loaded:
+            root_to_draw = root_loaded.get();
+            break;
+        case ModelView::Saved:
+        case ModelView::Incremental:
+            root_to_draw = m_root_saved.get();
+            break;
+        }
 
         float left = ImGui::GetContentRegionAvail().x - m_width_left;
         visual::Splitter("##XML_Splitter", true, 4.0f, &m_width_left, &left, 200.0f, 100.0f);
 
-        ImGui::BeginChild("XML_LOADED", ImVec2(m_width_left,ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
-            drawAst(root_loaded.get());
+        ImGui::BeginChild(
+            "XML_AST",
+            ImVec2(m_width_left, ImGui::GetContentRegionAvail().y - 5),
+            false,
+            ImGuiWindowFlags_HorizontalScrollbar);
+
+        if (root_to_draw) {
+            drawAst(root_to_draw);
+        }
+
         ImGui::EndChild();
+
         ImGui::SameLine();
-        ImGui::BeginChild("XML_LOADED_CURRENT", ImVec2(left, ImGui::GetContentRegionAvail().y-5),false,ImGuiWindowFlags_HorizontalScrollbar);
 
+        ImGui::BeginChild(
+            "XML_TEXT",
+            ImVec2(left, ImGui::GetContentRegionAvail().y - 5),
+            false,
+            ImGuiWindowFlags_HorizontalScrollbar);
 
-        if (!m_model_parser) ImGui::Text("Cannot find parser for scene %s",core::helper::FileRepository::getScenePath().c_str());
-        else {
+        if (!m_model_parser) {
+            ImGui::Text("Cannot find parser for scene %s",
+                        core::helper::FileRepository::getScenePath().c_str());
+        } else {
             std::stringstream ss;
-            m_model_parser->write(ss,root_saved.get());
-            ImGui::Text("%s",ss.str().c_str());
+            m_model_parser->write(ss, root_to_draw);
+            ImGui::TextUnformatted(ss.str().c_str());
         }
 
         ImGui::EndChild();
@@ -155,6 +205,10 @@ private:
             drawInternalDataContainer(node);
         else if (auto node = dynamic_cast<ast::AstCommentElement*>(element))
             drawComment(node);
+        else if (auto node = dynamic_cast<ast::AstSectionElement*>(element))
+            drawSection(node);
+        else if (auto node = dynamic_cast<ast::AstNewLineElement*>(element))
+            drawNewLine(node);
         else
             ImGui::Text("Unknown AST element : %s",element->getTypeInfo().name());
 
@@ -208,7 +262,7 @@ private:
                                 for (const auto& c : connections)
                                 {
                                     if (c.node_attribute.empty()) ImGui::BulletText("%s",c.path_node.c_str());
-                                    else ImGui::BulletText("%s | %s",c.path_node.c_str(),c.node_attribute.c_str());
+                                    else ImGui::BulletText("%s.%s",c.path_node.c_str(),c.node_attribute.c_str());
                                 }
                                 ImGui::TreePop();
                             }
@@ -230,7 +284,7 @@ private:
     void drawNode(ast::AstNodeElement* node) {
         bool hasChildren =
             !node->getAttributes().empty() ||
-            !node->getChilds().empty();
+            !node->getSections().empty();
 
         ImGuiTreeNodeFlags flags =
             hasChildren ? 0 :
@@ -244,12 +298,28 @@ private:
         if (opened) {
             drawAttributes(node->getAttributes());
 
-            for (auto& child : node->getChilds())
+            for (auto& child : node->getSections())
                 drawAst(child.get());
 
             ImGui::TreePop();
         }
     }
+
+    void drawSection(ast::AstSectionElement * section) {
+        bool hasChildren = !section->getChilds().empty();
+
+        ImGuiTreeNodeFlags flags =
+            hasChildren ? 0 :
+                ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
+
+        if (ImGui::TreeNodeEx(section, flags,"Section : [%s]",section->getName().c_str())) {
+            for (auto& child : section->getChilds())
+                drawAst(child.get());
+
+            ImGui::TreePop();
+        }
+    }
+
 
     void drawInternalData(ast::AstInternalDataElement * node) {
         bool hasChildren = !node->getAttributes().empty() || !node->getChilds().empty();
@@ -274,35 +344,17 @@ private:
     }
 
     void drawRoot(ast::AstRootElement* root) {
-        bool hasChildren =
-            !root->getAttributes().empty() ||
-            !root->getPlugins().empty() ||
-            !root->getChilds().empty();
+        bool hasChildren = !root->getSections().empty();
 
         ImGuiTreeNodeFlags flags =
             hasChildren ? 0 :
             ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-        bool opened = ImGui::TreeNodeEx("Root", flags);
-
         if (!hasChildren)
             return;
 
-        if (opened) {
-            drawAttributes(root->getAttributes());
-
-            if (!root->getPlugins().empty())
-            {
-                if (ImGui::TreeNode("Plugins"))
-                {
-                    for (auto& plugin : root->getPlugins())
-                        ImGui::BulletText("%s", plugin.c_str());
-
-                    ImGui::TreePop();
-                }
-            }
-
-            for (auto& child : root->getChilds())
+        if (ImGui::TreeNodeEx("Root", flags)) {
+            for (auto& child : root->getSections())
                 drawAst(child.get());
 
             ImGui::TreePop();
@@ -321,16 +373,22 @@ private:
     }
 
     void drawComment(ast::AstCommentElement * element) {
-        if (ImGui::TreeNode("Comment")) {
+        if (ImGui::TreeNode("COMMENT")) {
             ImGui::Text("%s",element->getComment().c_str());
             ImGui::TreePop();
         }
     }
 
+    void drawNewLine(ast::AstNewLineElement * ) {
+        ImGui::Text("\t\t\tNEW_LINE");
+    }
+
+
 private:
     float m_width_left;
     unsigned m_selected_parser;
     ast::AstParserSPtr m_model_parser;
+    ast::AstRootElement::SPtr m_root_saved;
 };
 
 } // namespace assist::visual
