@@ -319,20 +319,8 @@ private:
             hasChildren ? 0 :
             ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-        std::string name = node->getClassName();
-
         ImGui::SetNextItemOpen(true, ImGuiCond_Once);
         bool opened = ImGui::TreeNodeEx(node->getClassName().c_str(),flags);
-
-        if (! node->getTemplateName().empty()) {
-            ImGui::SameLine();
-            ImGui::Text("t:%s ",node->getTemplateName().c_str());
-        }
-
-        if (! node->getNamespaceName().empty()) {
-            ImGui::SameLine();
-            ImGui::Text("n:%s ",node->getNamespaceName().c_str());
-        }
 
         drawBind(node);
 
