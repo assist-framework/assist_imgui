@@ -25,7 +25,7 @@ namespace AST_BaseCustomGUI {
             if (auto p = v->getParam(attr.second->getName())) {
                 AstLoadFactory::invoke(p,parent);
             } else {
-                std::cerr << "BaseCustomGUI has no attribute " << attr.first << ". cannot load attribute in node " << v->getName() << std::endl;
+                std::cerr << "BaseCustomGUI has no attribute '" << attr.first << "'. cannot load attribute in node " << v->getName() << std::endl;
             }
         }
 

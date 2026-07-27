@@ -35,7 +35,7 @@ namespace AST_OpenGlViewer {
             if (auto p = gl->getParam(attr.first)) {
                 AstLoadFactory::invoke(p,parent);
             } else {
-                std::cerr << "[AST Loader] OpenGlViewer has no attribute " << attr.first << std::endl;
+                std::cerr << "[AST Loader] OpenGlViewer has no attribute '" << attr.first << "'" << std::endl;
             }
         }
 

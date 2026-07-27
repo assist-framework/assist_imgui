@@ -18,9 +18,7 @@ public:
     AstGui() {
         m_width_left = 0;
         m_selected_parser = 0;
-        m_model_parser = NULL;
-        m_root_saved = NULL;
-        m_root_incremental = nullptr;
+        m_model_parser = NULL;        
     }
 
     virtual void draw(MainWindow *) override {
@@ -66,12 +64,18 @@ public:
         ImGui::SameLine();
 
         auto parser_names = ast::AstParserRegistry::getRegisteredParsers();
-        if (comboSelection(parser_names, m_selected_parser, "Parser")) {
-            m_model_parser = ast::AstParserRegistry::getParserByName(parser_names[m_selected_parser]);
-        }
 
         if (m_model_parser == nullptr) {
             m_model_parser = ast::AstParserRegistry::getParserByFilename(core::helper::FileRepository::getScenePath());
+            if (m_model_parser) {
+                for (m_selected_parser = 0;m_selected_parser<parser_names.size();m_selected_parser++) {
+                    if (parser_names[m_selected_parser] == m_model_parser->getName()) break;
+                }
+            }
+        }
+
+        if (comboSelection(parser_names, m_selected_parser, "Parser")) {
+            m_model_parser = ast::AstParserRegistry::getParserByName(parser_names[m_selected_parser]);
         }
 
         if (m_width_left == 0) {
@@ -80,11 +84,9 @@ public:
 
         auto root_loaded = options->m_loaded_model;
 
-        if (m_root_saved == nullptr) {
-            m_root_saved = ast::AstRootElement::create();
-            ast::AstSaveFactory::invoke(core::Context::getRootContext(), m_root_saved.get());
-            m_root_incremental = ast::AstParserRegistry::increment(root_loaded, m_root_saved);
-        }
+        auto root_saved = ast::AstRootElement::create();
+        ast::AstSaveFactory::invoke(core::Context::getRootContext(), root_saved.get());
+        auto root_incremental = ast::AstParserRegistry::increment(root_loaded, root_saved);
 
         ast::AstRootElement* root_to_draw = nullptr;
 
@@ -96,12 +98,12 @@ public:
 
 
         case ModelView::Saved:
-            root_to_draw = m_root_saved.get();
+            root_to_draw = root_saved.get();
             break;
 
 
         case ModelView::Incremental:
-            root_to_draw = m_root_incremental.get();
+            root_to_draw = root_incremental.get();
             break;
         }
 
@@ -134,7 +136,17 @@ public:
         } else {
             std::stringstream ss;
             m_model_parser->write(ss, root_to_draw);
-            ImGui::TextUnformatted(ss.str().c_str());
+
+            static std::string text;
+            text = ss.str();
+
+            ImGui::InputTextMultiline(
+                "##XML_TEXT_CONTENT",
+                text.data(),
+                text.size() + 1,
+                ImVec2(-FLT_MIN, -FLT_MIN),
+                ImGuiInputTextFlags_ReadOnly
+                );
         }
 
         ImGui::EndChild();
@@ -209,105 +221,88 @@ private:
             );
     }
 
-    void drawAst(ast::AstElement* element)
-    {
-        if (!element)
-            return;
+    void drawAst(ast::AstElement* element) {
+        if (!element) return;
 
-        if(!element->isEnable())
-        {
-            ImGui::PushStyleColor(
-                ImGuiCol_Text,
-                ImVec4(0.5f,0.5f,0.5f,1.0f)
-                );
+        if (element->getStatus() == ast::AstElement::AST_RESTORED) {
+            ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0.5f,0.5f,0.5f,1.0f));
+        } else if(element->getStatus() == ast::AstElement::AST_MERGED) {
+            ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0.5f,0.5f,0.0f,1.0f));
+        } else if(element->getStatus() == ast::AstElement::AST_MODIFIED) {
+            ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0.0f,0.5f,5.0f,1.0f));
+        } else {
+            ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(1.0f,1.0f,1.0f,1.0f));
         }
 
-        ImGui::PushID((int)(uintptr_t)element);
-
-        if (auto root = dynamic_cast<ast::AstRootElement*>(element))
+        if (auto root = dynamic_cast<ast::AstRootElement*>(element)) {
             drawRoot(root);
-        else if (auto node = dynamic_cast<ast::AstNodeElement*>(element))
+        } else if (auto node = dynamic_cast<ast::AstNodeElement*>(element)) {
+            long id = std::hash<std::string>{}(node->getClassName()) + (long) node->getBind();
+            ImGui::PushID(id);
             drawNode(node);
-        else if (auto node = dynamic_cast<ast::AstInternalDataElement*>(element))
+            ImGui::PopID();
+        } else if (auto node = dynamic_cast<ast::AstInternalDataElement*>(element)) {
+            long id = std::hash<std::string>{}(node->getClassName()) + (long) node->getBind();
+            ImGui::PushID(id);
             drawInternalData(node);
-        else if (auto node = dynamic_cast<ast::AstInternalDataContainer*>(element))
+            ImGui::PopID();
+        } else if (auto node = dynamic_cast<ast::AstInternalDataContainer*>(element)) {
             drawInternalDataContainer(node);
-        else if (auto node = dynamic_cast<ast::AstCommentElement*>(element))
+        } else if (auto node = dynamic_cast<ast::AstCommentElement*>(element)) {
+            long id = std::hash<std::string>{}(node->getComment());
+            ImGui::PushID(id);
             drawComment(node);
-        else if (auto node = dynamic_cast<ast::AstSectionElement*>(element))
-            drawSection(node);
-        else if (auto node = dynamic_cast<ast::AstNewLineElement*>(element))
+            ImGui::PopID();
+        } else if (auto section = dynamic_cast<ast::AstSectionElement*>(element)) {
+            long id = std::hash<std::string>{}(section->getSectionName()) + (long) section->getBind();
+            ImGui::PushID(id);
+            drawSection(section);
+            ImGui::PopID();
+        } else if (auto node = dynamic_cast<ast::AstNewLineElement*>(element)) {
             drawNewLine(node);
-        else
+        } else if (auto attr= dynamic_cast<ast::AstAttribute*>(element)) {
+            drawAttribute(attr);
+        } else
             ImGui::Text("Unknown AST element : %s",element->getTypeInfo().name());
 
-        if(!element->isEnable())
-        {
-            ImGui::PopStyleColor();
-        }
-
-        ImGui::PopID();
+        ImGui::PopStyleColor();
     }
 
 
-    void drawAttributes(const std::unordered_map<std::string,ast::AstAttribute::SPtr> & attributes) {
-        if (attributes.empty()) return;
+    void drawAttribute(ast::AstAttribute * attr) {
+        if (ImGui::TreeNode(attr->getName().c_str()))
+        {
+            if (attr->hasValue()) {
+                ImGui::BulletText("Value: %s", attr->getValue().c_str());
+            }
 
-        if (ImGui::TreeNode("Attributes")) {
-            for (const auto& [key, attr] : attributes)
+            if (attr->isInProxyExport()) {
+                ImGui::BulletText("Proxy In: %s", attr->getInProxyExport().c_str());
+            }
+
+            if (attr->isOutProxyExport()) {
+                ImGui::BulletText("Proxy Out: %s", attr->getOutProxyExport().c_str());
+            }
+
+            if (attr->isInMultiplexExport()) {
+                ImGui::BulletText("Mplex In %s", attr->getInMultiplexExport().c_str());
+            }
+
+            if (attr->isOutMultiplexExport()) {
+                ImGui::BulletText("Mplex Out %s", attr->getOutMultiplexExport().c_str());
+            }
+
+            const auto& connections = attr->getConnectionPaths();
+            if (!connections.empty())
             {
-                bool hasDetails =
-                    attr->hasValue() ||
-                    attr->isInProxyExport() ||
-                    attr->isOutProxyExport() ||
-                    attr->isInMultiplexExport() ||
-                    attr->isOutMultiplexExport() ||
-                    !attr->getConnectionPaths().empty();
-
-                if (hasDetails)
+                if (ImGui::TreeNode("Connections"))
                 {
-                    if (ImGui::TreeNode(key.c_str()))
+                    for (const auto& c : connections)
                     {
-                        if (attr->hasValue()) {
-                            ImGui::BulletText("Value: %s", attr->getValue().c_str());
-                        }
-
-                        if (attr->isInProxyExport()) {
-                            ImGui::BulletText("Proxy In: %s", attr->getInProxyExport().c_str());
-                        }
-
-                        if (attr->isOutProxyExport()) {
-                            ImGui::BulletText("Proxy Out: %s", attr->getOutProxyExport().c_str());
-                        }
-
-                        if (attr->isInMultiplexExport()) {
-                            ImGui::BulletText("Mplex In %s", attr->getInMultiplexExport().c_str());
-                        }
-
-                        if (attr->isOutMultiplexExport()) {
-                            ImGui::BulletText("Mplex Out %s", attr->getOutMultiplexExport().c_str());
-                        }
-
-                        const auto& connections = attr->getConnectionPaths();
-                        if (!connections.empty())
-                        {
-                            if (ImGui::TreeNode("Connections"))
-                            {
-                                for (const auto& c : connections)
-                                {
-                                    if (c.node_attribute.empty()) ImGui::BulletText("%s",c.path_node.c_str());
-                                    else ImGui::BulletText("%s.%s",c.path_node.c_str(),c.node_attribute.c_str());
-                                }
-                                ImGui::TreePop();
-                            }
-                        }
-
-                        ImGui::TreePop();
+                        if (c.node_attribute.empty()) ImGui::BulletText("%s",c.path_node.c_str());
+                        else ImGui::BulletText("%s.%s",c.path_node.c_str(),c.node_attribute.c_str());
                     }
-                }
-                else
-                {
-                    ImGui::BulletText("%s", key.c_str());
+                    ImGui::TreePop();
                 }
             }
 
@@ -326,10 +321,8 @@ private:
 
         std::string name = node->getClassName();
 
-        bool opened = ImGui::TreeNodeEx(
-            node->getClassName().c_str(),
-            flags
-            );
+        ImGui::SetNextItemOpen(true, ImGuiCond_Once);
+        bool opened = ImGui::TreeNodeEx(node->getClassName().c_str(),flags);
 
         if (! node->getTemplateName().empty()) {
             ImGui::SameLine();
@@ -347,10 +340,28 @@ private:
             return;
 
         if (opened) {
-            drawAttributes(node->getAttributes());
+            if (node->getAttributes().size()) {
+                if (ImGui::TreeNode("Attributes")) {
+                    for (const auto& [key, attr] : node->getAttributes()) {
+                        bool hasDetails =
+                            attr->hasValue() ||
+                            attr->isInProxyExport() ||
+                            attr->isOutProxyExport() ||
+                            attr->isInMultiplexExport() ||
+                            attr->isOutMultiplexExport() ||
+                            !attr->getConnectionPaths().empty();
 
-            for (auto& child : node->getSections())
+                        if (hasDetails) drawAst(attr.get());
+                        else ImGui::BulletText("%s", key.c_str());
+                    }
+
+                    ImGui::TreePop();
+                }
+            }
+
+            for (auto& child : node->getSections()) {
                 drawAst(child.get());
+            }
 
             ImGui::TreePop();
         }
@@ -363,7 +374,8 @@ private:
             hasChildren ? 0 :
                 ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-        bool opened = ImGui::TreeNodeEx(section, flags,"Section : [%s]",section->getName().c_str());
+        ImGui::SetNextItemOpen(true, ImGuiCond_Once);
+        bool opened = ImGui::TreeNodeEx(section->getSectionName().c_str(), flags,"Section : [%s]",section->getSectionName().c_str());
         drawBind(section);
 
         if (opened) {
@@ -382,10 +394,8 @@ private:
             hasChildren ? 0 :
             ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-        bool opened = ImGui::TreeNodeEx(
-            node->getClassName().c_str(),
-            flags
-            );
+        ImGui::SetNextItemOpen(true, ImGuiCond_Once);
+        bool opened = ImGui::TreeNodeEx(node->getClassName().c_str(),flags);
 
         drawBind(node);
 
@@ -393,7 +403,24 @@ private:
             return;
 
         if (opened) {
-            drawAttributes(node->getAttributes());
+            if (node->getAttributes().size()) {
+                if (ImGui::TreeNode("Attributes")) {
+                    for (const auto& [key, attr] : node->getAttributes()) {
+                        bool hasDetails =
+                            attr->hasValue() ||
+                            attr->isInProxyExport() ||
+                            attr->isOutProxyExport() ||
+                            attr->isInMultiplexExport() ||
+                            attr->isOutMultiplexExport() ||
+                            !attr->getConnectionPaths().empty();
+
+                        if (hasDetails) drawAst(attr.get());
+                        else ImGui::BulletText("%s", key.c_str());
+                    }
+
+                    ImGui::TreePop();
+                }
+            }
 
             for (auto& child : node->getChilds())
                 drawAst(child.get());
@@ -412,6 +439,7 @@ private:
         if (!hasChildren)
             return;
 
+        ImGui::SetNextItemOpen(true, ImGuiCond_Once);
         if (ImGui::TreeNodeEx("Root", flags)) {
             drawBind(root);
 
@@ -451,8 +479,6 @@ private:
     float m_width_left;
     unsigned m_selected_parser;
     ast::AstParserSPtr m_model_parser;
-    ast::AstRootElement::SPtr m_root_saved;
-    ast::AstRootElement::SPtr m_root_incremental;
 };
 
 } // namespace assist::visual
