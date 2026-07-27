@@ -311,21 +311,10 @@ private:
     }
 
     void drawNode(ast::AstNodeElement* node) {
-        bool hasChildren =
-            !node->getAttributes().empty() ||
-            !node->getSections().empty();
-
-        ImGuiTreeNodeFlags flags =
-            hasChildren ? 0 :
-            ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-
         ImGui::SetNextItemOpen(true, ImGuiCond_Once);
-        bool opened = ImGui::TreeNodeEx(node->getClassName().c_str(),flags);
+        bool opened = ImGui::TreeNodeEx(node->getClassName().c_str());
 
         drawBind(node);
-
-        if (!hasChildren)
-            return;
 
         if (opened) {
             if (node->getAttributes().size()) {
@@ -356,14 +345,9 @@ private:
     }
 
     void drawSection(ast::AstSectionElement * section) {
-        bool hasChildren = !section->getChilds().empty();
-
-        ImGuiTreeNodeFlags flags =
-            hasChildren ? 0 :
-                ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-
         ImGui::SetNextItemOpen(true, ImGuiCond_Once);
-        bool opened = ImGui::TreeNodeEx(section->getSectionName().c_str(), flags,"Section : [%s]",section->getSectionName().c_str());
+
+        bool opened = ImGui::TreeNodeEx(section->getSectionName().c_str(), 0,"Section : [%s]",section->getSectionName().c_str());
         drawBind(section);
 
         if (opened) {
@@ -418,17 +402,8 @@ private:
     }
 
     void drawRoot(ast::AstRootElement* root) {
-        bool hasChildren = !root->getSections().empty();
-
-        ImGuiTreeNodeFlags flags =
-            hasChildren ? 0 :
-            ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-
-        if (!hasChildren)
-            return;
-
         ImGui::SetNextItemOpen(true, ImGuiCond_Once);
-        if (ImGui::TreeNodeEx("Root", flags)) {
+        if (ImGui::TreeNodeEx("Root")) {
             drawBind(root);
 
             for (auto& child : root->getSections())
