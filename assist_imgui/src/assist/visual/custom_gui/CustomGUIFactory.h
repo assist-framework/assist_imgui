@@ -1,17 +1,15 @@
 #pragma once
 
 #include <map>
-#include <vector>
 #include <memory>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 
-namespace assist::visual
-{
+namespace assist::visual {
 
 class BaseCustomGUI;
 
 class CustomGUIFactory {
-    friend class CustomGui;
+    friend class CustomGuiContainer;
 public:
 
     class BaseCreator {

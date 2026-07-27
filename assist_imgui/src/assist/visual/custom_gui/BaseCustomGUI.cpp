@@ -5,20 +5,20 @@
 namespace assist::visual {
 
 
-CustomGui::CustomGui() {
+CustomGuiContainer::CustomGuiContainer() {
     m_context = createCustomGUI<CustomGuiContext>();
 }
 
-const std::vector<std::shared_ptr<BaseCustomGUI> > & CustomGui::getCustomGui() {
+const std::vector<std::shared_ptr<BaseCustomGUI> > & CustomGuiContainer::getCustomGui() {
     return m_custom_gui;
 }
 
-void CustomGui::clear_custom_gui() {
+void CustomGuiContainer::clear_custom_gui() {
     m_custom_gui.clear();
     m_context = createCustomGUI<CustomGuiContext>();
 }
 
-void CustomGui::del_custom_gui(BaseCustomGUI* g) {
+void CustomGuiContainer::del_custom_gui(BaseCustomGUI* g) {
     for (auto it = m_custom_gui.begin();it!=m_custom_gui.end();it++) {
         if ((*it).get() == g) {
             m_custom_gui.erase(it);
@@ -27,14 +27,14 @@ void CustomGui::del_custom_gui(BaseCustomGUI* g) {
     }
 }
 
-void CustomGui::addCustomGui(BaseCustomGUI::SPtr g) {
+void CustomGuiContainer::addCustomGui(BaseCustomGUI::SPtr g) {
     BaseCustomGUI * gui = g.get();
     const std::type_info & type = typeid(*gui);
     callback_created(gui,type);
     m_custom_gui.push_back(g);
 }
 
-BaseCustomGUI* CustomGui::createCustomGUI(const std::string & cam_type) {
+BaseCustomGUI* CustomGuiContainer::createCustomGUI(const std::string & cam_type) {
     if (cam_type == "CustomGuiContext") {
         return m_context;
     } else {
@@ -52,7 +52,7 @@ BaseCustomGUI* CustomGui::createCustomGUI(const std::string & cam_type) {
     }
 }
 
-void CustomGui::draw_default_gui(MainWindow * mw) {
+void CustomGuiContainer::draw_default_gui(MainWindow * mw) {
     m_context->draw_from_window(mw);
 }
 

@@ -1,16 +1,10 @@
-#include <assist/treeio/TreeIOFactory.h>
-#include <assist/treeio/TreeIOParser.h>
+#include <assist/ast/AstFactory.h>
+#include <assist/ast/AstParser.h>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
-#include <assist/treeio/binding/TreeIO_Backend.h>
-#include <assist/treeio/binding/TreeIO_BaseCustomGUI.h>
-#include <assist/treeio/binding/TreeIO_CustomGUI.h>
-#include <assist/treeio/binding/TreeIO_WidgetInspector.h>
-#include <assist/treeio/SaveStatus.h>
+#include <assist/ast/AstSaveStatus.h>
 
 namespace assist::xml::imgui {
-
-
 
     class FileOpen : public visual::MenuBarItem {
     public:
@@ -22,7 +16,7 @@ namespace assist::xml::imgui {
 
             if (m_openFileDialog.HasSelected()) {
                 std::string filename = m_openFileDialog.GetSelected().string();
-                treeio::TreeIOParserRegistry::load(filename);
+                ast::AstParserRegistry::load(filename);
 
                 m_openFileDialog.ClearSelected();
                 m_openFileDialog.Close();
@@ -50,7 +44,7 @@ namespace assist::xml::imgui {
 
         void select() override {
             std::string scene = assist::core::helper::FileRepository::getScenePath();
-            treeio::TreeIOParserRegistry::save(scene);
+            ast::AstParserRegistry::save(scene);
         }
     };
 
@@ -66,7 +60,7 @@ namespace assist::xml::imgui {
             if (m_saveAsFileDialog.HasSelected())
             {
                 std::string scene = m_saveAsFileDialog.GetSelected().string();
-                treeio::TreeIOParserRegistry::save(scene);
+                ast::AstParserRegistry::save(scene);
 
                 m_saveAsFileDialog.ClearSelected();
                 m_saveAsFileDialog.Close();
@@ -91,20 +85,19 @@ namespace assist::xml::imgui {
     public:
 
         ImVec4 getColor(core::BaseData * d) override {
-            auto save_status = d->internalData().get<treeio::SaveStatus>();
+            auto save_status = d->internalData().get<ast::AstSaveStatus>();
             if (! save_status) return ImVec4(10,10,10,255);
 
-            if (save_status->getMode() == treeio::SaveStatus::MODE_LOADED) return ImVec4(100,100,0,255);
-            else if (save_status->getMode() == treeio::SaveStatus::MODE_FORCE_SAVE) return ImVec4(0,255,0,255);
-            else if (save_status->getMode() == treeio::SaveStatus::MODE_FORCE_NOSAVE) return ImVec4(255,0,0,255);
+            if (save_status->getMode() == ast::AstSaveStatus::MODE_LOADED) return ImVec4(100,100,0,255);
+            else if (save_status->getMode() == ast::AstSaveStatus::MODE_FORCE_SAVE) return ImVec4(0,255,0,255);
+            else if (save_status->getMode() == ast::AstSaveStatus::MODE_FORCE_NOSAVE) return ImVec4(255,0,0,255);
             else return ImVec4(255,255,255,255);
         }
 
         void change_mode(core::BaseData * d) override {
-            if (auto s = d->internalData().get_or_create<treeio::SaveStatus>())
+            if (auto s = d->internalData().get_or_create<ast::AstSaveStatus>())
                 s->change_mode();
         }
-
     };
 
 
@@ -119,7 +112,7 @@ namespace assist::xml::imgui {
         visual::MenuBar::getShortCut()[ImGuiKey_S] = []() {
             std::string scene = assist::core::helper::FileRepository::getScenePath();
             if (scene.empty()) return;
-            treeio::TreeIOParserRegistry::save(scene);
+            ast::AstParserRegistry::save(scene);
         };
 
         // XmlLoader::add_loader("view",&load_view_model,&save_view_model,".flow.view",true,false);
