@@ -22,8 +22,8 @@ public:
     Params<std::string> d_resolution;
 
     GLRenderingFrame()
-    : d_backgroundColor(_init(Vec3f(0.2f, 0.2f, 0.2f), "backgroundColor", "Background color of the scene"))
-    , d_resolution(_init("resolution", "Rendering resolution (e.g. 1920x1080)"))
+        : d_backgroundColor(_init(Vec3f(0.2f, 0.2f, 0.2f), "backgroundColor", "Background color of the scene"))
+        , d_resolution(_init("resolution", "Rendering resolution (e.g. 1920x1080)"))
     {
         m_imageTexture = 0;
         m_frameBuff = 0;
@@ -174,97 +174,104 @@ public:
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
         glClearDepth(1.0);
 
+        // The outline mask is rebuilt during this single scene traversal.
+        // It is captured immediately after each selected model is rendered.
+        m_selectedMask.assign(
+            size_t(int(m_viewportSize[0])) * size_t(int(m_viewportSize[1])), 0);
+
         m_visual_flags.get<GeneralFlags>()->activateGlOptions();
     }
 
     void doDraw() {
-        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
-        glLoadIdentity();                // Reset The Projection Matrix
-        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+        glMatrixMode(GL_PROJECTION);
+        glLoadIdentity();
+        glMatrixMode(GL_MODELVIEW);
         glLoadIdentity();
 
-
-        glEnable(GL_LIGHTING);   // Activer le système d’éclairage
+        glEnable(GL_LIGHTING);
 
         m_visual_flags.get<GeneralFlags>()->preDraw();
         m_visual_flags.get<LightFlags>()->preDraw();
 
         if (m_camera) {
-            m_camera->renderCamera(getViewPort()[0],getViewPort()[1]);
+            m_camera->renderCamera(getViewPort()[0], getViewPort()[1]);
         }
-
-        // for (unsigned i=0;i<N_LIGHT;i++) {
-        //     if (! d_scene_lights.getValue().getLights(i).use) continue;
-
-        //     auto light_pos = d_scene_lights.getValue().getLights(i).lightPosition.data();
-        //     if (light_pos[3] == 1.0) continue;
-
-        //     std::cout << "ELSE " << std::endl;
-
-        //     auto ambient = d_scene_lights.getValue().getLights(i).ambientLight.data();
-        //     auto diffuse = d_scene_lights.getValue().getLights(i).diffuseLight.data();
-        //     auto specular = d_scene_lights.getValue().getLights(i).specular.data();
-        //     auto attenuation = d_scene_lights.getValue().getLights(i).attenuation;
-
-        //     auto light = d_scene_lights.getValue().getLights(i).lightnum;
-        //     glLightfv(light, GL_POSITION, light_pos);
-        //     glLightfv(light, GL_AMBIENT, ambient);
-        //     glLightfv(light, GL_DIFFUSE, diffuse);
-        //     glLightfv(light, GL_SPECULAR, specular);
-        //     glLightf( light, GL_LINEAR_ATTENUATION, attenuation);
-        // }
 
         glGetDoublev(GL_PROJECTION_MATRIX, m_projection);
         glGetDoublev(GL_MODELVIEW_MATRIX, m_modelview);
-        glPushAttrib(GL_STENCIL_BUFFER_BIT);
-        m_visual_flags.selectionOutline = GLContext::getGlContext()->selectedModel() != nullptr;
+
+        // One and only one scene traversal.
+        m_pickModels.clear();
+        m_visual_flags.pickModels = &m_pickModels;
+
+        /*
+         * When a selected model has just rendered, BaseVisualModel invokes
+         * this callback before the following models are drawn.
+         *
+         * We read the stencil at that exact moment and keep only this model's
+         * ID. Later models may overwrite the live stencil for picking, but
+         * they can no longer punch holes into the already captured outline
+         * mask.
+         *
+         * This is a readback only. It does NOT render the scene again.
+         */
+        m_visual_flags.captureSelectedMask = [this](GLuint selectedId) {
+            captureSelectedMask(static_cast<GLubyte>(selectedId));
+        };
+
         GLContext::getGlContext()->draw(&m_visual_flags);
-        m_visual_flags.selectionOutline = false;
-        glPopAttrib();
+
+        m_visual_flags.captureSelectedMask = {};
+        m_visual_flags.pickModels = nullptr;
+
+        // Preserve the final stencil IDs for pick().
+        glStencilMask(0x00);
+        glDisable(GL_STENCIL_TEST);
     }
 
     void postDraw() {
         std::vector<OutlineRun> outline;
-        if (GLContext::getGlContext()->selectedModel()) {
-            const int w = int(m_viewportSize[0]), h = int(m_viewportSize[1]);
-            std::vector<unsigned char> mask(size_t(w)*h);
-            glPushClientAttrib(GL_CLIENT_PIXEL_STORE_BIT);
-            GLint packBuffer = 0;
-            glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
-            glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-            glPixelStorei(GL_PACK_ALIGNMENT, 1);
-            glPixelStorei(GL_PACK_ROW_LENGTH, 0);
-            glPixelStorei(GL_PACK_SKIP_ROWS, 0);
-            glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
-            glReadPixels(0, 0, w, h, GL_STENCIL_INDEX, GL_UNSIGNED_BYTE, mask.data());
-            glBindBuffer(GL_PIXEL_PACK_BUFFER, packBuffer);
-            glPopClientAttrib();
-            outline = selectionOutline(mask, w, h, std::max(1, int(2*m_rendering_factor)));
+
+        const int w = int(m_viewportSize[0]);
+        const int h = int(m_viewportSize[1]);
+
+        if (w > 0 && h > 0 && m_selectedMask.size() == size_t(w) * size_t(h)) {
+            outline = selectionOutline(
+                m_selectedMask, w, h,
+                std::max(1, int(2 * m_rendering_factor)));
         }
+
+        // Helpers/overlays rendered from here must not alter picking IDs.
+        glStencilMask(0x00);
+        glDisable(GL_STENCIL_TEST);
+
         m_visual_flags.get<GeneralFlags>()->postDraw(GLContext::getGlContext()->getBBox());
         m_visual_flags.get<LightFlags>()->postDraw();
 
         glFlush();
-        //        glBindTexture(GL_TEXTURE_2D, prev_tex);
-        //        glBindFramebuffer(GL_FRAMEBUFFER, prev_frame);
         glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-
-        ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
-        ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+        ImTextureID id = (ImTextureID) ((long)m_imageTexture);
+        ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0));
         m_hovered = ImGui::IsItemHovered();
         const ImVec2 origin = ImGui::GetItemRectMin();
         const ImVec2 size = ImGui::GetItemRectSize();
+
         if (m_viewportSize[0] > 0 && m_viewportSize[1] > 0) {
             const float sx = size.x/m_viewportSize[0], sy = size.y/m_viewportSize[1];
             auto * dl = ImGui::GetWindowDrawList();
             for (const auto & run : outline) {
-                ImVec2 a(origin.x+run.x*sx, origin.y+(m_viewportSize[1]-run.y-1)*sy);
-                dl->AddRectFilled(a, ImVec2(a.x+run.width*sx,a.y+sy), IM_COL32(255,220,0,255));
+                ImVec2 a(origin.x+run.x*sx,
+                         origin.y+(m_viewportSize[1]-run.y-1)*sy);
+                dl->AddRectFilled(a,
+                                  ImVec2(a.x+run.width*sx,a.y+sy),
+                                  IM_COL32(255,220,0,255));
             }
         }
-        if (m_hovered && ImGui::GetIO().KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+
+        if (m_hovered && ImGui::GetIO().KeyAlt &&
+            ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
             const auto mouse = ImGui::GetMousePos();
             pick((mouse.x-origin.x)*m_viewportSize[0]/size.x,
                  (size.y-(mouse.y-origin.y))*m_viewportSize[1]/size.y,
@@ -273,55 +280,82 @@ public:
     }
 
     void pick(double x, double y, bool toggle) {
-        // Compatibility-profile picking uses the actual primitives, independent of their colors.
-        std::vector<GLuint> hits(65536);
-        std::vector<BaseVisualModel *> models;
-        GLint oldMode, oldFramebuffer;
-        glGetIntegerv(GL_MATRIX_MODE, &oldMode);
+        if (m_viewportSize[0] <= 0 || m_viewportSize[1] <= 0)
+            return;
+
+        const int w = int(m_viewportSize[0]);
+        const int h = int(m_viewportSize[1]);
+        const GLint px = std::max(0, std::min(w - 1, int(x)));
+        const GLint py = std::max(0, std::min(h - 1, int(y)));
+
+        GLint oldFramebuffer = 0;
+        GLint oldPackAlignment = 0;
+        GLint oldPackBuffer = 0;
         glGetIntegerv(GL_FRAMEBUFFER_BINDING, &oldFramebuffer);
-        glPushAttrib(GL_ALL_ATTRIB_BITS);
+        glGetIntegerv(GL_PACK_ALIGNMENT, &oldPackAlignment);
+        glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &oldPackBuffer);
+
         glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-        glSelectBuffer(GLsizei(hits.size()), hits.data());
-        glRenderMode(GL_SELECT);
-        glInitNames();
-        glPushName(0);
-        GLint viewport[] = {0,0,int(m_viewportSize[0]),int(m_viewportSize[1])};
-        glViewport(0,0,viewport[2],viewport[3]);
-        glMatrixMode(GL_PROJECTION);
-        glPushMatrix();
-        glLoadIdentity();
-        gluPickMatrix(x,y,5*m_rendering_factor,5*m_rendering_factor,viewport);
-        glMultMatrixd(m_projection);
-        glMatrixMode(GL_MODELVIEW);
-        glPushMatrix();
-        glLoadMatrixd(m_modelview);
-        m_visual_flags.pickModels = &models;
-        GLContext::getGlContext()->draw(&m_visual_flags);
-        m_visual_flags.pickModels = nullptr;
-        glMatrixMode(GL_MODELVIEW);
-        glPopMatrix();
-        glMatrixMode(GL_PROJECTION);
-        glPopMatrix();
-        glMatrixMode(oldMode);
-        const GLint count = glRenderMode(GL_RENDER);
-        glPopAttrib();
+        glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+        glPixelStorei(GL_PACK_ALIGNMENT, 1);
+
+        GLubyte modelId = 0;
+        glReadPixels(px, py, 1, 1,
+                     GL_STENCIL_INDEX, GL_UNSIGNED_BYTE, &modelId);
+
+        glPixelStorei(GL_PACK_ALIGNMENT, oldPackAlignment);
+        glBindBuffer(GL_PIXEL_PACK_BUFFER, oldPackBuffer);
         glBindFramebuffer(GL_FRAMEBUFFER, oldFramebuffer);
-        if (count < 0) return; // Overflow: preserve the selection.
-        BaseVisualModel * nearest = nullptr;
-        GLuint depth = std::numeric_limits<GLuint>::max();
-        size_t offset = 0;
-        for (int i=0; i<count; ++i) {
-            const GLuint names = hits[offset], z = hits[offset+1];
-            if (names && z <= depth) {
-                const GLuint id = hits[offset+2+names];
-                if (id && id <= models.size() && !models[id-1]->isEmpty()) {
-                    nearest = models[id-1];
-                    depth = z;
-                }
-            }
-            offset += 3+names;
+
+        BaseVisualModel * picked = nullptr;
+        if (modelId > 0 && modelId <= m_pickModels.size()) {
+            BaseVisualModel * candidate = m_pickModels[modelId - 1];
+            if (candidate && !candidate->isEmpty())
+                picked = candidate;
         }
-        GLContext::getGlContext()->select(nearest, toggle);
+
+        GLContext::getGlContext()->select(picked, toggle);
+    }
+
+    void captureSelectedMask(GLubyte selectedId) {
+        if (selectedId == 0)
+            return;
+
+        const int w = int(m_viewportSize[0]);
+        const int h = int(m_viewportSize[1]);
+        if (w <= 0 || h <= 0)
+            return;
+
+        const size_t count = size_t(w) * size_t(h);
+        if (m_selectedMask.size() != count)
+            m_selectedMask.assign(count, 0);
+
+        m_stencilReadback.resize(count);
+
+        glPushClientAttrib(GL_CLIENT_PIXEL_STORE_BIT);
+
+        GLint oldPackBuffer = 0;
+        glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &oldPackBuffer);
+        glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+
+        glPixelStorei(GL_PACK_ALIGNMENT, 1);
+        glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+        glPixelStorei(GL_PACK_SKIP_ROWS, 0);
+        glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+
+        glReadPixels(
+            0, 0, w, h,
+            GL_STENCIL_INDEX, GL_UNSIGNED_BYTE,
+            m_stencilReadback.data());
+
+        glBindBuffer(GL_PIXEL_PACK_BUFFER, oldPackBuffer);
+        glPopClientAttrib();
+
+        // OR allows Shift/multiple selection and opaque+transparent portions.
+        for (size_t i = 0; i < count; ++i) {
+            if (m_stencilReadback[i] == selectedId)
+                m_selectedMask[i] = 1;
+        }
     }
 
     void draw(double sz_x,double sz_y) {
@@ -442,6 +476,14 @@ private:
     GLuint m_depthBuff;
     GLuint m_imageTexture;
     VisualFlags m_visual_flags;
+
+    // Stable mapping for the stencil IDs generated during the last draw.
+    std::vector<BaseVisualModel *> m_pickModels;
+
+    // Outline mask captured at the exact moment selected models are rendered.
+    // This is independent from the final stencil used by pick().
+    std::vector<unsigned char> m_selectedMask;
+    std::vector<unsigned char> m_stencilReadback;
 
     BaseCamera * m_camera;
     BaseInteraction * m_interaction;
