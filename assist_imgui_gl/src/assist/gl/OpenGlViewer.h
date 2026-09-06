@@ -48,7 +48,11 @@ public:
 
         ImGui::EndChild();
 
-        handleMouseEvents(ImGui::GetMousePos()-m_viewportTopLeft);
+        // Reserve the entire Alt+left gesture for picking, including its release.
+        if (ImGui::GetIO().KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+            m_selectionGesture = true;
+        if (!m_selectionGesture) handleMouseEvents(ImGui::GetMousePos()-m_viewportTopLeft);
+        if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) m_selectionGesture = false;
     }
 
     void handleMouseEvents(const ImVec2 & mouse_pos) {
@@ -130,6 +134,7 @@ public:
     GLMenu * getMenu() { return &m_menu; }
 
 private:
+    bool m_selectionGesture = false;
     ImVec2 m_viewportTopLeft;
     GLRenderingFrame m_opengl;
     GLMenu m_menu;

@@ -61,11 +61,7 @@ public:
             m_height = ImGui::GetContentRegionAvail().y - m_bottom_height - 5;
         }
 
-        if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-            const auto & p = ImGui::GetMousePos();
-            if (p.x>ImGui::GetContentRegionAvail().x)
-                m_selected_models = NULL;
-        }
+        m_selected_models = GLContext::getGlContext()->selectedModel();
 
         if (m_selected_models == NULL) {
             ImGui::BeginChild("GLModelInsight", ImGui::GetContentRegionAvail(),true);
@@ -84,12 +80,30 @@ public:
         }
     }
 
+    // Keep ancestors of matching renderers, but prune entirely empty branches.
+    static bool isDisplayable(BaseVisualModel * model, const std::string & filter)
+    {
+        if (!model->isEmpty() &&
+            (filter.empty() || visual::to_lower(model->getClassName()).find(filter) != std::string::npos))
+            return true;
+
+        for (auto * child : model->getChilds()) {
+            if (isDisplayable(child, filter)) return true;
+        }
+        return false;
+    }
+
+    static bool hasDisplayableChild(BaseVisualModel * model, const std::string & filter)
+    {
+        for (auto * child : model->getChilds()) {
+            if (isDisplayable(child, filter)) return true;
+        }
+        return false;
+    }
+
     void showObject(BaseVisualModel * model, const std::string & filter)
     {
-        if (!filter.empty()) {
-            auto match = visual::to_lower(model->getClassName()).find(filter);
-            if (match == std::string::npos) return;
-        }
+        if (!isDisplayable(model, filter)) return;
 
         ImGui::PushID(model);
 
@@ -102,8 +116,8 @@ public:
         ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow
                                  | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_DefaultOpen;
 
-        if (model == m_selected_models) flags |= ImGuiTreeNodeFlags_Selected;
-        if (model->getChilds().empty()) flags |= ImGuiTreeNodeFlags_Leaf;
+        if (model->isSelected()) flags |= ImGuiTreeNodeFlags_Selected;
+        if (!hasDisplayableChild(model, filter)) flags |= ImGuiTreeNodeFlags_Leaf;
 
         // bool opened = ImGui::TreeNodeEx(model->getClassName().c_str(), flags);
         bool opened = ImGui::TreeNodeEx("##node", flags);
@@ -120,7 +134,8 @@ public:
                 }
             }
 
-            m_selected_models = model;
+            GLContext::getGlContext()->select(model, ImGui::GetIO().KeyShift);
+            m_selected_models = GLContext::getGlContext()->selectedModel();
         }
 
         ImGui::SameLine();
@@ -136,7 +151,8 @@ public:
                     },model->getName());
                 }
             }
-            m_selected_models = model;
+            GLContext::getGlContext()->select(model, ImGui::GetIO().KeyShift);
+            m_selected_models = GLContext::getGlContext()->selectedModel();
         }
 
         // ===== COL 1 = EYE =====
@@ -156,12 +172,12 @@ public:
 
         if (opened) {
             for (auto c : model->getChilds()) {
-                if (! c->getChilds().empty()) continue;
+                if (hasDisplayableChild(c, filter)) continue;
                 showObject(c, filter);
             }
 
             for (auto c : model->getChilds()) {
-                if (c->getChilds().empty()) continue;
+                if (!hasDisplayableChild(c, filter)) continue;
                 showObject(c, filter);
             }
             ImGui::TreePop();
@@ -173,6 +189,7 @@ public:
     void showNavigation() {
 //        double paneWidth = ImGui::GetWindowSize().x;
 
+        ImGui::TextDisabled("Shift+click: multi-select | Alt+click: pick in view");
         ImGui::InputText("Filter", m_filter, 256);
         auto filter = visual::to_lower(m_filter);
 

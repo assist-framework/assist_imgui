@@ -8,6 +8,8 @@
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/gl/GLContext.h>
 #include <assist/gl/GLMenu.h>
+#include <assist/gl/visual/SelectionOutline.h>
+#include <limits>
 
 //#define RENDER_BUFFER
 
@@ -95,17 +97,17 @@ public:
         //allocate renderbuffer name:
         glGenRenderbuffers(1, &m_depthBuff);
         glBindRenderbuffer(GL_RENDERBUFFER, m_depthBuff);
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, screenSize.x, screenSize.y);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, sz_x, sz_y);
         glBindRenderbuffer(GL_RENDERBUFFER, 0);
-        glBindFramebuffer(GL_FRAMEBUFFER, m_depthBuff);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, m_depthBuff);
+        glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, m_depthBuff);
 #else
         glGenTextures(1, &m_depthBuff);
         glBindTexture(GL_TEXTURE_2D, m_depthBuff);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, sz_x, sz_y, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, NULL);
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, m_depthBuff, 0);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH24_STENCIL8, sz_x, sz_y, 0, GL_DEPTH_STENCIL, GL_UNSIGNED_INT_24_8, NULL);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, m_depthBuff, 0);
 #endif
 
         //restore
@@ -167,7 +169,9 @@ public:
                      d_backgroundColor.getValue()[1],
                      d_backgroundColor.getValue()[2],1);
 
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glStencilMask(0xff);
+        glClearStencil(0);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
         glClearDepth(1.0);
 
         m_visual_flags.get<GeneralFlags>()->activateGlOptions();
@@ -210,10 +214,33 @@ public:
         //     glLightf( light, GL_LINEAR_ATTENUATION, attenuation);
         // }
 
+        glGetDoublev(GL_PROJECTION_MATRIX, m_projection);
+        glGetDoublev(GL_MODELVIEW_MATRIX, m_modelview);
+        glPushAttrib(GL_STENCIL_BUFFER_BIT);
+        m_visual_flags.selectionOutline = GLContext::getGlContext()->selectedModel() != nullptr;
         GLContext::getGlContext()->draw(&m_visual_flags);
+        m_visual_flags.selectionOutline = false;
+        glPopAttrib();
     }
 
     void postDraw() {
+        std::vector<OutlineRun> outline;
+        if (GLContext::getGlContext()->selectedModel()) {
+            const int w = int(m_viewportSize[0]), h = int(m_viewportSize[1]);
+            std::vector<unsigned char> mask(size_t(w)*h);
+            glPushClientAttrib(GL_CLIENT_PIXEL_STORE_BIT);
+            GLint packBuffer = 0;
+            glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+            glPixelStorei(GL_PACK_ALIGNMENT, 1);
+            glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+            glPixelStorei(GL_PACK_SKIP_ROWS, 0);
+            glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+            glReadPixels(0, 0, w, h, GL_STENCIL_INDEX, GL_UNSIGNED_BYTE, mask.data());
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, packBuffer);
+            glPopClientAttrib();
+            outline = selectionOutline(mask, w, h, std::max(1, int(2*m_rendering_factor)));
+        }
         m_visual_flags.get<GeneralFlags>()->postDraw(GLContext::getGlContext()->getBBox());
         m_visual_flags.get<LightFlags>()->postDraw();
 
@@ -227,6 +254,74 @@ public:
         ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
         ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
         m_hovered = ImGui::IsItemHovered();
+        const ImVec2 origin = ImGui::GetItemRectMin();
+        const ImVec2 size = ImGui::GetItemRectSize();
+        if (m_viewportSize[0] > 0 && m_viewportSize[1] > 0) {
+            const float sx = size.x/m_viewportSize[0], sy = size.y/m_viewportSize[1];
+            auto * dl = ImGui::GetWindowDrawList();
+            for (const auto & run : outline) {
+                ImVec2 a(origin.x+run.x*sx, origin.y+(m_viewportSize[1]-run.y-1)*sy);
+                dl->AddRectFilled(a, ImVec2(a.x+run.width*sx,a.y+sy), IM_COL32(255,220,0,255));
+            }
+        }
+        if (m_hovered && ImGui::GetIO().KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            const auto mouse = ImGui::GetMousePos();
+            pick((mouse.x-origin.x)*m_viewportSize[0]/size.x,
+                 (size.y-(mouse.y-origin.y))*m_viewportSize[1]/size.y,
+                 ImGui::GetIO().KeyShift);
+        }
+    }
+
+    void pick(double x, double y, bool toggle) {
+        // Compatibility-profile picking uses the actual primitives, independent of their colors.
+        std::vector<GLuint> hits(65536);
+        std::vector<BaseVisualModel *> models;
+        GLint oldMode, oldFramebuffer;
+        glGetIntegerv(GL_MATRIX_MODE, &oldMode);
+        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &oldFramebuffer);
+        glPushAttrib(GL_ALL_ATTRIB_BITS);
+        glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
+        glSelectBuffer(GLsizei(hits.size()), hits.data());
+        glRenderMode(GL_SELECT);
+        glInitNames();
+        glPushName(0);
+        GLint viewport[] = {0,0,int(m_viewportSize[0]),int(m_viewportSize[1])};
+        glViewport(0,0,viewport[2],viewport[3]);
+        glMatrixMode(GL_PROJECTION);
+        glPushMatrix();
+        glLoadIdentity();
+        gluPickMatrix(x,y,5*m_rendering_factor,5*m_rendering_factor,viewport);
+        glMultMatrixd(m_projection);
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+        glLoadMatrixd(m_modelview);
+        m_visual_flags.pickModels = &models;
+        GLContext::getGlContext()->draw(&m_visual_flags);
+        m_visual_flags.pickModels = nullptr;
+        glMatrixMode(GL_MODELVIEW);
+        glPopMatrix();
+        glMatrixMode(GL_PROJECTION);
+        glPopMatrix();
+        glMatrixMode(oldMode);
+        const GLint count = glRenderMode(GL_RENDER);
+        glPopAttrib();
+        glBindFramebuffer(GL_FRAMEBUFFER, oldFramebuffer);
+        if (count < 0) return; // Overflow: preserve the selection.
+        BaseVisualModel * nearest = nullptr;
+        GLuint depth = std::numeric_limits<GLuint>::max();
+        size_t offset = 0;
+        for (int i=0; i<count; ++i) {
+            const GLuint names = hits[offset], z = hits[offset+1];
+            if (names && z <= depth) {
+                const GLuint id = hits[offset+2+names];
+                if (id && id <= models.size() && !models[id-1]->isEmpty()) {
+                    nearest = models[id-1];
+                    depth = z;
+                }
+            }
+            offset += 3+names;
+        }
+        GLContext::getGlContext()->select(nearest, toggle);
     }
 
     void draw(double sz_x,double sz_y) {
@@ -342,6 +437,7 @@ public:
     VisualFlags * getVisualFlags() { return &m_visual_flags; }
 
 private:
+    GLdouble m_projection[16] = {}, m_modelview[16] = {};
     GLuint m_frameBuff;
     GLuint m_depthBuff;
     GLuint m_imageTexture;
