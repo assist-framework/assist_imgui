@@ -8,6 +8,7 @@
 #include <assist/visual/imgui.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/visual/window/MainWindow.h>
+#include <assist/visual/window/VideoRecorder.h>
 
 namespace assist::visual {
 
@@ -113,7 +114,9 @@ public:
         if (ImGui::BeginMainMenuBar()) {
             getMenu().draw_child();
 
-            float rightAlignX = ImGui::GetWindowContentRegionMax().x - 120;
+            float rightAlignX = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x
+                - 120 - ImGui::GetStyle().ItemSpacing.x
+                - (VideoRecorder::instance() ? 20 + ImGui::GetStyle().ItemSpacing.x : 0);
             ImGui::SetCursorScreenPos(ImVec2(rightAlignX, ImGui::GetCursorScreenPos().y));
 
             float s = ImGui::GetStyle().FontScaleDpi;
@@ -124,6 +127,11 @@ public:
             ImGui::PopItemWidth();
 
 
+            if (VideoRecorder::instance()) {
+                ImGui::SameLine();
+                draw_record_button();
+            }
+
             // Bouton rouge à droite
             ImGui::SameLine();
 
@@ -132,7 +140,7 @@ public:
             ImGui::PushStyleColor(ImGuiCol_ButtonActive,  ImVec4(0.7f, 0.0f, 0.0f, 1.0f));
 
             if (ImGui::Button("X", ImVec2(20, 20))) {
-                // assist::visual::
+                if (VideoRecorder::instance()) VideoRecorder::instance()->stop();
                 assist::core::helper::Scheduler::stop();
             }
 
@@ -145,6 +153,14 @@ public:
         ImGui::SetCursorPosY(20);
         ImGui::Dummy(ImVec2(0,0));
     }
+
+    struct RecordingSettings {
+        int fps = 30;
+        int quality = 23; // H.264 CRF: lower is better.
+    };
+
+    static RecordingSettings& recordingSettings();
+    static void draw_record_button();
 
     static SubMenuBar & getMenu() {
         static SubMenuBar s_menus;

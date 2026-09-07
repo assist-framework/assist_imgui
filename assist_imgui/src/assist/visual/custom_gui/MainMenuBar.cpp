@@ -2,8 +2,52 @@
 #include <assist/visual/custom_gui/CustomGUI/CustomGuiContext.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/visual/Utils.h>
+#include <assist/core/helper/FileRepository.h>
 
 namespace assist::visual {
+
+std::shared_ptr<VideoRecorder>& VideoRecorder::instance() {
+    static std::shared_ptr<VideoRecorder> recorder;
+    return recorder;
+}
+
+MenuBar::RecordingSettings& MenuBar::recordingSettings() {
+    static RecordingSettings settings;
+    return settings;
+}
+
+void MenuBar::draw_record_button() {
+    auto& recorder = VideoRecorder::instance();
+    auto& settings = recordingSettings();
+    const bool active = recorder->recording();
+    const ImVec2 pos = ImGui::GetCursorScreenPos();
+    if (ImGui::Button("##RecordVideo", ImVec2(20, 20))) {
+        if (active) recorder->stop();
+        else recorder->start(MainWindow::getActiveWindow(),
+            core::helper::FileRepository::getScenePath(), settings.fps, settings.quality);
+    }
+    const ImU32 red = IM_COL32(235, 40, 40, 255);
+    if (active) ImGui::GetWindowDrawList()->AddRectFilled(pos + ImVec2(5, 5), pos + ImVec2(15, 15), red);
+    else ImGui::GetWindowDrawList()->AddCircleFilled(pos + ImVec2(10, 10), 6, red);
+    if (ImGui::IsItemHovered()) {
+        ImGui::BeginTooltip();
+        ImGui::TextUnformatted(active ? "Stop video recording" : "Record this ImGui window");
+        ImGui::TextUnformatted("Right-click: recording settings");
+        if (!recorder->status().empty()) ImGui::TextUnformatted(recorder->status().c_str());
+        ImGui::EndTooltip();
+    }
+    if (ImGui::BeginPopupContextItem("VideoRecordingSettings", ImGuiPopupFlags_MouseButtonRight)) {
+        ImGui::TextUnformatted("MP4 / H.264 - entire ImGui window");
+        ImGui::BeginDisabled(recorder->recording());
+        ImGui::SliderInt("Frames per second", &settings.fps, 1, 120);
+        ImGui::SliderInt("CRF (lower = better)", &settings.quality, 0, 51);
+        ImGui::EndDisabled();
+        ImGui::TextUnformatted("Saved next to the scene. Resize stops recording.");
+        if (!recorder->status().empty()) ImGui::TextWrapped("%s", recorder->status().c_str());
+        ImGui::EndPopup();
+    }
+}
+
 
 class MenuContext: public BaseMenuBar {
 public:

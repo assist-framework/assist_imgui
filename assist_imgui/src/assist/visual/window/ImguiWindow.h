@@ -1,6 +1,7 @@
 
 #pragma once
 
+#include <assist/visual/window/VideoRecorder.h>
 #include <memory>
 #include <vector>
 #include <functional>
@@ -26,6 +27,8 @@ public:
     : m_imguicontext(NULL) {}
 
     virtual ~BaseImguiWindow() {
+        if (VideoRecorder::instance() && VideoRecorder::instance()->records(this))
+            VideoRecorder::instance()->stop();
         if (m_imguicontext)
             ImGui::DestroyContext(m_imguicontext);
     }
@@ -78,6 +81,7 @@ public:
         ImGui::EndFrame(); // <-- Added
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+        if (VideoRecorder::instance()) VideoRecorder::instance()->capture(this);
     }
 
     virtual void draw_window() = 0;
