@@ -275,7 +275,7 @@ public:
 
         m_visual_flags.get<GeneralFlags>()->postDraw(
             GLContext::getGlContext()->getBBox());
-        m_visual_flags.get<LightFlags>()->postDraw();
+        m_visual_flags.get<LightFlags>()->postDraw(GLContext::getGlContext()->getBBox());
 
         /*
          * PASS 2: selected-object silhouette only.

@@ -81,6 +81,18 @@ void menu_general(gl::GeneralFlags *flag)
 
 void menu_ligh(gl::LightFlags *flag)
 {
+    bool cameraLight = flag->d_camera_light.getValue();
+    if (ImGui::Checkbox("Camera light", &cameraLight))
+        flag->d_camera_light.setValue(cameraLight);
+    if (cameraLight) {
+        float intensity = flag->d_camera_light_intensity.getValue();
+        if (ImGui::SliderFloat("Camera light intensity", &intensity, 0.0f, 2.0f))
+            flag->d_camera_light_intensity.setValue(intensity);
+        ImGui::TextDisabled("Front lighting follows the view; scene lights stay in world space.");
+        if (flag->d_scene_lights.getValue().activeCount() == N_LIGHT)
+            ImGui::TextWrapped("All light slots are in use. Remove a scene light to enable camera lighting.");
+    }
+    ImGui::Separator();
     auto lmodel_ambient = flag->d_lmodel_ambient.getValue();
     if (ImGui::ColorEdit4(
             "Global ambient",
@@ -127,11 +139,16 @@ void menu_ligh(gl::LightFlags *flag)
     if (!ImGui::TreeNode("Lights"))
         return;
 
-    if (ImGui::Button("Add light")) {
+    const bool full = flag->d_scene_lights.getValue().activeCount() >=
+                      unsigned(N_LIGHT - (cameraLight ? 1 : 0));
+    ImGui::BeginDisabled(full);
+    if (ImGui::Button("Add positional light")) {
         auto &lights = flag->d_scene_lights.beginEdit();
-        lights.add_light();
+        lights.add_light(GLContext::getGlContext()->getBBox());
         flag->d_scene_lights.endEdit();
     }
+
+    ImGui::EndDisabled();
 
     for (unsigned i = 0; i < N_LIGHT; ++i) {
 
@@ -144,7 +161,7 @@ void menu_ligh(gl::LightFlags *flag)
         ImGui::PushID(static_cast<int>(i));
 
         std::stringstream title;
-        title << "Light " << i;
+        title << "Light " << i << (std::abs(light.lightPosition[3]) < 0.5f ? " (directional)" : " (positional)");
 
         const bool open =
             ImGui::TreeNodeEx(
@@ -265,6 +282,12 @@ void menu_ligh(gl::LightFlags *flag)
                     });
                 }
 
+                if (ImGui::Button("Place above scene")) {
+                    editLight(flag, i, [](auto &l) {
+                        l.lightPosition = LightFlags::SceneLights::scenePosition(GLContext::getGlContext()->getBBox());
+                    });
+                }
+                ImGui::TextDisabled("Emits in all directions. No attenuation by default.");
                 if (ImGui::Button("World origin")) {
                     editLight(flag, i, [](auto &l) {
                         l.lightPosition = Vec4f(0, 0, 0, 1);
