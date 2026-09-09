@@ -116,6 +116,7 @@ public:
 
             float rightAlignX = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x
                 - 120 - ImGui::GetStyle().ItemSpacing.x
+                - 20 - ImGui::GetStyle().ItemSpacing.x
                 - (VideoRecorder::instance() ? 20 + ImGui::GetStyle().ItemSpacing.x : 0);
             ImGui::SetCursorScreenPos(ImVec2(rightAlignX, ImGui::GetCursorScreenPos().y));
 
@@ -131,6 +132,9 @@ public:
                 ImGui::SameLine();
                 draw_record_button();
             }
+
+            ImGui::SameLine();
+            draw_screenshot_button();
 
             // Bouton rouge à droite
             ImGui::SameLine();
@@ -161,6 +165,7 @@ public:
 
     static RecordingSettings& recordingSettings();
     static void draw_record_button();
+    static void draw_screenshot_button();
 
     static SubMenuBar & getMenu() {
         static SubMenuBar s_menus;
@@ -175,4 +180,3 @@ public:
 
 
 }
-

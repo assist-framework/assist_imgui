@@ -3,6 +3,7 @@
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/visual/Utils.h>
 #include <assist/core/helper/FileRepository.h>
+#include <filesystem>
 
 namespace assist::visual {
 
@@ -45,6 +46,67 @@ void MenuBar::draw_record_button() {
         ImGui::TextUnformatted("Saved next to the scene. Resize stops recording.");
         if (!recorder->status().empty()) ImGui::TextWrapped("%s", recorder->status().c_str());
         ImGui::EndPopup();
+    }
+}
+
+void MenuBar::draw_screenshot_button() {
+    const ImVec2 pos = ImGui::GetCursorScreenPos();
+
+    const bool clicked =
+        ImGui::Button("##Screenshot", ImVec2(20, 20));
+
+    auto* draw = ImGui::GetWindowDrawList();
+
+    const ImU32 color =
+        IM_COL32(220, 220, 220, 255);
+
+    // Camera body
+    draw->AddRect(pos + ImVec2(4, 7),pos + ImVec2(16, 15),color,2.0f,0,1.5f);
+
+    // Camera top
+    draw->AddRectFilled(pos + ImVec2(7, 5),pos + ImVec2(12, 8),color,1.0f);
+
+    // Lens
+    draw->AddCircle(pos + ImVec2(10, 11),2.5f,color,0,1.5f);
+
+    if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("Save screenshot next to the scene");
+
+    if (!clicked)
+        return;
+
+    auto* window = MainWindow::getActiveWindow();
+    auto* backend = MainWindow::getBackend();
+
+    if (!window || !backend || !backend->getBackend())
+        return;
+
+    std::filesystem::path scene(
+        core::helper::FileRepository::getScenePath());
+
+    const auto directory =
+        scene.empty()
+            ? std::filesystem::current_path()
+            : scene.parent_path();
+
+    const std::string stem =
+        scene.empty()
+            ? "assist"
+            : scene.stem().string();
+
+    for (unsigned i = 1; i != 10000; ++i) {
+        const auto output =
+            directory /
+            (stem + "_screenshot_" + std::to_string(i) + ".bmp");
+
+        if (!std::filesystem::exists(output)) {
+            backend->getBackend()->saveImage(
+                window,
+                output.string(),
+                false);
+
+            break;
+        }
     }
 }
 
@@ -179,4 +241,3 @@ static void initPlugin(void) {
 }
 
 }
-

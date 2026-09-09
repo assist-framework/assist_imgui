@@ -127,6 +127,8 @@ class ImguiWindow : public BaseImguiWindow {
     friend class BaseCustomGUI;
 public:
 
+    void selectTab(const std::string& name) override { m_selectedTab = name; }
+
     void draw_window() override {
         std::vector<BaseCustomGUI*> gui;
         auto custom_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
@@ -147,7 +149,9 @@ public:
                 BaseCustomGUI* custom_gui = *it;
 
                 bool open = true;
-                if (ImGui::BeginTabItem((custom_gui->getName()).c_str(), &open)) {
+                const bool select = m_selectedTab == custom_gui->getName();
+                if (ImGui::BeginTabItem((custom_gui->getName()).c_str(), &open,
+                        select ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None)) {
 
                     if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
                         doubleClickGui = custom_gui;
@@ -162,6 +166,7 @@ public:
             }
 
             ImGui::EndTabBar();
+            m_selectedTab.clear();
 
             for (auto it=toClose.cbegin();it!=toClose.cend();it++) {
                 (*it)->setWindowId(0);
@@ -184,6 +189,9 @@ public:
             (*gui.begin())->draw_from_window(this);
         }
     }
+
+private:
+    std::string m_selectedTab;
 
 
 

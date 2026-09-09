@@ -208,6 +208,8 @@ public:
 
     void setFrequency(double f) { getBackend()->setFrequency(this,f); }
 
+    virtual void selectTab(const std::string&) {}
+
     void close_window() { m_want_to_close = true; }
 
     const std::type_info& getTypeInfo() const { return typeid(*this); }
@@ -234,4 +236,3 @@ protected:
 };
 
 }
-

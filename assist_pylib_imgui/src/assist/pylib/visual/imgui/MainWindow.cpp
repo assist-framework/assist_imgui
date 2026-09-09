@@ -30,6 +30,14 @@ int bind_mw = AssistPython::RegisterPyBinding()
     gui->setWindowId(mw->getId());
     return AssistPython::returnNone();
 })
+.add<assist::visual::MainWindow>("select_tab", "Select a named ImGui application tab on the next rendered frame.",
+[] (PyObject * self, PyObject * args, PyObject *) -> PyObject * {
+    auto *mw = AssistPython::reinterpret_self<assist::visual::MainWindow>(self);
+    auto parsed = AssistPython::parseArguments<std::string>(args);
+    if (!mw || !parsed->isValid()) return AssistPython::returnError(parsed->isValid() ? "Window is null" : parsed->error());
+    mw->selectTab(*parsed->get<0>());
+    return AssistPython::returnNone();
+})
 //.add_args<assist::visual::MainWindow,visual::BaseCustomGUI*>("add_custom_gui", "Get the id of the main window",
 //[] (assist::visual::MainWindow * mw, visual::BaseCustomGUI* & gui) -> PyObject * {
 //    gui->setWindowId(mw->getId());

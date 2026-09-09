@@ -41,6 +41,8 @@ public:
 
     virtual unsigned getNbMainWindows() = 0;
 
+    virtual bool saveImage(MainWindow*, const std::string&,bool offline) = 0;
+
     void beginWindow(MainWindow * m) { m_active_window = m; }
 
     void endWindow() { m_active_window = NULL; }
@@ -52,4 +54,3 @@ protected:
 };
 
 }
-
