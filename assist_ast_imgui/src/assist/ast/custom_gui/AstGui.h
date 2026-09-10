@@ -46,7 +46,7 @@ public:
 
         static ModelView modelView = ModelView::Loaded;
 
-        auto options = core::Context::getRootContext()->internalData().get_or_create<ast::AstWriteOptions>();
+        auto options = core::RootContext::getRootContext()->internalData().get_or_create<ast::AstWriteOptions>();
 
         int view = static_cast<int>(modelView);
 
@@ -85,7 +85,7 @@ public:
         auto root_loaded = options->m_loaded_model;
 
         auto root_saved = ast::AstRootElement::create();
-        ast::AstSaveFactory::invoke(core::Context::getRootContext(), root_saved.get());
+        ast::AstSaveFactory::invoke(core::RootContext::getRootContext(), root_saved.get());
         auto root_incremental = ast::AstParserRegistry::increment(root_loaded, root_saved);
 
         ast::AstRootElement* root_to_draw = nullptr;
@@ -158,8 +158,8 @@ public:
         }
 
         // auto root_saved = ast::AstInternalDataContainer::create();
-        // ast::AstSaveFactory::invoke(&core::Context::getRootContext()->internalData(),root_saved.get());
-        auto root_saved = core::Context::getRootContext()->internalData().get_or_create<ast::AstWriteOptions>()->m_loaded_view;
+        // ast::AstSaveFactory::invoke(&core::RootContext::getRootContext()->internalData(),root_saved.get());
+        auto root_saved = core::RootContext::getRootContext()->internalData().get_or_create<ast::AstWriteOptions>()->m_loaded_view;
 
         float left = ImGui::GetContentRegionAvail().x - m_width_left;
         visual::Splitter("##XML_Splitter", true, 4.0f, &m_width_left, &left, 200.0f, 100.0f);

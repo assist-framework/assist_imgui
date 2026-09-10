@@ -13,7 +13,7 @@ void MainWindow::draw_window() {
 }
 
 Backend * MainWindow::getBackend() {
-    return core::Context::getRootContext()->internalData().get_or_create<Backend>();
+    return core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
 }
 
 MainWindow * MainWindow::getActiveWindow() {

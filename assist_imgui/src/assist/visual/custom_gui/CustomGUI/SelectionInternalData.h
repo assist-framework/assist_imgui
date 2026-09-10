@@ -24,11 +24,11 @@ public:
 
 
         if(ImGui::TreeNodeEx("Context",ImGuiTreeNodeFlags_SpanAvailWidth )) {
-            for (auto d : core::Context::getRootContext()->getDatas()) {
+            for (auto d : core::RootContext::getRootContext()->getDatas()) {
                 draw_data_node(d);
             }
 
-            for (auto t : core::Context::getRootContext()->getTasks()) {
+            for (auto t : core::RootContext::getRootContext()->getTasks()) {
                 draw_task_node(t);
             }
 

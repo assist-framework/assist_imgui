@@ -140,7 +140,7 @@ static inline void draw_tree_param(core::BaseData * d,const char * label = NULL)
 
     const char * text = (label == NULL) ? d->getName() : label;
 
-    auto click = core::Context::getRootContext()->internalData().get<ImguiClickParamUtils>();
+    auto click = core::RootContext::getRootContext()->internalData().get<ImguiClickParamUtils>();
     if (click == NULL)  {
         ImGui::Text("%s",text);
     } else {

@@ -6,8 +6,8 @@ namespace assist::visual {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
-    core::Context::getRootContext()->internalData().get_or_create<Backend>();
+    core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+    core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
 }
 
 }

@@ -60,7 +60,7 @@ public:
             auto filter = to_lower(m_buf);
 
 #if 0
-            for (auto it=core::Context::getRootContext()->getNodes().cbegin(); it != core::Context::getRootContext()->getNodes().cend(); it++) {
+            for (auto it=core::RootContext::getRootContext()->getNodes().cbegin(); it != core::RootContext::getRootContext()->getNodes().cend(); it++) {
                 auto dn = (*it);
                 std::string name = dn->getClassName() + "::" + dn->getName();
                 if (!filter.empty()) {
@@ -87,7 +87,7 @@ public:
                 }
             }
 #else
-            for (auto it = core::Context::getRootContext()->getDatas().cbegin(); it != core::Context::getRootContext()->getDatas().cend(); it++) {
+            for (auto it = core::RootContext::getRootContext()->getDatas().cbegin(); it != core::RootContext::getRootContext()->getDatas().cend(); it++) {
                 auto dn = (*it);
                 std::string name = dn->getName();
                 if (!filter.empty()) {
@@ -135,7 +135,7 @@ public:
 
             }
 
-            for (auto tn : core::Context::getRootContext()->getTasks()) {
+            for (auto tn : core::RootContext::getRootContext()->getTasks()) {
                 std::string name = tn->getName();
                 if (!filter.empty()) {
                     auto match = to_lower(name).find(filter);

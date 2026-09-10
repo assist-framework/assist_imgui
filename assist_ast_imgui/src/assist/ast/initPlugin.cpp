@@ -103,7 +103,7 @@ namespace assist::xml::imgui {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        core::Context::getRootContext()->internalData().get_or_create<visual::ImguiClickParamUtils, ImguiClickParamUtilsImgui>();
+        core::RootContext::getRootContext()->internalData().get_or_create<visual::ImguiClickParamUtils, ImguiClickParamUtilsImgui>();
 
         visual::MenuBar::getMenu().childMenu("File")->addItem(visual::MenuBarItem::SPtr(new FileOpen()));
         visual::MenuBar::getMenu().childMenu("File")->addItem(visual::MenuBarItem::SPtr(new FileSave()));

@@ -62,7 +62,7 @@ public:
         //Need to be outside of push/pop id
         std::string win("No window >");
 
-        auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+        auto backend = core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
         auto win_diwplay = backend->getWindow(custom_gui->getWindowId());
         if (win_diwplay) win = win_diwplay->getName() + " >";
 
@@ -74,14 +74,14 @@ public:
     }
 
     void openFlow() {
-        CustomGuiContainer * c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        CustomGuiContainer * c_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
         auto gui = c_gui->createCustomGUI("GuiTextEditor");
         gui->setParam("filename",core::helper::FileRepository::getScenePath());
         if (gui) gui->setWindowId(getWindowId());
     }
 
     void openView() {
-        auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        auto c_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
         auto gui = c_gui->createCustomGUI("GuiTextEditor");
         gui->setParam("filename",core::helper::FileRepository::getParentDirectory(core::helper::FileRepository::getScenePath()) + "/." + core::helper::FileRepository::fileName(core::helper::FileRepository::getScenePath()) + ".view");
         if (gui) gui->setWindowId(getWindowId());
@@ -128,7 +128,7 @@ public:
 
         if (ImGui::Button("Create")) {
             if (m_custom_create_idx<custom_gui.size()) {
-                auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+                auto c_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
                 auto gui = c_gui->createCustomGUI(custom_gui[m_custom_create_idx]);
                 if (gui) gui->setWindowId(w->getId());
             }
@@ -138,7 +138,7 @@ public:
 //        unsigned w = 0;
 
         m_open_popup = false;
-        auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        auto c_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
         for (auto it=c_gui->getCustomGui().cbegin();it!=c_gui->getCustomGui().cend();it++) {
             draw_custom_gui((*it).get());
         }
@@ -147,7 +147,7 @@ public:
         if (m_delete_custom) c_gui->del_custom_gui(m_delete_custom);
         m_delete_custom = NULL;
 
-        auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
+        auto backend = core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
 
         std::vector<MainWindow*> windows;
         backend->getMainWindows(windows);

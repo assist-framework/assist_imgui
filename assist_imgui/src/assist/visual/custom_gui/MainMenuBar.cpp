@@ -117,8 +117,8 @@ public:
     virtual ~MenuContext() {}
 
     void draw() override {
-        auto backend = core::Context::getRootContext()->internalData().get_or_create<Backend>();
-        auto custom_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        auto backend = core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
+        auto custom_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
 
         auto gui_ctx = custom_gui->getContext();
         if (gui_ctx == NULL) return;

@@ -131,7 +131,7 @@ public:
 
     void draw_window() override {
         std::vector<BaseCustomGUI*> gui;
-        auto custom_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        auto custom_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
         for (auto it=custom_gui->getCustomGui().cbegin();it!=custom_gui->getCustomGui().cend();it++) {
             auto cgui = (*it);
             if (cgui->getWindowId() == getId()) gui.push_back(cgui.get());
