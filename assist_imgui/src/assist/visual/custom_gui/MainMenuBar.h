@@ -148,6 +148,9 @@ public:
                 assist::core::helper::Scheduler::stop();
             }
 
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("Close application");
+
             ImGui::PopStyleColor(3);
 
 
