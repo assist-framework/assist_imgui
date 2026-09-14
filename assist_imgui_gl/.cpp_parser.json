@@ -3,7 +3,7 @@
     "module": "assist_imgui_gl",
     "sources": {
         "src/assist/gl/GLMenu.cpp": {
-            "file_hash": "8a33a3f5fc5276d0",
+            "file_hash": "6411c57cb8619c8e",
             "include_path": "assist/gl/GLMenu.cpp"
         },
         "src/assist/gl/GLMenu.h": {
@@ -58,8 +58,8 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "d_backgroundColor(_init(Vec3f(0.2f, 0.2f, 0.2f), \"backgroundColor\", \"Background color of the scene\"))",
-                                "d_resolution(_init(\"resolution\", \"Rendering resolution (e.g. 1920x1080)\"))"
+                                "d_backgroundColor(_init(Vec3f(0.2f, 0.2f, 0.2f),\n                                  \"backgroundColor\",\n                                  \"Background color of the scene\"))",
+                                "d_resolution(_init(\"resolution\",\n                             \"Rendering resolution (e.g. 1920x1080)\"))"
                             ]
                         }
                     ],
@@ -70,7 +70,10 @@
                         "m_frameBuff": "GLuint",
                         "m_hovered": "bool",
                         "m_imageTexture": "GLuint",
+                        "m_pickModels": "std::vector<BaseVisualModel *>",
+                        "m_pickStencil": "std::vector<unsigned char>",
                         "m_rendering_factor": "double",
+                        "m_selectedMask": "std::vector<unsigned char>",
                         "m_viewportSize": "Vec2d",
                         "m_visual_flags": "VisualFlags"
                     },
@@ -79,17 +82,18 @@
                         "double get_rendering_factor()",
                         "~GLRenderingFrame()",
                         "void deleteBuffers()",
-                        "void initVisual(double sz_x,double sz_y)",
-                        "char * GetGlExtensionsList()",
-                        "bool CanUseGlExtension(const std::string& ext)",
-                        "void preDraw(double sz_x,double sz_y)",
+                        "void initVisual(double sz_x, double sz_y)",
+                        "char *GetGlExtensionsList()",
+                        "bool CanUseGlExtension(const std::string &ext)",
+                        "void preDraw(double sz_x, double sz_y)",
                         "void doDraw()",
                         "void postDraw()",
-                        "void draw(double sz_x,double sz_y)",
-                        "void setCamera(BaseCamera * c)",
-                        "void setInteraction(BaseInteraction * c)",
-                        "BaseCamera * getCamera()",
-                        "BaseInteraction * getInteraction()",
+                        "void pick(double x, double y, bool toggle)",
+                        "void draw(double sz_x, double sz_y)",
+                        "void setCamera(BaseCamera *c)",
+                        "void setInteraction(BaseInteraction *c)",
+                        "BaseCamera *getCamera()",
+                        "BaseInteraction *getInteraction()",
                         "void mouseLeftPressed(int x, int y)",
                         "void wheelEvent(double delta)",
                         "void mouseRightPressed(int x, int y)",
@@ -98,14 +102,18 @@
                         "void mouseRightReleased()",
                         "void mouseMiddleReleased()",
                         "void mouseMoveEvent(int x, int y)",
-                        "Vec2d & getViewPort()",
-                        "VisualFlags * getVisualFlags()",
+                        "Vec2d &getViewPort()",
+                        "VisualFlags *getVisualFlags()",
+                        "void readStencil(std::vector<unsigned char> &buffer)",
+                        "bool hasSelectedModel() const",
+                        "void renderSelectionMask()",
+                        "void centerOnSelection()",
                         "void set_rendering_factor(double d)"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "16fec403b794027f",
+            "file_hash": "6cf7b3af57ab2661",
             "include_path": "assist/gl/GLRenderingFrame.h"
         },
         "src/assist/gl/OpenGlViewer.cpp": {
@@ -143,6 +151,7 @@
                         "m_local_interaction": "std::shared_ptr<BaseInteraction>",
                         "m_menu": "GLMenu",
                         "m_opengl": "GLRenderingFrame",
+                        "m_selectionGesture": "bool",
                         "m_viewportTopLeft": "ImVec2"
                     },
                     "methods": [
@@ -166,7 +175,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "ffe93ad8f81e1525",
+            "file_hash": "c61d9bc7a51773b3",
             "include_path": "assist/gl/OpenGlViewer.h"
         },
         "src/assist/gl/menu/GLInteractionMenu.cpp": {
@@ -239,6 +248,8 @@
                         "char * name() const override",
                         "void DrawEye(ImDrawList* dl, const ImVec2& min, const ImVec2& max, bool visible, ImU32 color)",
                         "void draw_menu() override",
+                        "bool isDisplayable(BaseVisualModel * model, const std::string & filter)",
+                        "bool hasDisplayableChild(BaseVisualModel * model, const std::string & filter)",
                         "void showObject(BaseVisualModel * model, const std::string & filter)",
                         "void showNavigation()",
                         "void showSelection()"
@@ -246,11 +257,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "1b53856172db2110",
+            "file_hash": "95051c1bc3144b86",
             "include_path": "assist/gl/menu/GLModelInsight.h"
         },
         "src/assist/gl/menu/GLRenderingMenu.cpp": {
-            "file_hash": "e5d53db4e4050284",
+            "file_hash": "732836d77dc4546d",
             "include_path": "assist/gl/menu/GLRenderingMenu.cpp"
         },
         "src/assist/gl/menu/GLRenderingMenu.h": {

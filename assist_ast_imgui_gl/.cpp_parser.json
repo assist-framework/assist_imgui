@@ -1,7 +1,35 @@
 {
-    "dependencies": "assist_xml;assist_xml_core;assist_imgui_gl",
-    "module": "assist_xml_imgui_gl",
+    "dependencies": "assist_ast;assist_imgui_gl",
+    "module": "assist_ast_imgui_gl",
     "sources": {
+        "src/assist/ast/binding/AST_GLInteractionMenu.h": {
+            "file_hash": "e41cbb764a91eeb0",
+            "include_path": "assist/ast/binding/AST_GLInteractionMenu.h"
+        },
+        "src/assist/ast/binding/AST_GLMainMenu.h": {
+            "file_hash": "77025bd594f37213",
+            "include_path": "assist/ast/binding/AST_GLMainMenu.h"
+        },
+        "src/assist/ast/binding/AST_GLMenu.h": {
+            "file_hash": "c0075609e3e9cdf6",
+            "include_path": "assist/ast/binding/AST_GLMenu.h"
+        },
+        "src/assist/ast/binding/AST_OpenGlViewer.h": {
+            "file_hash": "cbf2625fb5429f29",
+            "include_path": "assist/ast/binding/AST_OpenGlViewer.h"
+        },
+        "src/assist/ast/binding/AST_RenderingMenu.h": {
+            "file_hash": "551b108917515b15",
+            "include_path": "assist/ast/binding/AST_RenderingMenu.h"
+        },
+        "src/assist/ast/binding/AST_VisualFlags.h": {
+            "file_hash": "448944f20bb77db4",
+            "include_path": "assist/ast/binding/AST_VisualFlags.h"
+        },
+        "src/assist/ast/initPlugin.cpp": {
+            "file_hash": "ee248e587de13520",
+            "include_path": "assist/ast/initPlugin.cpp"
+        },
         "src/assist/xml/GLMainMenu.h": {
             "file_hash": "42677d34ca48f0ae",
             "include_path": "assist/xml/GLMainMenu.h"

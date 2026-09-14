@@ -1,7 +1,153 @@
 {
-    "dependencies": "assist_core;assist_xml;assist_imgui",
-    "module": "assist_xml_imgui",
+    "dependencies": "assist_core;assist_ast;assist_imgui",
+    "module": "assist_ast_imgui",
     "sources": {
+        "src/assist/ast/binding/AST_Backend.h": {
+            "file_hash": "a0343395b4a5ff84",
+            "include_path": "assist/ast/binding/AST_Backend.h"
+        },
+        "src/assist/ast/binding/AST_BaseCustomGUI.h": {
+            "file_hash": "789d371f1627677a",
+            "include_path": "assist/ast/binding/AST_BaseCustomGUI.h"
+        },
+        "src/assist/ast/binding/AST_CustomGUI.h": {
+            "file_hash": "c6175e24323fff28",
+            "include_path": "assist/ast/binding/AST_CustomGUI.h"
+        },
+        "src/assist/ast/binding/binding.cpp": {
+            "file_hash": "5c5593d363a8b7aa",
+            "include_path": "assist/ast/binding/binding.cpp"
+        },
+        "src/assist/ast/custom_gui/AstGui.cpp": {
+            "factories": {
+                "visual::CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "AstGui",
+                            "params": [
+                                "\"Custom gui to inspect registered factories\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "9b9b88e9e5c6f5c4",
+            "include_path": "assist/ast/custom_gui/AstGui.cpp"
+        },
+        "src/assist/ast/custom_gui/AstGui.h": {
+            "classes": {
+                "AstGui": {
+                    "bases": [
+                        "BaseCustomGUI"
+                    ],
+                    "members": {
+                        "m_model_parser": "ast::AstParserSPtr",
+                        "m_selected_parser": "unsigned",
+                        "m_width_left": "float"
+                    },
+                    "methods": [
+                        "AstGui()",
+                        "void draw(MainWindow *) override",
+                        "void draw_model_tab()",
+                        "void draw_view_tab()",
+                        "ImVec4 bindColor(const void* bind) const",
+                        "void drawBind(const ast::AstElement* element)",
+                        "void drawAst(ast::AstElement* element)",
+                        "void drawAttribute(ast::AstAttribute * attr)",
+                        "void drawNode(ast::AstNodeElement* node)",
+                        "void drawSection(ast::AstSectionElement * section)",
+                        "void drawInternalData(ast::AstInternalDataElement * node)",
+                        "void drawRoot(ast::AstRootElement* root)",
+                        "void drawInternalDataContainer(ast::AstInternalDataContainer * element)",
+                        "void drawComment(ast::AstCommentElement * element)",
+                        "void drawNewLine(ast::AstNewLineElement * element)"
+                    ],
+                    "namespace": "assist::visual"
+                }
+            },
+            "file_hash": "5059ae9dc77f8551",
+            "include_path": "assist/ast/custom_gui/AstGui.h"
+        },
+        "src/assist/ast/initPlugin.cpp": {
+            "classes": {
+                "FileOpen": {
+                    "bases": [
+                        "visual::MenuBarItem"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "visual::MenuBarItem(\"Open\")"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_lastFolder": "std::string",
+                        "m_openFileDialog": "ImGui::FileBrowser"
+                    },
+                    "methods": [
+                        "FileOpen()",
+                        "void update() override",
+                        "void select() override"
+                    ],
+                    "namespace": "assist::xml::imgui"
+                },
+                "FileSave": {
+                    "bases": [
+                        "visual::MenuBarItem"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "visual::MenuBarItem(\"Save\")"
+                            ]
+                        }
+                    ],
+                    "methods": [
+                        "FileSave()",
+                        "void select() override"
+                    ],
+                    "namespace": "assist::xml::imgui"
+                },
+                "FileSaveAs": {
+                    "bases": [
+                        "visual::MenuBarItem"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "visual::MenuBarItem(\"Save As\")",
+                                "m_saveAsFileDialog(ImGuiFileBrowserFlags_EnterNewFilename | ImGuiFileBrowserFlags_CloseOnEsc | ImGuiFileBrowserFlags_CreateNewDir)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_saveAsFileDialog": "ImGui::FileBrowser"
+                    },
+                    "methods": [
+                        "FileSaveAs()",
+                        "void update() override",
+                        "void select() override"
+                    ],
+                    "namespace": "assist::xml::imgui"
+                },
+                "ImguiClickParamUtilsImgui": {
+                    "bases": [
+                        "visual::ImguiClickParamUtils"
+                    ],
+                    "methods": [
+                        "ImVec4 getColor(core::BaseData * d) override",
+                        "void change_mode(core::BaseData * d) override"
+                    ],
+                    "namespace": "assist::xml::imgui"
+                }
+            },
+            "file_hash": "8610414e24e1ecb1",
+            "include_path": "assist/ast/initPlugin.cpp"
+        },
         "src/assist/xml/XML_Backend.h": {
             "file_hash": "8cfb9db04e30580e",
             "include_path": "assist/xml/XML_Backend.h"

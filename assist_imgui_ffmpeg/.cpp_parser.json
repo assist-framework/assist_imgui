@@ -1,0 +1,81 @@
+{
+    "dependencies": "assist_imgui",
+    "module": "assist_imgui_ffmpeg",
+    "sources": {
+        "src/assist/visual/ffmpeg/Mp4Encoder.cpp": {
+            "file_hash": "8dcb3e72234c17a0",
+            "include_path": "assist/visual/ffmpeg/Mp4Encoder.cpp"
+        },
+        "src/assist/visual/ffmpeg/Mp4Encoder.h": {
+            "classes": {
+                "Mp4Encoder": {
+                    "members": {
+                        "m_header": "bool",
+                        "m_height": "int",
+                        "m_lastPts": "int64_t",
+                        "m_width": "int"
+                    },
+                    "methods": [
+                        "Mp4Encoder()",
+                        "Mp4Encoder(const Mp4Encoder&)",
+                        "Mp4Encoder & operator=(const Mp4Encoder&)",
+                        "bool opened() const"
+                    ],
+                    "namespace": "assist::visual::ffmpeg"
+                }
+            },
+            "file_hash": "bc4ac6203c21f055",
+            "include_path": "assist/visual/ffmpeg/Mp4Encoder.h"
+        },
+        "src/assist/visual/ffmpeg/Recorder.cpp": {
+            "classes": {
+                "ReadbackState": {
+                    "members": {
+                        "alignment": "GLint",
+                        "buffer": "GLint",
+                        "framebuffer": "GLint",
+                        "readBuffer": "GLint",
+                        "rowLength": "GLint",
+                        "skipPixels": "GLint",
+                        "skipRows": "GLint"
+                    },
+                    "methods": [
+                        "ReadbackState()",
+                        "~ReadbackState()"
+                    ],
+                    "namespace": "assist::visual::ffmpeg"
+                },
+                "Recorder": {
+                    "bases": [
+                        "VideoRecorder"
+                    ],
+                    "members": {
+                        "m_encoder": "Mp4Encoder",
+                        "m_fps": "int",
+                        "m_height": "int",
+                        "m_lastPts": "int64_t",
+                        "m_path": "std::string",
+                        "m_pixels": "std::vector<uint8_t>",
+                        "m_quality": "int",
+                        "m_start": "Clock::time_point",
+                        "m_status": "std::string",
+                        "m_width": "int"
+                    },
+                    "methods": [
+                        "~Recorder() override",
+                        "bool recording() const override",
+                        "bool records(const MainWindow* window) const override",
+                        "std::string & status() const override",
+                        "void start(MainWindow* window, const std::string& scene, int fps, int quality) override",
+                        "void stop() override",
+                        "void capture(MainWindow* window) override",
+                        "void fail(const std::string& error)"
+                    ],
+                    "namespace": "assist::visual::ffmpeg"
+                }
+            },
+            "file_hash": "6d4bc9d83a00457e",
+            "include_path": "assist/visual/ffmpeg/Recorder.cpp"
+        }
+    }
+}

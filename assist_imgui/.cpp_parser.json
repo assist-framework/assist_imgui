@@ -11,7 +11,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "a6e1df5d373475a5",
+            "file_hash": "b97a99dfed88b62e",
             "include_path": "assist/visual/Utils.h"
         },
         "src/assist/visual/VisualFactory.cpp": {
@@ -33,11 +33,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "6e6040939b20c4b4",
+            "file_hash": "7cf8a05355571dac",
             "include_path": "assist/visual/VisualFactory.h"
         },
         "src/assist/visual/custom_gui/BaseCustomGUI.cpp": {
-            "file_hash": "bd517ff3316d6e46",
+            "file_hash": "c86bbe291d5cfc0d",
             "include_path": "assist/visual/custom_gui/BaseCustomGUI.cpp"
         },
         "src/assist/visual/custom_gui/BaseCustomGUI.h": {
@@ -73,7 +73,7 @@
                     ],
                     "namespace": "assist::visual"
                 },
-                "CustomGui": {
+                "CustomGuiContainer": {
                     "bases": [
                         "core::InternalData",
                         "core::CreationCallbackNotifyer"
@@ -88,7 +88,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "fe52e16b00ff7f4c",
+            "file_hash": "40c0b42b9787ff7b",
             "include_path": "assist/visual/custom_gui/BaseCustomGUI.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/CustomGuiContext.h": {
@@ -123,7 +123,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "388dd7cb5af4430d",
+            "file_hash": "cd52285d8d166fc6",
             "include_path": "assist/visual/custom_gui/CustomGUI/CustomGuiContext.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h": {
@@ -201,18 +201,14 @@
                     ],
                     "methods": [
                         "void draw(MainWindow *) override",
-                        "unsigned count_task(core::TaskNode *task, std::set<core::InternalDataContainer *> & other)",
-                        "void draw_task_node(core::TaskNode *task, std::set<core::InternalDataContainer *> & other)",
-                        "unsigned count_data(core::BaseDataNode *data, std::set<core::InternalDataContainer *> & other)",
-                        "unsigned count_context(core::Context * ctx,std::set<core::InternalDataContainer * > & other)",
-                        "unsigned count_other(const std::set<core::InternalDataContainer * > & other)",
-                        "void draw_data_node(core::BaseDataNode *data,std::set<core::InternalDataContainer *> & other)",
+                        "void draw_task_node(core::TaskNode *task)",
+                        "void draw_data_node(core::BaseDataNode *data)",
                         "void drawInternalDatas(const core::InternalDataContainer & idc)"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "11241dd296a54ed",
+            "file_hash": "4cc2d2dc8df70e86",
             "include_path": "assist/visual/custom_gui/CustomGUI/SelectionInternalData.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/TypeConvInspector.cpp": {
@@ -288,7 +284,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "f95c71f588428288",
+            "file_hash": "14ed247014fc2a68",
             "include_path": "assist/visual/custom_gui/CustomGUI/WidgetInspector.h"
         },
         "src/assist/visual/custom_gui/CustomGUIFactory.cpp": {
@@ -385,7 +381,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "9faa7c5ff8c39e2",
+            "file_hash": "33639f57c22730c0",
             "include_path": "assist/visual/custom_gui/CustomGUIFactory.h"
         },
         "src/assist/visual/custom_gui/FactoryInspectorGui.cpp": {
@@ -450,7 +446,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "1b82940bd4759e5e",
+            "file_hash": "fa809fd78ac0d494",
             "include_path": "assist/visual/custom_gui/MainMenuBar.cpp"
         },
         "src/assist/visual/custom_gui/MainMenuBar.h": {
@@ -463,6 +459,10 @@
                     "namespace": "assist::visual"
                 },
                 "MenuBar": {
+                    "members": {
+                        "fps": "int",
+                        "quality": "int"
+                    },
                     "methods": [
                         "~MenuBar()",
                         "void draw_menu()",
@@ -491,6 +491,14 @@
                         "~MenuBarItem()",
                         "void draw()"
                     ],
+                    "namespace": "assist::visual"
+                },
+                "RecordingSettings": {
+                    "internal-class": "MenuBar",
+                    "members": {
+                        "fps": "int",
+                        "quality": "int"
+                    },
                     "namespace": "assist::visual"
                 },
                 "SubMenuBar": {
@@ -523,7 +531,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "f937c76dafaca835",
+            "file_hash": "9a47a079648a435e",
             "include_path": "assist/visual/custom_gui/MainMenuBar.h"
         },
         "src/assist/visual/imgui.h": {
@@ -925,7 +933,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "e291415b625f4c4d",
+            "file_hash": "737abba1577d852b",
             "include_path": "assist/visual/widget/WidgetData.h"
         },
         "src/assist/visual/widget/WidgetFactory.cpp": {
@@ -1017,17 +1025,21 @@
                     "bases": [
                         "BaseImguiWindow"
                     ],
+                    "members": {
+                        "m_selectedTab": "std::string"
+                    },
                     "methods": [
+                        "void selectTab(const std::string& name) override",
                         "void draw_window() override"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "1efe03d0fd100e2f",
+            "file_hash": "15d93764fd50d664",
             "include_path": "assist/visual/window/ImguiWindow.h"
         },
         "src/assist/visual/window/MainWindow.cpp": {
-            "file_hash": "e806c115f02dc10",
+            "file_hash": "c529eeb756cf00b5",
             "include_path": "assist/visual/window/MainWindow.cpp"
         },
         "src/assist/visual/window/MainWindow.h": {
@@ -1099,6 +1111,7 @@
                         "void setPos(std::pair<int,int> pos)",
                         "void setSize(std::pair<int,int> size)",
                         "void setFrequency(double f)",
+                        "void selectTab(const std::string&)",
                         "void close_window()",
                         "std::type_info & getTypeInfo() const",
                         "bool want_to_close() const"
@@ -1110,8 +1123,20 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "76e6a41eaf7a091e",
+            "file_hash": "63e1cdb0332e8a62",
             "include_path": "assist/visual/window/MainWindow.h"
+        },
+        "src/assist/visual/window/VideoRecorder.h": {
+            "classes": {
+                "VideoRecorder": {
+                    "methods": [
+                        "~VideoRecorder()"
+                    ],
+                    "namespace": "assist::visual"
+                }
+            },
+            "file_hash": "19abc8ec1538b6a6",
+            "include_path": "assist/visual/window/VideoRecorder.h"
         },
         "src/assist/visual/window/WindowBackend.h": {
             "classes": {
@@ -1133,11 +1158,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "2480dd54621ace80",
+            "file_hash": "5d3e68341c7d0257",
             "include_path": "assist/visual/window/WindowBackend.h"
         },
         "src/initPlugin.cpp": {
-            "file_hash": "8fc114d278d092cf",
+            "file_hash": "103103817a1190a7",
             "include_path": "initPlugin.cpp"
         }
     }
