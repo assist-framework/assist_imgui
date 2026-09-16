@@ -446,7 +446,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "fa809fd78ac0d494",
+            "file_hash": "e77e47eb03144fb8",
             "include_path": "assist/visual/custom_gui/MainMenuBar.cpp"
         },
         "src/assist/visual/custom_gui/MainMenuBar.h": {

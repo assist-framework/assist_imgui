@@ -47,6 +47,11 @@ void MenuBar::draw_record_button() {
         if (!recorder->status().empty()) ImGui::TextWrapped("%s", recorder->status().c_str());
         ImGui::EndPopup();
     }
+
+    if (recorder->recording())
+        ImGui::GetIO().MouseDrawCursor = true;
+    else
+        ImGui::GetIO().MouseDrawCursor = false;
 }
 
 void MenuBar::draw_screenshot_button() {
