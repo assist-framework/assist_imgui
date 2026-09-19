@@ -80,7 +80,7 @@
                     "methods": [
                         "GLRenderingFrame()",
                         "double get_rendering_factor()",
-                        "~GLRenderingFrame()",
+                        "~GLRenderingFrame() override",
                         "void deleteBuffers()",
                         "void initVisual(double sz_x, double sz_y)",
                         "char *GetGlExtensionsList()",
@@ -113,7 +113,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "6cf7b3af57ab2661",
+            "file_hash": "6d394d4df7c7fe9b",
             "include_path": "assist/gl/GLRenderingFrame.h"
         },
         "src/assist/gl/OpenGlViewer.cpp": {

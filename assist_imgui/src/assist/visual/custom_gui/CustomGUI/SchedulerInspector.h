@@ -11,7 +11,7 @@ namespace assist::visual {
 class SchedulerInspector : public assist::visual::BaseCustomGUI {
 public:
 
-    virtual ~SchedulerInspector() {}
+    ~SchedulerInspector() override {}
 
     void draw(assist::visual::MainWindow *) override {
         ImGui::Text("Scheduler Inspector - Running: %s, FPS: %u",

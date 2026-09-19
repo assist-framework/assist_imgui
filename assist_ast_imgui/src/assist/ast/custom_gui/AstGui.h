@@ -21,7 +21,7 @@ public:
         m_model_parser = NULL;        
     }
 
-    virtual void draw(MainWindow *) override {
+    void draw(MainWindow *) override {
         if (ImGui::BeginTabBar("##XMLLoadersTabs",ImGuiTabBarFlags_Reorderable | ImGuiTabBarFlags_AutoSelectNewTabs)) {
             if (ImGui::BeginTabItem("model")) {
                 draw_model_tab();

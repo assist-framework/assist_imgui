@@ -65,7 +65,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "5059ae9dc77f8551",
+            "file_hash": "21b994ed1c540f4a",
             "include_path": "assist/ast/custom_gui/AstGui.h"
         },
         "src/assist/ast/initPlugin.cpp": {

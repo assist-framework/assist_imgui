@@ -26,7 +26,7 @@ public:
     BaseImguiWindow()
     : m_imguicontext(NULL) {}
 
-    virtual ~BaseImguiWindow() {
+    ~BaseImguiWindow() override {
         if (VideoRecorder::instance() && VideoRecorder::instance()->records(this))
             VideoRecorder::instance()->stop();
         if (m_imguicontext)

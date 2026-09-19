@@ -28,7 +28,7 @@ public :
         setDefaultName();
     }
 
-    virtual ~BaseCustomGUI() {}
+    ~BaseCustomGUI() override {}
 
     virtual void setDefaultName() {
         setName(getClassName() + "_" + std::to_string((size_t) this));

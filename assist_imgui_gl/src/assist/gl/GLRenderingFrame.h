@@ -58,7 +58,7 @@ public:
     double get_rendering_factor() { return m_rendering_factor; }
 
 
-    virtual ~GLRenderingFrame()
+    ~GLRenderingFrame() override
     {
         deleteBuffers();
     }

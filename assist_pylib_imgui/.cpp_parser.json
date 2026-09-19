@@ -63,7 +63,7 @@
                     ],
                     "methods": [
                         "PyInspectorGui()",
-                        "void draw(visual::MainWindow *)",
+                        "void draw(visual::MainWindow *) override",
                         "void showRegisteredMethods()",
                         "void showBuiltMethods()",
                         "void showRegisteredAttributes()",
@@ -72,7 +72,7 @@
                     "namespace": "assist::visual::imgui"
                 }
             },
-            "file_hash": "1dc5c26f10c4a91a",
+            "file_hash": "1cb2768ea9e2af14",
             "include_path": "assist/pylib/visual/imgui/PyInspectorGui.h"
         },
         "src/assist/pylib/widget/PyFunctionWidget.cpp": {

@@ -119,7 +119,7 @@ void MenuBar::draw_screenshot_button() {
 class MenuContext: public BaseMenuBar {
 public:
 
-    virtual ~MenuContext() {}
+    ~MenuContext() override {}
 
     void draw() override {
         auto backend = core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
@@ -144,7 +144,7 @@ public:
 class LoadPluginMenu : public BaseMenuBar {
 public:
 
-    virtual ~LoadPluginMenu() {}
+    ~LoadPluginMenu() override {}
 
     void doLoadPlugin() {
         m_pluginFileDialog.SetPwd(assist::core::helper::PluginRepository::getPluginDirPath());

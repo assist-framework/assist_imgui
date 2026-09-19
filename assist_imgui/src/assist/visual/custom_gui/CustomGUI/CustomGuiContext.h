@@ -88,7 +88,7 @@ public:
     }
 
 
-    void draw(MainWindow * w) {
+    void draw(MainWindow * w) override {
         ImGui::PushID(this);
         ImGui::Text("Info:");
 

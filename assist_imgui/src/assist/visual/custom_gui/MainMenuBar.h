@@ -31,9 +31,9 @@ public:
     MenuBarItem(std::string n)
     : m_name(n) {}
 
-    virtual ~MenuBarItem() {}
+    ~MenuBarItem() override {}
 
-    virtual void draw() {
+    void draw() override {
         if (ImGui::MenuItem(m_name.c_str())) {
             select();
         }
@@ -52,9 +52,9 @@ public:
 
     SubMenuBar(std::string n) : m_name(n) {}
 
-    virtual ~SubMenuBar() {}
+    ~SubMenuBar() override {}
 
-    virtual void draw() override {
+    void draw() override {
         if (ImGui::BeginMenu(m_name.c_str())) {
             draw_menu();
             draw_child();

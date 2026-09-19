@@ -61,7 +61,7 @@
                     },
                     "methods": [
                         "BaseCustomGUI()",
-                        "~BaseCustomGUI()",
+                        "~BaseCustomGUI() override",
                         "void setDefaultName()",
                         "void setName(const std::string name)",
                         "std::string & getName() const",
@@ -88,7 +88,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "40c0b42b9787ff7b",
+            "file_hash": "827d44a6bbb9cfbc",
             "include_path": "assist/visual/custom_gui/BaseCustomGUI.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/CustomGuiContext.h": {
@@ -117,13 +117,13 @@
                         "void draw_custom_gui(BaseCustomGUI * custom_gui)",
                         "void openFlow()",
                         "void openView()",
-                        "void draw(MainWindow * w)",
+                        "void draw(MainWindow * w) override",
                         "std::type_info & getTypeInfo() const"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "cd52285d8d166fc6",
+            "file_hash": "42eadc2e22dd751a",
             "include_path": "assist/visual/custom_gui/CustomGUI/CustomGuiContext.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h": {
@@ -168,13 +168,13 @@
                         "assist::visual::BaseCustomGUI"
                     ],
                     "methods": [
-                        "~SchedulerInspector()",
+                        "~SchedulerInspector() override",
                         "void draw(assist::visual::MainWindow *) override"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "63302522d042b6b7",
+            "file_hash": "2138ae063d59fda9",
             "include_path": "assist/visual/custom_gui/CustomGUI/SchedulerInspector.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/SelectionInternalData.cpp": {
@@ -284,7 +284,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "14ed247014fc2a68",
+            "file_hash": "64ab01cb9568b3b6",
             "include_path": "assist/visual/custom_gui/CustomGUI/WidgetInspector.h"
         },
         "src/assist/visual/custom_gui/CustomGUIFactory.cpp": {
@@ -337,7 +337,7 @@
                     "internal-class": "CustomGUIFactory",
                     "methods": [
                         "Creator()",
-                        "~Creator()",
+                        "~Creator() override",
                         "BaseCustomGUI * createCustomGUI() const override"
                     ],
                     "namespace": "assist::visual"
@@ -356,7 +356,7 @@
                     "methods": [
                         "~BaseCreator()",
                         "Creator()",
-                        "~Creator()",
+                        "~Creator() override",
                         "BaseCustomGUI * createCustomGUI() const override",
                         "ClassEntry()",
                         "ClassEntry(std::string className,std::string classNamespace, size_t typeHash, BaseCreator::SPtr creator)",
@@ -381,7 +381,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "33639f57c22730c0",
+            "file_hash": "9eb75083627637d6",
             "include_path": "assist/visual/custom_gui/CustomGUIFactory.h"
         },
         "src/assist/visual/custom_gui/FactoryInspectorGui.cpp": {
@@ -428,7 +428,7 @@
                         "m_pluginFileDialog": "ImGui::FileBrowser"
                     },
                     "methods": [
-                        "~LoadPluginMenu()",
+                        "~LoadPluginMenu() override",
                         "void doLoadPlugin()",
                         "void update() override",
                         "void draw() override"
@@ -440,13 +440,13 @@
                         "BaseMenuBar"
                     ],
                     "methods": [
-                        "~MenuContext()",
+                        "~MenuContext() override",
                         "void draw() override"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "e77e47eb03144fb8",
+            "file_hash": "121ad8517b6a582e",
             "include_path": "assist/visual/custom_gui/MainMenuBar.cpp"
         },
         "src/assist/visual/custom_gui/MainMenuBar.h": {
@@ -488,8 +488,8 @@
                     },
                     "methods": [
                         "MenuBarItem(std::string n)",
-                        "~MenuBarItem()",
-                        "void draw()"
+                        "~MenuBarItem() override",
+                        "void draw() override"
                     ],
                     "namespace": "assist::visual"
                 },
@@ -519,7 +519,7 @@
                     },
                     "methods": [
                         "SubMenuBar(std::string n)",
-                        "~SubMenuBar()",
+                        "~SubMenuBar() override",
                         "void draw() override",
                         "void addItem(BaseMenuBar::SPtr m)",
                         "void draw_menu()",
@@ -531,7 +531,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "9a47a079648a435e",
+            "file_hash": "c8d3a3a9e6106459",
             "include_path": "assist/visual/custom_gui/MainMenuBar.h"
         },
         "src/assist/visual/imgui.h": {
@@ -1009,7 +1009,7 @@
                     },
                     "methods": [
                         "BaseImguiWindow()",
-                        "~BaseImguiWindow()",
+                        "~BaseImguiWindow() override",
                         "void createContext() override",
                         "void setContext() override",
                         "bool init() override",
@@ -1035,7 +1035,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "15d93764fd50d664",
+            "file_hash": "563d8e1afd7226f8",
             "include_path": "assist/visual/window/ImguiWindow.h"
         },
         "src/assist/visual/window/MainWindow.cpp": {

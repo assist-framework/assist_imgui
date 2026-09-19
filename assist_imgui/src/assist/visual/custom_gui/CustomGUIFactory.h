@@ -28,9 +28,9 @@ public:
 		Creator()
 		{}
 
-        virtual ~Creator() {}
+        ~Creator() override {}
 
-        virtual BaseCustomGUI* createCustomGUI() const override {
+        BaseCustomGUI* createCustomGUI() const override {
 			BaseCustomGUI * gui =  dynamic_cast<BaseCustomGUI*>(new GUI());
             gui->setDefaultName();
 			return gui;

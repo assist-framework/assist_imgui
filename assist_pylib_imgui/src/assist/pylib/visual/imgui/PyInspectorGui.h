@@ -18,7 +18,7 @@ public:
 
     PyInspectorGui() {}
 
-    void draw(visual::MainWindow *) {
+    void draw(visual::MainWindow *) override {
         ImGui::BeginTabBar("PyInspectorTabs",ImGuiTabBarFlags_Reorderable);
         if (ImGui::BeginTabItem("Registered Methods")) {
             showRegisteredMethods();
