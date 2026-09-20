@@ -4,6 +4,7 @@
 #include <assist/core/model/Context.h>
 #include <assist/visual/window/WindowBackend.h>
 #include <assist/visual/widget/WidgetData.h>
+#include <assist/core/helper/Scheduler.h>
 
 namespace assist::visual {
 

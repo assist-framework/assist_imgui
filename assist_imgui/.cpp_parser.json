@@ -1123,7 +1123,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "63e1cdb0332e8a62",
+            "file_hash": "74bdd27814417d09",
             "include_path": "assist/visual/window/MainWindow.h"
         },
         "src/assist/visual/window/VideoRecorder.h": {
