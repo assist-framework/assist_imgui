@@ -58,8 +58,8 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "d_backgroundColor(_init(Vec3f(0.2f, 0.2f, 0.2f),\n                                  \"backgroundColor\",\n                                  \"Background color of the scene\"))",
-                                "d_resolution(_init(\"resolution\",\n                             \"Rendering resolution (e.g. 1920x1080)\"))"
+                                "d_backgroundColor(_init(Vec3f(0.2f, 0.2f, 0.2f),\"backgroundColor\",\"Background color of the scene\"))",
+                                "d_resolution(_init(\"resolution\",\"Rendering resolution (e.g. 1920x1080)\"))"
                             ]
                         }
                     ],
@@ -113,7 +113,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "6d394d4df7c7fe9b",
+            "file_hash": "9c2645492fff37fc",
             "include_path": "assist/gl/GLRenderingFrame.h"
         },
         "src/assist/gl/OpenGlViewer.cpp": {

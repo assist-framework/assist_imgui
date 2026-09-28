@@ -26,11 +26,8 @@ public:
     Params<std::string> d_resolution;
 
     GLRenderingFrame()
-        : d_backgroundColor(_init(Vec3f(0.2f, 0.2f, 0.2f),
-                                  "backgroundColor",
-                                  "Background color of the scene"))
-        , d_resolution(_init("resolution",
-                             "Rendering resolution (e.g. 1920x1080)"))
+    : d_backgroundColor(_init(Vec3f(0.2f, 0.2f, 0.2f),"backgroundColor","Background color of the scene"))
+    , d_resolution(_init("resolution","Rendering resolution (e.g. 1920x1080)"))
     {
         m_imageTexture = 0;
         m_frameBuff = 0;
