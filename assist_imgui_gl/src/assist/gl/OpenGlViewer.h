@@ -20,8 +20,6 @@ public:
     : m_menu(this) {
         m_local_interaction = NULL;
         m_local_camera = CameraFactory::create("AbsoluteCamera");
-        m_local_camera->resetCamera();
-
         m_opengl.setCamera(m_local_camera.get());
     }
 
