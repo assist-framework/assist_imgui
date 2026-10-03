@@ -2,10 +2,8 @@ add_subdirectory(imgui)
 add_subdirectory(imgui-filebrowser)
 
 add_assist_plugin(assist_imgui)
-add_assist_plugin(assist_imgui_gl)
 add_assist_plugin(assist_pylib_imgui)
 add_assist_plugin(assist_ast_imgui)
-add_assist_plugin(assist_ast_imgui_gl)
 
 # Keep the encoder dependency out of assist_imgui itself.
 find_package(PkgConfig QUIET)
