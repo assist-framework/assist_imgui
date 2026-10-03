@@ -85,13 +85,18 @@ namespace assist::xml::imgui {
     public:
 
         ImVec4 getColor(core::BaseData * d) override {
-            auto save_status = d->internalData().get<ast::AstSaveStatus>();
-            if (! save_status) return ImVec4(10,10,10,255);
-
-            if (save_status->getMode() == ast::AstSaveStatus::MODE_LOADED) return ImVec4(100,100,0,255);
-            else if (save_status->getMode() == ast::AstSaveStatus::MODE_FORCE_SAVE) return ImVec4(0,255,0,255);
-            else if (save_status->getMode() == ast::AstSaveStatus::MODE_FORCE_NOSAVE) return ImVec4(255,0,0,255);
-            else return ImVec4(255,255,255,255);
+            if (!d) return ImVec4(0.5f,0.5f,0.5f,1.f);
+            switch (ast::AstSaveStatus::effectiveDecision(d)) {
+            case ast::AstSaveStatus::Decision::EXCLUDE: return ImVec4(0.85f,0.2f,0.2f,1.f);
+            case ast::AstSaveStatus::Decision::LOADED: return ImVec4(1.f,0.55f,0.1f,1.f);
+            case ast::AstSaveStatus::Decision::OMIT: return ImVec4(0.5f,0.5f,0.5f,1.f);
+            case ast::AstSaveStatus::Decision::CURRENT:
+                if (auto * status = d->internalData().get<ast::AstSaveStatus>();
+                    status && status->getMode() == ast::AstSaveStatus::MODE_FORCE_SAVE)
+                    return ImVec4(0.2f,0.78f,0.32f,1.f);
+                return ImVec4(0.25f,0.5f,1.f,1.f);
+            }
+            return ImVec4(0.5f,0.5f,0.5f,1.f);
         }
 
         void change_mode(core::BaseData * d) override {
