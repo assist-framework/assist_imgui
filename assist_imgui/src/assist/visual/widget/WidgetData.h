@@ -30,6 +30,15 @@ public:
                     ImGui::GetContentRegionAvail().y);
     }
 
+    // Hosts with an explicit layout rectangle (notably the node editor) must
+    // be able to pass that logical region directly.  Falling back to
+    // GetContentRegionAvail() inside the widget makes the widget size depend on
+    // the current ImGui window/zoom and can feed screen-space measurements back
+    // into persistent node geometry.
+    inline void drawInRegion(float width, float height) {
+        draw_widget(width, height);
+    }
+
 private:
     virtual void draw(float w, float h) = 0;
 
@@ -227,7 +236,7 @@ public:
 
 		// Create the dropdown list
 		// Using the generic BeginCombo() API, you have full control over how to display the combo contents.
-		// (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
+		// (your selection data could be an index, a pointer to the object, an id of the object, a flag intrusively
 		// stored in the object itself, etc.)
 		unsigned item_current_idx = 0; // Here we store our selection data as an index.
 		bool hasSelected = false;
@@ -596,7 +605,7 @@ public:
             ImGui::EndTable();
         }
 
-        // Ligne finale pour le bouton "Add / Remove"
+        // Ligne finale pour le bouton "+/-"
         if (ImGui::Button("+/-##popup"))
             ImGui::OpenPopup("EditVectorPopup");
 
