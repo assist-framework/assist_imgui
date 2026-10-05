@@ -99,12 +99,14 @@
                     ],
                     "methods": [
                         "ImVec4 getColor(core::BaseData * d) override",
+                        "char * getStatusText(core::BaseData * d) override",
+                        "char * getStatusTooltip(core::BaseData * d) override",
                         "void change_mode(core::BaseData * d) override"
                     ],
                     "namespace": "assist::xml::imgui"
                 }
             },
-            "file_hash": "f159624e41616142",
+            "file_hash": "adea45f32f779174",
             "include_path": "assist/ast/initPlugin.cpp"
         },
         "src/assist/xml/XML_Backend.h": {

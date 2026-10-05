@@ -23,6 +23,44 @@ namespace assist::xml::imgui {
             return ImVec4(0.5f,0.5f,0.5f,1.f);
         }
 
+        const char * getStatusText(core::BaseData * d) override {
+            if (!d) return "Save status unavailable";
+
+            switch (ast::AstSaveStatus::effectiveDecision(d)) {
+            case ast::AstSaveStatus::Decision::EXCLUDE:
+                return "Will not be saved (forced)";
+            case ast::AstSaveStatus::Decision::LOADED:
+                return "Will preserve the loaded value";
+            case ast::AstSaveStatus::Decision::OMIT:
+                return "Will be omitted (default value)";
+            case ast::AstSaveStatus::Decision::CURRENT:
+                if (auto * status = d->internalData().get_or_create<ast::AstSaveStatus>();
+                    status && status->getMode() == ast::AstSaveStatus::MODE_FORCE_SAVE)
+                    return "Will save the current value (forced)";
+                return "Will save the current value";
+            }
+            return "Save status unavailable";
+        }
+
+        const char * getStatusTooltip(core::BaseData * d) override {
+            if (!d) return "Save status unavailable.";
+
+            switch (ast::AstSaveStatus::effectiveDecision(d)) {
+            case ast::AstSaveStatus::Decision::EXCLUDE:
+                return "Red — Forced no-save: this data will not be written to the AST file.";
+            case ast::AstSaveStatus::Decision::LOADED:
+                return "Orange — Loaded value: saving keeps the original value loaded from the AST file.";
+            case ast::AstSaveStatus::Decision::OMIT:
+                return "Gray — Default value: this data is unchanged/default and will be omitted from the AST file.";
+            case ast::AstSaveStatus::Decision::CURRENT:
+                if (auto * status = d->internalData().get_or_create<ast::AstSaveStatus>();
+                    status && status->getMode() == ast::AstSaveStatus::MODE_FORCE_SAVE)
+                    return "Green — Forced save: the current value will be written to the AST file even if it would normally be omitted.";
+                return "Blue — Modified data: the current value will be written to the AST file.";
+            }
+            return "Save status unavailable.";
+        }
+
         void change_mode(core::BaseData * d) override {
             if (auto s = d->internalData().get_or_create<ast::AstSaveStatus>()) s->change_mode();
         }

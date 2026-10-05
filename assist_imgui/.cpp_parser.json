@@ -8,14 +8,18 @@
                     "bases": [
                         "core::InternalData"
                     ],
+                    "methods": [
+                        "char * getStatusText(core::BaseData *)",
+                        "char * getStatusTooltip(core::BaseData * d)"
+                    ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "b97a99dfed88b62e",
+            "file_hash": "35f2c13cf38f4f24",
             "include_path": "assist/visual/Utils.h"
         },
         "src/assist/visual/VisualFactory.cpp": {
-            "file_hash": "a1424139a5125c1b",
+            "file_hash": "1263909586897cc4",
             "include_path": "assist/visual/VisualFactory.cpp"
         },
         "src/assist/visual/VisualFactory.h": {

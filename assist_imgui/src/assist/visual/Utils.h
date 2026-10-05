@@ -28,9 +28,9 @@ inline static bool comboSelection(const std::vector<std::string> & input, unsign
 
     // Create the dropdown list
     // Using the generic BeginCombo() API, you have full control over how to display the combo contents.
-    // (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
+    // (your selection data could be an index, a pointer to the object, an id of the object, a flag intrusively
     // stored in the object itself, etc.)
-    unsigned item_current_idx = preview; // Here we store your selection data as an index.
+    unsigned item_current_idx = preview; // Here we store our selection data as an index.
     bool hasSelected = false;
     const char* combo_preview_value = input[preview].c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
     if (ImGui::BeginCombo(comboText.c_str(), combo_preview_value, 0))
@@ -111,151 +111,132 @@ public:
 
     virtual void change_mode(core::BaseData *) = 0;
 
+    // Optional human-readable explanation of the effective persistence result.
+    // Keep a default implementation so non-AST frontends implementing this
+    // interface do not need to know about AST save semantics.
+    virtual const char * getStatusText(core::BaseData *) { return nullptr; }
+    virtual const char * getStatusTooltip(core::BaseData * d) { return getStatusText(d); }
+
 };
 
-static inline ImguiClickParamUtils * get_save_status_controller()
-{
-    auto * root = core::RootContext::getRootContext();
-    return root ? root->internalData().get<ImguiClickParamUtils>() : nullptr;
-}
+// Draw the semantic persistence explanation without opening its own tooltip.
+// This is deliberately shared by every ImGui host (tree/menu/OpenGL and the
+// Node Editor) so save colors cannot acquire different meanings in each view.
+inline bool draw_save_status_tooltip_content(core::BaseData * d, ImguiClickParamUtils * click = nullptr) {
+    if (!d) return false;
+    if (!click)
+        click = core::RootContext::getRootContext()->internalData().get<ImguiClickParamUtils>();
+    if (!click) return false;
 
-static void save_status_controller(core::BaseData * d,const char * name, ImguiClickParamUtils * click) {
-    ImGui::PushStyleColor(ImGuiCol_Text,click->getColor(d)) ;
+    const char * summary = click->getStatusText(d);
+    const char * tooltip = click->getStatusTooltip(d);
+    const bool hasSummary = summary && summary[0] != '\0';
+    const bool hasTooltip = tooltip && tooltip[0] != '\0';
 
-    if (ImGui::Button(name)) {
-        click->change_mode(d);
+    if (!hasSummary && !hasTooltip) {
+        ImGui::TextDisabled("Save status description unavailable.");
+        return false;
     }
 
-
-    ImGui::PopStyleColor() ;
+    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
+    if (hasSummary)
+        ImGui::TextUnformatted(summary);
+    if (hasTooltip && (!hasSummary || tooltip != summary))
+        ImGui::TextDisabled("%s", tooltip);
+    ImGui::PopTextWrapPos();
+    ImGui::Separator();
+    ImGui::TextDisabled("Click to change save mode/color.");
+    return true;
 }
 
-// Shared Data inspector used by menus and generic TabView/popup renderers.
-// Keep widgets lazy: querying/instantiating a specialized widget only happens
-// after the user explicitly expands the Data row.
-static inline void draw_data_inspector(core::BaseData * d, const char * label = nullptr)
-{
-    if (!d)
+// Canonical save-state control used by popup, side-panel and OpenGL-style
+// inspectors: a compact colored dot rather than a colored text button.  The
+// semantic tooltip is shared with Node Editor data-pin tooltips above.
+inline void save_status_controller(core::BaseData * d,const char * name, ImguiClickParamUtils * click) {
+    if (!d || !click) {
+        if (name) ImGui::TextUnformatted(name);
         return;
+    }
 
     ImGui::PushID(d);
 
-    const char * text = label ? label : d->getName();
-    const float status_width = ImGui::GetFrameHeight();
-    bool opened = false;
+    const float hitSize = ImGui::GetFrameHeight();
+    const float radius = std::max(3.0f, ImGui::GetFontSize() * 0.27f);
+    ImGui::InvisibleButton("##save_status", ImVec2(hitSize, hitSize));
+    const bool hovered = ImGui::IsItemHovered();
+    const bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
 
-    if (ImGui::BeginTable("##data_row", 2,
-                          ImGuiTableFlags_SizingStretchProp |
-                          ImGuiTableFlags_NoSavedSettings)) {
-        ImGui::TableSetupColumn("##data_name", ImGuiTableColumnFlags_WidthStretch);
-        ImGui::TableSetupColumn("##data_status", ImGuiTableColumnFlags_WidthFixed,
-                                status_width);
-        ImGui::TableNextRow(ImGuiTableRowFlags_None, ImGui::GetFrameHeight());
+    const ImVec2 min = ImGui::GetItemRectMin();
+    const ImVec2 max = ImGui::GetItemRectMax();
+    const ImVec2 center((min.x + max.x) * 0.5f, (min.y + max.y) * 0.5f);
+    ImDrawList * drawList = ImGui::GetWindowDrawList();
+    drawList->AddCircleFilled(center, radius, ImGui::GetColorU32(click->getColor(d)), 16);
+    drawList->AddCircle(center, radius, ImGui::GetColorU32(ImGuiCol_Border), 16, 1.0f);
 
-        ImVec4 row_color = ImGui::GetStyleColorVec4(ImGuiCol_Header);
-        row_color.w = std::min(row_color.w, 0.34f);
-        ImGui::TableSetBgColor(
-            ImGuiTableBgTarget_RowBg0,
-            ImGui::ColorConvertFloat4ToU32(row_color));
+    if (clicked)
+        click->change_mode(d);
 
-        ImGui::TableSetColumnIndex(0);
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 1.f, 1.f, 1.f));
-        opened = ImGui::TreeNodeEx(
-            "##data_tree",
-            ImGuiTreeNodeFlags_OpenOnArrow |
-            ImGuiTreeNodeFlags_OpenOnDoubleClick |
-            ImGuiTreeNodeFlags_SpanAvailWidth |
-            ImGuiTreeNodeFlags_NoTreePushOnOpen,
-            "%s",
-            (text && *text) ? text : "<data>");
-        ImGui::PopStyleColor();
-
-        ImGui::TableSetColumnIndex(1);
-        const float diameter = std::max(8.0f, ImGui::GetFontSize() * 0.58f);
-        const float hit_size = std::max(diameter + 6.0f, ImGui::GetTextLineHeight());
-        const float x = ImGui::GetCursorPosX()
-                      + std::max(0.0f,
-                                 (ImGui::GetContentRegionAvail().x - hit_size) * 0.5f);
-        ImGui::SetCursorPosX(x);
-
-        auto * click = get_save_status_controller();
-        if (ImGui::InvisibleButton("##save_status", ImVec2(hit_size, hit_size)) && click)
-            click->change_mode(d);
-
-        const ImVec4 dot_color = click
-                               ? click->getColor(d)
-                               : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
-        const ImVec2 min = ImGui::GetItemRectMin();
-        const ImVec2 max = ImGui::GetItemRectMax();
-        const ImVec2 center((min.x + max.x) * 0.5f,
-                            (min.y + max.y) * 0.5f);
-        ImGui::GetWindowDrawList()->AddCircleFilled(
-            center,
-            diameter * 0.5f,
-            ImGui::ColorConvertFloat4ToU32(dot_color),
-            16);
-
-        const bool hovered = ImGui::IsItemHovered();
-        if (hovered) {
-            ImGui::GetWindowDrawList()->AddCircle(
-                center,
-                diameter * 0.5f + 2.0f,
-                ImGui::GetColorU32(ImGuiCol_ButtonHovered),
-                16,
-                2.0f);
-        }
-
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) {
-            ImGui::BeginTooltip();
-            ImGui::TextUnformatted("Scene save / persistence");
-            ImGui::Separator();
-            if (click) {
-                ImGui::TextUnformatted("The dot color shows the current persistence mode.");
-                ImGui::TextUnformatted("Click to cycle how this Data is handled when the scene is serialized.");
-            } else {
-                ImGui::TextUnformatted("No persistence controller is available for this Data.");
-            }
-            ImGui::EndTooltip();
-        }
-
-        ImGui::EndTable();
+    if (hovered) {
+        ImGui::BeginTooltip();
+        // Query after change_mode(): a click updates the explanation in the
+        // same frame and describes the state that will actually be saved.
+        draw_save_status_tooltip_content(d, click);
+        ImGui::EndTooltip();
     }
 
-    ImGui::Dummy(ImVec2(0.0f, 2.0f));
-
-    if (opened) {
-        ImGui::Indent(ImGui::GetTreeNodeToLabelSpacing());
-
-        const core::ParamsContainer* pc = core::helper::AbiCast::abi_dynamic_cast<core::ParamsContainer>(
-            d->getValueVoid(), d->getDataTypeInfo());
-        if (pc) {
-            for (auto * p : pc->getParams())
-                draw_data_inspector(p);
-        }
-
-        ImGui::PushItemWidth(-1.0f);
-        if (auto * widget = get_widget(d)) {
-            widget->draw();
-        } else {
-            const std::string value = d->getValueString();
-            if (!value.empty())
-                ImGui::TextWrapped("%s", value.c_str());
-            else
-                ImGui::TextDisabled("No widget/value available.");
-        }
-        ImGui::PopItemWidth();
-
-        ImGui::Unindent(ImGui::GetTreeNodeToLabelSpacing());
+    if (name && name[0] != '\0') {
+        ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted(name);
     }
 
     ImGui::PopID();
 }
 
-// Backward-compatible entry point used by the generic TabViewFactory and
-// existing SOFA/ASSIST tree renderers. Keep it as a thin wrapper so popup
-// windows and menus can converge on draw_data_inspector without duplicating UI.
 static inline void draw_tree_param(core::BaseData * d,const char * label = NULL) {
-    draw_data_inspector(d, label);
+    ImGuiID id = (size_t) (long) d;
+
+    ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
+
+    bool show_widget = false;
+    ImGui::PushItemWidth(10);
+    ImGui::PushID(d);
+    if (ImGui::TreeNodeEx("",0)) {
+        show_widget = true;
+    }
+    ImGui::PopID();
+    ImGui::PopItemWidth();
+    ImGui::SameLine();
+
+    const char * text = (label == NULL) ? d->getName() : label;
+
+    auto click = core::RootContext::getRootContext()->internalData().get<ImguiClickParamUtils>();
+    if (click == NULL)  {
+        ImGui::Text("%s",text);
+    } else {
+        save_status_controller(d,text,click);
+    }
+
+    ImGui::Separator();
+
+    if (show_widget) {
+        const core::ParamsContainer* pc = core::helper::AbiCast::abi_dynamic_cast<core::ParamsContainer>(d->getValueVoid(),d->getDataTypeInfo());
+        if (pc) {
+            ImGui::Indent();
+            for (auto p : pc->getParams()) {
+                draw_tree_param(p);
+            }
+            ImGui::Unindent();
+        }
+
+        auto widget = get_widget(d);
+        if (widget) widget->draw();
+
+        ImGui::TreePop(); // for the hidden tree push above
+    }
+
+
+    ImGui::EndChild();
 }
 
 

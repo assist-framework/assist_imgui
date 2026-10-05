@@ -14,9 +14,41 @@ namespace assist::visual {
 
 // static void defaultActionNode (core::BaseNode * ) {}
 
-static void defaultTabNode (core::BaseNode * ) {}
+static void drawNodeLog(core::BaseNode * node) {
+    const auto & log = node->getInternalStream();
+    if (log.empty()) {
+        ImGui::TextDisabled("No log messages.");
+        return;
+    }
 
-static void defaultTreeNode(core::BaseNode * node) {
+    // BaseNode::sout and BaseNode::serr both feed getInternalStream(), with
+    // their INFO/ERROR prefixes preserved. A read-only multiline input keeps
+    // the text selectable/copyable without allowing the UI to mutate the log.
+    std::string selectableLog = log;
+    ImGui::InputTextMultiline("##BaseNodeLog",
+                              selectableLog.data(),
+                              selectableLog.size() + 1,
+                              ImVec2(-1.0f, -1.0f),
+                              ImGuiInputTextFlags_ReadOnly);
+}
+
+static void drawNodeLogTab(core::BaseNode * node) {
+    if (ImGui::BeginTabItem("Logs")) {
+        drawNodeLog(node);
+        ImGui::EndTabItem();
+    }
+}
+
+static void defaultTabNode (core::BaseNode * node) {
+    ImGui::PushID(node);
+    if (ImGui::BeginTabBar("##BaseNodePopupTabs")) {
+        drawNodeLogTab(node);
+        ImGui::EndTabBar();
+    }
+    ImGui::PopID();
+}
+
+static void drawDefaultTreeNode(core::BaseNode * node) {
     if (ImGui::TreeNodeEx(node->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
         for (auto p : node->getParams()) {
             draw_tree_param(p);
@@ -34,9 +66,20 @@ static void defaultTreeNode(core::BaseNode * node) {
     }
 }
 
+static void defaultTreeNode(core::BaseNode * node) {
+    ImGui::PushID(node);
+    if (ImGui::BeginTabBar("##BaseNodeInspectorTabs")) {
+        if (ImGui::BeginTabItem("Params")) {
+            drawDefaultTreeNode(node);
+            ImGui::EndTabItem();
+        }
+        drawNodeLogTab(node);
+        ImGui::EndTabBar();
+    }
+    ImGui::PopID();
+}
 
-static void dataTreeView(core::BaseDataNode * data) {
-    ImGui::PushID(data);
+static void drawDataTreeView(core::BaseDataNode * data) {
     if (ImGui::TreeNodeEx(data->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::Text("ClassName : %s",data->getClassName().c_str());
         if (!data->getTemplateName().empty()) ImGui::Text("TemaplteName : %s",data->getTemplateName().c_str());
@@ -49,8 +92,19 @@ static void dataTreeView(core::BaseDataNode * data) {
             draw_tree_param(p);
         }
 
-
         ImGui::TreePop();
+    }
+}
+
+static void dataTreeView(core::BaseDataNode * data) {
+    ImGui::PushID(data);
+    if (ImGui::BeginTabBar("##DataNodeInspectorTabs")) {
+        if (ImGui::BeginTabItem("Params")) {
+            drawDataTreeView(data);
+            ImGui::EndTabItem();
+        }
+        drawNodeLogTab(data);
+        ImGui::EndTabBar();
     }
     ImGui::PopID();
 }
@@ -74,12 +128,7 @@ static void dataTabView(core::BaseDataNode * data) {
             ImGui::EndTabItem();
         }
 
-        if (! data->getInternalStream().empty()) {
-            if (ImGui::BeginTabItem("Log")) {
-                ImGui::Text("%s",data->getInternalStream().c_str());
-                ImGui::EndTabItem();
-            }
-        }
+        drawNodeLogTab(data);
 
         if (ImGui::BeginTabItem("Info")) {
             ImGui::Text("Info :");
@@ -99,8 +148,7 @@ static void dataTabView(core::BaseDataNode * data) {
 
 }
 
-static void taskTreeView(core::TaskNode * task) {
-    ImGui::PushID(task);
+static void drawTaskTreeView(core::TaskNode * task) {
     if (ImGui::TreeNodeEx(task->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::Text("ClassName : %s",task->getClassName().c_str());
         if (!task->getTemplateName().empty()) ImGui::Text("TemaplteName : %s",task->getTemplateName().c_str());
@@ -124,6 +172,18 @@ static void taskTreeView(core::TaskNode * task) {
         }
 
         ImGui::TreePop();
+    }
+}
+
+static void taskTreeView(core::TaskNode * task) {
+    ImGui::PushID(task);
+    if (ImGui::BeginTabBar("##TaskNodeInspectorTabs")) {
+        if (ImGui::BeginTabItem("Params")) {
+            drawTaskTreeView(task);
+            ImGui::EndTabItem();
+        }
+        drawNodeLogTab(task);
+        ImGui::EndTabBar();
     }
     ImGui::PopID();
 }
@@ -157,12 +217,7 @@ static void taskTabView(core::TaskNode * task) {
             ImGui::EndTabItem();
         }
 
-        if (! task->getInternalStream().empty()) {
-            if (ImGui::BeginTabItem("Log")) {
-                ImGui::Text("%s",task->getInternalStream().c_str());
-                ImGui::EndTabItem();
-            }
-        }
+        drawNodeLogTab(task);
 
         if (ImGui::BeginTabItem("Info")) {
             ImGui::Text("Info :");
@@ -192,12 +247,7 @@ static void blockTreeView(core::BlockNode * node) {
             ImGui::EndTabItem();
         }
 
-        if (! node->getInternalStream().empty()) {
-            if (ImGui::BeginTabItem("Log")) {
-                ImGui::Text("%s",node->getInternalStream().c_str());
-                ImGui::EndTabItem();
-            }
-        }
+        drawNodeLogTab(node);
 
         if (ImGui::BeginTabItem("Info")) {
             ImGui::Text("Info :");
