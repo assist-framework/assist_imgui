@@ -66,6 +66,7 @@
                         "void setName(const std::string name)",
                         "std::string & getName() const",
                         "std::string getClassName() const final",
+                        "char * description() const",
                         "void draw_from_window(MainWindow * mw) final",
                         "void setWindowId(size_t l)",
                         "size_t getWindowId() const",
@@ -88,7 +89,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "827d44a6bbb9cfbc",
+            "file_hash": "1dabfe862e9f83f6",
             "include_path": "assist/visual/custom_gui/BaseCustomGUI.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/CustomGuiContext.h": {
@@ -102,28 +103,39 @@
                             "base_calls": [],
                             "initializers": [
                                 "visual::BaseCustomGUI()",
-                                "m_move_custom(NULL)",
-                                "m_delete_custom(NULL)",
-                                "m_custom_create_idx(0)"
+                                "m_move_custom(nullptr)",
+                                "m_delete_custom(nullptr)",
+                                "m_open_popup(false)",
+                                "m_gui_status_error(false)"
                             ]
                         }
                     ],
                     "members": {
-                        "m_custom_create_idx": "unsigned",
+                        "m_gui_filter": "std::array<char, 128>",
+                        "m_gui_status": "std::string",
+                        "m_gui_status_error": "bool",
                         "m_open_popup": "bool"
                     },
                     "methods": [
                         "CustomGuiContext()",
-                        "void draw_custom_gui(BaseCustomGUI * custom_gui)",
                         "void openFlow()",
                         "void openView()",
-                        "void draw(MainWindow * w) override",
-                        "std::type_info & getTypeInfo() const"
+                        "void draw(MainWindow * window) override",
+                        "std::type_info & getTypeInfo() const",
+                        "std::vector<char> editableBuffer(const std::string & value)",
+                        "void drawHeader()",
+                        "bool matchesGuiFilter(const PluginGuiEntry & entry) const",
+                        "void drawAvailableGuis(MainWindow * window)",
+                        "void drawActiveGuis()",
+                        "void drawCustomGuiCard(BaseCustomGUI * gui)",
+                        "void applyPendingDelete()",
+                        "void handleMovePopup()",
+                        "void drawWindows()"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "42eadc2e22dd751a",
+            "file_hash": "64932d5ca5c56cc0",
             "include_path": "assist/visual/custom_gui/CustomGUI/CustomGuiContext.h"
         },
         "src/assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h": {
@@ -312,6 +324,7 @@
                             ]
                         }
                     ],
+                    "description": "m_creator ? m_creator->getDescription() : \"No description provided\"",
                     "internal-class": "CustomGUIFactory",
                     "members": {
                         "m_className": "std::string",
@@ -326,7 +339,8 @@
                         "std::string & getClassName() const",
                         "std::string & getClassNamespace() const",
                         "BaseCreator::SPtr & getCreator() const",
-                        "std::size_t & getTypeInfo() const"
+                        "std::size_t & getTypeInfo() const",
+                        "std::string getDescription() const"
                     ],
                     "namespace": "assist::visual"
                 },
@@ -334,11 +348,15 @@
                     "bases": [
                         "BaseCreator"
                     ],
+                    "description": "T::getDescription()",
                     "internal-class": "CustomGUIFactory",
                     "methods": [
                         "Creator()",
                         "~Creator() override",
-                        "BaseCustomGUI * createCustomGUI() const override"
+                        "BaseCustomGUI * createCustomGUI() const override",
+                        "std::string getDescription() const override",
+                        "auto descriptionImpl(int) -> decltype(T::getDescription(), std::string())",
+                        "std::string descriptionImpl(...)"
                     ],
                     "namespace": "assist::visual"
                 },
@@ -346,6 +364,7 @@
                     "bases": [
                         "BaseCreator"
                     ],
+                    "description": "m_creator ? m_creator->getDescription() : \"No description provided\"",
                     "members": {
                         "m_classEntry": "std::map <std::string, ClassEntry >",
                         "m_className": "std::string",
@@ -358,6 +377,9 @@
                         "Creator()",
                         "~Creator() override",
                         "BaseCustomGUI * createCustomGUI() const override",
+                        "std::string getDescription() const override",
+                        "auto descriptionImpl(int) -> decltype(T::getDescription(), std::string())",
+                        "std::string descriptionImpl(...)",
                         "ClassEntry()",
                         "ClassEntry(std::string className,std::string classNamespace, size_t typeHash, BaseCreator::SPtr creator)",
                         "~ClassEntry()",
@@ -365,6 +387,7 @@
                         "std::string & getClassNamespace() const",
                         "BaseCreator::SPtr & getCreator() const",
                         "std::size_t & getTypeInfo() const",
+                        "std::string getDescription() const",
                         "RegisterClass add(std::string )",
                         "operator int()",
                         "std::map <std::string, ClassEntry > &getEntries()",
@@ -381,7 +404,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "9eb75083627637d6",
+            "file_hash": "8b4551a1eec06ada",
             "include_path": "assist/visual/custom_gui/CustomGUIFactory.h"
         },
         "src/assist/visual/custom_gui/FactoryInspectorGui.cpp": {
@@ -418,23 +441,43 @@
             "file_hash": "7cf7f3a426a2c453",
             "include_path": "assist/visual/custom_gui/FactoryInspectorGui.h"
         },
-        "src/assist/visual/custom_gui/MainMenuBar.cpp": {
+        "src/assist/visual/custom_gui/FileMenu.cpp": {
             "classes": {
-                "LoadPluginMenu": {
+                "FileMenuController": {
                     "bases": [
-                        "BaseMenuBar"
+                        "BaseMenuBar",
+                        "std::enable_shared_from_this<FileMenuController>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_openDialog(ImGuiFileBrowserFlags_CloseOnEsc)",
+                                "m_saveDialog(ImGuiFileBrowserFlags_EnterNewFilename |\n                       ImGuiFileBrowserFlags_CloseOnEsc |\n                       ImGuiFileBrowserFlags_CreateNewDir)"
+                            ]
+                        }
                     ],
                     "members": {
-                        "m_pluginFileDialog": "ImGui::FileBrowser"
+                        "m_openDialog": "ImGui::FileBrowser",
+                        "m_saveDialog": "ImGui::FileBrowser"
                     },
                     "methods": [
-                        "~LoadPluginMenu() override",
-                        "void doLoadPlugin()",
+                        "FileMenuController()",
+                        "void draw() override",
                         "void update() override",
-                        "void draw() override"
+                        "void save()",
+                        "void saveAs()",
+                        "void openDialog()",
+                        "void configureDialog(ImGui::FileBrowser & dialog, const char * title)"
                     ],
                     "namespace": "assist::visual"
-                },
+                }
+            },
+            "file_hash": "e03574c5ca455187",
+            "include_path": "assist/visual/custom_gui/FileMenu.cpp"
+        },
+        "src/assist/visual/custom_gui/MainMenuBar.cpp": {
+            "classes": {
                 "MenuContext": {
                     "bases": [
                         "BaseMenuBar"
@@ -444,9 +487,40 @@
                         "void draw() override"
                     ],
                     "namespace": "assist::visual"
+                },
+                "ParsedPluginColor": {
+                    "members": {
+                        "next": "std::size_t",
+                        "value": "ImU32"
+                    },
+                    "namespace": "assist::visual"
+                },
+                "PluginBrowserEntry": {
+                    "members": {
+                        "loaded": "bool",
+                        "metadata": "PluginMetadata",
+                        "name": "std::string"
+                    },
+                    "namespace": "assist::visual"
+                },
+                "PluginMenu": {
+                    "bases": [
+                        "BaseMenuBar"
+                    ],
+                    "members": {
+                        "m_filter": "std::array<char, 128>",
+                        "m_open": "bool",
+                        "m_status": "std::string",
+                        "m_statusError": "bool"
+                    },
+                    "methods": [
+                        "void draw() override",
+                        "void update() override"
+                    ],
+                    "namespace": "assist::visual"
                 }
             },
-            "file_hash": "121ad8517b6a582e",
+            "file_hash": "24a997fcdaff5854",
             "include_path": "assist/visual/custom_gui/MainMenuBar.cpp"
         },
         "src/assist/visual/custom_gui/MainMenuBar.h": {
@@ -458,10 +532,22 @@
                     ],
                     "namespace": "assist::visual"
                 },
+                "FileActions": {
+                    "internal-class": "MenuBar",
+                    "members": {
+                        "extensions": "std::function<std::vector<std::string>()>",
+                        "open": "std::function<void(const std::string &)>",
+                        "save": "std::function<void(const std::string &)>"
+                    },
+                    "namespace": "assist::visual"
+                },
                 "MenuBar": {
                     "members": {
+                        "extensions": "std::function<std::vector<std::string>()>",
                         "fps": "int",
-                        "quality": "int"
+                        "open": "std::function<void(const std::string &)>",
+                        "quality": "int",
+                        "save": "std::function<void(const std::string &)>"
                     },
                     "methods": [
                         "~MenuBar()",
@@ -531,8 +617,55 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "c8d3a3a9e6106459",
+            "file_hash": "2430f618e78b3b1a",
             "include_path": "assist/visual/custom_gui/MainMenuBar.h"
+        },
+        "src/assist/visual/custom_gui/PluginGuiCatalog.cpp": {
+            "file_hash": "8996505ceb50b961",
+            "include_path": "assist/visual/custom_gui/PluginGuiCatalog.cpp"
+        },
+        "src/assist/visual/custom_gui/PluginGuiCatalog.h": {
+            "classes": {
+                "PluginGuiCatalog": {
+                    "namespace": "assist::visual"
+                },
+                "PluginGuiEntry": {
+                    "members": {
+                        "className": "std::string",
+                        "description": "std::string",
+                        "label": "std::string",
+                        "plugin": "std::string"
+                    },
+                    "namespace": "assist::visual"
+                }
+            },
+            "file_hash": "e90c4d3d02a01b2b",
+            "include_path": "assist/visual/custom_gui/PluginGuiCatalog.h"
+        },
+        "src/assist/visual/custom_gui/PluginMetadataDiagnostics.cpp": {
+            "classes": {
+                "FileIconSection": {
+                    "members": {
+                        "lines": "std::vector<std::string>"
+                    },
+                    "namespace": "assist::visual"
+                },
+                "PluginMetadataDiagnostics": {
+                    "bases": [
+                        "BaseMenuBar"
+                    ],
+                    "members": {
+                        "m_open": "bool"
+                    },
+                    "methods": [
+                        "void draw() override",
+                        "void update() override"
+                    ],
+                    "namespace": "assist::visual"
+                }
+            },
+            "file_hash": "d6cbca2569615d41",
+            "include_path": "assist/visual/custom_gui/PluginMetadataDiagnostics.cpp"
         },
         "src/assist/visual/imgui.h": {
             "file_hash": "e89a630af008ff7b",
@@ -702,6 +835,7 @@
                     ],
                     "methods": [
                         "void draw()",
+                        "void drawInRegion(float width, float height)",
                         "void update_widget()",
                         "unsigned getMinimumHeight()",
                         "void draw_widget(float w = 0, float h = 0)"
@@ -933,7 +1067,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "737abba1577d852b",
+            "file_hash": "2ee46df1dd7c021d",
             "include_path": "assist/visual/widget/WidgetData.h"
         },
         "src/assist/visual/widget/WidgetFactory.cpp": {
@@ -942,6 +1076,27 @@
         },
         "src/assist/visual/widget/WidgetFactory.h": {
             "classes": {
+                "BoundedWidget": {
+                    "bases": [
+                        "BaseWidget"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_inner(inner)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_inner": "std::unique_ptr<BaseWidget>"
+                    },
+                    "methods": [
+                        "BoundedWidget(BaseWidget* inner)",
+                        "void draw(float width, float height) override"
+                    ],
+                    "namespace": "assist::visual"
+                },
                 "Factory": {
                     "bases": [
                         "assist::core::TreeFactory<\n        WidgetFactoryTag,    \n        WidgetCreator        \n    >"
@@ -983,7 +1138,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "44d73f1976b9e1a1",
+            "file_hash": "c2899c39bb8c372b",
             "include_path": "assist/visual/widget/WidgetFactory.h"
         },
         "src/assist/visual/window/ImguiWindow.cpp": {

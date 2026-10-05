@@ -68,72 +68,31 @@
             "file_hash": "21b994ed1c540f4a",
             "include_path": "assist/ast/custom_gui/AstGui.h"
         },
+        "src/assist/ast/custom_gui/PluginBrowser.cpp": {
+            "file_hash": "389277bd61700c7f",
+            "include_path": "assist/ast/custom_gui/PluginBrowser.cpp"
+        },
+        "src/assist/ast/custom_gui/PluginBrowser.h": {
+            "classes": {
+                "PluginBrowserMenu": {
+                    "bases": [
+                        "visual::BaseMenuBar"
+                    ],
+                    "members": {
+                        "m_filter": "std::array<char, 128>",
+                        "m_open": "bool",
+                        "m_selected": "std::string",
+                        "m_status": "std::string",
+                        "m_statusError": "bool"
+                    },
+                    "namespace": "assist::ast::imgui"
+                }
+            },
+            "file_hash": "ac8ed1161610ce69",
+            "include_path": "assist/ast/custom_gui/PluginBrowser.h"
+        },
         "src/assist/ast/initPlugin.cpp": {
             "classes": {
-                "FileOpen": {
-                    "bases": [
-                        "visual::MenuBarItem"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "visual::MenuBarItem(\"Open\")"
-                            ]
-                        }
-                    ],
-                    "members": {
-                        "m_lastFolder": "std::string",
-                        "m_openFileDialog": "ImGui::FileBrowser"
-                    },
-                    "methods": [
-                        "FileOpen()",
-                        "void update() override",
-                        "void select() override"
-                    ],
-                    "namespace": "assist::xml::imgui"
-                },
-                "FileSave": {
-                    "bases": [
-                        "visual::MenuBarItem"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "visual::MenuBarItem(\"Save\")"
-                            ]
-                        }
-                    ],
-                    "methods": [
-                        "FileSave()",
-                        "void select() override"
-                    ],
-                    "namespace": "assist::xml::imgui"
-                },
-                "FileSaveAs": {
-                    "bases": [
-                        "visual::MenuBarItem"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "visual::MenuBarItem(\"Save As\")",
-                                "m_saveAsFileDialog(ImGuiFileBrowserFlags_EnterNewFilename | ImGuiFileBrowserFlags_CloseOnEsc | ImGuiFileBrowserFlags_CreateNewDir)"
-                            ]
-                        }
-                    ],
-                    "members": {
-                        "m_saveAsFileDialog": "ImGui::FileBrowser"
-                    },
-                    "methods": [
-                        "FileSaveAs()",
-                        "void update() override",
-                        "void select() override"
-                    ],
-                    "namespace": "assist::xml::imgui"
-                },
                 "ImguiClickParamUtilsImgui": {
                     "bases": [
                         "visual::ImguiClickParamUtils"
@@ -145,7 +104,7 @@
                     "namespace": "assist::xml::imgui"
                 }
             },
-            "file_hash": "1c5bdfe17b9b450b",
+            "file_hash": "f159624e41616142",
             "include_path": "assist/ast/initPlugin.cpp"
         },
         "src/assist/xml/XML_Backend.h": {

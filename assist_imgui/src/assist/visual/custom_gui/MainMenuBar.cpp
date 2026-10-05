@@ -1,9 +1,19 @@
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/visual/custom_gui/CustomGUI/CustomGuiContext.h>
-#include <assist/core/helper/PluginRepository.h>
+#include <assist/visual/custom_gui/PluginGuiCatalog.h>
 #include <assist/visual/Utils.h>
 #include <assist/core/helper/FileRepository.h>
+#include <assist/core/helper/PluginRepository.h>
+
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <cfloat>
+#include <cstdlib>
 #include <filesystem>
+#include <set>
+#include <string>
+#include <vector>
 
 namespace assist::visual {
 
@@ -65,13 +75,8 @@ void MenuBar::draw_screenshot_button() {
     const ImU32 color =
         IM_COL32(220, 220, 220, 255);
 
-    // Camera body
     draw->AddRect(pos + ImVec2(4, 7),pos + ImVec2(16, 15),color,2.0f,0,1.5f);
-
-    // Camera top
     draw->AddRectFilled(pos + ImVec2(7, 5),pos + ImVec2(12, 8),color,1.0f);
-
-    // Lens
     draw->AddCircle(pos + ImVec2(10, 11),2.5f,color,0,1.5f);
 
     if (ImGui::IsItemHovered())
@@ -115,6 +120,522 @@ void MenuBar::draw_screenshot_button() {
     }
 }
 
+namespace {
+
+using core::helper::PluginMetadata;
+
+const std::vector<std::string> & metadataSection(
+    const PluginMetadata & metadata, const std::string & name)
+{
+    static const std::vector<std::string> empty;
+    const auto it = metadata.find(name);
+    return it == metadata.end() ? empty : it->second;
+}
+
+std::string firstMetadata(
+    const PluginMetadata & metadata,
+    const std::string & name,
+    const std::string & fallback = {})
+{
+    const auto & values = metadataSection(metadata, name);
+    return values.empty() ? fallback : values.front();
+}
+
+bool pluginNamedColor(std::string name, ImU32 & color)
+{
+    std::transform(name.begin(), name.end(), name.begin(),
+        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+    if (name == "white")      color = IM_COL32(235, 235, 235, 255);
+    else if (name == "lightgray" || name == "light-grey" || name == "light-gray") color = IM_COL32(195, 195, 195, 255);
+    else if (name == "gray" || name == "grey")            color = IM_COL32(140, 140, 140, 255);
+    else if (name == "darkgray" || name == "dark-grey" || name == "dark-gray")   color = IM_COL32(72, 78, 88, 255);
+    else if (name == "blue")       color = IM_COL32(75, 145, 245, 255);
+    else if (name == "lightblue")  color = IM_COL32(115, 190, 255, 255);
+    else if (name == "cyan")       color = IM_COL32(65, 205, 220, 255);
+    else if (name == "green")      color = IM_COL32(95, 200, 135, 255);
+    else if (name == "orange")     color = IM_COL32(250, 165, 70, 255);
+    else if (name == "yellow")     color = IM_COL32(245, 210, 75, 255);
+    else if (name == "red")        color = IM_COL32(235, 90, 90, 255);
+    else if (name == "purple")     color = IM_COL32(180, 125, 235, 255);
+    else if (name == "black")      color = IM_COL32(30, 32, 36, 255);
+    else
+        return false;
+
+    return true;
+}
+
+std::vector<std::string> pluginIconTokens(const std::string & raw)
+{
+    std::vector<std::string> tokens;
+    std::size_t pos = 0;
+    while (pos < raw.size()) {
+        while (pos < raw.size() && std::isspace(static_cast<unsigned char>(raw[pos])))
+            ++pos;
+        if (pos == raw.size())
+            break;
+
+        const std::size_t begin = pos;
+        while (pos < raw.size() && !std::isspace(static_cast<unsigned char>(raw[pos])))
+            ++pos;
+        tokens.emplace_back(raw.substr(begin, pos - begin));
+    }
+
+    // Keep compatibility with early generated manifests which could still
+    // contain "icon=<primitive>" as the first token.
+    if (!tokens.empty() && tokens.front().rfind("icon=", 0) == 0)
+        tokens.front().erase(0, 5);
+
+    return tokens;
+}
+
+bool parseFloatToken(const std::string & token, float & value)
+{
+    char * end = nullptr;
+    value = std::strtof(token.c_str(), &end);
+    return end != token.c_str() && end != nullptr && *end == '\0';
+}
+
+bool parseIntToken(const std::string & token, int & value)
+{
+    char * end = nullptr;
+    const long parsed = std::strtol(token.c_str(), &end, 10);
+    if (end == token.c_str() || end == nullptr || *end != '\0')
+        return false;
+    value = static_cast<int>(parsed);
+    return true;
+}
+
+struct ParsedPluginColor {
+    ImU32 value = IM_COL32(220, 220, 220, 255);
+    std::size_t next = 0;
+};
+
+ParsedPluginColor pluginColor(const std::vector<std::string> & tokens, std::size_t index)
+{
+    ParsedPluginColor result;
+    result.next = index;
+    if (index >= tokens.size())
+        return result;
+
+    if (pluginNamedColor(tokens[index], result.value)) {
+        result.next = index + 1;
+        return result;
+    }
+
+    int r = 0, g = 0, b = 0, a = 255;
+    if (index + 2 >= tokens.size() ||
+        !parseIntToken(tokens[index], r) ||
+        !parseIntToken(tokens[index + 1], g) ||
+        !parseIntToken(tokens[index + 2], b))
+        return result;
+
+    result.next = index + 3;
+    int parsedAlpha = 255;
+    if (result.next < tokens.size() && parseIntToken(tokens[result.next], parsedAlpha)) {
+        a = parsedAlpha;
+        ++result.next;
+    }
+
+    const auto clamp = [](int value) { return std::clamp(value, 0, 255); };
+    result.value = IM_COL32(clamp(r), clamp(g), clamp(b), clamp(a));
+    return result;
+}
+
+ImVec2 pluginIconPoint(const ImVec2 & origin, float size, float x, float y)
+{
+    return origin + ImVec2(size * x / 512.0f, size * y / 512.0f);
+}
+
+void drawDefaultPluginIcon(const ImVec2 & origin, float size, bool viewPlugin)
+{
+    auto * draw = ImGui::GetWindowDrawList();
+    const ImU32 color = IM_COL32(160, 160, 160, 255);
+
+    draw->AddRect(origin + ImVec2(4, 4), origin + ImVec2(size - 4, size - 4),
+                  color, 5.0f, 0, 1.5f);
+
+    if (viewPlugin) {
+        const ImVec2 center = origin + ImVec2(size * .5f, size * .5f);
+        draw->AddCircle(center, size * .18f, color, 0, 1.5f);
+        draw->AddCircleFilled(center, size * .055f, color);
+    } else {
+        draw->AddLine(origin + ImVec2(10, size * .5f),
+                      origin + ImVec2(size - 10, size * .5f),
+                      color, 1.5f);
+    }
+}
+
+bool drawPluginIconPrimitive(const std::string & raw, const ImVec2 & origin, float size)
+{
+    auto * draw = ImGui::GetWindowDrawList();
+    const auto tokens = pluginIconTokens(raw);
+    if (tokens.empty())
+        return false;
+
+    const auto & primitive = tokens.front();
+
+    if (primitive == "line") {
+        float x1, y1, x2, y2;
+        if (tokens.size() < 5 ||
+            !parseFloatToken(tokens[1], x1) || !parseFloatToken(tokens[2], y1) ||
+            !parseFloatToken(tokens[3], x2) || !parseFloatToken(tokens[4], y2))
+            return false;
+
+        float thickness = 2.0f;
+        std::size_t colorIndex = 5;
+        float parsedThickness = 0.0f;
+        if (colorIndex < tokens.size() && parseFloatToken(tokens[colorIndex], parsedThickness)) {
+            thickness = parsedThickness;
+            ++colorIndex;
+        }
+
+        draw->AddLine(pluginIconPoint(origin,size,x1,y1),
+                      pluginIconPoint(origin,size,x2,y2),
+                      pluginColor(tokens, colorIndex).value,
+                      std::max(1.0f, thickness * size / 512.0f));
+        return true;
+    }
+
+    if (primitive == "circle" || primitive == "sphere") {
+        float x, y, radius;
+        if (tokens.size() < 4 ||
+            !parseFloatToken(tokens[1], x) || !parseFloatToken(tokens[2], y) ||
+            !parseFloatToken(tokens[3], radius))
+            return false;
+
+        float thickness = 2.0f;
+        std::size_t colorIndex = 4;
+        float parsedThickness = 0.0f;
+        if (colorIndex < tokens.size() && parseFloatToken(tokens[colorIndex], parsedThickness)) {
+            thickness = parsedThickness;
+            ++colorIndex;
+        }
+
+        draw->AddCircle(pluginIconPoint(origin,size,x,y),
+                        radius * size / 512.0f,
+                        pluginColor(tokens, colorIndex).value, 0,
+                        std::max(1.0f, thickness * size / 512.0f));
+        return true;
+    }
+
+    if (primitive == "circle-filled" || primitive == "sphere-filled") {
+        float x, y, radius;
+        if (tokens.size() < 4 ||
+            !parseFloatToken(tokens[1], x) || !parseFloatToken(tokens[2], y) ||
+            !parseFloatToken(tokens[3], radius))
+            return false;
+
+        draw->AddCircleFilled(pluginIconPoint(origin,size,x,y),
+                              radius * size / 512.0f,
+                              pluginColor(tokens, 4).value);
+        return true;
+    }
+
+    if (primitive == "rect" || primitive == "rect-filled") {
+        float x1, y1, x2, y2;
+        if (tokens.size() < 5 ||
+            !parseFloatToken(tokens[1], x1) || !parseFloatToken(tokens[2], y1) ||
+            !parseFloatToken(tokens[3], x2) || !parseFloatToken(tokens[4], y2))
+            return false;
+
+        if (primitive == "rect-filled") {
+            draw->AddRectFilled(pluginIconPoint(origin,size,x1,y1),
+                                pluginIconPoint(origin,size,x2,y2),
+                                pluginColor(tokens, 5).value);
+        } else {
+            float thickness = 2.0f;
+            std::size_t colorIndex = 5;
+            float parsedThickness = 0.0f;
+            if (colorIndex < tokens.size() && parseFloatToken(tokens[colorIndex], parsedThickness)) {
+                thickness = parsedThickness;
+                ++colorIndex;
+            }
+
+            draw->AddRect(pluginIconPoint(origin,size,x1,y1),
+                          pluginIconPoint(origin,size,x2,y2),
+                          pluginColor(tokens, colorIndex).value, 0.0f, 0,
+                          std::max(1.0f, thickness * size / 512.0f));
+        }
+        return true;
+    }
+
+    if (primitive == "text") {
+        float x, y, fontSize;
+        if (tokens.size() < 6 ||
+            !parseFloatToken(tokens[1], x) || !parseFloatToken(tokens[2], y) ||
+            !parseFloatToken(tokens[3], fontSize))
+            return false;
+
+        const auto color = pluginColor(tokens, 4);
+        if (color.next >= tokens.size())
+            return false;
+
+        std::string text = tokens[color.next];
+        for (std::size_t i = color.next + 1; i < tokens.size(); ++i) {
+            text += ' ';
+            text += tokens[i];
+        }
+
+        const float scaledFontSize = std::max(8.0f, fontSize * size / 512.0f);
+        const ImVec2 center = pluginIconPoint(origin, size, x, y);
+        const ImVec2 textSize = ImGui::GetFont()->CalcTextSizeA(
+            scaledFontSize, FLT_MAX, 0.0f, text.c_str());
+        const ImVec2 textPos(center.x - textSize.x * .5f,
+                             center.y - textSize.y * .5f);
+        draw->AddText(ImGui::GetFont(), scaledFontSize, textPos, color.value, text.c_str());
+        return true;
+    }
+
+    return false;
+}
+
+void drawPluginIcon(const PluginMetadata & metadata,
+                    const ImVec2 & origin,
+                    float size,
+                    bool viewPlugin)
+{
+    const auto & icon = metadataSection(metadata, "icon");
+    if (icon.empty()) {
+        drawDefaultPluginIcon(origin, size, viewPlugin);
+        return;
+    }
+
+    bool drewPrimitive = false;
+    for (const auto & raw : icon)
+        drewPrimitive = drawPluginIconPrimitive(raw, origin, size) || drewPrimitive;
+
+    // Invalid explicit icon data should never turn into a large visual error
+    // marker in the browser. Keep the generic glyph only as a quiet fallback.
+    if (!drewPrimitive)
+        drawDefaultPluginIcon(origin, size, viewPlugin);
+}
+
+bool pluginFilterMatches(
+    const std::string & name,
+    const PluginMetadata & metadata,
+    const char * filter)
+{
+    if (!filter || !*filter)
+        return true;
+
+    auto lower = [](std::string value) {
+        std::transform(value.begin(), value.end(), value.begin(),
+            [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return value;
+    };
+
+    const auto query = lower(filter);
+    return lower(name).find(query) != std::string::npos ||
+           lower(firstMetadata(metadata, "description")).find(query) != std::string::npos;
+}
+
+void drawPluginGroup(const char * label, const std::set<std::string> & plugins)
+{
+    if (plugins.empty() || !ImGui::BeginMenu(label))
+        return;
+
+    for (const auto & plugin : plugins)
+        ImGui::MenuItem(plugin.c_str());
+
+    ImGui::EndMenu();
+}
+
+std::string pluginPersistence(const PluginMetadata & metadata)
+{
+    const auto value = firstMetadata(metadata, "persistence", "main");
+    if (value == "view" || value == "silent")
+        return value;
+    return "main";
+}
+
+std::string pluginPersistence(const std::string & plugin)
+{
+    const auto * metadata = core::helper::PluginRepository::getPluginMetadata(plugin);
+    return metadata ? pluginPersistence(*metadata) : "main";
+}
+
+bool isBrowsablePlugin(const PluginMetadata & metadata)
+{
+    // Silent implementation helpers and autoload bridges are runtime details.
+    // Main/model plugins and view plugins are both explicit user-facing choices.
+    return pluginPersistence(metadata) != "silent" &&
+           metadataSection(metadata, "auto-load").empty();
+}
+
+struct PluginBrowserEntry {
+    std::string name;
+    PluginMetadata metadata;
+    bool loaded = false;
+};
+
+} // namespace
+
+class PluginMenu : public BaseMenuBar {
+public:
+    void draw() override
+    {
+        if (!ImGui::BeginMenu("Plugins"))
+            return;
+
+        if (ImGui::MenuItem("Browse plugins...")) {
+            core::helper::PluginRepository::refreshMetadata();
+            m_open = true;
+            m_status.clear();
+        }
+
+        ImGui::Separator();
+
+        std::set<std::string> loaded;
+        core::helper::PluginRepository::getLoadedPlugins(loaded);
+
+        std::set<std::string> modelPlugins;
+        std::set<std::string> viewPlugins;
+        std::set<std::string> silentPlugins;
+        for (const auto & plugin : loaded) {
+            const auto persistence = pluginPersistence(plugin);
+            if (persistence == "view")
+                viewPlugins.insert(plugin);
+            else if (persistence == "silent")
+                silentPlugins.insert(plugin);
+            else
+                modelPlugins.insert(plugin);
+        }
+
+        drawPluginGroup("plugins", modelPlugins);
+        drawPluginGroup("viewer", viewPlugins);
+        drawPluginGroup("silent", silentPlugins);
+
+        std::set<std::string> autoload;
+        core::helper::PluginRepository::getAutoLoadedPlugins(autoload);
+        drawPluginGroup("autoload", autoload);
+
+        std::set<std::string> internal;
+        core::helper::PluginRepository::getInternalLibs(internal);
+        drawPluginGroup("internal", internal);
+
+        std::set<std::string> system;
+        core::helper::PluginRepository::getSystemLibs(system);
+        drawPluginGroup("system", system);
+
+        ImGui::EndMenu();
+    }
+
+    void update() override
+    {
+        if (!m_open)
+            return;
+
+        if (!ImGui::Begin("Assist Plugins", &m_open, ImGuiWindowFlags_AlwaysAutoResize)) {
+            ImGui::End();
+            return;
+        }
+
+        const auto manifests = core::helper::PluginRepository::getPluginMetadata();
+        std::vector<PluginBrowserEntry> entries;
+        entries.reserve(manifests.size());
+
+        for (const auto & [name, metadata] : manifests) {
+            if (!isBrowsablePlugin(metadata) ||
+                !pluginFilterMatches(name, metadata, m_filter.data()))
+                continue;
+
+            entries.push_back({
+                name,
+                metadata,
+                core::helper::PluginRepository::getHandle(name) != nullptr
+            });
+        }
+
+        std::sort(entries.begin(), entries.end(), [](const auto & a, const auto & b) {
+            if (a.loaded != b.loaded)
+                return a.loaded > b.loaded;
+            return a.name < b.name;
+        });
+
+        std::string pluginToLoad;
+        bool refreshAfterFrame = false;
+
+        ImGui::SetNextItemWidth(360.0f);
+        ImGui::InputTextWithHint(
+            "##plugin-filter", "Filter plugins...", m_filter.data(), m_filter.size());
+        ImGui::SameLine();
+        if (ImGui::Button("Refresh"))
+            refreshAfterFrame = true;
+
+        ImGui::BeginChild("plugin-list", ImVec2(540, 450), true);
+        if (entries.empty())
+            ImGui::TextDisabled("No browsable plugin manifests found");
+
+        for (const auto & entry : entries) {
+            const auto & name = entry.name;
+            const auto & metadata = entry.metadata;
+            const bool isLoaded = entry.loaded;
+            const bool isViewPlugin = pluginPersistence(metadata) == "view";
+
+            ImGui::PushID(name.c_str());
+            const auto pos = ImGui::GetCursorScreenPos();
+            ImGui::Dummy(ImVec2(42, 42));
+            ImGui::SameLine();
+            ImGui::BeginGroup();
+
+            if (isLoaded)
+                ImGui::PushStyleColor(
+                    ImGuiCol_Text, ImVec4(0.25f, 0.85f, 0.35f, 1.0f));
+
+            const bool selected = ImGui::Selectable(
+                name.c_str(), false, ImGuiSelectableFlags_AllowDoubleClick,
+                ImVec2(470, 20));
+
+            if (isLoaded)
+                ImGui::PopStyleColor();
+
+            if (selected && !isLoaded &&
+                ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                pluginToLoad = name;
+
+            const auto description =
+                firstMetadata(metadata, "description", "No description");
+            ImGui::TextDisabled("%s", description.c_str());
+
+            ImGui::EndGroup();
+
+            // Draw custom icon primitives after the row widgets. Selectable and
+            // other ImGui items therefore cannot paint over the plugin icon.
+            drawPluginIcon(metadata, pos, 38.0f, isViewPlugin);
+
+            ImGui::Spacing();
+            ImGui::PopID();
+        }
+        ImGui::EndChild();
+
+        if (!m_status.empty()) {
+            const ImVec4 color = m_statusError
+                ? ImVec4(0.9f, 0.3f, 0.3f, 1.0f)
+                : ImVec4(0.25f, 0.85f, 0.35f, 1.0f);
+            ImGui::TextColored(color, "%s", m_status.c_str());
+        }
+
+        ImGui::End();
+
+        if (refreshAfterFrame)
+            core::helper::PluginRepository::refreshMetadata();
+
+        if (!pluginToLoad.empty()) {
+            const bool ok = PluginGuiCatalog::loadPlugin(pluginToLoad);
+            m_statusError = !ok;
+            m_status = ok
+                ? "Loaded " + pluginToLoad
+                : "Failed to load " + pluginToLoad;
+        }
+    }
+
+private:
+    bool m_open = false;
+    bool m_statusError = false;
+    std::array<char, 128> m_filter{};
+    std::string m_status;
+};
 
 class MenuContext: public BaseMenuBar {
 public:
@@ -141,106 +662,14 @@ public:
 
 };
 
-class LoadPluginMenu : public BaseMenuBar {
-public:
-
-    ~LoadPluginMenu() override {}
-
-    void doLoadPlugin() {
-        m_pluginFileDialog.SetPwd(assist::core::helper::PluginRepository::getPluginDirPath());
-
-        // (optional) set browser properties
-        m_pluginFileDialog.SetTitle("Open assist library");
-//        m_pluginFileDialog.SetTypeFilters({ "" });
-        if(!m_pluginFileDialog.IsOpened())
-            m_pluginFileDialog.Open();
-    }
-
-    void update() override {
-        m_pluginFileDialog.Display();
-    }
-
-    void draw() override {
-        if(m_pluginFileDialog.HasSelected())
-        {
-            core::helper::PluginRepository::load_plugin(m_pluginFileDialog.GetSelected().string());
-            m_pluginFileDialog.ClearSelected();
-            m_pluginFileDialog.Close();
-        }
-
-        if (ImGui::BeginMenu("Plugins"))
-        {
-            if (ImGui::MenuItem("load..."))
-            {
-                doLoadPlugin();
-            }
-
-            std::set<std::string> plugins;
-            core::helper::PluginRepository::getLoadedPlugins(plugins);
-            if (! plugins.empty()) {
-                if (ImGui::BeginMenu("plugins")) {
-                    for (auto it = plugins.cbegin(); it != plugins.cend(); it++)
-                    {
-                        ImGui::MenuItem((*it).c_str());
-                    }
-
-                    ImGui::EndMenu();
-                }
-            }
-
-            std::set<std::string> auto_loaded;
-            core::helper::PluginRepository::getAutoLoadedPlugins(auto_loaded);
-            if (! auto_loaded.empty()) {
-                if (ImGui::BeginMenu("autoload")) {
-                    for (auto it = auto_loaded.cbegin(); it != auto_loaded.cend(); it++)
-                    {
-                        ImGui::MenuItem((*it).c_str());
-                    }
-
-                    ImGui::EndMenu();
-                }
-            }
-
-            std::set<std::string> internal_loaded;
-            core::helper::PluginRepository::getInternalLibs(internal_loaded);
-            if (! internal_loaded.empty()) {
-                if (ImGui::BeginMenu("internal")) {
-                    for (auto it = internal_loaded.cbegin(); it != internal_loaded.cend(); it++)
-                    {
-                        ImGui::MenuItem((*it).c_str());
-                    }
-
-                    ImGui::EndMenu();
-                }
-            }
-
-            std::set<std::string> system_loaded;
-            core::helper::PluginRepository::getSystemLibs(system_loaded);
-            if (! system_loaded.empty()) {
-                if (ImGui::BeginMenu("system")) {
-                    for (auto it = system_loaded.cbegin(); it != system_loaded.cend(); it++)
-                    {
-                        ImGui::MenuItem((*it).c_str());
-                    }
-
-                    ImGui::EndMenu();
-                }
-            }
-
-            ImGui::EndMenu();
-        }
-    }
-
-private:
-    ImGui::FileBrowser m_pluginFileDialog;
-};
-
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
 
     auto & main_menu = MenuBar::getMenu();
     main_menu.childMenu("File");
-    main_menu.addItem(BaseMenuBar::SPtr(new LoadPluginMenu()));
+    // assist_imgui itself owns the Plugins entry so it remains available even
+    // when the application starts with no optional Assist plugin loaded.
+    main_menu.addItem(BaseMenuBar::SPtr(new PluginMenu()));
     main_menu.addItem(BaseMenuBar::SPtr(new MenuContext()));
 
 }

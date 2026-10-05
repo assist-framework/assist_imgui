@@ -2,272 +2,401 @@
 
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
+#include <assist/visual/custom_gui/PluginGuiCatalog.h>
 #include <assist/core/model/Base.h>
 #include <assist/visual/window/ImguiWindow.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/core/helper/PluginRepository.h>
 
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <cstring>
+#include <set>
+#include <string>
+#include <vector>
+
 namespace assist::visual {
 
 class CustomGuiContext : public visual::BaseCustomGUI {
 public:
-
     typedef std::shared_ptr<CustomGuiContext> SPtr;
 
     CustomGuiContext()
-    : visual::BaseCustomGUI()
-    , m_move_custom(NULL)
-    , m_delete_custom(NULL)
-    , m_custom_create_idx(0)
+        : visual::BaseCustomGUI()
+        , m_move_custom(nullptr)
+        , m_delete_custom(nullptr)
+        , m_open_popup(false)
+        , m_gui_status_error(false)
     {}
 
-    void draw_custom_gui(BaseCustomGUI * custom_gui) {
-        ImGui::PushID(custom_gui);
-//            ImGui::SetCursorPos(ImVec2(50,y));
-        ImGui::SetCursorPosX(50);
-        ImGui::Dummy(ImVec2(0,0));
-//            ImGui::Text("%s", custom_gui->getName().c_str());
+    void openFlow()
+    {
+        auto * container = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        auto * gui = container->createCustomGUI("GuiTextEditor");
+        if (!gui)
+            return;
+        gui->setParam("filename", core::helper::FileRepository::getScenePath());
+        gui->setWindowId(getWindowId());
+    }
 
-        std::vector<char> buf;
-        unsigned size = custom_gui->getName().size()+64;
-        buf.resize(size);
-        memcpy(buf.data(),custom_gui->getName().c_str(),custom_gui->getName().size());
-        ImGui::PushItemWidth(400);
-        if (ImGui::InputText("name", buf.data(),size,ImGuiInputTextFlags_EnterReturnsTrue)) {
-            custom_gui->setName(buf.data());
-        }
-        ImGui::PopItemWidth();
+    void openView()
+    {
+        auto * container = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        auto * gui = container->createCustomGUI("GuiTextEditor");
+        if (!gui)
+            return;
+        // Keep this path identical to AssistGuiFileIO::saveView/loadView: the
+        // paired viewer state drops the model extension (scene.ts -> .scene.view).
+        gui->setParam("filename",
+            core::helper::FileRepository::getParentDirectory(core::helper::FileRepository::getScenePath()) +
+            "/." + core::helper::FileRepository::fileName_NoExt(core::helper::FileRepository::getScenePath()) + ".view");
+        gui->setWindowId(getWindowId());
+    }
 
+    void draw(MainWindow * window) override
+    {
+        ImGui::PushID(this);
 
+        drawHeader();
 
-//            ImGui::SetCursorPos(ImVec2(300,y));
-//            ImGui::BeginChild("MoveMenu",ImVec2(300,0));
+        const float availableHeight = std::max(320.0f, ImGui::GetContentRegionAvail().y);
+        const float spacing = ImGui::GetStyle().ItemSpacing.x;
+        const float totalWidth = ImGui::GetContentRegionAvail().x;
+        const float catalogWidth = std::clamp(totalWidth * 0.36f, 300.0f, 440.0f);
+        const float runtimeWidth = std::max(320.0f, totalWidth - catalogWidth - spacing);
 
-//        ImGui::SameLine();
-//        if (ImGui::Button("Parametrize")) {
-//            m_to_parametrize.insert(custom_gui);
-//        }
+        // Keep the historical runtime layout on the left: created GUI instances
+        // on top, then windows and their properties below.
+        ImGui::BeginChild("RuntimeGuiPanel", ImVec2(runtimeWidth, availableHeight), true);
+        const float activeHeight = std::max(150.0f, availableHeight * 0.46f);
+        ImGui::BeginChild("ActiveGuiPanel", ImVec2(0, activeHeight), false);
+        drawActiveGuis();
+        ImGui::EndChild();
+
+        handleMovePopup();
+        applyPendingDelete();
+
+        ImGui::Separator();
+        ImGui::BeginChild("WindowPropertiesPanel", ImVec2(0, 0), false);
+        drawWindows();
+        ImGui::EndChild();
+        ImGui::EndChild();
+
         ImGui::SameLine();
-        if (custom_gui!=this) {
-            if (ImGui::Button("Delete")) {
-                m_delete_custom = custom_gui;
-            }
+
+        // The right column is only the catalogue. It can advertise GUI classes
+        // from manifests even when the corresponding plugin is not loaded yet.
+        ImGui::BeginChild("AvailableGuiPanel", ImVec2(0, availableHeight), true);
+        drawAvailableGuis(window);
+        ImGui::EndChild();
+
+        if (!m_gui_status.empty()) {
+            const ImVec4 color = m_gui_status_error
+                ? ImVec4(0.9f, 0.3f, 0.3f, 1.0f)
+                : ImVec4(0.25f, 0.85f, 0.35f, 1.0f);
+            ImGui::TextColored(color, "%s", m_gui_status.c_str());
         }
 
-        ImGui::SameLine();
-//            ImGui::SetCursorPosX(ImGui::GetContentRegionAvail().x-100);
-//            ImGui::SetCursorPosX(600);
+        ImGui::Separator();
+        ImGui::TextDisabled("Binary: %s", core::helper::PluginRepository::getBinaryDir().c_str());
+        ImGui::TextDisabled("Plugins: %s", core::helper::PluginRepository::getPluginDirPath().c_str());
 
-        //Need to be outside of push/pop id
-        std::string win("No window >");
-
-        auto backend = core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
-        auto win_diwplay = backend->getWindow(custom_gui->getWindowId());
-        if (win_diwplay) win = win_diwplay->getName() + " >";
-
-        if (ImGui::Button(win.c_str())) {
-            m_open_popup = true;
-            m_move_custom = custom_gui;
-        }
         ImGui::PopID();
     }
 
-    void openFlow() {
-        CustomGuiContainer * c_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
-        auto gui = c_gui->createCustomGUI("GuiTextEditor");
-        gui->setParam("filename",core::helper::FileRepository::getScenePath());
-        if (gui) gui->setWindowId(getWindowId());
+    const std::type_info & getTypeInfo() const { return typeid(*this); }
+
+private:
+    static std::vector<char> editableBuffer(const std::string & value)
+    {
+        std::vector<char> buffer(value.size() + 64, 0);
+        std::memcpy(buffer.data(), value.c_str(), value.size());
+        return buffer;
     }
 
-    void openView() {
-        auto c_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
-        auto gui = c_gui->createCustomGUI("GuiTextEditor");
-        gui->setParam("filename",core::helper::FileRepository::getParentDirectory(core::helper::FileRepository::getScenePath()) + "/." + core::helper::FileRepository::fileName(core::helper::FileRepository::getScenePath()) + ".view");
-        if (gui) gui->setWindowId(getWindowId());
-    }
+    void drawHeader()
+    {
+        ImGui::TextUnformatted("Main context");
+        ImGui::SameLine();
+        ImGui::TextDisabled("scene and viewer layout");
 
+        ImGui::Text("Scene: %s", core::helper::FileRepository::getScenePath().c_str());
+        ImGui::SameLine();
+        ImGui::TextDisabled("Scheduler %d FPS", core::helper::Scheduler::getFPS());
 
-    void draw(MainWindow * w) override {
-        ImGui::PushID(this);
-        ImGui::Text("Info:");
-
-        ImGui::SetCursorPosX(50);
-        ImGui::Text("Scene : %s",core::helper::FileRepository::getScenePath().c_str());
-
-        auto texed = CustomGUIFactory::getFactory()->getEntries().find("GuiTextEditor");
-
-        if (texed != CustomGUIFactory::getFactory()->getEntries().cend()) {
+        const auto & registered = CustomGUIFactory::getEntries();
+        if (registered.find("GuiTextEditor") != registered.end()) {
             ImGui::SameLine();
-            if (ImGui::Button("Open.flow")) openFlow();
-
+            if (ImGui::SmallButton("Open flow"))
+                openFlow();
             ImGui::SameLine();
-            if (ImGui::Button("Open.vew")) openView();
+            if (ImGui::SmallButton("Open view"))
+                openView();
         }
-
-        ImGui::SetCursorPosX(50);
-        ImGui::Text("Scheduler FPS = %d",core::helper::Scheduler::getFPS());
-
 
         ImGui::Separator();
+    }
 
-//        ImGui::SetCursorPosX(p[0]);
-        ImGui::Text("Custom Gui:");
+    bool matchesGuiFilter(const PluginGuiEntry & entry) const
+    {
+        if (m_gui_filter[0] == '\0')
+            return true;
 
+        auto lower = [](std::string value) {
+            std::transform(value.begin(), value.end(), value.begin(),
+                [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+            return value;
+        };
+
+        const std::string query = lower(m_gui_filter.data());
+        return lower(entry.label).find(query) != std::string::npos ||
+               lower(entry.description).find(query) != std::string::npos ||
+               lower(entry.plugin).find(query) != std::string::npos ||
+               lower(entry.className).find(query) != std::string::npos;
+    }
+
+    void drawAvailableGuis(MainWindow * window)
+    {
+        ImGui::TextUnformatted("Available views");
         ImGui::SameLine();
+        ImGui::TextDisabled("double-click to create");
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Refresh"))
+            core::helper::PluginRepository::refreshMetadata();
 
-        std::vector<std::string> custom_gui;
-        for( auto & el : CustomGUIFactory::getEntries() ) {
-            custom_gui.push_back(el.first);
+        ImGui::SetNextItemWidth(-1.0f);
+        ImGui::InputTextWithHint("##available-view-filter", "Search views...",
+                                 m_gui_filter.data(), m_gui_filter.size());
+        ImGui::Separator();
+
+        // Merge manifest-advertised GUI classes and already-registered local
+        // classes into one uniform catalogue. Whether a plugin is already loaded
+        // is deliberately not exposed visually.
+        auto entries = PluginGuiCatalog::entries();
+        std::set<std::string> manifestClasses;
+        for (const auto & entry : entries)
+            manifestClasses.insert(entry.className);
+
+        for (const auto & [className, ignored] : CustomGUIFactory::getEntries()) {
+            (void)ignored;
+            if (className == "CustomGuiContext" || manifestClasses.count(className))
+                continue;
+
+            PluginGuiEntry local;
+            local.className = className;
+            local.label = className;
+            entries.push_back(std::move(local));
         }
 
-        ImGui::PushItemWidth(200);
-        visual::comboSelection(custom_gui,m_custom_create_idx,"");
-        ImGui::PopItemWidth();
-        ImGui::SameLine();
+        std::sort(entries.begin(), entries.end(), [](const auto & a, const auto & b) {
+            if (a.label != b.label)
+                return a.label < b.label;
+            return a.className < b.className;
+        });
 
-        if (ImGui::Button("Create")) {
-            if (m_custom_create_idx<custom_gui.size()) {
-                auto c_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
-                auto gui = c_gui->createCustomGUI(custom_gui[m_custom_create_idx]);
-                if (gui) gui->setWindowId(w->getId());
+        if (entries.empty())
+            ImGui::TextDisabled("No view available");
+
+        for (const auto & entry : entries) {
+            if (!matchesGuiFilter(entry))
+                continue;
+
+            ImGui::PushID((entry.plugin + "/" + entry.className).c_str());
+
+            const bool selected = ImGui::Selectable(
+                entry.label.c_str(), false,
+                ImGuiSelectableFlags_AllowDoubleClick, ImVec2(0, 22));
+
+            if (!entry.description.empty())
+                ImGui::TextDisabled("%s", entry.description.c_str());
+
+            if (selected && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                auto * container =
+                    core::RootContext::getRootContext()->internalData()
+                        .get_or_create<CustomGuiContainer>();
+
+                BaseCustomGUI * gui = nullptr;
+                if (entry.plugin.empty()) {
+                    gui = container->createCustomGUI(entry.className);
+                    if (gui)
+                        gui->setWindowId(window->getId());
+                } else {
+                    gui = PluginGuiCatalog::create(
+                        entry, container, window->getId());
+                }
+
+                m_gui_status_error = gui == nullptr;
+                m_gui_status = gui
+                    ? "Created " + entry.label
+                    : "Cannot create " + entry.label;
             }
+
+            ImGui::Spacing();
+            ImGui::PopID();
         }
+    }
 
-//        double y = ImGui::GetCursorPosY();
-//        unsigned w = 0;
+    void drawActiveGuis()
+    {
+        ImGui::TextUnformatted("Active views");
+        ImGui::SameLine();
+        ImGui::TextDisabled("rename, move or remove");
+        ImGui::Separator();
 
+        auto * container = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        bool any = false;
         m_open_popup = false;
-        auto c_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
-        for (auto it=c_gui->getCustomGui().cbegin();it!=c_gui->getCustomGui().cend();it++) {
-            draw_custom_gui((*it).get());
+
+        for (const auto & guiPtr : container->getCustomGui()) {
+            auto * gui = guiPtr.get();
+            if (!gui || gui == this)
+                continue;
+            any = true;
+            drawCustomGuiCard(gui);
         }
 
-        //the destructor will notify -> the customgui and the delete function -> notify backend to remove from windows
-        if (m_delete_custom) c_gui->del_custom_gui(m_delete_custom);
-        m_delete_custom = NULL;
+        if (!any)
+            ImGui::TextDisabled("No custom view yet. Double-click one on the right.");
+    }
 
-        auto backend = core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
+    void drawCustomGuiCard(BaseCustomGUI * gui)
+    {
+        ImGui::PushID(gui);
+        ImGui::BeginGroup();
 
-        std::vector<MainWindow*> windows;
-        backend->getMainWindows(windows);
+        ImGui::TextDisabled("%s", gui->getClassName().c_str());
+        auto name = editableBuffer(gui->getName());
+        ImGui::SetNextItemWidth(std::max(140.0f, ImGui::GetContentRegionAvail().x - 190.0f));
+        if (ImGui::InputText("##name", name.data(), name.size(), ImGuiInputTextFlags_EnterReturnsTrue))
+            gui->setName(name.data());
 
+        ImGui::SameLine();
+        auto * backend = core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
+        auto * displayWindow = backend->getWindow(gui->getWindowId());
+        const std::string windowName = displayWindow ? displayWindow->getName() : std::string("No window");
+        if (ImGui::Button((windowName + " ##move").c_str())) {
+            m_move_custom = gui;
+            m_open_popup = true;
+        }
+
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Delete"))
+            m_delete_custom = gui;
+
+        ImGui::EndGroup();
+        ImGui::Separator();
+        ImGui::PopID();
+    }
+
+    void applyPendingDelete()
+    {
+        if (!m_delete_custom)
+            return;
+        auto * container = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        if (m_move_custom == m_delete_custom)
+            m_move_custom = nullptr;
+        container->del_custom_gui(m_delete_custom);
+        m_delete_custom = nullptr;
+    }
+
+    void handleMovePopup()
+    {
         if (m_open_popup)
             ImGui::OpenPopup("MoveToWindow");
 
-        if (m_move_custom && ImGui::BeginPopup("MoveToWindow")) {
-            auto displayw = m_move_custom->getWindowId();
-
-            for (unsigned i=0;i<windows.size();i++) {
-                if (displayw == windows[i]->getId()) continue;
-
-                if (ImGui::MenuItem(windows[i]->getName().c_str())) {
-                    m_move_custom->setWindowId(windows[i]->getId());
-                }
-            }
-            if (ImGui::MenuItem("New window")) {
-                assist::core::helper::Scheduler::executeLater([this,custom_gui] {
-                    ImguiWindow * window;
-                    std::string name = std::string("external_window_") + std::to_string((long) &window);
-                    window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(name.c_str(), 25);
-                    if (window==NULL) {
-                        std::cerr << "Cannot create external glfw window" << std::endl;
-                        return;
-                    }
-                    m_move_custom->setWindowId(window->getId());
-                });
-            }
-            ImGui::EndPopup();
-        } else m_move_custom = NULL;
-
-        ImGui::Separator();
-        ImGui::Separator();
-
-//        ImVec2 p = ImGui::GetCursorScreenPos();
-        ImGui::Text("Windows:");
-        for (unsigned i=0;i<windows.size();i++) {
-            ImGui::SetCursorPosX(50);
-
-            MainWindow * main_w = windows[i];
-            ImGui::PushID(main_w);
-
-            std::vector<char> buf;
-            unsigned size = main_w->getName().size()+64;
-            buf.resize(size);
-            memcpy(buf.data(),main_w->getName().c_str(),main_w->getName().size());
-            ImGui::PushItemWidth(400);
-            if (ImGui::InputText("name", buf.data(),size,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                main_w->setName(buf.data());
-            }
-            ImGui::PopItemWidth();
-
-            ImGui::SameLine();
-            double f = main_w->getFrequency();
-            ImGui::PushItemWidth(100);
-            if (ImGui::InputDouble("Frequency", &f,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                main_w->setFrequency(f);
-            }
-            ImGui::PopItemWidth();
-
-            auto pos = main_w->getPos();
-
-            ImGui::SameLine();
-            ImGui::PushItemWidth(100);
-            if (ImGui::InputInt("x", &pos.first,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                main_w->setPos(pos);
-            }
-            ImGui::PopItemWidth();
-
-            ImGui::SameLine();
-            ImGui::PushItemWidth(100);
-            if (ImGui::InputInt("y", &pos.second,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                main_w->setPos(pos);
-            }
-            ImGui::PopItemWidth();
-
-
-
-            auto wsize = main_w->getSize();
-            ImGui::SameLine();
-            ImGui::PushItemWidth(100);
-            if (ImGui::InputInt("w", &wsize.first,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                main_w->setSize(wsize);
-            }
-            ImGui::PopItemWidth();
-
-            ImGui::SameLine();
-            ImGui::PushItemWidth(100);
-            if (ImGui::InputInt("h", &wsize.second,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                main_w->setSize(wsize);
-            }
-            ImGui::PopItemWidth();
-
-
-            ImGui::PopID();
+        if (!m_move_custom || !ImGui::BeginPopup("MoveToWindow")) {
+            if (!m_open_popup)
+                m_move_custom = nullptr;
+            return;
         }
 
-//        std::set<BaseCustomGUI*> draw_p = m_to_parametrize;
-//        for (auto it=draw_p.begin();it!=draw_p.end();it++) {
-//            draw_parametrize(*it);
-//        }
+        auto * backend = core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
+        std::vector<MainWindow*> windows;
+        backend->getMainWindows(windows);
+        const auto currentWindow = m_move_custom->getWindowId();
 
+        for (auto * window : windows) {
+            if (!window || window->getId() == currentWindow)
+                continue;
+            if (ImGui::MenuItem(window->getName().c_str()))
+                m_move_custom->setWindowId(window->getId());
+        }
+
+        if (ImGui::MenuItem("New window")) {
+            auto * target = m_move_custom;
+            assist::core::helper::Scheduler::executeLater([target] {
+                auto * window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(
+                    ("external_window_" + std::to_string(reinterpret_cast<std::size_t>(target))).c_str(), 25);
+                if (!window) {
+                    std::cerr << "Cannot create external glfw window" << std::endl;
+                    return;
+                }
+                if (target)
+                    target->setWindowId(window->getId());
+            });
+        }
+
+        ImGui::EndPopup();
+    }
+
+    void drawWindows()
+    {
+        ImGui::TextUnformatted("Windows and parameters");
         ImGui::Separator();
 
-        ImGui::Text("Binary Dir: %s",core::helper::PluginRepository::getBinaryDir().c_str());
-        ImGui::Text("Plugin Dir: %s",core::helper::PluginRepository::getPluginDirPath().c_str());
+        auto * backend = core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
+        std::vector<MainWindow*> windows;
+        backend->getMainWindows(windows);
 
-        ImGui::PopID();
+        for (auto * window : windows) {
+            if (!window)
+                continue;
+            ImGui::PushID(window);
+
+            auto name = editableBuffer(window->getName());
+            ImGui::SetNextItemWidth(260.0f);
+            if (ImGui::InputText("Name", name.data(), name.size(), ImGuiInputTextFlags_EnterReturnsTrue))
+                window->setName(name.data());
+
+            ImGui::SameLine();
+            double frequency = window->getFrequency();
+            ImGui::SetNextItemWidth(100.0f);
+            if (ImGui::InputDouble("Hz", &frequency, 0.0, 0.0, "%.1f",
+                                   ImGuiInputTextFlags_EnterReturnsTrue))
+                window->setFrequency(frequency);
+
+            auto pos = window->getPos();
+            ImGui::SetNextItemWidth(95.0f);
+            if (ImGui::InputInt("X", &pos.first, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue))
+                window->setPos(pos);
+            ImGui::SameLine();
+            ImGui::SetNextItemWidth(95.0f);
+            if (ImGui::InputInt("Y", &pos.second, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue))
+                window->setPos(pos);
+
+            auto size = window->getSize();
+            ImGui::SameLine();
+            ImGui::SetNextItemWidth(95.0f);
+            if (ImGui::InputInt("W", &size.first, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue))
+                window->setSize(size);
+            ImGui::SameLine();
+            ImGui::SetNextItemWidth(95.0f);
+            if (ImGui::InputInt("H", &size.second, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue))
+                window->setSize(size);
+
+            ImGui::Separator();
+            ImGui::PopID();
+        }
     }
 
-    const std::type_info& getTypeInfo() const {
-        return typeid(*this);
-    }
-
-private:
-    BaseCustomGUI* m_move_custom; // custom_gui_to_move from menu
-    BaseCustomGUI* m_delete_custom; // custom_gui_to_delete from menu
-    unsigned m_custom_create_idx;
+    BaseCustomGUI * m_move_custom;
+    BaseCustomGUI * m_delete_custom;
     bool m_open_popup;
+    bool m_gui_status_error;
+    std::string m_gui_status;
+    std::array<char, 128> m_gui_filter{};
 };
 
-}
+} // namespace assist::visual

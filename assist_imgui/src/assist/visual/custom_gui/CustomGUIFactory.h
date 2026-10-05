@@ -2,6 +2,7 @@
 
 #include <map>
 #include <memory>
+#include <string>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 
 namespace assist::visual {
@@ -19,6 +20,7 @@ public:
         virtual ~BaseCreator() {}
 
 		virtual BaseCustomGUI* createCustomGUI() const = 0;
+        virtual std::string getDescription() const = 0;
 	};
 
 	template<class GUI>
@@ -35,6 +37,26 @@ public:
             gui->setDefaultName();
 			return gui;
 		}
+
+        std::string getDescription() const override {
+            return descriptionImpl<GUI>(0);
+        }
+
+    private:
+        // Keep compatibility with GUI classes that historically exposed a
+        // static getDescription(). New classes can override BaseCustomGUI::
+        // description() instead. The fallback virtual method guarantees a
+        // non-empty description for every GUI.
+        template<class T>
+        static auto descriptionImpl(int) -> decltype(T::getDescription(), std::string()) {
+            return T::getDescription();
+        }
+
+        template<class T>
+        static std::string descriptionImpl(...) {
+            T gui;
+            return gui.description();
+        }
 	};
 
     class ClassEntry {
@@ -54,6 +76,9 @@ public:
 		const std::string & getClassNamespace() const { return m_classNamespace; }
 		const BaseCreator::SPtr & getCreator() const { return m_creator; }
 		const std::size_t & getTypeInfo() const { return m_typeHash; }
+        std::string getDescription() const {
+            return m_creator ? m_creator->getDescription() : "No description provided";
+        }
 
 	private:
 		std::string m_className;

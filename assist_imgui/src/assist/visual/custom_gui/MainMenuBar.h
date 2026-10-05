@@ -4,7 +4,7 @@
 #include <string>
 #include <functional>
 #include <map>
-#include <string>
+#include <vector>
 #include <assist/visual/imgui.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/visual/window/MainWindow.h>
@@ -136,7 +136,6 @@ public:
             ImGui::SameLine();
             draw_screenshot_button();
 
-            // Bouton rouge à droite
             ImGui::SameLine();
 
             ImGui::PushStyleColor(ImGuiCol_Button,        ImVec4(0.8f, 0.1f, 0.1f, 1.0f));
@@ -153,7 +152,6 @@ public:
 
             ImGui::PopStyleColor(3);
 
-
             ImGui::EndMainMenuBar();
         }
 
@@ -166,7 +164,17 @@ public:
         int quality = 23; // H.264 CRF: lower is better.
     };
 
+    // The ImGui layer owns the always-present File menu while applications
+    // provide the actual document operations. This keeps File/Open/Save/Save As
+    // visible even when no AST/parser plugin has been loaded yet.
+    struct FileActions {
+        std::function<void(const std::string &)> open;
+        std::function<void(const std::string &)> save;
+        std::function<std::vector<std::string>()> extensions;
+    };
+
     static RecordingSettings& recordingSettings();
+    static FileActions& fileActions();
     static void draw_record_button();
     static void draw_screenshot_button();
 

@@ -40,6 +40,10 @@ public :
 
 	virtual std::string getClassName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 
+    // Every GUI exposes a human-readable description. New GUI classes should
+    // override this method; older classes keep a useful explicit fallback.
+    virtual const char * description() const { return "No description provided"; }
+
     virtual void draw_from_window(MainWindow * mw) final {
         ImGuiID id((long) this);
         ImGui::BeginChild(id, ImVec2(0, 0),false );
