@@ -15,7 +15,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "35f2c13cf38f4f24",
+            "file_hash": "c4f880849ee04356",
             "include_path": "assist/visual/Utils.h"
         },
         "src/assist/visual/VisualFactory.cpp": {

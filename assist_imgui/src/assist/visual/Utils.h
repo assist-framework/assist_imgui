@@ -119,13 +119,17 @@ public:
 
 };
 
+inline ImguiClickParamUtils * get_save_status_utils() {
+    auto * root = core::RootContext::getRootContext();
+    return root ? root->internalData().get<ImguiClickParamUtils>() : nullptr;
+}
+
 // Draw the semantic persistence explanation without opening its own tooltip.
 // This is deliberately shared by every ImGui host (tree/menu/OpenGL and the
 // Node Editor) so save colors cannot acquire different meanings in each view.
 inline bool draw_save_status_tooltip_content(core::BaseData * d, ImguiClickParamUtils * click = nullptr) {
     if (!d) return false;
-    if (!click)
-        click = core::RootContext::getRootContext()->internalData().get<ImguiClickParamUtils>();
+    if (!click) click = get_save_status_utils();
     if (!click) return false;
 
     const char * summary = click->getStatusText(d);
@@ -149,34 +153,43 @@ inline bool draw_save_status_tooltip_content(core::BaseData * d, ImguiClickParam
     return true;
 }
 
-// Canonical save-state control used by popup, side-panel and OpenGL-style
-// inspectors: a compact colored dot rather than a colored text button.  The
-// semantic tooltip is shared with Node Editor data-pin tooltips above.
-inline void save_status_controller(core::BaseData * d,const char * name, ImguiClickParamUtils * click) {
-    if (!d || !click) {
-        if (name) ImGui::TextUnformatted(name);
-        return;
+// Canonical save-state indicator. Every ImGui host uses this exact renderer so
+// popup inspectors, the Node Editor side panel and the OpenGL inspector cannot
+// drift in interaction, colors or tooltip semantics. The indicator is a hollow
+// colored ring; alignRight places its hit box against the current content edge.
+inline bool draw_save_status_indicator(core::BaseData * d,
+                                       ImguiClickParamUtils * click = nullptr,
+                                       bool alignRight = false) {
+    if (!d) return false;
+    if (!click) click = get_save_status_utils();
+
+    const float hitSize = ImGui::GetFrameHeight();
+    const float radius = std::max(3.5f, ImGui::GetFontSize() * 0.29f);
+    if (alignRight) {
+        const float remaining = ImGui::GetContentRegionAvail().x;
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, remaining - hitSize));
     }
 
     ImGui::PushID(d);
-
-    const float hitSize = ImGui::GetFrameHeight();
-    const float radius = std::max(3.0f, ImGui::GetFontSize() * 0.27f);
     ImGui::InvisibleButton("##save_status", ImVec2(hitSize, hitSize));
     const bool hovered = ImGui::IsItemHovered();
     const bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+    if (clicked && click)
+        click->change_mode(d);
 
     const ImVec2 min = ImGui::GetItemRectMin();
     const ImVec2 max = ImGui::GetItemRectMax();
     const ImVec2 center((min.x + max.x) * 0.5f, (min.y + max.y) * 0.5f);
+    const ImVec4 color = click ? click->getColor(d) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
     ImDrawList * drawList = ImGui::GetWindowDrawList();
-    drawList->AddCircleFilled(center, radius, ImGui::GetColorU32(click->getColor(d)), 16);
-    drawList->AddCircle(center, radius, ImGui::GetColorU32(ImGuiCol_Border), 16, 1.0f);
-
-    if (clicked)
-        click->change_mode(d);
-
+    drawList->AddCircle(center, radius, ImGui::GetColorU32(color), 20, 2.0f);
     if (hovered) {
+        ImVec4 halo = color;
+        halo.w *= 0.35f;
+        drawList->AddCircle(center, radius + 2.0f, ImGui::GetColorU32(halo), 20, 1.5f);
+    }
+
+    if (hovered && click) {
         ImGui::BeginTooltip();
         // Query after change_mode(): a click updates the explanation in the
         // same frame and describes the state that will actually be saved.
@@ -184,13 +197,21 @@ inline void save_status_controller(core::BaseData * d,const char * name, ImguiCl
         ImGui::EndTooltip();
     }
 
+    ImGui::PopID();
+    return clicked;
+}
+
+// Canonical labelled save-state row used by popup/tree-style inspectors. The
+// label stays on the left and the shared indicator is pinned to the right edge.
+inline void save_status_controller(core::BaseData * d,const char * name, ImguiClickParamUtils * click = nullptr) {
     if (name && name[0] != '\0') {
-        ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted(name);
     }
 
-    ImGui::PopID();
+    if (!d) return;
+    ImGui::SameLine();
+    draw_save_status_indicator(d, click, true);
 }
 
 static inline void draw_tree_param(core::BaseData * d,const char * label = NULL) {
@@ -209,13 +230,7 @@ static inline void draw_tree_param(core::BaseData * d,const char * label = NULL)
     ImGui::SameLine();
 
     const char * text = (label == NULL) ? d->getName() : label;
-
-    auto click = core::RootContext::getRootContext()->internalData().get<ImguiClickParamUtils>();
-    if (click == NULL)  {
-        ImGui::Text("%s",text);
-    } else {
-        save_status_controller(d,text,click);
-    }
+    save_status_controller(d, text);
 
     ImGui::Separator();
 
