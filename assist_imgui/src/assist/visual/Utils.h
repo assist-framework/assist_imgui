@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <vector>
 #include <assist/core/model/Context.h>
 #include <assist/core/model/links/DataLinks.h>
@@ -29,7 +30,7 @@ inline static bool comboSelection(const std::vector<std::string> & input, unsign
     // Using the generic BeginCombo() API, you have full control over how to display the combo contents.
     // (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
     // stored in the object itself, etc.)
-    unsigned item_current_idx = preview; // Here we store our selection data as an index.
+    unsigned item_current_idx = preview; // Here we store your selection data as an index.
     bool hasSelected = false;
     const char* combo_preview_value = input[preview].c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
     if (ImGui::BeginCombo(comboText.c_str(), combo_preview_value, 0))
@@ -112,6 +113,12 @@ public:
 
 };
 
+static inline ImguiClickParamUtils * get_save_status_controller()
+{
+    auto * root = core::RootContext::getRootContext();
+    return root ? root->internalData().get<ImguiClickParamUtils>() : nullptr;
+}
+
 static void save_status_controller(core::BaseData * d,const char * name, ImguiClickParamUtils * click) {
     ImGui::PushStyleColor(ImGuiCol_Text,click->getColor(d)) ;
 
@@ -123,50 +130,132 @@ static void save_status_controller(core::BaseData * d,const char * name, ImguiCl
     ImGui::PopStyleColor() ;
 }
 
-static inline void draw_tree_param(core::BaseData * d,const char * label = NULL) {
-    ImGuiID id = (size_t) (long) d;
+// Shared Data inspector used by menus and generic TabView/popup renderers.
+// Keep widgets lazy: querying/instantiating a specialized widget only happens
+// after the user explicitly expands the Data row.
+static inline void draw_data_inspector(core::BaseData * d, const char * label = nullptr)
+{
+    if (!d)
+        return;
 
-    ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
-
-    bool show_widget = false;
-    ImGui::PushItemWidth(10);
     ImGui::PushID(d);
-    if (ImGui::TreeNodeEx("",0)) {
-        show_widget = true;
-    }
-    ImGui::PopID();
-    ImGui::PopItemWidth();
-    ImGui::SameLine();
 
-    const char * text = (label == NULL) ? d->getName() : label;
+    const char * text = label ? label : d->getName();
+    const float status_width = ImGui::GetFrameHeight();
+    bool opened = false;
 
-    auto click = core::RootContext::getRootContext()->internalData().get<ImguiClickParamUtils>();
-    if (click == NULL)  {
-        ImGui::Text("%s",text);
-    } else {
-        save_status_controller(d,text,click);
-    }
+    if (ImGui::BeginTable("##data_row", 2,
+                          ImGuiTableFlags_SizingStretchProp |
+                          ImGuiTableFlags_NoSavedSettings)) {
+        ImGui::TableSetupColumn("##data_name", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("##data_status", ImGuiTableColumnFlags_WidthFixed,
+                                status_width);
+        ImGui::TableNextRow(ImGuiTableRowFlags_None, ImGui::GetFrameHeight());
 
-    ImGui::Separator();
+        ImVec4 row_color = ImGui::GetStyleColorVec4(ImGuiCol_Header);
+        row_color.w = std::min(row_color.w, 0.34f);
+        ImGui::TableSetBgColor(
+            ImGuiTableBgTarget_RowBg0,
+            ImGui::ColorConvertFloat4ToU32(row_color));
 
-    if (show_widget) {
-        const core::ParamsContainer* pc = core::helper::AbiCast::abi_dynamic_cast<core::ParamsContainer>(d->getValueVoid(),d->getDataTypeInfo());
-        if (pc) {
-            ImGui::Indent();
-            for (auto p : pc->getParams()) {
-                draw_tree_param(p);
-            }
-            ImGui::Unindent();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 1.f, 1.f, 1.f));
+        opened = ImGui::TreeNodeEx(
+            "##data_tree",
+            ImGuiTreeNodeFlags_OpenOnArrow |
+            ImGuiTreeNodeFlags_OpenOnDoubleClick |
+            ImGuiTreeNodeFlags_SpanAvailWidth |
+            ImGuiTreeNodeFlags_NoTreePushOnOpen,
+            "%s",
+            (text && *text) ? text : "<data>");
+        ImGui::PopStyleColor();
+
+        ImGui::TableSetColumnIndex(1);
+        const float diameter = std::max(8.0f, ImGui::GetFontSize() * 0.58f);
+        const float hit_size = std::max(diameter + 6.0f, ImGui::GetTextLineHeight());
+        const float x = ImGui::GetCursorPosX()
+                      + std::max(0.0f,
+                                 (ImGui::GetContentRegionAvail().x - hit_size) * 0.5f);
+        ImGui::SetCursorPosX(x);
+
+        auto * click = get_save_status_controller();
+        if (ImGui::InvisibleButton("##save_status", ImVec2(hit_size, hit_size)) && click)
+            click->change_mode(d);
+
+        const ImVec4 dot_color = click
+                               ? click->getColor(d)
+                               : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
+        const ImVec2 min = ImGui::GetItemRectMin();
+        const ImVec2 max = ImGui::GetItemRectMax();
+        const ImVec2 center((min.x + max.x) * 0.5f,
+                            (min.y + max.y) * 0.5f);
+        ImGui::GetWindowDrawList()->AddCircleFilled(
+            center,
+            diameter * 0.5f,
+            ImGui::ColorConvertFloat4ToU32(dot_color),
+            16);
+
+        const bool hovered = ImGui::IsItemHovered();
+        if (hovered) {
+            ImGui::GetWindowDrawList()->AddCircle(
+                center,
+                diameter * 0.5f + 2.0f,
+                ImGui::GetColorU32(ImGuiCol_ButtonHovered),
+                16,
+                2.0f);
         }
 
-        auto widget = get_widget(d);
-        if (widget) widget->draw();
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) {
+            ImGui::BeginTooltip();
+            ImGui::TextUnformatted("Scene save / persistence");
+            ImGui::Separator();
+            if (click) {
+                ImGui::TextUnformatted("The dot color shows the current persistence mode.");
+                ImGui::TextUnformatted("Click to cycle how this Data is handled when the scene is serialized.");
+            } else {
+                ImGui::TextUnformatted("No persistence controller is available for this Data.");
+            }
+            ImGui::EndTooltip();
+        }
 
-        ImGui::TreePop(); // for the hidden tree push above
+        ImGui::EndTable();
     }
 
+    ImGui::Dummy(ImVec2(0.0f, 2.0f));
 
-    ImGui::EndChild();
+    if (opened) {
+        ImGui::Indent(ImGui::GetTreeNodeToLabelSpacing());
+
+        const core::ParamsContainer* pc = core::helper::AbiCast::abi_dynamic_cast<core::ParamsContainer>(
+            d->getValueVoid(), d->getDataTypeInfo());
+        if (pc) {
+            for (auto * p : pc->getParams())
+                draw_data_inspector(p);
+        }
+
+        ImGui::PushItemWidth(-1.0f);
+        if (auto * widget = get_widget(d)) {
+            widget->draw();
+        } else {
+            const std::string value = d->getValueString();
+            if (!value.empty())
+                ImGui::TextWrapped("%s", value.c_str());
+            else
+                ImGui::TextDisabled("No widget/value available.");
+        }
+        ImGui::PopItemWidth();
+
+        ImGui::Unindent(ImGui::GetTreeNodeToLabelSpacing());
+    }
+
+    ImGui::PopID();
+}
+
+// Backward-compatible entry point used by the generic TabViewFactory and
+// existing SOFA/ASSIST tree renderers. Keep it as a thin wrapper so popup
+// windows and menus can converge on draw_data_inspector without duplicating UI.
+static inline void draw_tree_param(core::BaseData * d,const char * label = NULL) {
+    draw_data_inspector(d, label);
 }
 
 
