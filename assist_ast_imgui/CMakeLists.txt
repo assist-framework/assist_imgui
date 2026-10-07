@@ -23,6 +23,10 @@ add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core assist_ast assist_imgui)
 
 assist_create_plugin(${PROJECT_NAME}
-    "description=AST-aware ImGui integration and manifest plugin browser"
-    "persistence=silent")
-assist_create_autoload(${PROJECT_NAME} assist_core assist_ast assist_imgui)
+    description [[AST-aware ImGui integration and manifest plugin browser]]
+    persistence [[silent]]
+    auto-load [[
+assist_core
+assist_ast
+assist_imgui
+]])

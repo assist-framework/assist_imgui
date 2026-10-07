@@ -13,4 +13,8 @@ file(GLOB_RECURSE HEADER_FILES "src/*.h")
 file(GLOB_RECURSE SOURCE_FILES "src/*.cpp")
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_imgui PkgConfig::ASSIST_FFMPEG OpenGL::GL)
-assist_create_autoload(${PROJECT_NAME} assist_imgui)
+assist_create_plugin(${PROJECT_NAME}
+    persistence [[silent]]
+    auto-load [[
+assist_imgui
+]])
