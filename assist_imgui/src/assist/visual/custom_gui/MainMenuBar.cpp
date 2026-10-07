@@ -395,7 +395,7 @@ void drawPluginIcon(const PluginMetadata & metadata,
                     float size,
                     bool viewPlugin)
 {
-    const auto & icon = metadataSection(metadata, "icon");
+    const auto icon = metadataSection(metadata, "icon");
     if (icon.empty()) {
         drawDefaultPluginIcon(origin, size, viewPlugin);
         return;
