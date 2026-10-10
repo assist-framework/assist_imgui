@@ -3,6 +3,7 @@
 #include <assist/core/model/nodes/BlockNode.h>
 #include <assist/visual/imgui.h>
 #include <assist/visual/Utils.h>
+#include <assist/visual/inspector/InspectorTabs.h>
 
 namespace assist::visual {
 
@@ -39,13 +40,8 @@ static void drawNodeLogTab(core::BaseNode * node) {
     }
 }
 
-static void defaultTabNode (core::BaseNode * node) {
-    ImGui::PushID(node);
-    if (ImGui::BeginTabBar("##BaseNodePopupTabs")) {
-        drawNodeLogTab(node);
-        ImGui::EndTabBar();
-    }
-    ImGui::PopID();
+static void defaultTabNode(core::BaseNode* node) {
+    draw_inspector_tabs({node, "", nullptr});
 }
 
 static void drawDefaultTreeNode(core::BaseNode * node) {
@@ -109,43 +105,8 @@ static void dataTreeView(core::BaseDataNode * data) {
     ImGui::PopID();
 }
 
-static void dataTabView(core::BaseDataNode * data) {
-    ImGuiID id((long) data);
-
-    ImGui::PushID(id);
-    if (ImGui::BeginTabBar(data->getName())) {
-        if (ImGui::BeginTabItem("Params")) {
-            for (auto p : data->getParams()) {
-                draw_tree_param(p);
-            }
-
-            ImGui::EndTabItem();
-        }
-
-        if (ImGui::BeginTabItem("Widget")) {
-            auto w = get_widget(data);
-            w->draw();
-            ImGui::EndTabItem();
-        }
-
-        drawNodeLogTab(data);
-
-        if (ImGui::BeginTabItem("Info")) {
-            ImGui::Text("Info :");
-            ImGui::Text("%s",data->getDescription());
-            ImGui::Separator();
-            ImGui::Text("ClassName : %s",data->getClassName().c_str());
-            ImGui::Text("TemaplteName : %s",data->getTemplateName().c_str());
-            ImGui::Text("NameSpaceName : %s",data->getNamespaceName().c_str());
-            ImGui::Text("N modifications : %ld",data->getNbModification());
-            ImGui::Text("Default value : %s",data->getDefaultValueString().c_str());
-            ImGui::EndTabItem();
-        }
-
-        ImGui::EndTabBar();
-    }
-    ImGui::PopID();
-
+static void dataTabView(core::BaseDataNode* data) {
+    draw_inspector_tabs({data, "", nullptr});
 }
 
 static void drawTaskTreeView(core::TaskNode * task) {
@@ -188,50 +149,8 @@ static void taskTreeView(core::TaskNode * task) {
     ImGui::PopID();
 }
 
-static void taskTabView(core::TaskNode * task) {
-    ImGuiID id((long) task);
-
-    ImGui::PushID(id);
-    if (ImGui::BeginTabBar(task->getName())) {
-        if (ImGui::BeginTabItem("Params")) {
-            for (auto p : task->getParams()) {
-                draw_tree_param(p);
-            }
-
-            ImGui::EndTabItem();
-        }
-
-        if (ImGui::BeginTabItem("Links")) {
-            for (auto link : task->getInOutputLinks()) {
-                draw_tree_param(link);
-            }
-            
-            for (auto it=task->getDataIn().cbegin();it!=task->getDataIn().cend();it++) {
-                draw_tree_param(*it);
-            }
-
-            for (auto it=task->getDataOut().cbegin();it!=task->getDataOut().cend();it++) {
-                draw_tree_param(*it);
-            }
-
-            ImGui::EndTabItem();
-        }
-
-        drawNodeLogTab(task);
-
-        if (ImGui::BeginTabItem("Info")) {
-            ImGui::Text("Info :");
-            ImGui::Text("%s",task->getDescription());
-            ImGui::Separator();
-            ImGui::Text("ClassName : %s",task->getClassName().c_str());
-            ImGui::Text("TemaplteName : %s",task->getTemplateName().c_str());
-            ImGui::Text("NameSpaceName : %s",task->getNamespaceName().c_str());
-            ImGui::EndTabItem();
-        }
-
-        ImGui::EndTabBar();
-    }
-    ImGui::PopID();
+static void taskTabView(core::TaskNode* task) {
+    draw_inspector_tabs({task, "", nullptr});
 }
 
 static void blockTreeView(core::BlockNode * node) {
