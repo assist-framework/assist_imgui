@@ -41,7 +41,7 @@ static void drawNodeLogTab(core::BaseNode * node) {
 }
 
 static void defaultTabNode(core::BaseNode* node) {
-    draw_inspector_tabs({node, "", nullptr});
+    draw_inspector_tabs({node, "", nullptr, {}, {}, {}, {}});
 }
 
 static void drawDefaultTreeNode(core::BaseNode * node) {
@@ -106,7 +106,7 @@ static void dataTreeView(core::BaseDataNode * data) {
 }
 
 static void dataTabView(core::BaseDataNode* data) {
-    draw_inspector_tabs({data, "", nullptr});
+    draw_inspector_tabs({data, "", nullptr, {}, {}, {}, {}});
 }
 
 static void drawTaskTreeView(core::TaskNode * task) {
@@ -150,7 +150,7 @@ static void taskTreeView(core::TaskNode * task) {
 }
 
 static void taskTabView(core::TaskNode* task) {
-    draw_inspector_tabs({task, "", nullptr});
+    draw_inspector_tabs({task, "", nullptr, {}, {}, {}, {}});
 }
 
 static void blockTreeView(core::BlockNode * node) {
