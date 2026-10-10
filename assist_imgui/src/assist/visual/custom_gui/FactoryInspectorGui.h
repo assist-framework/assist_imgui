@@ -18,7 +18,9 @@ public:
     FactoryInspectorGui() {}
 
     void draw(visual::MainWindow*) override {
-        ImGui::TextWrapped("This panel shows all registered factories (intertype). Click to expand their type hierarchy.");
+        ImGui::TextWrapped(
+            "Registered handler types and cached successful casts. "
+            "An inheritance edge alone does not prove that a runtime cast works.");
 
         const auto& factories = assist::core::TreeFactoryRegistry::get().getFactories();
         if (factories.empty()) {
@@ -27,35 +29,40 @@ public:
         }
 
         for (const auto& [typeIndex, factoryPtr] : factories) {
+            const std::string name = core::helper::NameDecoder::decodeFullName(typeIndex);
+            if (!ImGui::TreeNode(name.c_str()))
+                continue;
+            if (!factoryPtr) {
+                ImGui::TextDisabled("Factory unavailable");
+                ImGui::TreePop();
+                continue;
+            }
 
-            std::string factoryName = extractTagName(factoryPtr->getType());
+            const auto resolved = factoryPtr->getResolvedDispatches();
+            ImGui::Text("Registered handlers: %zu | Resolved runtime types: %zu",
+                        countHandlers(factoryPtr.get()), resolved.size());
 
-            if (ImGui::TreeNode(factoryName.c_str())) {
-
-                if (factoryPtr) {
-                    ImGui::Text("Factory tree:");
-                    drawTree(factoryPtr.get());
-
-                    ImGui::Separator();
-
-                    if (ImGui::TreeNode("Cached")) {
-                        if (!factoryPtr->getCached().empty()) {
-                            for (const auto& c : factoryPtr->getCached()) {
-                                std::string typeName = core::helper::NameDecoder::decodeFullName(*c);
-                                ImGui::BulletText("%s", typeName.c_str());
-                            }
-                        } else {
-                            ImGui::TextDisabled("Empty");
-                        }
-                        ImGui::TreePop();
-                    }
-
-                } else {
-                    ImGui::TextColored(ImVec4(1,0.5,0,1), "Invalid root pointer.");
-                }
-
+            if (ImGui::TreeNode("Registered hierarchy")) {
+                for (auto* child : factoryPtr->getChilds())
+                    drawTree(child, nullptr);
                 ImGui::TreePop();
             }
+
+            if (ImGui::TreeNode("Successful dispatch cache")) {
+                if (resolved.empty())
+                    ImGui::TextDisabled("No successful runtime dispatch cached");
+                for (const auto& item : resolved) {
+                    if (!item.runtimeType || !item.handlerType) continue;
+                    const auto source = core::helper::NameDecoder::decodeFullName(*item.runtimeType);
+                    const auto target = core::helper::NameDecoder::decodeFullName(*item.handlerType);
+                    ImGui::BulletText("%s -> %s (pointer offset %+td)",
+                                      source.c_str(), target.c_str(), item.offset);
+                }
+                ImGui::TreePop();
+            }
+            ImGui::TextDisabled("RTTI edge: registration-time evidence. "
+                                "Cache: successful runtime cast.");
+            ImGui::TreePop();
         }
     }
 
@@ -98,27 +105,37 @@ private:
         return tag;
     }
 
-    void drawTree(assist::core::TreeFactoryBase* root) {
-        if (!root) return;
+    static std::size_t countHandlers(const assist::core::TreeFactoryBase* node) {
+        std::size_t total = 0;
+        for (const auto* child : node->getChilds())
+            if (child) total += 1 + countHandlers(child);
+        return total;
+    }
 
-        unsigned sz = 0;
-        for (const auto & c : root->getChilds()) {
-            if (c) sz++;
-        }
-
-        std::string name = core::helper::NameDecoder::decodeFullClassName(root->getType());
-        name += " (" + std::to_string(sz) + " children)";
+    void drawTree(assist::core::TreeFactoryBase* node,
+                  const std::type_info* parent) {
+        if (!node) return;
+        const bool relationKnown = !parent ||
+            core::helper::AbiCast::can_UpCast(node->getType(), *parent);
+        std::size_t count = 0;
+        for (const auto* child : node->getChilds()) if (child) ++count;
+        std::string title = core::helper::NameDecoder::decodeFullName(node->getType());
+        title += " (" + std::to_string(count) + " children)";
+        if (!relationKnown) title += " [RTTI mismatch]";
 
         ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
-        if (root->getChilds().empty())
+        if (count == 0)
             flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-
-        if (ImGui::TreeNodeEx(name.c_str(), flags)) {
-            for (const auto& child : root->getChilds()) {
-                drawTree(child);
-            }
-            if (!root->getChilds().empty()) ImGui::TreePop();
+        ImGui::PushID(node);
+        if (ImGui::TreeNodeEx(title.c_str(), flags)) {
+            if (!relationKnown)
+                ImGui::TextColored(ImVec4(1, 0.45f, 0.2f, 1),
+                    "Parent relation cannot currently be confirmed by RTTI");
+            for (auto* child : node->getChilds())
+                drawTree(child, &node->getType());
+            if (count) ImGui::TreePop();
         }
+        ImGui::PopID();
     }
 };
 
