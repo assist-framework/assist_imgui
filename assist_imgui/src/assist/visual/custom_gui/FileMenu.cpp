@@ -142,7 +142,7 @@ private:
 
 std::weak_ptr<FileMenuController> g_fileMenu;
 
-static void initFileMenu(void) __attribute__((constructor));
+static void initFileMenu(void);
 static void initFileMenu(void)
 {
     auto menu = std::make_shared<FileMenuController>();
@@ -154,6 +154,12 @@ static void initFileMenu(void)
             menu->save();
     };
 }
+
+// Run at shared-library load on MSVC, Apple Clang and GCC alike.
+static const bool fileMenuAutoregistered = []() {
+    initFileMenu();
+    return true;
+}();
 
 } // namespace
 

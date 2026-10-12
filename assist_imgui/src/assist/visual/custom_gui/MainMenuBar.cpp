@@ -662,7 +662,7 @@ public:
 
 };
 
-static void initPlugin(void) __attribute__((constructor));
+static void initPlugin(void);
 static void initPlugin(void) {
 
     auto & main_menu = MenuBar::getMenu();
@@ -673,5 +673,11 @@ static void initPlugin(void) {
     main_menu.addItem(BaseMenuBar::SPtr(new MenuContext()));
 
 }
+
+// Run at shared-library load on MSVC, Apple Clang and GCC alike.
+static const bool mainMenuAutoregistered = []() {
+    initPlugin();
+    return true;
+}();
 
 }

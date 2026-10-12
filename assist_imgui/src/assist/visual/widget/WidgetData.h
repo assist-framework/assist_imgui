@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath> // M_PI enabled globally on MSVC via _USE_MATH_DEFINES
 #include <string>
 #include <stdio.h>
 #include <stdlib.h>

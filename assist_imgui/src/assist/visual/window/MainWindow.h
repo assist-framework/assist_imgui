@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <cstdint>
 #include <assist/core/model/Context.h>
 #include <assist/visual/window/WindowBackend.h>
 #include <assist/visual/widget/WidgetData.h>
@@ -165,7 +166,7 @@ public:
 
     MainWindow()
     : m_want_to_close(false) {
-        m_id = (long) this;
+        m_id = reinterpret_cast<std::uintptr_t>(this);
     }
 
     virtual ~MainWindow() {

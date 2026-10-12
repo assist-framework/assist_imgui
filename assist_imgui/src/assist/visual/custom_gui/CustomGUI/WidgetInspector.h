@@ -196,7 +196,7 @@ public:
 
         total_height = std::max(ImGui::GetContentRegionAvail().y-10,total_height);
 
-        ImGuiID myid((long) this);
+        ImGuiID myid = ImGui::GetID(this);
         ImGui::BeginChild(myid, ImVec2(0,total_height+10*m_widgets.size()), false);
 
         draw_internal_widgets(total_height);
@@ -220,7 +220,7 @@ public:
             if (i != m_widgets.size()-1) size_widget=ImVec2(0,m_widgets[i].m_height);
             else size_widget=ImVec2(0,0);
 
-            ImGuiID id((long) m_widgets.data()+i);
+            ImGuiID id = ImGui::GetID(&m_widgets[i]);
             ImGui::BeginChild(id, size_widget, true, ImGuiWindowFlags_NoScrollbar);
                 std::string fullname = m_widgets[i].m_owner_name + "::" + m_widgets[i].m_name;
                 ImGui::Text("%s",fullname.c_str());

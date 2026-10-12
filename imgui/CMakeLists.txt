@@ -3,7 +3,7 @@ project(imgui)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_definitions( IMGUI_DEFINE_MATH_OPERATORS )
-add_definitions(-w)
+
  
 include_directories(src/)
 include_directories(imgui/)
@@ -94,4 +94,21 @@ include_directories(${FREETYPE_INCLUDE_DIRS})
 
 add_library(${PROJECT_NAME} SHARED ${IMGUI_SOURCE_FILES} ${IMGUI_HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} Freetype::Freetype)
+# Avoid contradictory /W1 + /w commands on MSVC. Keep vendor-specific
+# warning suppression local to non-MSVC ImGui compilation only.
+if(NOT MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE -w)
+endif()
+
+# Dear ImGui is a DLL in the normal Assist build. In particular, GImGui is
+# global DATA, which MSVC cannot consume from another DLL unless the header
+# declaration uses dllimport. Target usage requirements propagate this to all
+# consumers without modifying vendored public headers or relying on .def hacks.
+if(MSVC)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE
+        "IMGUI_API=__declspec(dllexport)")
+    target_compile_definitions(${PROJECT_NAME} INTERFACE
+        "IMGUI_API=__declspec(dllimport)")
+endif()
+
 

@@ -14,9 +14,15 @@ WidgetFactoryTag::WidgetCreator create_dataWidget(core::BaseData * d) {
     return WidgetFactory::invoke(d,d->getDataTypeInfo());
 }
 
-static void initPlugin(void) __attribute__((constructor));
+static void initPlugin(void);
 static void initPlugin(void) {
     WidgetFactory::Factory::add<core::BaseData>(&create_dataWidget);
 }
+
+// Run at shared-library load on MSVC, Apple Clang and GCC alike.
+static const bool widgetFactoryAutoregistered = []() {
+    initPlugin();
+    return true;
+}();
 
 }

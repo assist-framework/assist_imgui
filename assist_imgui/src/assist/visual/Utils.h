@@ -215,7 +215,7 @@ inline void save_status_controller(core::BaseData * d,const char * name, ImguiCl
 }
 
 static inline void draw_tree_param(core::BaseData * d,const char * label = NULL) {
-    ImGuiID id = (size_t) (long) d;
+    ImGuiID id = ImGui::GetID(d);
 
     ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
 

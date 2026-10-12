@@ -4,10 +4,16 @@
 
 namespace assist::visual {
 
-static void initPlugin(void) __attribute__((constructor));
+static void initPlugin(void);
 static void initPlugin(void) {
     core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
     core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
 }
+
+// Run at shared-library load on MSVC, Apple Clang and GCC alike.
+static const bool imguiAutoregistered = []() {
+    initPlugin();
+    return true;
+}();
 
 }

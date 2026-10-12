@@ -154,7 +154,7 @@ static void taskTabView(core::TaskNode* task) {
 }
 
 static void blockTreeView(core::BlockNode * node) {
-    ImGuiID id((long) node);
+    ImGuiID id = ImGui::GetID(node);
 
     ImGui::PushID(id);
     if (ImGui::BeginTabBar(node->getName())) {

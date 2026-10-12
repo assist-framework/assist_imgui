@@ -45,7 +45,7 @@ public :
     virtual const char * description() const { return "No description provided"; }
 
     virtual void draw_from_window(MainWindow * mw) final {
-        ImGuiID id((long) this);
+        ImGuiID id = ImGui::GetID(this);
         ImGui::BeginChild(id, ImVec2(0, 0),false );
         draw(mw);
         testKeys();

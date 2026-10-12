@@ -5,6 +5,7 @@
 #include <memory>
 #include <vector>
 #include <functional>
+#include <atomic>
 #include <memory>
 
 #include <assist/core/model/Context.h>
@@ -175,7 +176,9 @@ public:
             if (doubleClickGui) {
                 assist::core::helper::Scheduler::executeLater([doubleClickGui] {
                     ImguiWindow * window;
-                    std::string name = std::string("external_window_") + std::to_string((long) &window);
+                    static std::atomic_size_t nextWindowId{0};
+                    std::string name = "external_window_" +
+                        std::to_string(nextWindowId.fetch_add(1, std::memory_order_relaxed));
                     window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(name.c_str(), 25);
                     if (window==NULL) {
                         std::cerr << "Cannot create external glfw window" << std::endl;
