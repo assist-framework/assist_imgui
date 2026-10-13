@@ -7,6 +7,26 @@
 
 namespace assist::visual {
 
+// Retain the screen bounds of displayed leaf items, so a mouse press can
+// recover a selection if ImGui closes a popup before dispatching MenuItem.
+template<class ENTRY>
+struct MenuLeafHit {
+    ENTRY* entry = nullptr;
+    ImVec2 min{};
+    ImVec2 max{};
+};
+
+template<class ENTRY>
+inline ENTRY* menuLeafAt(const std::vector<MenuLeafHit<ENTRY>>& leaves,
+                         const ImVec2& mouseScreen) {
+    for (auto it = leaves.rbegin(); it != leaves.rend(); ++it)
+        if (it->entry
+            && mouseScreen.x >= it->min.x && mouseScreen.x < it->max.x
+            && mouseScreen.y >= it->min.y && mouseScreen.y < it->max.y)
+            return it->entry;
+    return nullptr;
+}
+
 template<class ENTRY>
 struct NamespaceMapEntries {
 public:
@@ -114,13 +134,16 @@ static inline bool draw_selection_tree(const char * name,typename NamespaceMapEn
 }
 
 template<class ENTRY>
-static inline ENTRY * draw_class_template(const std::string & className, const std::string & /*namespaceName*/,  const std::vector<typename NamespaceMapEntries<ENTRY>::EntryInfo> & info) {
+static inline ENTRY * draw_class_template(const std::string & className, const std::string & /*namespaceName*/,  const std::vector<typename NamespaceMapEntries<ENTRY>::EntryInfo> & info, std::vector<MenuLeafHit<ENTRY>>* visibleLeaves = nullptr) {
     if (info.size()==1 && info[0].m_template.empty()) {
         std::string name = className;
 //            if (templateName[0].size())
 //                name += std::string("<") + templateName[0] + std::string(">");
 
-        if (ImGui::MenuItem(name.c_str())) {
+        const bool activated = ImGui::MenuItem(name.c_str());
+        if (visibleLeaves && ImGui::IsItemVisible())
+            visibleLeaves->push_back({info[0].m_entry, ImGui::GetItemRectMin(), ImGui::GetItemRectMax()});
+        if (activated) {
             // arg.className = className;
             // arg.templateName = "";
             // arg.namespaceName = namespaceName;
@@ -131,7 +154,10 @@ static inline ENTRY * draw_class_template(const std::string & className, const s
         if (ImGui::BeginMenu(className.c_str())) {
             for (unsigned i=0;i<info.size();i++) {
                 std::string name = std::string("<") + info[i].m_template + std::string(">");
-                if (ImGui::MenuItem(name.c_str())) {
+                const bool activated = ImGui::MenuItem(name.c_str());
+                if (visibleLeaves && ImGui::IsItemVisible())
+                    visibleLeaves->push_back({info[i].m_entry, ImGui::GetItemRectMin(), ImGui::GetItemRectMax()});
+                if (activated) {
                     // arg.className = className;
                     // arg.templateName = templateName[i];
                     // arg.namespaceName = namespaceName;
@@ -170,7 +196,7 @@ inline bool is_empty_child(const char * name,typename NamespaceMapEntries<ENTRY>
 }
 
 template<class ENTRY>
-static inline ENTRY * draw_menu_tree(const char * name,typename NamespaceMapEntries<ENTRY>::SPtr map,const char * filter) {
+static inline ENTRY * draw_menu_tree(const char * name,typename NamespaceMapEntries<ENTRY>::SPtr map,const char * filter, std::vector<MenuLeafHit<ENTRY>>* visibleLeaves = nullptr) {
     if (map->empty()) return NULL;
 
     if (std::string(filter).size() &&
@@ -185,14 +211,14 @@ static inline ENTRY * draw_menu_tree(const char * name,typename NamespaceMapEntr
             auto match = to_lower(it->first).find(filter);
             if (match == std::string::npos) continue;
 
-            if (auto res = draw_class_template<ENTRY>(it->first,it->second.first,it->second.second)) {
+            if (auto res = draw_class_template<ENTRY>(it->first,it->second.first,it->second.second,visibleLeaves)) {
                 ImGui::EndMenu();
                 return res;
             }
         }
 
         for (auto it=map->m_childs.begin();it!=map->m_childs.end();it++) {
-            if (auto res = draw_menu_tree<ENTRY>(it->first.c_str(),it->second,filter)) {
+            if (auto res = draw_menu_tree<ENTRY>(it->first.c_str(),it->second,filter,visibleLeaves)) {
                 ImGui::EndMenu();
                 return res;
             }
