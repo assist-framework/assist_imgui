@@ -49,4 +49,46 @@ bool draw_navigation_eye(bool visible) {
                      {center.x+rx*.9f,center.y-ry*1.5f},col,1.6f);
     return clicked;
 }
+
+bool draw_navigation_row(ImGuiHierarchyNode& node, bool hasVisibleChildren,
+                         ImGuiNavigationActions& actions) {
+    const void* identity = node.hierarchyId();
+    if (!identity) return false;
+    const std::string name = node.hierarchyName();
+    const std::string type = node.hierarchyType();
+    ImGui::TableNextRow();
+    ImGui::TableSetColumnIndex(0);
+    ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow |
+                               ImGuiTreeNodeFlags_DefaultOpen |
+                               ImGuiTreeNodeFlags_SpanAvailWidth;
+    if (actions.navigationSelected(node)) flags |= ImGuiTreeNodeFlags_Selected;
+    if (!hasVisibleChildren)
+        flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
+    // Use the node's pointer ID as the TreeNode itself. On expansion
+    // TreeNodeEx pushes that ID and the caller's TreePop pops it; an extra
+    // PushID/PopID around this function would corrupt nested tree scope.
+    const bool open = ImGui::TreeNodeEx(identity, flags, "%s", name.c_str());
+    // Capture interaction immediately: the overlaid type is non-interactive.
+    const bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+    const bool doubleClicked = clicked && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+    const bool toggled = ImGui::IsItemToggledOpen();
+    draw_navigation_type_label(name.c_str(), type.c_str(),
+                               node.hierarchyIsBlock() || hasVisibleChildren);
+    if (clicked && !toggled) actions.navigationSelect(node);
+    if (doubleClicked) actions.navigationOpenInspector(node);
+
+    ImGui::TableSetColumnIndex(1);
+    // For leaves there is no TreeNode ID push; provide the eye with a stable
+    // object-scoped ImGui ID in either open or closed state.
+    ImGui::PushID(identity);
+    if (node.hierarchyCanToggleVisibility()) {
+        const bool visible = node.hierarchyVisible();
+        if (draw_navigation_eye(visible)) node.setHierarchyVisible(!visible);
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
+            ImGui::SetTooltip(visible ? "Hide in this view" : "Show in this view");
+    } // Otherwise leave the eye column empty (no misleading inactive eye).
+    ImGui::PopID();
+    return open;
+}
+
 } // namespace assist::visual
