@@ -80,6 +80,7 @@ public:
         applyPendingDelete();
 
         ImGui::Separator();
+        // Each window's parameters are scaled to the runtime panel width.
         ImGui::BeginChild("WindowPropertiesPanel", ImVec2(0, 0), false);
         drawWindows();
         ImGui::EndChild();
@@ -351,62 +352,92 @@ private:
         std::vector<MainWindow*> windows;
         backend->getMainWindows(windows);
 
+        // Stretch columns proportionally to the available panel width:
+        // Name 28%, VSync 9%, Hz 13%, and X/Y/W/H 12.5% each.
+        // Each window occupies exactly one row, without fixed-width inputs
+        // forcing the remaining properties outside the panel.
+        if (!ImGui::BeginTable("WindowProperties", 7,
+                ImGuiTableFlags_SizingStretchProp |
+                ImGuiTableFlags_NoSavedSettings |
+                ImGuiTableFlags_BordersInnerV |
+                ImGuiTableFlags_RowBg))
+            return;
+
+        ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 2.8f);
+        ImGui::TableSetupColumn("VSync", ImGuiTableColumnFlags_WidthStretch, 0.9f);
+        ImGui::TableSetupColumn("Hz", ImGuiTableColumnFlags_WidthStretch, 1.3f);
+        ImGui::TableSetupColumn("X", ImGuiTableColumnFlags_WidthStretch, 1.25f);
+        ImGui::TableSetupColumn("Y", ImGuiTableColumnFlags_WidthStretch, 1.25f);
+        ImGui::TableSetupColumn("W", ImGuiTableColumnFlags_WidthStretch, 1.25f);
+        ImGui::TableSetupColumn("H", ImGuiTableColumnFlags_WidthStretch, 1.25f);
+        ImGui::TableHeadersRow();
+
         for (auto * window : windows) {
             if (!window)
                 continue;
-            ImGui::PushID(window);
 
+            ImGui::PushID(window);
+            ImGui::TableNextRow();
+
+            ImGui::TableSetColumnIndex(0);
             auto name = editableBuffer(window->getName());
-            ImGui::SetNextItemWidth(260.0f);
-            if (ImGui::InputText("Name", name.data(), name.size(), ImGuiInputTextFlags_EnterReturnsTrue))
+            ImGui::SetNextItemWidth(-1.0f);
+            if (ImGui::InputText("##Name", name.data(), name.size(),
+                                 ImGuiInputTextFlags_EnterReturnsTrue))
                 window->setName(name.data());
 
-            ImGui::SameLine();
+            ImGui::TableSetColumnIndex(1);
             auto * windowBackend = backend->getBackend();
             bool vsync = windowBackend && windowBackend->getVSync(window);
-            if (ImGui::Checkbox("VSync", &vsync) && windowBackend)
+            if (ImGui::Checkbox("##VSync", &vsync) && windowBackend)
                 windowBackend->setVSync(window, vsync);
 
-            // MainWindow::getFrequency() is a period in milliseconds, not Hz.
-            // VSync shows the monitor's mode and preserves the manual period.
+            // The window API holds the requested period in milliseconds.
+            // With VSync enabled, show the monitor refresh instead.
             const double intervalMs = window->getFrequency();
             double frequencyHz = intervalMs > 0.0 ? 1000.0 / intervalMs : 0.0;
             if (vsync && windowBackend)
                 frequencyHz = windowBackend->getDisplayRefreshRate(window);
 
-            ImGui::SameLine();
+            ImGui::TableSetColumnIndex(2);
             ImGui::BeginDisabled(vsync);
-            ImGui::SetNextItemWidth(100.0f);
-            if (ImGui::InputDouble("Hz", &frequencyHz, 0.0, 0.0, "%.1f",
+            ImGui::SetNextItemWidth(-1.0f);
+            if (ImGui::InputDouble("##Hz", &frequencyHz, 0.0, 0.0, "%.1f",
                                    ImGuiInputTextFlags_EnterReturnsTrue) && !vsync) {
-                // Zero means an unrestricted manual scheduler interval.
                 if (std::isfinite(frequencyHz) && frequencyHz >= 0.0)
                     window->setFrequency(frequencyHz > 0.0 ? 1000.0 / frequencyHz : 0.0);
             }
             ImGui::EndDisabled();
 
             auto pos = window->getPos();
-            ImGui::SetNextItemWidth(95.0f);
-            if (ImGui::InputInt("X", &pos.first, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue))
+            ImGui::TableSetColumnIndex(3);
+            ImGui::SetNextItemWidth(-1.0f);
+            if (ImGui::InputInt("##X", &pos.first, 0, 0,
+                                ImGuiInputTextFlags_EnterReturnsTrue))
                 window->setPos(pos);
-            ImGui::SameLine();
-            ImGui::SetNextItemWidth(95.0f);
-            if (ImGui::InputInt("Y", &pos.second, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue))
+
+            ImGui::TableSetColumnIndex(4);
+            ImGui::SetNextItemWidth(-1.0f);
+            if (ImGui::InputInt("##Y", &pos.second, 0, 0,
+                                ImGuiInputTextFlags_EnterReturnsTrue))
                 window->setPos(pos);
 
             auto size = window->getSize();
-            ImGui::SameLine();
-            ImGui::SetNextItemWidth(95.0f);
-            if (ImGui::InputInt("W", &size.first, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue))
-                window->setSize(size);
-            ImGui::SameLine();
-            ImGui::SetNextItemWidth(95.0f);
-            if (ImGui::InputInt("H", &size.second, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue))
+            ImGui::TableSetColumnIndex(5);
+            ImGui::SetNextItemWidth(-1.0f);
+            if (ImGui::InputInt("##W", &size.first, 0, 0,
+                                ImGuiInputTextFlags_EnterReturnsTrue))
                 window->setSize(size);
 
-            ImGui::Separator();
+            ImGui::TableSetColumnIndex(6);
+            ImGui::SetNextItemWidth(-1.0f);
+            if (ImGui::InputInt("##H", &size.second, 0, 0,
+                                ImGuiInputTextFlags_EnterReturnsTrue))
+                window->setSize(size);
             ImGui::PopID();
         }
+
+        ImGui::EndTable();
     }
 
     BaseCustomGUI * m_move_custom;
