@@ -84,6 +84,11 @@ private:
         const ImVec2 available = ImGui::GetContentRegionAvail();
         float boundedWidth = width > 0.0f ? width : available.x;
         float boundedHeight = height > 0.0f ? height : available.y;
+        // Auto-resizing child windows may report no remaining Y space while
+        // ImGui is still measuring their contents. A zero height is therefore
+        // a request for the widget's intrinsic size, not a one-pixel viewport.
+        // Node Editor's explicitly sized widgets still use their supplied Y.
+        const bool intrinsicHeight = boundedHeight <= 0.0f;
 
         // A host may deliberately install an empty clip rectangle to suppress a
         // legacy rendering pass while keeping its layout call path intact. In
@@ -101,11 +106,14 @@ private:
                 return;
 
             boundedWidth = std::min(boundedWidth, clipWidth);
-            boundedHeight = std::min(boundedHeight, clipHeight);
+            if (!intrinsicHeight)
+                boundedHeight = std::min(boundedHeight, clipHeight);
         }
 
         boundedWidth = std::max(1.0f, boundedWidth);
-        boundedHeight = std::max(1.0f, boundedHeight);
+        // Passing zero lets multiline text, image and custom widgets choose
+        // their natural height. The existing draw-list clip is still enforced.
+        boundedHeight = intrinsicHeight ? 0.0f : std::max(1.0f, boundedHeight);
 
         ImGui::PushID(this);
         ImGui::PushItemWidth(std::max(1.0f, boundedWidth - 8.0f));
