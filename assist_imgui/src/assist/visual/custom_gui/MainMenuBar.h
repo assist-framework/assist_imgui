@@ -114,21 +114,50 @@ public:
         if (ImGui::BeginMainMenuBar()) {
             getMenu().draw_child();
 
-            float rightAlignX = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x
-                - 120 - ImGui::GetStyle().ItemSpacing.x
-                - 20 - ImGui::GetStyle().ItemSpacing.x
-                - (VideoRecorder::instance() ? 20 + ImGui::GetStyle().ItemSpacing.x : 0);
-            ImGui::SetCursorScreenPos(ImVec2(rightAlignX, ImGui::GetCursorScreenPos().y));
+            // Count actual Scheduler::step() loop iterations, not render frames.
+            const unsigned schedulerFps = core::helper::Scheduler::getFPS();
+            const bool hasRecorder = static_cast<bool>(VideoRecorder::instance());
+            const float itemSpacing = ImGui::GetStyle().ItemSpacing.x;
+            // GetWindowContentRegionMax() already excludes the right window
+            // padding. Subtracting WindowPadding again left an extra gap next
+            // to the close button (roughly half the button's width).
+            const float rightEdge = ImGui::GetWindowPos().x
+                + ImGui::GetWindowContentRegionMax().x;
+            const ImVec2 cursor = ImGui::GetCursorScreenPos();
+            const float availableWidth = rightEdge - cursor.x;
 
+            // Measure the *actual* FPS text, not a fixed number of digits.
+            // Keep the close button inside the menu even when the value grows.
+            std::string fpsLabel = "Scheduler: " + std::to_string(schedulerFps) + " FPS";
+            float zoomWidth = 100.0f;
+            const float buttonCount = hasRecorder ? 3.0f : 2.0f;
+            const auto controlsWidth = [&]() {
+                return ImGui::CalcTextSize(fpsLabel.c_str()).x + zoomWidth
+                    + buttonCount * 20.0f + (buttonCount + 1.0f) * itemSpacing;
+            };
+            if (controlsWidth() > availableWidth) {
+                // Compact label and zoom field for narrow application windows.
+                fpsLabel = std::to_string(schedulerFps) + " FPS";
+                zoomWidth = std::max(55.0f,
+                    std::min(100.0f, zoomWidth + availableWidth - controlsWidth()));
+            }
+            const float alignedX = rightEdge - controlsWidth();
+            if (alignedX > cursor.x)
+                ImGui::SetCursorScreenPos(ImVec2(alignedX, cursor.y));
+
+            ImGui::TextUnformatted(fpsLabel.c_str());
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("Main scheduler loop iterations per second (not render FPS or simulation steps).");
+
+            ImGui::SameLine();
             float s = ImGui::GetStyle().FontScaleDpi;
-            ImGui::PushItemWidth(100);
+            ImGui::PushItemWidth(zoomWidth);
             if (ImGui::InputFloat("##FontScaleDpi",&s,0.1,ImGuiInputTextFlags_EnterReturnsTrue)) {
                 ImGui::GetStyle().FontScaleDpi = s;
             }
             ImGui::PopItemWidth();
 
-
-            if (VideoRecorder::instance()) {
+            if (hasRecorder) {
                 ImGui::SameLine();
                 draw_record_button();
             }
@@ -137,6 +166,11 @@ public:
             draw_screenshot_button();
 
             ImGui::SameLine();
+            // Defensive bound for very narrow windows or unusually large FPS
+            // values: the close button must remain fully inside the menu.
+            const ImVec2 closeCursor = ImGui::GetCursorScreenPos();
+            if (closeCursor.x + 20.0f > rightEdge)
+                ImGui::SetCursorScreenPos(ImVec2(rightEdge - 20.0f, closeCursor.y));
 
             ImGui::PushStyleColor(ImGuiCol_Button,        ImVec4(0.8f, 0.1f, 0.1f, 1.0f));
             ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.9f, 0.2f, 0.2f, 1.0f));

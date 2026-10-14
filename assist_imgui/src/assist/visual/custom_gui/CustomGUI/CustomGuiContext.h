@@ -13,6 +13,7 @@
 #include <array>
 #include <cctype>
 #include <cstring>
+#include <cmath>
 #include <set>
 #include <string>
 #include <vector>
@@ -361,11 +362,28 @@ private:
                 window->setName(name.data());
 
             ImGui::SameLine();
-            double frequency = window->getFrequency();
+            auto * windowBackend = backend->getBackend();
+            bool vsync = windowBackend && windowBackend->getVSync(window);
+            if (ImGui::Checkbox("VSync", &vsync) && windowBackend)
+                windowBackend->setVSync(window, vsync);
+
+            // MainWindow::getFrequency() is a period in milliseconds, not Hz.
+            // VSync shows the monitor's mode and preserves the manual period.
+            const double intervalMs = window->getFrequency();
+            double frequencyHz = intervalMs > 0.0 ? 1000.0 / intervalMs : 0.0;
+            if (vsync && windowBackend)
+                frequencyHz = windowBackend->getDisplayRefreshRate(window);
+
+            ImGui::SameLine();
+            ImGui::BeginDisabled(vsync);
             ImGui::SetNextItemWidth(100.0f);
-            if (ImGui::InputDouble("Hz", &frequency, 0.0, 0.0, "%.1f",
-                                   ImGuiInputTextFlags_EnterReturnsTrue))
-                window->setFrequency(frequency);
+            if (ImGui::InputDouble("Hz", &frequencyHz, 0.0, 0.0, "%.1f",
+                                   ImGuiInputTextFlags_EnterReturnsTrue) && !vsync) {
+                // Zero means an unrestricted manual scheduler interval.
+                if (std::isfinite(frequencyHz) && frequencyHz >= 0.0)
+                    window->setFrequency(frequencyHz > 0.0 ? 1000.0 / frequencyHz : 0.0);
+            }
+            ImGui::EndDisabled();
 
             auto pos = window->getPos();
             ImGui::SetNextItemWidth(95.0f);

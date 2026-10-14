@@ -35,6 +35,12 @@ public:
 
     virtual void setFrequency(MainWindow * mw, double f) = 0;
 
+    // Refresh/presentation controls belong to the concrete window backend.
+    // Unimplemented backends retain their existing behavior.
+    virtual bool getVSync(MainWindow *) { return false; }
+    virtual void setVSync(MainWindow *, bool) {}
+    virtual double getDisplayRefreshRate(MainWindow *) { return 0.0; }
+
     virtual bool createWindow(const char * name, MainWindow * mw,double f) = 0;
 
     virtual void getMainWindows(std::vector<MainWindow *> & mw) = 0;
