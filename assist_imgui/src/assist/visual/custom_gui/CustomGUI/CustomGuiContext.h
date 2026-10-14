@@ -15,6 +15,7 @@
 #include <cstring>
 #include <cmath>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -83,6 +84,7 @@ public:
         // Each window's parameters are scaled to the runtime panel width.
         ImGui::BeginChild("WindowPropertiesPanel", ImVec2(0, 0), false);
         drawWindows();
+        drawSceneDescription();
         ImGui::EndChild();
         ImGui::EndChild();
 
@@ -341,6 +343,52 @@ private:
         }
 
         ImGui::EndPopup();
+    }
+
+    static std::string sceneDescriptionForDisplay(const std::string& source)
+    {
+        std::istringstream input(source);
+        std::string line;
+        std::string result;
+        while (std::getline(input, line)) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            const auto first = line.find_first_not_of(" \t");
+            if (first != std::string::npos) {
+                const bool slash = line.compare(first, 2, "//") == 0;
+                const bool hash = line[first] == '#';
+                if (slash || hash) {
+                    const auto prefixEnd = first + (slash ? 2u : 1u);
+                    line.erase(first, prefixEnd - first);
+                    if (first < line.size() && line[first] == ' ')
+                        line.erase(first, 1);
+                }
+            }
+            // Drop leading empty lines and keep intentional line breaks inside.
+            if (line.find_first_not_of(" \t") == std::string::npos && result.empty())
+                continue;
+            result += line;
+            result += '\n';
+        }
+        while (!result.empty() &&
+               (result.back() == '\n' || result.back() == '\r' ||
+                result.back() == ' ' || result.back() == '\t'))
+            result.pop_back();
+        return result;
+    }
+
+    void drawSceneDescription()
+    {
+        const auto description = sceneDescriptionForDisplay(
+            core::helper::FileRepository::getSceneDescription());
+        if (description.empty()) return;
+
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::TextUnformatted("Scene description");
+        // Plain text; no third-party Markdown renderer or extra plugin needed.
+        ImGui::BeginChild("SceneDescription", ImVec2(0.0f, 130.0f), true);
+        ImGui::TextWrapped("%s", description.c_str());
+        ImGui::EndChild();
     }
 
     void drawWindows()
