@@ -69,10 +69,11 @@ public:
         const float catalogWidth = std::clamp(totalWidth * 0.36f, 300.0f, 440.0f);
         const float runtimeWidth = std::max(320.0f, totalWidth - catalogWidth - spacing);
 
-        // Keep the historical runtime layout on the left: created GUI instances
-        // on top, then windows and their properties below.
+        // Show the scene description first, followed by the active GUI list
+        // and then the window properties, all in the left runtime panel.
         ImGui::BeginChild("RuntimeGuiPanel", ImVec2(runtimeWidth, availableHeight), true);
-        const float activeHeight = std::max(150.0f, availableHeight * 0.46f);
+        drawSceneDescription();
+        const float activeHeight = std::max(150.0f, ImGui::GetContentRegionAvail().y * 0.46f);
         ImGui::BeginChild("ActiveGuiPanel", ImVec2(0, activeHeight), false);
         drawActiveGuis();
         ImGui::EndChild();
@@ -84,7 +85,6 @@ public:
         // Each window's parameters are scaled to the runtime panel width.
         ImGui::BeginChild("WindowPropertiesPanel", ImVec2(0, 0), false);
         drawWindows();
-        drawSceneDescription();
         ImGui::EndChild();
         ImGui::EndChild();
 
@@ -382,13 +382,12 @@ private:
             core::helper::FileRepository::getSceneDescription());
         if (description.empty()) return;
 
-        ImGui::Spacing();
-        ImGui::Separator();
         ImGui::TextUnformatted("Scene description");
         // Plain text; no third-party Markdown renderer or extra plugin needed.
         ImGui::BeginChild("SceneDescription", ImVec2(0.0f, 130.0f), true);
         ImGui::TextWrapped("%s", description.c_str());
         ImGui::EndChild();
+        ImGui::Separator();
     }
 
     void drawWindows()
