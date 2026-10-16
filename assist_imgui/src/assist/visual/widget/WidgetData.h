@@ -7,6 +7,7 @@
 #include <sstream>
 #include <assist/visual/imgui.h>
 #include <assist/core/model/Base.h>
+#include <assist/core/model/Context.h>
 #include <assist/core/model/InternalData.h>
 #include <assist/core/model/links/DataOut.h>
 #include <assist/core/model/links/Signals.h>
@@ -20,6 +21,18 @@
 
 namespace assist::visual {
 
+// The generic GUI reports user actions, not persistence details.
+// assist_ast_imgui installs a concrete notifier in root InternalData.
+class UserDataEditNotifier : public core::InternalData {
+public:
+    virtual void dataEdited(core::BaseData* data) = 0;
+};
+inline void notify_user_data_edit(core::BaseData* data) {
+    if (!data) return;
+    auto* root = core::RootContext::getRootContext();
+    auto* notifier = root ? root->internalData().get<UserDataEditNotifier>() : nullptr;
+    if (notifier) notifier->dataEdited(data);
+}
 #define BUFFER_REDRAW_SIZE 50
 
 class BaseWidget : public core::InternalData {
@@ -114,7 +127,8 @@ public:
     }
 
     void endEdit() {
-        return m_data->endEdit();
+        m_data->endEdit();
+        notify_user_data_edit(m_data);
     }
 
     template<class U = T, std::enable_if_t<std::is_copy_assignable<U>::value, int> = 0>
@@ -122,6 +136,7 @@ public:
         T * ptr = core::helper::AbiCast::abi_dynamic_cast<T>(m_data->beginEditVoid(),m_data->getDataTypeInfo());
         if (ptr) (*ptr) = v;
         m_data->endEdit();
+        notify_user_data_edit(m_data);
 //        m_data->setValue(v);
     }
 
@@ -130,7 +145,8 @@ public:
     }
 
     void setValueString(const char * str) {
-        return m_data->setValueString(str);
+        m_data->setValueString(str);
+        notify_user_data_edit(m_data);
     }
 
     std::string getPathName() const {
@@ -171,6 +187,7 @@ public:
         ImVec2 size(width,h);
         if (ImGui::InputTextMultiline("##GenericDataWidget", m_buf.data(), m_buf.size(), size, input_text_flags)) {
             m_data->setValueString(m_buf.data());
+            notify_user_data_edit(m_data);
         }
     }
 
