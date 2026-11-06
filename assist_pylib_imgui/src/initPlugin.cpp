@@ -57,7 +57,7 @@ static PyModuleDef * getModule() {
     static PyMethodDef module_commands[] = {
         {"get_io",  get_io, METH_NOARGS, "Open a gui"},
         {"get_draw_data",  get_draw_data, METH_NOARGS, "Open a gui"},
-        {"create_gui",  (PyCFunction)create_gui, METH_VARARGS | METH_KEYWORDS, "Create "},
+        {"create_gui",  reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(create_gui)), METH_VARARGS | METH_KEYWORDS, "Create "},
         {"list_gui",  list_gui, METH_NOARGS, "Open a gui"},
         {NULL, NULL, 0, NULL}        /* Sentinel */
     };
