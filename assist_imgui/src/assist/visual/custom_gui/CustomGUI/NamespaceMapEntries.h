@@ -196,7 +196,35 @@ inline bool is_empty_child(const char * name,typename NamespaceMapEntries<ENTRY>
 }
 
 template<class ENTRY>
-static inline ENTRY * draw_menu_tree(const char * name,typename NamespaceMapEntries<ENTRY>::SPtr map,const char * filter, std::vector<MenuLeafHit<ENTRY>>* visibleLeaves = nullptr) {
+static inline ENTRY * draw_menu_tree(const char * name,
+                                     typename NamespaceMapEntries<ENTRY>::SPtr map,
+                                     const char * filter,
+                                     std::vector<MenuLeafHit<ENTRY>>* visibleLeaves = nullptr);
+
+template<class ENTRY>
+static inline ENTRY * draw_menu_tree_contents(typename NamespaceMapEntries<ENTRY>::SPtr map,
+                                               const char * filter,
+                                               std::vector<MenuLeafHit<ENTRY>>* visibleLeaves = nullptr) {
+    if (!map || map->empty()) return NULL;
+
+    for (auto it=map->m_class_template.cbegin();it!=map->m_class_template.cend();it++) {
+        auto match = to_lower(it->first).find(filter);
+        if (match == std::string::npos) continue;
+
+        if (auto res = draw_class_template<ENTRY>(it->first,it->second.first,it->second.second,visibleLeaves))
+            return res;
+    }
+
+    for (auto it=map->m_childs.begin();it!=map->m_childs.end();it++) {
+        if (auto res = draw_menu_tree<ENTRY>(it->first.c_str(),it->second,filter,visibleLeaves))
+            return res;
+    }
+
+    return NULL;
+}
+
+template<class ENTRY>
+static inline ENTRY * draw_menu_tree(const char * name,typename NamespaceMapEntries<ENTRY>::SPtr map,const char * filter, std::vector<MenuLeafHit<ENTRY>>* visibleLeaves) {
     if (map->empty()) return NULL;
 
     if (std::string(filter).size() &&
@@ -207,21 +235,9 @@ static inline ENTRY * draw_menu_tree(const char * name,typename NamespaceMapEntr
     if (n!=std::string::npos) name_space = name_space.substr(0,n);
 
     if (ImGui::BeginMenu(name_space.c_str())) {
-        for (auto it=map->m_class_template.cbegin();it!=map->m_class_template.cend();it++) {
-            auto match = to_lower(it->first).find(filter);
-            if (match == std::string::npos) continue;
-
-            if (auto res = draw_class_template<ENTRY>(it->first,it->second.first,it->second.second,visibleLeaves)) {
-                ImGui::EndMenu();
-                return res;
-            }
-        }
-
-        for (auto it=map->m_childs.begin();it!=map->m_childs.end();it++) {
-            if (auto res = draw_menu_tree<ENTRY>(it->first.c_str(),it->second,filter,visibleLeaves)) {
-                ImGui::EndMenu();
-                return res;
-            }
+        if (auto res = draw_menu_tree_contents<ENTRY>(map, filter, visibleLeaves)) {
+            ImGui::EndMenu();
+            return res;
         }
 
         ImGui::EndMenu();
