@@ -27,41 +27,97 @@ MenuBar::RecordingSettings& MenuBar::recordingSettings() {
     return settings;
 }
 
+namespace {
+std::vector<MainWindow*> recordingWindows(std::set<std::size_t>& selected) {
+    std::vector<MainWindow*> windows;
+    MainWindow::getBackend()->getMainWindows(windows);
+    windows.erase(std::remove_if(windows.begin(), windows.end(), [](MainWindow* window) {
+        return !dynamic_cast<BaseImguiWindow*>(window) || window->want_to_close();
+    }), windows.end());
+    std::sort(windows.begin(), windows.end(), [](MainWindow* a, MainWindow* b) {
+        const auto aName = a->getName();
+        const auto bName = b->getName();
+        return aName != bName ? aName < bName : a->getId() < b->getId();
+    });
+    for (auto id = selected.begin(); id != selected.end();) {
+        const bool exists = std::any_of(windows.begin(), windows.end(), [id](MainWindow* window) {
+            return window->getId() == *id;
+        });
+        if (exists) ++id;
+        else id = selected.erase(id);
+    }
+    return windows;
+}
+
+std::string recordingWindowLabel(MainWindow& window, CustomGuiContainer& gui) {
+    auto label = window.getName();
+    bool first = true;
+    for (const auto& panel : gui.getCustomGui()) {
+        if (panel->getWindowId() != window.getId())
+            continue;
+        label += (first ? " - " : ", ") + panel->getName();
+        first = false;
+    }
+    return label;
+}
+}
+
 void MenuBar::draw_record_button() {
     auto& recorder = VideoRecorder::instance();
     auto& settings = recordingSettings();
     const bool active = recorder->recording();
+    auto* currentWindow = MainWindow::getActiveWindow();
     const ImVec2 pos = ImGui::GetCursorScreenPos();
     if (ImGui::Button("##RecordVideo", ImVec2(20, 20))) {
         if (active) recorder->stop();
-        else recorder->start(MainWindow::getActiveWindow(),
-            core::helper::FileRepository::getScenePath(), settings.fps, settings.quality);
+        else {
+            auto windows = recordingWindows(settings.windows);
+            windows.erase(std::remove_if(windows.begin(), windows.end(), [&](MainWindow* window) {
+                return !settings.windows.count(window->getId());
+            }), windows.end());
+            if (windows.empty() && currentWindow)
+                windows.push_back(currentWindow);
+            recorder->start(windows, core::helper::FileRepository::getScenePath(), settings.fps, settings.quality);
+        }
     }
     const ImU32 red = IM_COL32(235, 40, 40, 255);
     if (active) ImGui::GetWindowDrawList()->AddRectFilled(pos + ImVec2(5, 5), pos + ImVec2(15, 15), red);
     else ImGui::GetWindowDrawList()->AddCircleFilled(pos + ImVec2(10, 10), 6, red);
     if (ImGui::IsItemHovered()) {
         ImGui::BeginTooltip();
-        ImGui::TextUnformatted(active ? "Stop video recording" : "Record this ImGui window");
+        ImGui::TextUnformatted(active ? "Stop video recording" : "Record video");
         ImGui::TextUnformatted("Right-click: recording settings");
         if (!recorder->status().empty()) ImGui::TextUnformatted(recorder->status().c_str());
         ImGui::EndTooltip();
     }
     if (ImGui::BeginPopupContextItem("VideoRecordingSettings", ImGuiPopupFlags_MouseButtonRight)) {
-        ImGui::TextUnformatted("MP4 / H.264 - entire ImGui window");
+        ImGui::TextUnformatted("Windows to record");
         ImGui::BeginDisabled(recorder->recording());
+        auto* gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        for (auto* window : recordingWindows(settings.windows)) {
+            const auto id = window->getId();
+            bool selected = active ? recorder->records(window) : settings.windows.count(id) != 0;
+            auto label = recordingWindowLabel(*window, *gui);
+            if (window == currentWindow)
+                label += " (this window)";
+            ImGui::PushID(window);
+            if (ImGui::Checkbox(label.c_str(), &selected)) {
+                if (selected) settings.windows.insert(id);
+                else settings.windows.erase(id);
+            }
+            ImGui::PopID();
+        }
+        ImGui::TextUnformatted("No selection records the window with the button.");
+        ImGui::Separator();
         ImGui::SliderInt("Frames per second", &settings.fps, 1, 120);
         ImGui::SliderInt("CRF (lower = better)", &settings.quality, 0, 51);
         ImGui::EndDisabled();
-        ImGui::TextUnformatted("Saved next to the scene. Resize stops recording.");
+        ImGui::TextUnformatted("One MP4 next to the scene. Closing or resizing a selected window stops recording.");
         if (!recorder->status().empty()) ImGui::TextWrapped("%s", recorder->status().c_str());
         ImGui::EndPopup();
     }
 
-    if (recorder->recording())
-        ImGui::GetIO().MouseDrawCursor = true;
-    else
-        ImGui::GetIO().MouseDrawCursor = false;
+    ImGui::GetIO().MouseDrawCursor = recorder->records(currentWindow);
 }
 
 void MenuBar::draw_screenshot_button() {

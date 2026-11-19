@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace assist::visual {
 class MainWindow;
@@ -10,7 +11,7 @@ class MainWindow;
 class VideoRecorder {
 public:
     virtual ~VideoRecorder() = default;
-    virtual void start(MainWindow* window, const std::string& scene, int fps, int quality) = 0;
+    virtual void start(const std::vector<MainWindow*>& windows, const std::string& scene, int fps, int quality) = 0;
     virtual void stop() = 0;
     virtual void capture(MainWindow* window) = 0;
     virtual bool recording() const = 0;

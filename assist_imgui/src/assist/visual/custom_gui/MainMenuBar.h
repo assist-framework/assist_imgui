@@ -4,6 +4,7 @@
 #include <string>
 #include <functional>
 #include <map>
+#include <set>
 #include <vector>
 #include <assist/visual/imgui.h>
 #include <assist/core/helper/Scheduler.h>
@@ -196,6 +197,7 @@ public:
     struct RecordingSettings {
         int fps = 30;
         int quality = 23; // H.264 CRF: lower is better.
+        std::set<std::size_t> windows;
     };
 
     // The ImGui layer owns the always-present File menu while applications
