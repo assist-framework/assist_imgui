@@ -3,6 +3,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <functional>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 
 namespace assist::visual {
@@ -63,11 +64,14 @@ public:
 	public:
         ClassEntry() {}
 
-        ClassEntry(std::string className,std::string classNamespace, size_t typeHash, BaseCreator::SPtr creator)
+        ClassEntry(std::string className,std::string classNamespace, size_t typeHash, BaseCreator::SPtr creator,
+                   std::function<bool()> externalLauncher = {}, std::string description = {})
 		: m_className(className)
 		, m_classNamespace(classNamespace)
 		, m_typeHash(typeHash)
 		, m_creator(creator)
+        , m_externalLauncher(std::move(externalLauncher))
+        , m_description(std::move(description))
         {}
 
         virtual ~ClassEntry() {}
@@ -77,14 +81,19 @@ public:
 		const BaseCreator::SPtr & getCreator() const { return m_creator; }
 		const std::size_t & getTypeInfo() const { return m_typeHash; }
         std::string getDescription() const {
-            return m_creator ? m_creator->getDescription() : "No description provided";
+            return !m_description.empty() ? m_description
+                : m_creator ? m_creator->getDescription() : "No description provided";
         }
+        bool isExternal() const { return static_cast<bool>(m_externalLauncher); }
+        bool launchExternal() const { return m_externalLauncher && m_externalLauncher(); }
 
 	private:
 		std::string m_className;
 		std::string m_classNamespace;
 		size_t m_typeHash;
 		BaseCreator::SPtr m_creator;
+        std::function<bool()> m_externalLauncher;
+        std::string m_description;
 
 	};
 
@@ -99,8 +108,16 @@ public:
 			std::string classNamespace = core::helper::NameDecoder::decodeNamespaceName(typeid(GUI));
 			getFactory()->m_classEntry[className] = ClassEntry(className,classNamespace,typeid(GUI).hash_code(),BaseCreator::SPtr(new Creator<GUI>()));
 //			getFactory()->m_keys.push_back(className);
-			return RegisterClass();
+		return RegisterClass();
 		}
+
+        static RegisterClass addExternal(std::string name, std::function<bool()> launch,
+                                         std::string description = {})
+        {
+            getFactory()->m_classEntry[name] = ClassEntry(
+                name, "", 0, {}, std::move(launch), std::move(description));
+            return RegisterClass();
+        }
 
 		operator int()
 		{ return 0; }

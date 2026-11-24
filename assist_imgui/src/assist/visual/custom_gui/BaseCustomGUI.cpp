@@ -45,6 +45,9 @@ BaseCustomGUI* CustomGuiContainer::createCustomGUI(const std::string & cam_type)
                       << std::endl;
             return NULL;
         }
+        // External application entries are visible in the GUI catalogue but
+        // have no embedded GUI instance to create.
+        if (!it->second.getCreator()) return nullptr;
         auto res = it->second.getCreator()->createCustomGUI();
         addCustomGui(BaseCustomGUI::SPtr(res));
 

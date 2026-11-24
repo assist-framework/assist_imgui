@@ -126,7 +126,12 @@ private:
         ImGui::SameLine();
         ImGui::TextDisabled("scene and viewer layout");
 
-        ImGui::Text("Scene: %s", core::helper::FileRepository::getScenePath().c_str());
+        ImGui::TextUnformatted("Scene:");
+        ImGui::SameLine();
+        auto scenePath = editableBuffer(core::helper::FileRepository::getScenePath());
+        ImGui::SetNextItemWidth(std::max(160.0f, ImGui::GetContentRegionAvail().x * 0.6f));
+        ImGui::InputText("##scene-path", scenePath.data(), scenePath.size(),
+                         ImGuiInputTextFlags_ReadOnly | ImGuiInputTextFlags_AutoSelectAll);
         ImGui::SameLine();
         ImGui::TextDisabled("Scheduler %d FPS", core::helper::Scheduler::getFPS());
 
@@ -183,14 +188,14 @@ private:
         for (const auto & entry : entries)
             manifestClasses.insert(entry.className);
 
-        for (const auto & [className, ignored] : CustomGUIFactory::getEntries()) {
-            (void)ignored;
+        for (const auto & [className, registered] : CustomGUIFactory::getEntries()) {
             if (className == "CustomGuiContext" || manifestClasses.count(className))
                 continue;
 
             PluginGuiEntry local;
             local.className = className;
             local.label = className;
+            local.description = registered.getDescription();
             entries.push_back(std::move(local));
         }
 
@@ -217,24 +222,25 @@ private:
                 ImGui::TextDisabled("%s", entry.description.c_str());
 
             if (selected && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
-                auto * container =
-                    core::RootContext::getRootContext()->internalData()
-                        .get_or_create<CustomGuiContainer>();
-
                 BaseCustomGUI * gui = nullptr;
-                if (entry.plugin.empty()) {
-                    gui = container->createCustomGUI(entry.className);
-                    if (gui)
-                        gui->setWindowId(window->getId());
+                bool launched = false;
+                const auto registered = CustomGUIFactory::getEntries().find(entry.className);
+                if (entry.plugin.empty() && registered != CustomGUIFactory::getEntries().end()
+                    && registered->second.isExternal()) {
+                    launched = registered->second.launchExternal();
                 } else {
-                    gui = PluginGuiCatalog::create(
-                        entry, container, window->getId());
+                    auto * container = core::RootContext::getRootContext()->internalData()
+                        .get_or_create<CustomGuiContainer>();
+                    if (entry.plugin.empty()) {
+                        gui = container->createCustomGUI(entry.className);
+                        if (gui) gui->setWindowId(window->getId());
+                    } else {
+                        gui = PluginGuiCatalog::create(entry, container, window->getId());
+                    }
                 }
-
-                m_gui_status_error = gui == nullptr;
-                m_gui_status = gui
-                    ? "Created " + entry.label
-                    : "Cannot create " + entry.label;
+                m_gui_status_error = !launched && gui == nullptr;
+                m_gui_status = launched ? "Opened " + entry.label
+                    : gui ? "Created " + entry.label : "Cannot open " + entry.label;
             }
 
             ImGui::Spacing();
