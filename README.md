@@ -1,11 +1,12 @@
 # Assist ImGui
 
-Assist ImGui supplies the immediate-mode interface layer used by ASSIST graphical applications. It includes inspectors, menus, widgets and adapters that allow plugins to expose interactive controls without owning an application window.
+Assist ImGui supplies the interactive interface layer shared by ASSIST desktop applications. Plugins can contribute inspectors and controls without creating their own window or event loop.
 
-The core module is complemented by AST, Python and optional FFmpeg integrations. Plugin-specific widgets can be combined in the same workspace because they share the ASSIST data model and scheduler.
+## Modules
 
-Use Assist ImGui for interactive scientific tooling; use Assist GLFW for the underlying window and event loop.
+- **`assist_imgui`** contains the common inspectors, menus and widget contracts.
+- **`assist_ast_imgui`** persists ImGui-related application structure.
+- **`assist_pylib_imgui`** exposes interface construction to Python.
+- **`assist_imgui_ffmpeg`** adds controls for FFmpeg-backed media workflows.
 
-## License
-
-ASSIST-owned integration code is distributed under the MIT License. Dear ImGui and optional third-party dependencies retain their own licences.
+Assist GLFW provides the underlying application window; this package focuses on interaction.
