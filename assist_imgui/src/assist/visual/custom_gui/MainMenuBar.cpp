@@ -536,6 +536,8 @@ public:
 
         if (ImGui::MenuItem("Browse plugins...")) {
             core::helper::PluginRepository::refreshMetadata();
+            if (!m_open)
+                m_filter.fill('\0');
             m_open = true;
             m_status.clear();
         }
