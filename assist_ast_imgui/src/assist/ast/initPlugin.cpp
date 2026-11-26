@@ -76,8 +76,7 @@ namespace assist::xml::imgui {
         }
     };
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
+    static const bool pluginInitialized = []() {
         auto& internal = core::RootContext::getRootContext()->internalData();
         internal.get_or_create<visual::ImguiClickParamUtils, ImguiClickParamUtilsImgui>();
         internal.get_or_create<visual::UserDataEditNotifier, AstUserDataEditNotifier>();
@@ -88,6 +87,7 @@ namespace assist::xml::imgui {
         visual::PluginGuiCatalog::setPluginLoader([](std::string plugin) {
             return ast::AstPluginState::loadPlugin(std::move(plugin));
         });
-    }
+        return true;
+    }();
 
 }

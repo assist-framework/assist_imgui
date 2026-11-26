@@ -58,11 +58,11 @@ namespace AST_CustomGui {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
+    static const bool pluginInitialized = []() {
         AstLoadFactory::add<visual::CustomGuiContainer>(&load);
         AstSaveFactory::add<visual::CustomGuiContainer>(&save);
-    }
+        return true;
+    }();
 
 }
 

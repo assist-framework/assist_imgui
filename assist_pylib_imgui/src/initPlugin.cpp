@@ -84,9 +84,9 @@ PyMODINIT_FUNC PyInit_libassist_pylib_imgui(void) {
     return m_assistObject;
 }
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool pluginInitialized = []() {
     AssistPythonModule::make_module_available(PyInit_libassist_pylib_imgui());
-}
+    return true;
+}();
 
 }

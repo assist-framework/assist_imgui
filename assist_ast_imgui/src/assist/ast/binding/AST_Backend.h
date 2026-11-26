@@ -39,11 +39,11 @@ namespace AST_Backend {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
+    static const bool pluginInitialized = []() {
         AstLoadFactory::add<visual::Backend>(&load);
         AstSaveFactory::add<visual::Backend>(&save);
-    }
+        return true;
+    }();
 
 }
 
