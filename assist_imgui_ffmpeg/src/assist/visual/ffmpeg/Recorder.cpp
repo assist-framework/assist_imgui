@@ -340,9 +340,6 @@ private:
     Clock::time_point m_captureStart;
 };
 
-static void initPlugin() __attribute__((constructor));
-static void initPlugin() {
-    VideoRecorder::instance() = std::make_shared<Recorder>();
-}
+static const bool pluginRegistered = [] {     VideoRecorder::instance() = std::make_shared<Recorder>();     return true; }();
 }
 }

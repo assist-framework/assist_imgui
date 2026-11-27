@@ -214,15 +214,8 @@ public:
     static void draw_record_button();
     static void draw_screenshot_button();
 
-    static SubMenuBar & getMenu() {
-        static SubMenuBar s_menus;
-        return s_menus;
-    }
-
-    static std::map<ImGuiKey,std::function<void()> > & getShortCut() {
-        static std::map<ImGuiKey,std::function<void()> > s_shortcut;
-        return s_shortcut;
-    }
+    static SubMenuBar & getMenu();
+    static std::map<ImGuiKey, std::function<void()>> & getShortCut();
 };
 
 

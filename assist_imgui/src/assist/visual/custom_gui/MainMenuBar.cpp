@@ -17,6 +17,17 @@
 
 namespace assist::visual {
 
+// Share the registry with executables and plugins that link to assist_imgui.
+SubMenuBar & MenuBar::getMenu() {
+    static SubMenuBar menu;
+    return menu;
+}
+
+std::map<ImGuiKey, std::function<void()>> & MenuBar::getShortCut() {
+    static std::map<ImGuiKey, std::function<void()>> shortcuts;
+    return shortcuts;
+}
+
 std::shared_ptr<VideoRecorder>& VideoRecorder::instance() {
     static std::shared_ptr<VideoRecorder> recorder;
     return recorder;
