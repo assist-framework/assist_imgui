@@ -72,7 +72,7 @@ public:
     }
 
     void draw_content() override {
-        visual::MenuBar::draw_menu();
+        visual::MenuBar::draw_menu(this);
         draw_window();
         showPopup();
     }
@@ -81,8 +81,15 @@ public:
         ImGui::End();
         ImGui::EndFrame(); // <-- Added
         ImGui::Render();
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-        if (VideoRecorder::instance()) VideoRecorder::instance()->capture(this);
+        auto* draw = ImGui::GetDrawData();
+        const ImVec2 density = draw->FramebufferScale;
+        const auto native = nativeFramebufferScale();
+        if (native.first > 0.0f && native.second > 0.0f)
+            draw->FramebufferScale = ImVec2(native.first, native.second);
+        ImGui_ImplOpenGL3_RenderDrawData(draw);
+        draw->FramebufferScale = density;
+        // The native backend can now replay this frame's draw data into an
+        // export framebuffer, without evaluating widgets a second time.
     }
 
     virtual void draw_window() = 0;

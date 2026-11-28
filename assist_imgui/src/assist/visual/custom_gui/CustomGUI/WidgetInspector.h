@@ -1,265 +1,155 @@
 #pragma once
 
+#include <algorithm>
 #include <memory>
-
 #include <string>
 #include <vector>
-#include <map>
-#include <algorithm>
-#include <utility>
-
 #include <assist/core/model/Base.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
-#include <assist/visual/Utils.h>
-
 #include <assist/visual/widget/WidgetFactory.h>
-#include <assist/core/helper/BackTrace.h>
-#include <assist/core/helper/AdvancedTimer.h>
-#include <assist/core/helper/Scheduler.h>
 
 namespace assist::visual {
 
 class WidgetInspector : public BaseCustomGUI {
+    struct Source {
+        std::string path;
+        core::BaseData* data;
+    };
+    struct Pane {
+        // A leaf has no children. A split may be vertical (left/right) or horizontal (top/bottom).
+        std::unique_ptr<Pane> first, second;
+        bool vertical = true;
+        float ratio = 0.5f;
+        std::string source;
+    };
 public:
-
-    typedef struct {
-        std::string m_name;
-        std::string m_owner_name;
-        std::string m_type;
-        float m_height,m_bottom_height;
-        bool m_show;
-        core::BaseData * m_data;
-        visual::BaseWidget * m_widget;
-    } WidgetInspectorInfo;
-
-    WidgetInspector() {
-//        m_buf.resize(256);
-        memset(m_buf,0,256);
-        m_open_popup = false;
-        m_menu_displayed = false;
+    const char* description() const override {
+        return "Arrange live scene widgets in resizable horizontal and vertical panes.";
     }
 
-    void draw(MainWindow *) override{
-        if (ImGui::Button("Add")) {
-            m_open_popup = true;
-            m_menu_displayed= true;
-        }
-
-//            strncpy(m_buf.data(),data->getPath().c_str(),m_buf.size());
-//        ImGui::SameLine();
-
-
-        if (m_open_popup) {
-            ImGui::OpenPopup("AddWidget");
-        }
-
-        m_open_popup = false;
-
-        if (m_menu_displayed && ImGui::BeginPopup("AddWidget")) {
-            ImGui::InputText("Filter", m_buf, 256, ImGuiInputTextFlags_EnterReturnsTrue);
-            auto filter = to_lower(m_buf);
-
-#if 0
-            for (auto it=core::RootContext::getRootContext()->getNodes().cbegin(); it != core::RootContext::getRootContext()->getNodes().cend(); it++) {
-                auto dn = (*it);
-                std::string name = dn->getClassName() + "::" + dn->getName();
-                if (!filter.empty()) {
-                    auto match = to_lower(name).find(filter);
-                    if (match == std::string::npos) continue;
-                }
-
-                if (ImGui::BeginMenu(name.c_str())) {
-                    auto widget = visual::MenuNodeFactory::draw_as_tree(*it);
-                    if (widget != NULL) {
-                        WidgetInspectorInfo info;
-                        info.m_data = dn;
-                        info.m_name = "Value";
-                        info.m_owner_name = name;
-                        info.m_type = "DataValue";
-                        info.m_owner_id = dn->getId();
-                        info.m_height = 100;
-                        info.m_show = true;
-                        info.m_widget = widget;
-                        m_widgets.push_back(info);
-                    }
-
-                    ImGui::EndMenu();
-                }
-            }
-#else
-            for (auto it = core::RootContext::getRootContext()->getDatas().cbegin(); it != core::RootContext::getRootContext()->getDatas().cend(); it++) {
-                auto dn = (*it);
-                std::string name = dn->getName();
-                if (!filter.empty()) {
-                    auto match = to_lower(name).find(filter);
-                    if (match == std::string::npos) continue;
-                }
-
-                if (ImGui::BeginMenu(name.c_str())) {
-//                    drawSelectedNode(tn,m_widget_node,m_widget_draw);
-
-                    if (ImGui::MenuItem("Value")) {
-                        auto widget = get_widget(dn);
-                        if (widget == NULL) continue;
-
-                        WidgetInspectorInfo info;
-                        info.m_data = dn;
-                        info.m_name = "Value";
-                        info.m_owner_name = name;
-                        info.m_type = std::string("Data<") + dn->getClassName() + ">::" + "DataValue";
-                        info.m_height = 100;
-                        info.m_show = true;
-                        info.m_widget = widget;
-                        m_widgets.push_back(info);
-                    }
-
-                    for (auto p : dn->getParams()) {
-                        if (ImGui::MenuItem(p->getName())) {
-                            auto widget = get_widget(dn);
-                            if (widget == NULL) continue;
-
-                            WidgetInspectorInfo info;
-                            info.m_data = p;
-                            info.m_name = p->getName();
-                            info.m_owner_name = name;
-                            info.m_type = std::string("Data<") + dn->getClassName() + ">::" + "DataParam";
-                            info.m_height = 100;
-                            info.m_show = true;
-                            info.m_widget = widget;
-                            m_widgets.push_back(info);
-                        }
-                    }
-
-                    ImGui::EndMenu();
-                }
-
-            }
-
-            for (auto tn : core::RootContext::getRootContext()->getTasks()) {
-                std::string name = tn->getName();
-                if (!filter.empty()) {
-                    auto match = to_lower(name).find(filter);
-                    if (match == std::string::npos) continue;
-                }
-
-                if (ImGui::BeginMenu(name.c_str())) {
-//                    drawSelectedNode(tn,m_widget_node,m_widget_draw);
-
-                    for (auto p : tn->getParams()) {
-                        if (ImGui::MenuItem(p->getName())) {
-                            auto widget = get_widget(p);
-                            if (widget == NULL) continue;
-
-                            WidgetInspectorInfo info;
-                            info.m_data = p;
-                            info.m_name = p->getName();
-                            info.m_owner_name = name;
-                            info.m_type = std::string(tn->getClassName()) + "::" + "TaskParam";
-                            info.m_height = 100;
-                            info.m_show = true;
-                            info.m_widget = widget;
-                            m_widgets.push_back(info);
-                        }
-                    }
-
-//                    for (auto itp = tn->getOutputData().cbegin(); itp != tn->getOutputData().cend();  itp++) {
-//                        if (ImGui::MenuItem((*itp)->getName().c_str())) {
-//                            auto widget = WidgetFactory::getFactory()->create(*itp);
-//                            if (widget == NULL) continue;
-
-//                            WidgetInspectorInfo info;
-//                            info.m_data = *itp;
-//                            info.m_name = (*itp)->getName();
-//                            info.m_owner_name = name;
-//                            info.m_type = "TaskData";
-//                            info.m_owner_id = tn->getId();
-//                            info.m_height = 100;
-//                            info.m_show = true;
-//                            info.m_widget = std::shared_ptr<BaseWidgetData>(widget);
-//                            m_widgets.push_back(info);
-//                        }
-//                    }
-
-                    ImGui::EndMenu();
-                }
-            }
-#endif
-
-            ImGui::EndPopup();
-        } else m_menu_displayed = false;
-
-
-        float total_height = 0.0;
-        for (unsigned i=0;i<m_widgets.size();i++) {
-            total_height += m_widgets[i].m_height;
-        }
-
-        total_height = std::max(ImGui::GetContentRegionAvail().y-10,total_height);
-
-        ImGuiID myid = ImGui::GetID(this);
-        ImGui::BeginChild(myid, ImVec2(0,total_height+10*m_widgets.size()), false);
-
-        draw_internal_widgets(total_height);
-
-        ImGui::EndChild();
+    void draw(MainWindow*) override {
+        std::vector<Source> sources;
+        collect(core::RootContext::getRootContext(), "", sources);
+        ImGui::TextDisabled("Choose a widget in each pane; split panes to monitor several values.");
+        render(m_root, ImGui::GetContentRegionAvail(), sources);
     }
-
-    inline void draw_internal_widgets(float total_height) {
-        if (m_widgets.empty()) return;
-
-        std::vector<unsigned> to_delete;
-
-        for (unsigned i=0;i<m_widgets.size();i++) {
-            if (i != m_widgets.size()-1) {
-                Splitter("##Selection_Splitter", false, 4.0f, &m_widgets[i].m_height, &m_widgets[i].m_bottom_height, 30.0f, 30.0f);
-                m_widgets[i].m_bottom_height=ImGui::GetContentRegionAvail().y - m_widgets[i].m_height - 10;
-                total_height -= m_widgets[i].m_height;
-            }
-
-            ImVec2 size_widget;
-            if (i != m_widgets.size()-1) size_widget=ImVec2(0,m_widgets[i].m_height);
-            else size_widget=ImVec2(0,0);
-
-            ImGuiID id = ImGui::GetID(&m_widgets[i]);
-            ImGui::BeginChild(id, size_widget, true, ImGuiWindowFlags_NoScrollbar);
-                std::string fullname = m_widgets[i].m_owner_name + "::" + m_widgets[i].m_name;
-                ImGui::Text("%s",fullname.c_str());
-                ImGui::SameLine();
-                ImGui::Checkbox("##show",&m_widgets[i].m_show);
-                ImGui::SameLine();
-                if (ImGui::Button("x")) to_delete.push_back(i);
-
-                if (i != m_widgets.size()-1){
-                    ImGui::SameLine();
-                    if (ImGui::Button("^")) m_widgets[i].m_height = 30;
-                }
-
-                if (ImGui::GetContentRegionAvail().y>10 && m_widgets[i].m_show) {
-                    m_widgets[i].m_widget->draw();
-                }
-
-            ImGui::EndChild();
-
-            if (i != m_widgets.size()-1) {
-                ImGui::BeginChild("##NEXTWIDGET", ImVec2(0,total_height), false, ImGuiWindowFlags_NoScrollbar);
-            }
-        }
-
-        for (unsigned i=0;i<m_widgets.size()-1;i++) ImGui::EndChild();
-
-        for (int i=to_delete.size()-1;i>=0;i--) {
-            m_widgets.erase(m_widgets.begin()+to_delete[i]);
-        }
-    }
-
 private:
-    char m_buf[256];
-    std::vector<WidgetInspectorInfo> m_widgets;
-    bool m_open_popup,m_menu_displayed;
+    static void collect(core::ContainerContext* context, const std::string& prefix,
+                        std::vector<Source>& out) {
+        for (auto* node : context->getNodes()) {
+            const std::string path = prefix + "/" + node->getName();
+            if (auto* data = dynamic_cast<core::BaseDataNode*>(node))
+                out.push_back({path + " / value [data node]", data});
+            for (auto* param : node->getParams())
+                out.push_back({path + " / " + param->getName() + " [parameter]", param});
+            for (auto* input : node->getDataIn())
+                out.push_back({path + " / " + input->getName() + " [data input]", input});
+            for (auto* output : node->getDataOut())
+                out.push_back({path + " / " + output->getName() + " [data output]", output});
+            if (auto* child = dynamic_cast<core::ContainerContext*>(node))
+                collect(child, path, out);
+        }
+    }
+    static void split(Pane& pane, bool vertical) {
+        pane.first = std::make_unique<Pane>();
+        pane.second = std::make_unique<Pane>();
+        pane.first->source = pane.source;
+        pane.source.clear();
+        pane.vertical = vertical;
+        pane.ratio = 0.5f;
+    }
+    void render(Pane& pane, ImVec2 size, const std::vector<Source>& sources) {
+        size.x = std::max(1.0f, size.x);
+        size.y = std::max(1.0f, size.y);
+        ImGui::PushID(&pane);
+        if (pane.first && pane.second) {
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
+            constexpr float divider = 6.0f;
+            const float extent = (pane.vertical ? size.x : size.y) - divider;
+            const float firstSize = std::max(30.0f, extent * pane.ratio);
+            const float secondSize = std::max(30.0f, extent - firstSize);
+            if (pane.vertical) {
+                ImGui::BeginChild("##first", ImVec2(firstSize, size.y), true);
+                render(*pane.first, ImGui::GetContentRegionAvail(), sources);
+                ImGui::EndChild();
+                ImGui::SameLine(0, 0);
+                ImGui::InvisibleButton("##split", ImVec2(divider, size.y));
+                ImGui::GetWindowDrawList()->AddRectFilled(
+                    ImGui::GetItemRectMin(), ImGui::GetItemRectMax(),
+                    ImGui::GetColorU32(ImGui::IsItemHovered() ? ImGuiCol_HeaderHovered : ImGuiCol_Separator));
+                if (ImGui::IsItemActive() && extent > 60.0f)
+                    pane.ratio = std::clamp(pane.ratio + ImGui::GetIO().MouseDelta.x / extent, 0.1f, 0.9f);
+                ImGui::SameLine(0, 0);
+                ImGui::BeginChild("##second", ImVec2(secondSize, size.y), true);
+                render(*pane.second, ImGui::GetContentRegionAvail(), sources);
+                ImGui::EndChild();
+            } else {
+                ImGui::BeginChild("##first", ImVec2(size.x, firstSize), true);
+                render(*pane.first, ImGui::GetContentRegionAvail(), sources);
+                ImGui::EndChild();
+                ImGui::InvisibleButton("##split", ImVec2(size.x, divider));
+                ImGui::GetWindowDrawList()->AddRectFilled(
+                    ImGui::GetItemRectMin(), ImGui::GetItemRectMax(),
+                    ImGui::GetColorU32(ImGui::IsItemHovered() ? ImGuiCol_HeaderHovered : ImGuiCol_Separator));
+                if (ImGui::IsItemActive() && extent > 60.0f)
+                    pane.ratio = std::clamp(pane.ratio + ImGui::GetIO().MouseDelta.y / extent, 0.1f, 0.9f);
+                ImGui::BeginChild("##second", ImVec2(size.x, secondSize), true);
+                render(*pane.second, ImGui::GetContentRegionAvail(), sources);
+                ImGui::EndChild();
+            }
+            if (ImGui::BeginPopupContextItem("##split_menu")) {
+                if (ImGui::MenuItem("Keep first pane")) {
+                    Pane replacement = std::move(*pane.first);
+                    pane = std::move(replacement);
+                }
+                if (ImGui::MenuItem("Keep second pane")) {
+                    Pane replacement = std::move(*pane.second);
+                    pane = std::move(replacement);
+                }
+                ImGui::EndPopup();
+            }
+            ImGui::PopStyleVar();
+        } else {
+            ImGui::BeginChild("##leaf", size, true);
+            if (ImGui::Button(pane.source.empty() ? "Choose widget" : "Change widget"))
+                ImGui::OpenPopup("##sources");
+            ImGui::SameLine(0, 12.0f);
+            if (ImGui::SmallButton("Split left/right")) split(pane, true);
+            ImGui::SameLine(0, 12.0f);
+            if (ImGui::SmallButton("Split top/bottom")) split(pane, false);
+            if (!pane.source.empty()) ImGui::TextDisabled("%s", pane.source.c_str());
+            if (ImGui::BeginPopup("##sources")) {
+                ImGui::SetNextItemWidth(280);
+                ImGui::InputTextWithHint("##source_filter", "Filter scene widgets", m_filter, sizeof(m_filter));
+                ImGui::BeginChild("##source_list", ImVec2(380, 300));
+                for (const auto& source : sources) {
+                    if (std::string(source.path).find(m_filter) == std::string::npos) continue;
+                    if (ImGui::Selectable(source.path.c_str())) {
+                        pane.source = source.path;
+                        ImGui::CloseCurrentPopup();
+                    }
+                }
+                ImGui::EndChild();
+                ImGui::EndPopup();
+            }
+            if (!pane.source.empty()) {
+                const auto it = std::find_if(sources.begin(), sources.end(),
+                    [&pane](const Source& source) { return source.path == pane.source; });
+                if (it == sources.end()) ImGui::TextDisabled("Widget no longer exists in this scene.");
+                else if (auto* widget = get_widget(it->data)) {
+                    ImGui::Separator();
+                    widget->draw();
+                } else {
+                    ImGui::Separator();
+                    ImGui::TextWrapped("%s", it->data->getValueString().c_str());
+                }
+            }
+            ImGui::EndChild();
+        }
+        ImGui::PopID();
+    }
+    Pane m_root;
+    char m_filter[256] = {};
 };
 
-
-
-
 }
-

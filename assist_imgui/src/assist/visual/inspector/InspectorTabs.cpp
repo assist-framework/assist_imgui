@@ -1,10 +1,12 @@
 #include <assist/visual/inspector/InspectorTabs.h>
 #include <assist/visual/inspector/DataInspector.h>
 #include <assist/visual/imgui.h>
+#include <assist/visual/widget/WidgetFactory.h>
 
 #include <assist/core/model/nodes/BaseNode.h>
 #include <assist/core/model/nodes/DataNode.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -103,7 +105,21 @@ void draw_inspector_tabs(const InspectorContext& context) {
         ImGui::Separator();
     }
 
+    // Resolve the object's own presentation once. A custom task/component
+    // widget is distinct from the individual Data editors listed afterwards.
+    // BaseDataNode also resolves here, giving its value editor first place.
+    auto* primary_widget = context.model ? get_widget(context.model) : nullptr;
+
     if (ImGui::BeginTabBar("##SharedInspectorTabs")) {
+        if (primary_widget) {
+            if (ImGui::BeginTabItem("Widget")) {
+                const ImVec2 available = ImGui::GetContentRegionAvail();
+                primary_widget->drawInRegion(
+                    std::max(1.0f, available.x),
+                    std::max(1.0f, available.y));
+                ImGui::EndTabItem();
+            }
+        }
         if (context.model || context.data_object) {
             if (ImGui::BeginTabItem("Data")) {
                 if (context.draw_external_data)

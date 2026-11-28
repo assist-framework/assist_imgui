@@ -66,6 +66,11 @@ std::vector<PluginGuiEntry> PluginGuiCatalog::entries()
     const auto & manifests = core::helper::PluginRepository::getPluginMetadata();
 
     for (const auto & [plugin, metadata] : manifests) {
+        // ForkDashboard is a runtime-only tool. Older installed manifests may
+        // still advertise it, but it must not appear before its plugin loads.
+        if (plugin == "assist_fork_imgui" &&
+            core::helper::PluginRepository::getHandle(plugin) == nullptr)
+            continue;
         const auto gui = metadata.find("gui");
         if (gui == metadata.end())
             continue;

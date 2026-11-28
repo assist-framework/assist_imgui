@@ -71,6 +71,30 @@ std::string recordingWindowLabel(MainWindow& window, CustomGuiContainer& gui) {
     }
     return label;
 }
+
+// Width presets preserve the current window aspect ratio. Custom values
+// use the same bounded range as the capture backend.
+static bool draw_capture_width(int& width) {
+    const int choices[] = {0, 1920, 2560, 3840, 7680};
+    const char* labels[] = {"Native", "1920 px", "2560 px", "3840 px (4K width)", "7680 px (8K width)"};
+    bool changed = false;
+    const std::string preview = width == 0 ? "Native" : std::to_string(width) + " px";
+    if (ImGui::BeginCombo("Output width", preview.c_str())) {
+        for (int i = 0; i < 5; ++i) {
+            if (ImGui::Selectable(labels[i], width == choices[i])) {
+                width = choices[i];
+                changed = true;
+            }
+        }
+        ImGui::EndCombo();
+    }
+    if (ImGui::InputInt("Custom width (0 = native)", &width, 0)) {
+        width = width <= 0 ? 0 : std::clamp(width, 320, 8192);
+        changed = true;
+    }
+    ImGui::TextUnformatted("Height follows the window aspect ratio.");
+    return changed;
+}
 }
 
 void MenuBar::draw_record_button() {
@@ -88,7 +112,8 @@ void MenuBar::draw_record_button() {
             }), windows.end());
             if (windows.empty() && currentWindow)
                 windows.push_back(currentWindow);
-            recorder->start(windows, core::helper::FileRepository::getScenePath(), settings.fps, settings.quality);
+            recorder->start(windows, core::helper::FileRepository::getScenePath(),
+                            settings.fps, settings.quality, settings.outputWidth);
         }
     }
     const ImU32 red = IM_COL32(235, 40, 40, 255);
@@ -122,8 +147,9 @@ void MenuBar::draw_record_button() {
         ImGui::Separator();
         ImGui::SliderInt("Frames per second", &settings.fps, 1, 120);
         ImGui::SliderInt("CRF (lower = better)", &settings.quality, 0, 51);
+        draw_capture_width(settings.outputWidth);
         ImGui::EndDisabled();
-        ImGui::TextUnformatted("One MP4 next to the scene. Closing or resizing a selected window stops recording.");
+        ImGui::TextUnformatted("One MP4 next to the scene. Closing a selected window or changing its output size stops recording.");
         if (!recorder->status().empty()) ImGui::TextWrapped("%s", recorder->status().c_str());
         ImGui::EndPopup();
     }
@@ -146,16 +172,24 @@ void MenuBar::draw_screenshot_button() {
     draw->AddRectFilled(pos + ImVec2(7, 5),pos + ImVec2(12, 8),color,1.0f);
     draw->AddCircle(pos + ImVec2(10, 11),2.5f,color,0,1.5f);
 
-    if (ImGui::IsItemHovered())
-        ImGui::SetTooltip("Save screenshot next to the scene");
-
-    if (!clicked)
-        return;
-
     auto* window = MainWindow::getActiveWindow();
-    auto* backend = MainWindow::getBackend();
+    if (ImGui::IsItemHovered()) {
+        ImGui::BeginTooltip();
+        ImGui::TextUnformatted("Save screenshot next to the scene");
+        ImGui::TextUnformatted("Right-click: screenshot resolution");
+        if (window && !window->screenshotStatus().empty())
+            ImGui::TextUnformatted(window->screenshotStatus().c_str());
+        ImGui::EndTooltip();
+    }
+    if (window && ImGui::BeginPopupContextItem("ScreenshotSettings", ImGuiPopupFlags_MouseButtonRight)) {
+        int width = window->getScreenshotWidth();
+        if (draw_capture_width(width)) window->setScreenshotWidth(width);
+        if (!window->screenshotStatus().empty())
+            ImGui::TextWrapped("%s", window->screenshotStatus().c_str());
+        ImGui::EndPopup();
+    }
 
-    if (!window || !backend || !backend->getBackend())
+    if (!clicked || !window || window->screenshotPending())
         return;
 
     std::filesystem::path scene(
@@ -177,10 +211,7 @@ void MenuBar::draw_screenshot_button() {
             (stem + "_screenshot_" + std::to_string(i) + ".bmp");
 
         if (!std::filesystem::exists(output)) {
-            backend->getBackend()->saveImage(
-                window,
-                output.string(),
-                false);
+            window->requestScreenshot(output.string());
 
             break;
         }

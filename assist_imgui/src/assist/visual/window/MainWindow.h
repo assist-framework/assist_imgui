@@ -2,6 +2,8 @@
 
 #include <memory>
 #include <cstdint>
+#include <cmath>
+#include <algorithm>
 #include <assist/core/model/Context.h>
 #include <assist/visual/window/WindowBackend.h>
 #include <assist/visual/widget/WidgetData.h>
@@ -210,6 +212,27 @@ public:
 
     void setFrequency(double f) { getBackend()->setFrequency(this,f); }
 
+    // User zoom is a window-local multiplier, independent of the monitor DPI.
+    // The backend applies it at a frame boundary, never while drawing widgets.
+    float getUiScale() const { return m_uiScale; }
+    void setUiScale(float value) {
+        if (std::isfinite(value)) m_uiScale = std::clamp(value, 0.5f, 3.0f);
+    }
+
+    // Screenshot requests are consumed at the next complete render frame.
+    int getScreenshotWidth() const { return m_screenshotWidth; }
+    void setScreenshotWidth(int width) { m_screenshotWidth = width <= 0 ? 0 : std::clamp(width, 320, 8192); }
+    void requestScreenshot(const std::string& path) { m_screenshotPath = path; }
+    bool screenshotPending() const { return !m_screenshotPath.empty(); }
+    std::string takeScreenshotPath() { std::string path; path.swap(m_screenshotPath); return path; }
+    void setScreenshotStatus(const std::string& status) { m_screenshotStatus = status; }
+    const std::string& screenshotStatus() const { return m_screenshotStatus; }
+
+    // Capture can increase pixel density during UI construction without
+    // changing the native window projection or its logical layout.
+    void setNativeFramebufferScale(float x, float y) { m_nativeFramebufferScale = {x, y}; }
+    std::pair<float,float> nativeFramebufferScale() const { return m_nativeFramebufferScale; }
+
     virtual void selectTab(const std::string&) {}
 
     void close_window() { m_want_to_close = true; }
@@ -227,6 +250,10 @@ public:
 protected:
     bool m_want_to_close;
     size_t m_id;
+    float m_uiScale = 1.0f;
+    int m_screenshotWidth = 3840;
+    std::string m_screenshotPath, m_screenshotStatus;
+    std::pair<float,float> m_nativeFramebufferScale{0.0f, 0.0f};
 
     virtual void draw_begin() = 0;
 

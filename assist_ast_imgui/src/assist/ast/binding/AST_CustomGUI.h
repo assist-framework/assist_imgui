@@ -10,6 +10,7 @@
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
+#include <assist/visual/custom_gui/PluginGuiCatalog.h>
 #include <assist/ast/AstParser.h>
 #include <assist/ast/AstFactory.h>
 
@@ -21,7 +22,23 @@ namespace AST_CustomGui {
         auto parent = elmt->as<AstInternalDataElement>();
         if (!parent) return;
 
-        auto gui = cg->createCustomGUI(parent->getClassName());
+        const std::string className = parent->getClassName();
+        visual::BaseCustomGUI* gui = nullptr;
+        if (visual::CustomGUIFactory::getEntries().contains(className)) {
+            gui = cg->createCustomGUI(className);
+        } else {
+            // A view file may refer to a GUI whose implementation plugin is
+            // not part of the executable. Resolve the generic [gui] manifest
+            // declaration before instantiating it (not one frame later through
+            // the general autoload pass).
+            for (const auto& entry : visual::PluginGuiCatalog::entries()) {
+                if (entry.className != className) continue;
+                gui = visual::PluginGuiCatalog::create(entry, cg, 0);
+                if (gui) break;
+            }
+        }
+        if (!gui && visual::CustomGUIFactory::getEntries().contains(className))
+            gui = cg->createCustomGUI(className);
         if (!gui) return;
         AstLoadFactory::invoke(gui,parent);
     }

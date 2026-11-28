@@ -38,13 +38,17 @@ inline static bool comboSelection(const std::vector<std::string> & input, unsign
         for (unsigned n = 0; n < input.size(); n++)
         {
             const bool is_selected = (item_current_idx == n);
-//            ImGui::PushID(input.data()+n);
+            // Labels are presentation only: two distinct entries may legally
+            // have the same name (for example two cameras named "Camera").
+            // Scope each Selectable by its stable position in this combo so
+            // Dear ImGui never treats homonyms as the same widget.
+            ImGui::PushID(static_cast<int>(n));
             if (ImGui::Selectable((input[n].empty()) ? "None" : input[n].c_str(), is_selected))
             {
                 item_current_idx = n;
                 hasSelected = true;
             }
-//            ImGui::PopID();
+            ImGui::PopID();
 
             // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
             if (is_selected)

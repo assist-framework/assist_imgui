@@ -1,8 +1,4 @@
-#define GL_GLEXT_PROTOTYPES
-#include <GL/gl.h>
-#include <GL/glext.h>
 #include <assist/visual/window/VideoRecorder.h>
-#include <imgui.h>
 #include "Mp4Encoder.h"
 
 extern "C" {
@@ -38,40 +34,6 @@ std::string reservePath(const std::string& scene) {
     throw std::runtime_error("No free recording filename");
 }
 
-// Preserve all state that affects a CPU pixel read, including another plugin's PBO.
-class ReadbackState {
-public:
-    ReadbackState() {
-        glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &framebuffer);
-        glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &buffer);
-        glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
-        glGetIntegerv(GL_PACK_ROW_LENGTH, &rowLength);
-        glGetIntegerv(GL_PACK_SKIP_ROWS, &skipRows);
-        glGetIntegerv(GL_PACK_SKIP_PIXELS, &skipPixels);
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
-        glGetIntegerv(GL_READ_BUFFER, &readBuffer);
-        GLboolean doubleBuffered = GL_FALSE;
-        glGetBooleanv(GL_DOUBLEBUFFER, &doubleBuffered);
-        glReadBuffer(doubleBuffered ? GL_BACK : GL_FRONT);
-        glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-        glPixelStorei(GL_PACK_ALIGNMENT, 1);
-        glPixelStorei(GL_PACK_ROW_LENGTH, 0);
-        glPixelStorei(GL_PACK_SKIP_ROWS, 0);
-        glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
-    }
-    ~ReadbackState() {
-        glReadBuffer(readBuffer);
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, framebuffer);
-        glBindBuffer(GL_PIXEL_PACK_BUFFER, buffer);
-        glPixelStorei(GL_PACK_ALIGNMENT, alignment);
-        glPixelStorei(GL_PACK_ROW_LENGTH, rowLength);
-        glPixelStorei(GL_PACK_SKIP_ROWS, skipRows);
-        glPixelStorei(GL_PACK_SKIP_PIXELS, skipPixels);
-    }
-private:
-    GLint framebuffer, buffer, readBuffer, alignment, rowLength, skipRows, skipPixels;
-};
-
 class Recorder final : public VideoRecorder {
 public:
     ~Recorder() override { stop(); }
@@ -83,7 +45,8 @@ public:
     }
     const std::string& status() const override { return m_status; }
 
-    void start(const std::vector<MainWindow*>& windows, const std::string& scene, int fps, int quality) override {
+    void start(const std::vector<MainWindow*>& windows, const std::string& scene,
+               int fps, int quality, int outputWidth) override {
         if (recording()) return;
         try {
             std::vector<WindowFrame> frames;
@@ -100,6 +63,7 @@ public:
             m_path = reservePath(scene);
             m_fps = fps;
             m_quality = quality;
+            m_outputWidth = outputWidth;
             m_windows = std::move(frames);
             m_captureStart = Clock::now();
             m_lastPts = -1;
@@ -123,18 +87,27 @@ public:
         m_mosaic.clear();
     }
 
-    void capture(MainWindow* window) override {
+    int outputWidth() const override { return m_outputWidth; }
+
+    bool wantsFrame(const MainWindow* window) const override {
+        const auto it = std::find_if(m_windows.begin(), m_windows.end(), [window](const WindowFrame& frame) {
+            return frame.window == window;
+        });
+        return it != m_windows.end() && frameTick(Clock::now() - m_captureStart) > it->lastCapture;
+    }
+
+    void captureFailed(const std::string& reason) override {
+        stop();
+        fail(reason);
+    }
+
+    void capture(MainWindow* window, const uint8_t* pixels, int width, int height) override {
         auto it = std::find_if(m_windows.begin(), m_windows.end(), [window](const WindowFrame& frame) {
             return frame.window == window;
         });
-        if (it == m_windows.end()) return;
+        if (it == m_windows.end() || !pixels || width <= 0 || height <= 0) return;
         auto& frame = *it;
         try {
-            const auto* draw = ImGui::GetDrawData();
-            if (!draw) return;
-            const int width = int(draw->DisplaySize.x * draw->FramebufferScale.x);
-            const int height = int(draw->DisplaySize.y * draw->FramebufferScale.y);
-            if (width <= 0 || height <= 0) return; // Minimized.
             if (!frame.pixels.empty() && (width != frame.width || height != frame.height)) {
                 stop();
                 m_status += " (stopped because the window was resized)";
@@ -151,9 +124,7 @@ public:
                     frame.height = height;
                     frame.pixels.resize(size_t(width) * size_t(height) * 4 + scalePadding);
                 }
-                ReadbackState state;
-                glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, frame.pixels.data());
-                if (glGetError() != GL_NO_ERROR) throw std::runtime_error("OpenGL framebuffer read failed");
+                std::memcpy(frame.pixels.data(), pixels, size_t(width) * size_t(height) * 4);
                 frame.lastCapture = tick;
             }
 
@@ -334,7 +305,7 @@ private:
     Mp4Encoder m_encoder;
     std::vector<uint8_t> m_mosaic;
     std::string m_path, m_status;
-    int m_width = 0, m_height = 0, m_fps = 30, m_quality = 23;
+    int m_width = 0, m_height = 0, m_fps = 30, m_quality = 18, m_outputWidth = 0;
     int64_t m_firstTick = 0;
     int64_t m_lastPts = -1;
     Clock::time_point m_captureStart;

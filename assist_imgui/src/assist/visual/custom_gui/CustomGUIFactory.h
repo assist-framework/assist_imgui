@@ -101,15 +101,26 @@ public:
 	{
 	public:
 
-		template<class GUI>
-        static RegisterClass add(std::string /*typeName*/)
-		{
-			std::string className = core::helper::NameDecoder::decodeClassName(typeid(GUI));
-			std::string classNamespace = core::helper::NameDecoder::decodeNamespaceName(typeid(GUI));
-			getFactory()->m_classEntry[className] = ClassEntry(className,classNamespace,typeid(GUI).hash_code(),BaseCreator::SPtr(new Creator<GUI>()));
+        template<class GUI>
+        static RegisterClass add(std::string typeName)
+        {
+            return addWithLauncher<GUI>(std::move(typeName), {});
+        }
+
+        // Keep an embedded creator for scene/view restoration while allowing
+        // the GUI catalogue to launch an external native window directly.
+        template<class GUI>
+        static RegisterClass addWithLauncher(std::string /*typeName*/,
+                                              std::function<bool()> launch)
+        {
+            std::string className = core::helper::NameDecoder::decodeClassName(typeid(GUI));
+            std::string classNamespace = core::helper::NameDecoder::decodeNamespaceName(typeid(GUI));
+            getFactory()->m_classEntry[className] = ClassEntry(
+                className, classNamespace, typeid(GUI).hash_code(),
+                BaseCreator::SPtr(new Creator<GUI>()), std::move(launch));
 //			getFactory()->m_keys.push_back(className);
-		return RegisterClass();
-		}
+            return RegisterClass();
+        }
 
         static RegisterClass addExternal(std::string name, std::function<bool()> launch,
                                          std::string description = {})

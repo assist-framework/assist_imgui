@@ -17,14 +17,24 @@ namespace assist::visual {
 
 class TypeConvInspector : public BaseCustomGUI {
 public:
+    const char* description() const override {
+        return "List registered type conversions and filter them by source, destination or plugin.";
+    }
 
     TypeConvInspector() {
-        memset(m_buffer_input,0,256);
+        memset(m_buffer_plugin,0,256);
         memset(m_buffer_output,0,256);
         memset(m_buffer_input,0,256);
     }
 
     void draw(MainWindow *) override {
+        ImGui::TextDisabled("%s", description());
+        const auto& entries = core::TypeConvFactory::getInstance()->getEntries();
+        ImGui::Text("%zu registered conversions", entries.size());
+        if (entries.empty()) {
+            ImGui::TextDisabled("No type conversions are registered by the loaded plugins.");
+            return;
+        }
 
         int flags = ImGuiTableFlags_Resizable|
                     ImGuiTableFlags_BordersInnerH |
@@ -32,7 +42,7 @@ public:
                     ImGuiTableFlags_BordersInnerV |
                     ImGuiTableFlags_BordersOuterV;
 
-        ImGui::BeginTable("##typeconvInspector", 3,flags, ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y));
+        if (!ImGui::BeginTable("##typeconvInspector", 3,flags, ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y))) return;
 
 //        double w_colomn = ImGui::GetContentRegionAvail().x/3;
 
@@ -62,7 +72,7 @@ public:
 //        ImGui::PopItemWidth();
         auto filter_plugin = to_lower(m_buffer_plugin);
 
-        for (auto it=core::TypeConvFactory::getInstance()->getEntries().cbegin();it!=core::TypeConvFactory::getInstance()->getEntries().cend();it++) {
+        for (auto it=entries.cbegin();it!=entries.cend();it++) {
             core::TypeConvFactory::TypeConvEntry::SPtr entry = *it;
 
 
@@ -117,4 +127,3 @@ private:
 
 
 }
-

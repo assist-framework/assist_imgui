@@ -17,6 +17,10 @@ class FactoryInspectorGui : public visual::BaseCustomGUI {
 public:
     FactoryInspectorGui() {}
 
+    const char* description() const override {
+        return "Inspect registered factory handlers, inheritance relationships and cached runtime casts.";
+    }
+
     void draw(visual::MainWindow*) override {
         ImGui::TextWrapped(
             "Registered handler types and cached successful casts. "

@@ -109,7 +109,7 @@ public:
 
     virtual ~MenuBar() {}
 
-    static void draw_menu() {
+    static void draw_menu(MainWindow* window = nullptr) {
         getMenu().update();
 
         if (ImGui::BeginMainMenuBar()) {
@@ -151,12 +151,19 @@ public:
                 ImGui::SetTooltip("Main scheduler loop iterations per second (not render FPS or simulation steps).");
 
             ImGui::SameLine();
-            float s = ImGui::GetStyle().FontScaleDpi;
+            // The actual window is passed by BaseImguiWindow; do not use the
+            // focused native window when drawing an unfocused window.
+            float s = window ? window->getUiScale() : 1.0f;
+            ImGui::BeginDisabled(window == nullptr);
             ImGui::PushItemWidth(zoomWidth);
-            if (ImGui::InputFloat("##FontScaleDpi",&s,0.1,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                ImGui::GetStyle().FontScaleDpi = s;
+            if (ImGui::InputFloat("##WindowUiScale", &s, 0.1f, 0.25f, "%.2f",
+                                  ImGuiInputTextFlags_EnterReturnsTrue) && window) {
+                window->setUiScale(s);
             }
             ImGui::PopItemWidth();
+            ImGui::EndDisabled();
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("Global interface zoom (1.00 = automatic monitor DPI).");
 
             if (hasRecorder) {
                 ImGui::SameLine();
@@ -196,7 +203,8 @@ public:
 
     struct RecordingSettings {
         int fps = 30;
-        int quality = 23; // H.264 CRF: lower is better.
+        int quality = 18; // H.264 CRF: lower is better.
+        int outputWidth = 0; // Native framebuffer; positive values preserve aspect ratio.
         std::set<std::size_t> windows;
     };
 
