@@ -185,13 +185,13 @@ public:
 
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll;
         ImVec2 size(width,h);
-        if (ImGui::InputTextMultiline("##GenericDataWidget", m_buf.data(), m_buf.size(), size, input_text_flags)) {
-            m_data->setValueString(m_buf.data());
-            notify_user_data_edit(m_data);
-        }
+        if (ImGui::InputTextMultiline("##GenericDataWidget", m_buf.data(), m_buf.size(), size, input_text_flags))
+            commitValue(m_buf.data());
     }
 
 private:
+    void commitValue(std::string value);
+
     std::vector<char> m_buf;
     core::BaseData * m_data;
 };

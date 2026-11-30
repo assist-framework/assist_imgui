@@ -1,8 +1,35 @@
 #include <assist/visual/widget/WidgetData.h>
 #include <assist/visual/widget/WidgetFactory.h>
+#include <assist/core/helper/Scheduler.h>
 #include <assist/core/model/nodes/DataNode.h>
 
 namespace assist::visual {
+
+void GenericDataWidget::commitValue(std::string value) {
+    if (dynamic_cast<core::BaseParams*>(m_data) ||
+        dynamic_cast<core::BaseConnectableParam*>(m_data)) {
+        // The parameter owns its cached widget. Obtain it even when this
+        // widget was constructed directly through WidgetFactory.
+        auto* cachedWidget = get_widget(m_data);
+        const auto& internalData = m_data->internalData();
+        const auto widget = std::find_if(internalData.cbegin(), internalData.cend(),
+            [cachedWidget](const auto& entry) { return entry.second.get() == cachedWidget; });
+        if (widget != internalData.cend()) {
+            std::weak_ptr<core::InternalData> lifetime = widget->second;
+            // A parameter callback can delete ports still in use by this frame's graph.
+            core::helper::Scheduler::executeLater(
+                [data = m_data, lifetime, value = std::move(value)] {
+                    if (lifetime.expired()) return;
+                    data->setValueString(value);
+                    if (!lifetime.expired()) notify_user_data_edit(data);
+                });
+            return;
+        }
+    }
+
+    m_data->setValueString(value);
+    notify_user_data_edit(m_data);
+}
 
 int defaultWidgets = WidgetFactory::RegisterWidget()
 .add<BooleanDataWidget >()
