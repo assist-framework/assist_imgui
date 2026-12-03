@@ -8,6 +8,7 @@
 #include <assist/core/helper/FileRepository.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/core/helper/PluginRepository.h>
+#include <assist/visual/log/GuiLogBuffer.h>
 
 #include <algorithm>
 #include <array>
@@ -73,6 +74,7 @@ public:
         // and then the window properties, all in the left runtime panel.
         ImGui::BeginChild("RuntimeGuiPanel", ImVec2(runtimeWidth, availableHeight), true);
         drawSceneDescription();
+        drawDiagnostics();
         const float activeHeight = std::max(150.0f, ImGui::GetContentRegionAvail().y * 0.46f);
         ImGui::BeginChild("ActiveGuiPanel", ImVec2(0, activeHeight), false);
         drawActiveGuis();
@@ -392,6 +394,62 @@ private:
         // Plain text; no third-party Markdown renderer or extra plugin needed.
         ImGui::BeginChild("SceneDescription", ImVec2(0.0f, 130.0f), true);
         ImGui::TextWrapped("%s", description.c_str());
+        ImGui::EndChild();
+        ImGui::Separator();
+    }
+
+    static std::string logForDisplay(const std::string & source)
+    {
+        // ImGui does not interpret terminal escape sequences. Remove CSI
+        // colour/control sequences while preserving the original terminal log.
+        std::string result;
+        result.reserve(source.size());
+        for (std::size_t i = 0; i < source.size(); ++i) {
+            if (source[i] == '\x1b' && i + 1 < source.size() && source[i + 1] == '[') {
+                i += 2;
+                while (i < source.size() &&
+                       !(source[i] >= '@' && source[i] <= '~'))
+                    ++i;
+                continue;
+            }
+            result.push_back(source[i]);
+        }
+        return result;
+    }
+
+    void drawDiagnostics()
+    {
+        auto & log = GuiLogBuffer::instance();
+        ImGui::SetNextItemOpen(true, ImGuiCond_Once);
+        if (!ImGui::CollapsingHeader("Diagnostics and log"))
+            return;
+
+        ImGui::SameLine();
+        ImGui::TextDisabled("%zu KiB", (log.size() + 1023u) / 1024u);
+        ImGui::SameLine();
+        if (log.errorWrites() > 0)
+            ImGui::TextColored(ImVec4(0.95f, 0.38f, 0.30f, 1.0f),
+                               "error output (%zu)", log.errorWrites());
+        else
+            ImGui::TextDisabled("no reported error");
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Copy")) {
+            const auto text = log.snapshot();
+            ImGui::SetClipboardText(text.c_str());
+        }
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Clear"))
+            log.clear();
+
+        const auto text = logForDisplay(log.snapshot());
+        ImGui::BeginChild("MainContextDiagnostics", ImVec2(0.0f, 145.0f), true,
+                          ImGuiWindowFlags_HorizontalScrollbar);
+        if (text.empty())
+            ImGui::TextDisabled("Runtime messages and errors will appear here.");
+        else
+            ImGui::TextUnformatted(text.c_str(), text.c_str() + text.size());
+        if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 3.0f)
+            ImGui::SetScrollHereY(1.0f);
         ImGui::EndChild();
         ImGui::Separator();
     }
