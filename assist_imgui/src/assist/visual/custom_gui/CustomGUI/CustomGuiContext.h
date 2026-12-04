@@ -31,6 +31,7 @@ public:
         , m_move_custom(nullptr)
         , m_delete_custom(nullptr)
         , m_open_popup(false)
+        , m_diagnostics_open(false)
         , m_gui_status_error(false)
     {}
 
@@ -64,7 +65,20 @@ public:
 
         drawHeader();
 
-        const float availableHeight = std::max(320.0f, ImGui::GetContentRegionAvail().y);
+        // Keep the terminal visible below both columns. Its open/closed state
+        // from the previous frame is enough to reserve the right amount of
+        // space; the layout adjusts on the frame following a toggle.
+        constexpr float diagnosticsBodyHeight = 145.0f;
+        const float diagnosticsHeight = ImGui::GetFrameHeightWithSpacing()
+            + (m_diagnostics_open
+                ? diagnosticsBodyHeight + 2.0f * ImGui::GetStyle().ItemSpacing.y
+                : 0.0f);
+        const float statusLines = m_gui_status.empty() ? 2.0f : 3.0f;
+        const float footerHeight = statusLines * ImGui::GetTextLineHeightWithSpacing()
+            + 2.0f * ImGui::GetStyle().ItemSpacing.y;
+        const float availableHeight = std::max(
+            220.0f,
+            ImGui::GetContentRegionAvail().y - diagnosticsHeight - footerHeight);
         const float spacing = ImGui::GetStyle().ItemSpacing.x;
         const float totalWidth = ImGui::GetContentRegionAvail().x;
         const float catalogWidth = std::clamp(totalWidth * 0.36f, 300.0f, 440.0f);
@@ -74,7 +88,6 @@ public:
         // and then the window properties, all in the left runtime panel.
         ImGui::BeginChild("RuntimeGuiPanel", ImVec2(runtimeWidth, availableHeight), true);
         drawSceneDescription();
-        drawDiagnostics();
         const float activeHeight = std::max(150.0f, ImGui::GetContentRegionAvail().y * 0.46f);
         ImGui::BeginChild("ActiveGuiPanel", ImVec2(0, activeHeight), false);
         drawActiveGuis();
@@ -108,6 +121,10 @@ public:
         ImGui::Separator();
         ImGui::TextDisabled("Binary: %s", core::helper::PluginRepository::getBinaryDir().c_str());
         ImGui::TextDisabled("Plugins: %s", core::helper::PluginRepository::getPluginDirPath().c_str());
+
+        // The terminal is deliberately drawn last, outside the two columns,
+        // so its child area spans the complete MainContext width.
+        drawDiagnostics();
 
         ImGui::PopID();
     }
@@ -420,8 +437,9 @@ private:
     void drawDiagnostics()
     {
         auto & log = GuiLogBuffer::instance();
-        ImGui::SetNextItemOpen(true, ImGuiCond_Once);
-        if (!ImGui::CollapsingHeader("Diagnostics and log"))
+        ImGui::SetNextItemOpen(false, ImGuiCond_Once);
+        m_diagnostics_open = ImGui::CollapsingHeader("Terminal");
+        if (!m_diagnostics_open)
             return;
 
         ImGui::SameLine();
@@ -451,7 +469,6 @@ private:
         if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 3.0f)
             ImGui::SetScrollHereY(1.0f);
         ImGui::EndChild();
-        ImGui::Separator();
     }
 
     void drawWindows()
@@ -554,6 +571,7 @@ private:
     BaseCustomGUI * m_move_custom;
     BaseCustomGUI * m_delete_custom;
     bool m_open_popup;
+    bool m_diagnostics_open;
     bool m_gui_status_error;
     std::string m_gui_status;
     std::array<char, 128> m_gui_filter{};
