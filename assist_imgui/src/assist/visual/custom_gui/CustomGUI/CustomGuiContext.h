@@ -108,7 +108,7 @@ public:
         // The right column is only the catalogue. It can advertise GUI classes
         // from manifests even when the corresponding plugin is not loaded yet.
         ImGui::BeginChild("AvailableGuiPanel", ImVec2(0, availableHeight), true);
-        drawAvailableGuis(window);
+        drawAvailableGuis(window, false);
         ImGui::EndChild();
 
         if (!m_gui_status.empty()) {
@@ -127,6 +127,14 @@ public:
         drawDiagnostics();
 
         ImGui::PopID();
+    }
+
+    // Reuse the exact catalogue shown in Main context when a split pane has no
+    // associated view. In that mode an existing unassigned instance is reused,
+    // and a GUI already displayed in a live window is not duplicated.
+    BaseCustomGUI * drawAvailableGuiSelector(MainWindow * window)
+    {
+        return drawAvailableGuis(window, true);
     }
 
     const std::type_info & getTypeInfo() const { return typeid(*this); }
@@ -185,7 +193,7 @@ private:
                lower(entry.className).find(query) != std::string::npos;
     }
 
-    void drawAvailableGuis(MainWindow * window)
+    BaseCustomGUI * drawAvailableGuis(MainWindow * window, bool reuseExisting)
     {
         ImGui::TextUnformatted("Available views");
         ImGui::SameLine();
@@ -227,6 +235,7 @@ private:
         if (entries.empty())
             ImGui::TextDisabled("No view available");
 
+        BaseCustomGUI * selectedGui = nullptr;
         for (const auto & entry : entries) {
             if (!matchesGuiFilter(entry))
                 continue;
@@ -250,21 +259,43 @@ private:
                 } else {
                     auto * container = core::RootContext::getRootContext()->internalData()
                         .get_or_create<CustomGuiContainer>();
-                    if (entry.plugin.empty()) {
-                        gui = container->createCustomGUI(entry.className);
-                        if (gui) gui->setWindowId(window->getId());
-                    } else {
-                        gui = PluginGuiCatalog::create(entry, container, window->getId());
+                    bool alreadyDisplayed = false;
+                    if (reuseExisting) {
+                        auto * backend = core::RootContext::getRootContext()->internalData()
+                            .get_or_create<Backend>();
+                        for (const auto & instance : container->getCustomGui()) {
+                            auto * candidate = instance.get();
+                            if (!candidate || candidate == this ||
+                                candidate->getClassName() != entry.className)
+                                continue;
+                            auto * owner = candidate->getWindowId()
+                                ? backend->getWindow(candidate->getWindowId()) : nullptr;
+                            if (!owner && !gui)
+                                gui = candidate;
+                            else if (owner)
+                                alreadyDisplayed = true;
+                        }
                     }
+                    if (!gui && !(reuseExisting && alreadyDisplayed)) {
+                        if (entry.plugin.empty())
+                            gui = container->createCustomGUI(entry.className);
+                        else
+                            gui = PluginGuiCatalog::create(entry, container, window->getId());
+                    }
+                    if (gui) gui->setWindowId(window->getId());
                 }
                 m_gui_status_error = !launched && gui == nullptr;
                 m_gui_status = launched ? "Opened " + entry.label
-                    : gui ? "Created " + entry.label : "Cannot open " + entry.label;
+                    : gui ? (reuseExisting ? "Selected " : "Created ") + entry.label
+                    : "Already open or unavailable: " + entry.label;
+                if (gui)
+                    selectedGui = gui;
             }
 
             ImGui::Spacing();
             ImGui::PopID();
         }
+        return selectedGui;
     }
 
     void drawActiveGuis()

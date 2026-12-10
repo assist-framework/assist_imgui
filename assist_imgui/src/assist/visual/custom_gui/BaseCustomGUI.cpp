@@ -59,6 +59,10 @@ void CustomGuiContainer::draw_default_gui(MainWindow * mw) {
     m_context->draw_from_window(mw);
 }
 
+BaseCustomGUI * CustomGuiContainer::draw_available_gui(MainWindow * mw) {
+    return m_context->drawAvailableGuiSelector(mw);
+}
+
 
 
 

@@ -218,6 +218,40 @@ void MenuBar::draw_screenshot_button() {
     }
 }
 
+void MenuBar::draw_view_menu(MainWindow* window) {
+    if (!ImGui::BeginMenu("View")) return;
+
+    auto* container = core::RootContext::getRootContext()->internalData()
+        .get_or_create<CustomGuiContainer>();
+    auto* editor = container->getContext();
+    const bool editorVisible = editor && editor->getWindowId() != 0;
+    if (ImGui::MenuItem(editorVisible ? "Hide Window Editor" : "Show Window Editor",
+                        nullptr, false, editor && window)) {
+        editor->setWindowId(editorVisible ? 0 : window->getId());
+        if (!editorVisible) window->selectTab(editor->getName());
+    }
+
+    ImGui::Separator();
+    const bool canSplit = window && window->supportsViewSplit();
+    const bool split = canSplit && window->viewSplitEnabled();
+    if (ImGui::MenuItem("Single view", nullptr, !split, canSplit))
+        window->setViewSplitEnabled(false);
+    if (ImGui::MenuItem("Split views vertically", nullptr, split, canSplit))
+        window->setViewSplitEnabled(true);
+
+    if (ImGui::BeginMenu("Tab display", canSplit)) {
+        const auto style = window->viewTabStyle();
+        if (ImGui::MenuItem("Automatic (tabs above 2 views)", nullptr, style == "auto"))
+            window->setViewTabStyle("auto");
+        if (ImGui::MenuItem("Always show tabs", nullptr, style == "tabs"))
+            window->setViewTabStyle("tabs");
+        if (ImGui::MenuItem("Compact selector", nullptr, style == "compact"))
+            window->setViewTabStyle("compact");
+        ImGui::EndMenu();
+    }
+    ImGui::EndMenu();
+}
+
 namespace {
 
 using core::helper::PluginMetadata;
@@ -737,31 +771,6 @@ private:
     std::string m_status;
 };
 
-class MenuContext: public BaseMenuBar {
-public:
-
-    ~MenuContext() override {}
-
-    void draw() override {
-        auto backend = core::RootContext::getRootContext()->internalData().get_or_create<Backend>();
-        auto custom_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
-
-        auto gui_ctx = custom_gui->getContext();
-        if (gui_ctx == NULL) return;
-
-        if (gui_ctx->getWindowId()) {
-            if (ImGui::MenuItem("Hide Window Editor")) {
-                gui_ctx->setWindowId(0);
-            }
-        } else {
-            if (ImGui::MenuItem("Show Window Editor")) {
-                gui_ctx->setWindowId(backend->getActiveWindow()->getId());
-            }
-        }
-    }
-
-};
-
 static void initPlugin(void);
 static void initPlugin(void) {
 
@@ -770,7 +779,6 @@ static void initPlugin(void) {
     // assist_imgui itself owns the Plugins entry so it remains available even
     // when the application starts with no optional Assist plugin loaded.
     main_menu.addItem(BaseMenuBar::SPtr(new PluginMenu()));
-    main_menu.addItem(BaseMenuBar::SPtr(new MenuContext()));
 
 }
 

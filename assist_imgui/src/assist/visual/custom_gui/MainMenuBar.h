@@ -114,6 +114,7 @@ public:
 
         if (ImGui::BeginMainMenuBar()) {
             getMenu().draw_child();
+            draw_view_menu(window);
 
             // Count actual Scheduler::step() loop iterations, not render frames.
             const unsigned schedulerFps = core::helper::Scheduler::getFPS();
@@ -221,6 +222,7 @@ public:
     static FileActions& fileActions();
     static void draw_record_button();
     static void draw_screenshot_button();
+    static void draw_view_menu(MainWindow* window);
 
     static SubMenuBar & getMenu();
     static std::map<ImGuiKey, std::function<void()>> & getShortCut();

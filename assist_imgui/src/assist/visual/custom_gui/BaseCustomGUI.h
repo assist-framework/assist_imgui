@@ -93,6 +93,7 @@ public:
     CustomGuiContext * getContext() { return m_context; }
 
     void draw_default_gui(MainWindow *mw);
+    BaseCustomGUI * draw_available_gui(MainWindow *mw);
 
 private:
     std::vector<std::shared_ptr<BaseCustomGUI> > m_custom_gui;
