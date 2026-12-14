@@ -163,6 +163,20 @@ public:
     void selectViewPane(std::size_t pane, const std::string& name) override {
         if (pane >= viewPaneCount()) return;
         auto* container = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        if (name.empty()) {
+            if (m_splitViewsVertically) {
+                ensureSplitPanes();
+                m_splitPaneViews[pane].clear();
+                m_activeSplitPane = pane;
+                m_splitPaneLayoutExplicit = true;
+                m_selectedTab.clear();
+            } else {
+                auto* context = container->createCustomGUI("CustomGuiContext");
+                context->setWindowId(getId());
+                selectTab(context->getName());
+            }
+            return;
+        }
         const auto& views = container->getCustomGui();
         if (std::none_of(views.begin(), views.end(), [&](const auto& view) {
                 return view->getWindowId() == getId() && view->getName() == name;
@@ -521,7 +535,6 @@ private:
             const auto& rect = m_paneRects[m_previewPane];
             const ImVec2 middle = (rect.min + rect.max) * 0.5f;
             const ImVec2 start = m_previewSideBySide ? ImVec2(middle.x, rect.min.y) : ImVec2(rect.min.x, middle.y);
-            draw->AddRectFilled(start, rect.max, IM_COL32(45, 160, 210, 55));
             draw->AddLine(start, m_previewSideBySide ? ImVec2(middle.x, rect.max.y) : ImVec2(rect.max.x, middle.y),
                           IM_COL32(65, 185, 240, 240), 3.0f);
         }

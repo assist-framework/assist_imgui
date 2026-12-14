@@ -248,6 +248,7 @@ public:
     virtual void setViewSplitPanes(const std::string&) {}
     virtual std::size_t viewPaneCount() const { return 1; }
     virtual std::string viewPaneName(std::size_t) const { return {}; }
+    // An empty name selects MainContext without deleting the previous GUI.
     virtual void selectViewPane(std::size_t, const std::string&) {}
     virtual std::size_t activeViewPane() const { return 0; }
     virtual void splitViewPane(std::size_t, bool /*sideBySide*/) {}

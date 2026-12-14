@@ -76,6 +76,8 @@ int main() {
     io.AddMousePosEvent(splitButtons.x + 38, splitButtons.y + 10); frame();
     const auto previewVertices = ImGui::GetForegroundDrawList()->VtxBuffer.Size;
     assert(previewVertices > 8); // active border plus split preview
+    for (const auto& vertex : ImGui::GetForegroundDrawList()->VtxBuffer)
+        assert(vertex.col != IM_COL32(45, 160, 210, 55)); // no filled preview
     io.AddMouseButtonEvent(0, true); frame();
     io.AddMouseButtonEvent(0, false); frame();
     assert(window.viewPaneCount() == 4);
@@ -144,6 +146,25 @@ int main() {
         assert(!window.viewSplitEnabled());
         assert(window.viewPaneName(0) == a->getName());
     }
+    const auto guiCount = container->getCustomGui().size();
+    const auto clickHome = [&] {
+        io.AddMousePosEvent(splitButtons.x + 2 * (20 + ImGui::GetStyle().ItemSpacing.x) + 10,
+                            splitButtons.y + 10); frame();
+        io.AddMouseButtonEvent(0, true); frame();
+        io.AddMouseButtonEvent(0, false); frame(); frame();
+    };
+    window.splitViewPane(0, true);
+    window.selectViewPane(1, b->getName()); frame(); frame();
+    clickHome();
+    assert(window.viewPaneName(0) == a->getName());
+    assert(window.viewPaneName(1).empty());
+    assert(container->getCustomGui().size() == guiCount);
+    assert(b->getWindowId() == window.getId());
+    window.removeViewPane(1); frame(); frame();
+    clickHome();
+    auto* context = container->createCustomGUI("CustomGuiContext");
+    assert(window.viewPaneName(0) == context->getName());
+    assert(a->getWindowId() == window.getId());
     window.close_window();
     std::cout << "Recursive view rendering, toolbar, focus, previews, GUI swaps and persistence passed\n";
 }

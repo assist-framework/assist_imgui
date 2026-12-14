@@ -133,7 +133,7 @@ public:
             std::string fpsLabel = "Scheduler: " + std::to_string(schedulerFps) + " FPS";
             float zoomWidth = 100.0f;
             const float buttonCount = (hasRecorder ? 3.0f : 2.0f)
-                + (canSplitViews ? 2.0f : 0.0f);
+                + (canSplitViews ? 3.0f : 0.0f);
             const auto controlsWidth = [&]() {
                 return ImGui::CalcTextSize(fpsLabel.c_str()).x + zoomWidth
                     + buttonCount * 20.0f + (buttonCount + 1.0f) * itemSpacing;

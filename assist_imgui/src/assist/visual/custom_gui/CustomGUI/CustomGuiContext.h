@@ -62,6 +62,8 @@ public:
     void draw(MainWindow * window) override
     {
         ImGui::PushID(this);
+        ImGui::BeginChild("MainContextScroll", ImVec2(0, 0), false,
+                          ImGuiWindowFlags_HorizontalScrollbar);
 
         drawHeader();
 
@@ -80,18 +82,20 @@ public:
             220.0f,
             ImGui::GetContentRegionAvail().y - diagnosticsHeight - footerHeight);
         const float spacing = ImGui::GetStyle().ItemSpacing.x;
-        const float totalWidth = ImGui::GetContentRegionAvail().x;
+        const float totalWidth = std::max(720.0f, ImGui::GetContentRegionAvail().x);
         const float catalogWidth = std::clamp(totalWidth * 0.36f,
             std::min(300.0f, totalWidth * 0.45f), 440.0f);
         const float runtimeWidth = std::max(1.0f, totalWidth - catalogWidth - spacing);
 
         // Show the scene description first, followed by the active GUI list
         // and then the window properties, all in the left runtime panel.
-        ImGui::BeginChild("RuntimeGuiPanel", ImVec2(runtimeWidth, availableHeight), true);
+        ImGui::BeginChild("RuntimeGuiPanel", ImVec2(runtimeWidth, availableHeight), true,
+                          ImGuiWindowFlags_HorizontalScrollbar);
         drawSceneDescription();
         const float activeHeight = std::max(150.0f, ImGui::GetContentRegionAvail().y * 0.46f);
-        ImGui::BeginChild("ActiveGuiPanel", ImVec2(0, activeHeight), false);
-        drawActiveGuis();
+        ImGui::BeginChild("ActiveGuiPanel", ImVec2(0, activeHeight), false,
+                          ImGuiWindowFlags_HorizontalScrollbar);
+        drawActiveGuis(window);
         ImGui::EndChild();
 
         handleMovePopup();
@@ -99,7 +103,8 @@ public:
 
         ImGui::Separator();
         // Each window's parameters are scaled to the runtime panel width.
-        ImGui::BeginChild("WindowPropertiesPanel", ImVec2(0, 0), false);
+        ImGui::BeginChild("WindowPropertiesPanel", ImVec2(0, 0), false,
+                          ImGuiWindowFlags_HorizontalScrollbar);
         drawWindows();
         ImGui::EndChild();
         ImGui::EndChild();
@@ -108,7 +113,8 @@ public:
 
         // The right column is only the catalogue. It can advertise GUI classes
         // from manifests even when the corresponding plugin is not loaded yet.
-        ImGui::BeginChild("AvailableGuiPanel", ImVec2(0, availableHeight), true);
+        ImGui::BeginChild("AvailableGuiPanel", ImVec2(catalogWidth, availableHeight), true,
+                          ImGuiWindowFlags_HorizontalScrollbar);
         if (auto* created = drawAvailableGuis(window, false)) {
             if (window->viewSplitEnabled()) window->selectTab(created->getName());
         }
@@ -129,6 +135,7 @@ public:
         // so its child area spans the complete MainContext width.
         drawDiagnostics();
 
+        ImGui::EndChild();
         ImGui::PopID();
     }
 
@@ -297,7 +304,7 @@ private:
         return selectedGui;
     }
 
-    void drawActiveGuis()
+    void drawActiveGuis(MainWindow* window)
     {
         ImGui::TextUnformatted("Active views");
         ImGui::SameLine();
@@ -313,19 +320,25 @@ private:
             if (!gui || gui == this)
                 continue;
             any = true;
-            drawCustomGuiCard(gui);
+            drawCustomGuiCard(gui, window);
         }
 
         if (!any)
             ImGui::TextDisabled("No custom view yet. Double-click one on the right.");
     }
 
-    void drawCustomGuiCard(BaseCustomGUI * gui)
+    void drawCustomGuiCard(BaseCustomGUI * gui, MainWindow* window)
     {
         ImGui::PushID(gui);
         ImGui::BeginGroup();
 
         ImGui::TextDisabled("%s", gui->getClassName().c_str());
+        if (window->viewSplitEnabled() && gui->getWindowId() == window->getId()) {
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Show here")) window->selectTab(gui->getName());
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("Show this GUI in the current split");
+        }
         auto name = editableBuffer(gui->getName());
         ImGui::SetNextItemWidth(std::max(140.0f, ImGui::GetContentRegionAvail().x - 190.0f));
         if (ImGui::InputText("##name", name.data(), name.size(), ImGuiInputTextFlags_EnterReturnsTrue))

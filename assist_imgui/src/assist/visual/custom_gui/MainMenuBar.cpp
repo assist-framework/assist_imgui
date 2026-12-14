@@ -240,6 +240,19 @@ void MenuBar::draw_split_view_button(MainWindow* window) {
         if (unsplit) window->removeViewPane(window->activeViewPane());
         else if (clicked && canSplit) window->splitViewPane(window->activeViewPane(), sideBySide);
     }
+    ImGui::SameLine();
+    ImGui::BeginDisabled(!enabled);
+    const ImVec2 pos = ImGui::GetCursorScreenPos();
+    if (ImGui::Button("##ViewHome", ImVec2(20, 20)) && enabled)
+        window->selectViewPane(window->activeViewPane(), {});
+    auto* draw = ImGui::GetWindowDrawList();
+    const auto color = ImGui::GetColorU32(ImGuiCol_Text);
+    draw->AddLine(pos + ImVec2(3, 10), pos + ImVec2(10, 4), color, 1.5f);
+    draw->AddLine(pos + ImVec2(10, 4), pos + ImVec2(17, 10), color, 1.5f);
+    draw->AddRect(pos + ImVec2(5, 10), pos + ImVec2(15, 17), color, 0, 0, 1.5f);
+    draw->AddRect(pos + ImVec2(9, 12), pos + ImVec2(12, 17), color);
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Home: MainContext in active view");
+    ImGui::EndDisabled();
 }
 
 void MenuBar::draw_view_menu(MainWindow* window) {
@@ -254,6 +267,13 @@ void MenuBar::draw_view_menu(MainWindow* window) {
                             nullptr, false, editor && window)) {
             editor->setWindowId(editorVisible ? 0 : window->getId());
             if (!editorVisible) window->selectTab(editor->getName());
+        }
+        if (ImGui::MenuItem("New window", nullptr, false,
+                            MainWindow::getBackend()->getBackend() != nullptr)) {
+            core::helper::Scheduler::executeLater([] {
+                if (!MainWindow::create<ImguiWindow>("Assist", 25))
+                    std::cerr << "Cannot create Assist window" << std::endl;
+            });
         }
 
         ImGui::Separator();
@@ -292,7 +312,7 @@ void MenuBar::draw_view_menu(MainWindow* window) {
                 const auto guiName = window->viewPaneName(pane);
                 const std::string label = "View " + std::to_string(pane + 1)
                     + (pane == window->activeViewPane() ? " *" : "")
-                    + " - " + (guiName.empty() ? "Choose GUI" : guiName)
+                    + " - " + (guiName.empty() ? "MainContext" : guiName)
                     + "###ViewPane" + std::to_string(pane);
                 if (ImGui::BeginMenu(label.c_str())) {
                     drawGuiChoices(pane);
