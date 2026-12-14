@@ -113,12 +113,12 @@ public:
         getMenu().update();
 
         if (ImGui::BeginMainMenuBar()) {
-            getMenu().draw_child();
-            draw_view_menu(window);
+            draw_ordered_menus(window);
 
             // Count actual Scheduler::step() loop iterations, not render frames.
             const unsigned schedulerFps = core::helper::Scheduler::getFPS();
             const bool hasRecorder = static_cast<bool>(VideoRecorder::instance());
+            const bool canSplitViews = window && window->supportsViewSplit();
             const float itemSpacing = ImGui::GetStyle().ItemSpacing.x;
             // GetWindowContentRegionMax() already excludes the right window
             // padding. Subtracting WindowPadding again left an extra gap next
@@ -132,7 +132,8 @@ public:
             // Keep the close button inside the menu even when the value grows.
             std::string fpsLabel = "Scheduler: " + std::to_string(schedulerFps) + " FPS";
             float zoomWidth = 100.0f;
-            const float buttonCount = hasRecorder ? 3.0f : 2.0f;
+            const float buttonCount = (hasRecorder ? 3.0f : 2.0f)
+                + (canSplitViews ? 2.0f : 0.0f);
             const auto controlsWidth = [&]() {
                 return ImGui::CalcTextSize(fpsLabel.c_str()).x + zoomWidth
                     + buttonCount * 20.0f + (buttonCount + 1.0f) * itemSpacing;
@@ -173,6 +174,11 @@ public:
 
             ImGui::SameLine();
             draw_screenshot_button();
+
+            if (canSplitViews) {
+                ImGui::SameLine();
+                draw_split_view_button(window);
+            }
 
             ImGui::SameLine();
             // Defensive bound for very narrow windows or unusually large FPS
@@ -223,6 +229,8 @@ public:
     static void draw_record_button();
     static void draw_screenshot_button();
     static void draw_view_menu(MainWindow* window);
+    static void draw_ordered_menus(MainWindow* window);
+    static void draw_split_view_button(MainWindow* window);
 
     static SubMenuBar & getMenu();
     static std::map<ImGuiKey, std::function<void()>> & getShortCut();

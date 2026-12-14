@@ -236,8 +236,8 @@ public:
     virtual void selectTab(const std::string&) {}
 
     // ImGui windows may expose several custom views either as tabs or as
-    // resizable side-by-side panes. Other window backends keep the default
-    // no-op implementation and therefore do not expose the toolbar button.
+    // recursively resizable panes. Other window backends keep the default
+    // no-op implementation and therefore do not expose the toolbar buttons.
     virtual bool supportsViewSplit() const { return false; }
     virtual bool viewSplitEnabled() const { return false; }
     virtual void setViewSplitEnabled(bool) {}
@@ -246,8 +246,13 @@ public:
     virtual void setViewSplitLayout(const std::string&) {}
     virtual std::string viewSplitPanes() const { return {}; }
     virtual void setViewSplitPanes(const std::string&) {}
-    virtual std::string viewTabStyle() const { return "auto"; }
-    virtual void setViewTabStyle(const std::string&) {}
+    virtual std::size_t viewPaneCount() const { return 1; }
+    virtual std::string viewPaneName(std::size_t) const { return {}; }
+    virtual void selectViewPane(std::size_t, const std::string&) {}
+    virtual std::size_t activeViewPane() const { return 0; }
+    virtual void splitViewPane(std::size_t, bool /*sideBySide*/) {}
+    virtual void removeViewPane(std::size_t) {}
+    virtual void previewViewSplit(std::size_t, bool /*sideBySide*/) {}
 
     void close_window() { m_want_to_close = true; }
 

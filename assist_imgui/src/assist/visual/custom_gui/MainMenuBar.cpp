@@ -218,38 +218,95 @@ void MenuBar::draw_screenshot_button() {
     }
 }
 
-void MenuBar::draw_view_menu(MainWindow* window) {
-    if (!ImGui::BeginMenu("View")) return;
+void MenuBar::draw_split_view_button(MainWindow* window) {
+    const bool enabled = window && window->supportsViewSplit();
+    const bool canSplit = enabled && window->viewPaneCount() < 128;
+    for (const bool sideBySide : {true, false}) {
+        if (!sideBySide) ImGui::SameLine();
+        const ImVec2 pos = ImGui::GetCursorScreenPos();
+        ImGui::BeginDisabled(!enabled);
+        const bool clicked = ImGui::Button(sideBySide ? "##SplitLeftRight" : "##SplitTopBottom", ImVec2(20, 20));
+        const bool unsplit = enabled && ImGui::IsItemClicked(ImGuiMouseButton_Right);
+        auto* draw = ImGui::GetWindowDrawList();
+        const ImU32 color = ImGui::GetColorU32(ImGuiCol_Text);
+        draw->AddRect(pos + ImVec2(3.5f, 4.5f), pos + ImVec2(16.5f, 15.5f), color, 1.5f, 0, 1.4f);
+        draw->AddLine(pos + (sideBySide ? ImVec2(10, 5) : ImVec2(4, 10)),
+                      pos + (sideBySide ? ImVec2(10, 15) : ImVec2(16, 10)), color, 1.4f);
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("%s\nRight-click: unsplit active view", sideBySide ? "Split active view: left / right" : "Split active view: top / bottom");
+            if (!clicked && !unsplit && canSplit) window->previewViewSplit(window->activeViewPane(), sideBySide);
+        }
+        ImGui::EndDisabled();
+        if (unsplit) window->removeViewPane(window->activeViewPane());
+        else if (clicked && canSplit) window->splitViewPane(window->activeViewPane(), sideBySide);
+    }
+}
 
+void MenuBar::draw_view_menu(MainWindow* window) {
     auto* container = core::RootContext::getRootContext()->internalData()
         .get_or_create<CustomGuiContainer>();
-    auto* editor = container->getContext();
-    const bool editorVisible = editor && editor->getWindowId() != 0;
-    if (ImGui::MenuItem(editorVisible ? "Hide Window Editor" : "Show Window Editor",
-                        nullptr, false, editor && window)) {
-        editor->setWindowId(editorVisible ? 0 : window->getId());
-        if (!editorVisible) window->selectTab(editor->getName());
-    }
-
-    ImGui::Separator();
     const bool canSplit = window && window->supportsViewSplit();
-    const bool split = canSplit && window->viewSplitEnabled();
-    if (ImGui::MenuItem("Single view", nullptr, !split, canSplit))
-        window->setViewSplitEnabled(false);
-    if (ImGui::MenuItem("Split views vertically", nullptr, split, canSplit))
-        window->setViewSplitEnabled(true);
+    std::function<void()> layoutChange;
+    if (ImGui::BeginMenu("View")) {
+        auto* editor = container->getContext();
+        const bool editorVisible = editor && editor->getWindowId() != 0;
+        if (ImGui::MenuItem(editorVisible ? "Hide Window Editor" : "Show Window Editor",
+                            nullptr, false, editor && window)) {
+            editor->setWindowId(editorVisible ? 0 : window->getId());
+            if (!editorVisible) window->selectTab(editor->getName());
+        }
 
-    if (ImGui::BeginMenu("Tab display", canSplit)) {
-        const auto style = window->viewTabStyle();
-        if (ImGui::MenuItem("Automatic (tabs above 2 views)", nullptr, style == "auto"))
-            window->setViewTabStyle("auto");
-        if (ImGui::MenuItem("Always show tabs", nullptr, style == "tabs"))
-            window->setViewTabStyle("tabs");
-        if (ImGui::MenuItem("Compact selector", nullptr, style == "compact"))
-            window->setViewTabStyle("compact");
+        ImGui::Separator();
+        const bool split = canSplit && window->viewSplitEnabled();
+        if (ImGui::MenuItem("Single view", nullptr, !split, canSplit))
+            layoutChange = [window] { window->setViewSplitEnabled(false); };
+        const auto splitChoices = [&](std::size_t pane) {
+            for (const bool sideBySide : {true, false}) {
+                const bool clicked = ImGui::MenuItem(sideBySide ? "Split left / right" : "Split top / bottom",
+                                                     nullptr, false, canSplit && window->viewPaneCount() < 128);
+                if (clicked)
+                    layoutChange = [window, pane, sideBySide] { window->splitViewPane(pane, sideBySide); };
+                else if (canSplit && ImGui::IsItemHovered()) window->previewViewSplit(pane, sideBySide);
+            }
+        };
+        splitChoices(window ? window->activeViewPane() : 0);
+
+        if (canSplit && window->viewSplitEnabled()) {
+            ImGui::Separator();
+            const auto drawGuiChoices = [&](std::size_t pane) {
+                ImGui::PushID(static_cast<int>(pane));
+                const auto selected = window->viewPaneName(pane);
+                bool hasViews = false;
+                for (const auto& view : container->getCustomGui()) {
+                    if (view->getWindowId() != window->getId()) continue;
+                    hasViews = true;
+                    ImGui::PushID(view.get());
+                    if (ImGui::MenuItem(view->getName().c_str(), nullptr, view->getName() == selected))
+                        window->selectViewPane(pane, view->getName());
+                    ImGui::PopID();
+                }
+                if (!hasViews) ImGui::TextDisabled("No open views");
+                ImGui::PopID();
+            };
+            for (std::size_t pane = 0; pane < window->viewPaneCount(); ++pane) {
+                const auto guiName = window->viewPaneName(pane);
+                const std::string label = "View " + std::to_string(pane + 1)
+                    + (pane == window->activeViewPane() ? " *" : "")
+                    + " - " + (guiName.empty() ? "Choose GUI" : guiName)
+                    + "###ViewPane" + std::to_string(pane);
+                if (ImGui::BeginMenu(label.c_str())) {
+                    drawGuiChoices(pane);
+                    ImGui::Separator();
+                    splitChoices(pane);
+                    if (ImGui::MenuItem("Remove this view"))
+                        layoutChange = [window, pane] { window->removeViewPane(pane); };
+                    ImGui::EndMenu();
+                }
+            }
+        }
         ImGui::EndMenu();
     }
-    ImGui::EndMenu();
+    if (layoutChange) layoutChange();
 }
 
 namespace {
@@ -770,6 +827,20 @@ private:
     std::array<char, 128> m_filter{};
     std::string m_status;
 };
+
+void MenuBar::draw_ordered_menus(MainWindow* window) {
+    auto& menu = getMenu();
+    const auto file = menu.childMenu("File");
+    // Keep the built-in entries first regardless of plugin registration order.
+    // Snapshot the registry so a menu action may register another menu safely.
+    const auto entries = menu.m_childs;
+    file->draw();
+    for (const auto& entry : entries)
+        if (std::dynamic_pointer_cast<PluginMenu>(entry)) entry->draw();
+    draw_view_menu(window);
+    for (const auto& entry : entries)
+        if (entry != file && !std::dynamic_pointer_cast<PluginMenu>(entry)) entry->draw();
+}
 
 static void initPlugin(void);
 static void initPlugin(void) {

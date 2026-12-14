@@ -81,8 +81,9 @@ public:
             ImGui::GetContentRegionAvail().y - diagnosticsHeight - footerHeight);
         const float spacing = ImGui::GetStyle().ItemSpacing.x;
         const float totalWidth = ImGui::GetContentRegionAvail().x;
-        const float catalogWidth = std::clamp(totalWidth * 0.36f, 300.0f, 440.0f);
-        const float runtimeWidth = std::max(320.0f, totalWidth - catalogWidth - spacing);
+        const float catalogWidth = std::clamp(totalWidth * 0.36f,
+            std::min(300.0f, totalWidth * 0.45f), 440.0f);
+        const float runtimeWidth = std::max(1.0f, totalWidth - catalogWidth - spacing);
 
         // Show the scene description first, followed by the active GUI list
         // and then the window properties, all in the left runtime panel.
@@ -108,7 +109,9 @@ public:
         // The right column is only the catalogue. It can advertise GUI classes
         // from manifests even when the corresponding plugin is not loaded yet.
         ImGui::BeginChild("AvailableGuiPanel", ImVec2(0, availableHeight), true);
-        drawAvailableGuis(window, false);
+        if (auto* created = drawAvailableGuis(window, false)) {
+            if (window->viewSplitEnabled()) window->selectTab(created->getName());
+        }
         ImGui::EndChild();
 
         if (!m_gui_status.empty()) {
@@ -130,8 +133,7 @@ public:
     }
 
     // Reuse the exact catalogue shown in Main context when a split pane has no
-    // associated view. In that mode an existing unassigned instance is reused,
-    // and a GUI already displayed in a live window is not duplicated.
+    // associated view. Reuse an unassigned instance, otherwise create a new one.
     BaseCustomGUI * drawAvailableGuiSelector(MainWindow * window)
     {
         return drawAvailableGuis(window, true);
@@ -259,7 +261,6 @@ private:
                 } else {
                     auto * container = core::RootContext::getRootContext()->internalData()
                         .get_or_create<CustomGuiContainer>();
-                    bool alreadyDisplayed = false;
                     if (reuseExisting) {
                         auto * backend = core::RootContext::getRootContext()->internalData()
                             .get_or_create<Backend>();
@@ -272,11 +273,9 @@ private:
                                 ? backend->getWindow(candidate->getWindowId()) : nullptr;
                             if (!owner && !gui)
                                 gui = candidate;
-                            else if (owner)
-                                alreadyDisplayed = true;
                         }
                     }
-                    if (!gui && !(reuseExisting && alreadyDisplayed)) {
+                    if (!gui) {
                         if (entry.plugin.empty())
                             gui = container->createCustomGUI(entry.className);
                         else
@@ -287,7 +286,7 @@ private:
                 m_gui_status_error = !launched && gui == nullptr;
                 m_gui_status = launched ? "Opened " + entry.label
                     : gui ? (reuseExisting ? "Selected " : "Created ") + entry.label
-                    : "Already open or unavailable: " + entry.label;
+                    : "Unavailable: " + entry.label;
                 if (gui)
                     selectedGui = gui;
             }

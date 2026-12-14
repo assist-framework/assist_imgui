@@ -20,6 +20,7 @@
 #include <assist/visual/widget/WidgetFactory.h>
 #include <imfilebrowser.h>
 #include <assist/visual/window/MainWindow.h>
+#include <assist/visual/window/ViewSplitLayout.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/widget/WidgetData.h>
 
@@ -142,50 +143,92 @@ class ImguiWindow : public BaseImguiWindow {
 public:
 
     void selectTab(const std::string& name) override { m_selectedTab = name; }
-    std::string viewTabStyle() const override { return m_viewTabStyle; }
-    void setViewTabStyle(const std::string& style) override {
-        if (style != "auto" && style != "tabs" && style != "compact") return;
-        m_viewTabStyle = style;
-        m_splitTabSelections.assign(m_splitPaneViews.size(), "##Uninitialized");
-        if (!m_splitViewsVertically) m_selectedTab = m_currentTab;
+    std::size_t viewPaneCount() const override {
+        return m_splitViewsVertically ? std::max(std::size_t(2), m_splitLayout.count()) : 1;
+    }
+    std::string viewPaneName(std::size_t pane) const override {
+        if (m_splitViewsVertically)
+            return pane < m_splitPaneViews.size() ? m_splitPaneViews[pane] : std::string();
+        if (pane != 0) return {};
+        auto* container = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        const std::string selected = m_selectedTab.empty() ? m_currentTab : m_selectedTab;
+        std::string first;
+        for (const auto& view : container->getCustomGui()) {
+            if (view->getWindowId() != m_id) continue;
+            if (view->getName() == selected) return selected;
+            if (first.empty()) first = view->getName();
+        }
+        return first;
+    }
+    void selectViewPane(std::size_t pane, const std::string& name) override {
+        if (pane >= viewPaneCount()) return;
+        auto* container = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+        const auto& views = container->getCustomGui();
+        if (std::none_of(views.begin(), views.end(), [&](const auto& view) {
+                return view->getWindowId() == getId() && view->getName() == name;
+            })) return;
+        if (!m_splitViewsVertically) { selectTab(name); return; }
+        ensureSplitPanes();
+        adoptAttachedGuis(container);
+        auto other = std::find(m_splitPaneViews.begin(), m_splitPaneViews.end(), name);
+        if (other != m_splitPaneViews.end()) std::swap(*other, m_splitPaneViews[pane]);
+        else m_splitPaneViews[pane] = name;
+        m_selectedTab.clear();
+        m_activeSplitPane = pane;
+        m_splitPaneLayoutExplicit = true;
+    }
+    std::size_t activeViewPane() const override {
+        return m_splitViewsVertically ? m_activeSplitPane : 0;
+    }
+    void splitViewPane(std::size_t pane, bool sideBySide) override {
+        if (pane >= viewPaneCount() || viewPaneCount() >= 128) return;
+        if (!m_splitViewsVertically) {
+            const auto selected = viewPaneName(0);
+            m_splitLayout.reset();
+            m_splitPaneViews = {selected};
+        }
+        if (!m_splitLayout.split(pane, sideBySide)) return;
+        m_splitPaneViews.insert(m_splitPaneViews.begin() + pane + 1, std::string());
+        // An unassigned pane displays MainContext until a GUI is created there.
+        m_splitViewsVertically = true;
+        m_splitPaneLayoutExplicit = true;
+        m_selectedTab.clear();
+        m_activeSplitPane = pane + 1;
+    }
+    void removeViewPane(std::size_t pane) override {
+        if (!m_splitViewsVertically || !m_splitLayout.remove(pane)) return;
+        m_splitPaneViews.erase(m_splitPaneViews.begin() + pane);
+        if (m_activeSplitPane > pane) --m_activeSplitPane;
+        m_activeSplitPane = std::min(m_activeSplitPane, m_splitPaneViews.size() - 1);
+        m_splitPaneLayoutExplicit = true;
+        if (m_splitPaneViews.size() == 1) setViewSplitEnabled(false);
+    }
+    void previewViewSplit(std::size_t pane, bool sideBySide) override {
+        if (pane >= viewPaneCount()) return;
+        m_previewPane = static_cast<int>(pane);
+        m_previewSideBySide = sideBySide;
     }
     bool supportsViewSplit() const override { return true; }
     bool viewSplitEnabled() const override { return m_splitViewsVertically; }
     void setViewSplitEnabled(bool enabled) override {
-        if (enabled && !m_splitViewsVertically) m_splitTabSelections.clear();
         if (!enabled && m_splitViewsVertically && m_activeSplitPane < m_splitPaneViews.size())
             m_selectedTab = m_splitPaneViews[m_activeSplitPane];
         m_splitViewsVertically = enabled;
-        if (enabled) ensureSplitPanes();
+        if (enabled) {
+            ensureSplitPanes();
+            auto* container = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
+            adoptAttachedGuis(container);
+        }
     }
     void toggleViewSplit() override {
         setViewSplitEnabled(!m_splitViewsVertically);
     }
     std::string viewSplitLayout() const override {
-        std::ostringstream stream;
-        stream << std::setprecision(9);
-        for (std::size_t i = 0; i < m_splitWeights.size(); ++i) {
-            if (i) stream << ',';
-            stream << m_splitWeights[i];
-        }
-        return stream.str();
+        return m_splitLayout.serialize();
     }
     void setViewSplitLayout(const std::string& layout) override {
-        std::vector<float> weights;
-        std::istringstream stream(layout);
-        std::string entry;
-        while (std::getline(stream, entry, ',')) {
-            try {
-                const float value = std::stof(entry);
-                if (std::isfinite(value) && value > 0.0f)
-                    weights.push_back(value);
-            } catch (...) {
-                weights.clear();
-                break;
-            }
-        }
-        m_splitWeights = std::move(weights);
-        normalizeSplitWeights();
+        if (!m_splitLayout.restore(layout)) m_splitLayout.reset();
+        ensureSplitPanes();
     }
     std::string viewSplitPanes() const override {
         std::ostringstream stream;
@@ -197,7 +240,6 @@ public:
         return stream.str();
     }
     void setViewSplitPanes(const std::string& layout) override {
-        m_splitTabSelections.clear();
         m_splitPaneLayoutExplicit = !layout.empty();
         if (layout.empty()) {
             m_splitPaneViews.clear();
@@ -205,16 +247,26 @@ public:
             return;
         }
         std::vector<std::string> panes;
+        std::set<std::string> usedNames;
         std::istringstream stream(layout);
         std::string entry;
-        while (std::getline(stream, entry, ','))
-            panes.push_back(entry == "-" ? std::string() : decodePaneName(entry));
+        while (panes.size() < 128 && std::getline(stream, entry, ',')) {
+            auto name = entry == "-" ? std::string() : decodePaneName(entry);
+            if (!name.empty() && !usedNames.insert(name).second) name.clear();
+            panes.push_back(std::move(name));
+        }
         if (!panes.empty())
             m_splitPaneViews = std::move(panes);
+        // Older files may specify the panes without their column weights.
+        while (m_splitLayout.count() < m_splitPaneViews.size())
+            m_splitLayout.split(m_splitLayout.count() - 1, true);
         ensureSplitPanes();
     }
 
     void draw_window() override {
+        const ImVec2 contentStart = ImGui::GetCursorScreenPos();
+        const ImVec2 contentSize = ImGui::GetContentRegionAvail();
+        m_paneRects.assign(viewPaneCount(), {contentStart, contentStart + contentSize});
         std::vector<BaseCustomGUI*> gui;
         auto custom_gui = core::RootContext::getRootContext()->internalData().get_or_create<CustomGuiContainer>();
         for (auto it=custom_gui->getCustomGui().cbegin();it!=custom_gui->getCustomGui().cend();it++) {
@@ -226,26 +278,10 @@ public:
             drawSplitView(custom_gui);
         } else if (gui.size()==0) {
             custom_gui->draw_default_gui(this);
-        } else if (!showViewTabs(custom_gui)) {
-            auto selected = std::find_if(gui.begin(), gui.end(), [&](auto* view) {
-                return view->getName() == (m_selectedTab.empty() ? m_currentTab : m_selectedTab);
-            });
-            auto* view = selected != gui.end() ? *selected : gui.front();
-            const auto views = custom_gui->getCustomGui();
-            std::string choice;
-            bool close = false, detach = false;
-            const bool changed = drawViewSelector(view, views, choice, close, detach, false, false);
-            if (changed) {
-                for (const auto& entry : views)
-                    if (entry->getName() == choice && entry->getWindowId() == getId())
-                        view = entry.get();
-            }
-            m_currentTab = view->getName();
-            // Restore this selection if the next frame switches back to tabs.
-            m_selectedTab = m_currentTab;
-            if (close) view->setWindowId(0);
-            else if (detach) detachView(view);
-            else view->draw_from_window(this);
+        } else if (gui.size() == 1) {
+            m_currentTab = gui.front()->getName();
+            m_selectedTab.clear();
+            gui.front()->draw_from_window(this);
         } else if (!gui.empty()) {
             if (!ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable)) return;
 
@@ -274,15 +310,6 @@ public:
             }
 
             m_selectedTab.clear();
-            std::string choice;
-            bool close = false, detach = false;
-            BaseCustomGUI* selected = nullptr;
-            for (auto* view : gui)
-                if (view->getName() == m_currentTab) selected = view;
-            if (drawViewSelector(selected, custom_gui->getCustomGui(), choice, close, detach, false, true))
-                m_selectedTab = choice;
-            if (close && selected) toClose.insert(selected);
-            if (detach && selected) doubleClickGui = selected;
             ImGui::EndTabBar();
 
             for (auto it=toClose.cbegin();it!=toClose.cend();it++) {
@@ -294,70 +321,28 @@ public:
             }
 
         }
+        if (!m_splitViewsVertically) rememberView(m_currentTab);
+        drawPaneOverlay();
     }
 
 private:
     std::string m_selectedTab;
     std::string m_currentTab;
-    std::string m_viewTabStyle = "auto";
     bool m_splitViewsVertically = false;
     bool m_splitPaneLayoutExplicit = false;
-    std::vector<float> m_splitWeights;
+    ViewSplitLayout m_splitLayout;
     std::vector<std::string> m_splitPaneViews;
-    std::vector<std::string> m_splitTabSelections;
     std::size_t m_activeSplitPane = 0;
+    std::vector<std::string> m_recentViews;
+    struct PaneRect { ImVec2 min, max; };
+    std::vector<PaneRect> m_paneRects;
+    int m_previewPane = -1;
+    bool m_previewSideBySide = true;
 
-    bool showViewTabs(CustomGuiContainer* container) const {
-        if (m_viewTabStyle != "auto") return m_viewTabStyle == "tabs";
-        return std::count_if(container->getCustomGui().begin(), container->getCustomGui().end(),
-            [&](const auto& view) {
-                return view->getWindowId() == m_id && view->getClassName() != "CustomGuiContext";
-            }) > 2;
-    }
-
-    // Both presentations expose the same actions. The compact header is only
-    // a quiet view title; its menu keeps switching and closing discoverable.
-    bool drawViewSelector(BaseCustomGUI* current,
-                          const std::vector<BaseCustomGUI::SPtr>& views,
-                          std::string& choice, bool& close, bool& detach,
-                          bool allowPicker, bool tabButton) {
-        bool clicked;
-        if (tabButton) {
-            clicked = ImGui::TabItemButton("...###ViewOptions", ImGuiTabItemFlags_Trailing);
-        } else {
-            const std::string label = (current ? current->getName() : "New view") + "  v###ViewOptions";
-            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-            ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0, .5f));
-            clicked = ImGui::Button(label.c_str(), ImVec2(std::min(260.0f,
-                ImGui::GetContentRegionAvail().x), ImGui::GetTextLineHeight() + 4.0f));
-            ImGui::PopStyleVar();
-            ImGui::PopStyleColor(2);
-        }
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Switch, close or detach a view");
-        if (clicked) ImGui::OpenPopup("##ViewOptionsMenu");
-        bool changed = false;
-        if (ImGui::BeginPopup("##ViewOptionsMenu")) {
-            for (const auto& entry : views) {
-                auto* view = entry.get();
-                if (view->getWindowId() != getId()) continue;
-                ImGui::PushID(view);
-                if (ImGui::MenuItem(view->getName().c_str(), nullptr, view == current)) {
-                    choice = view->getName();
-                    changed = true;
-                }
-                ImGui::PopID();
-            }
-            if (allowPicker && ImGui::MenuItem("New view...")) {
-                choice.clear();
-                changed = true;
-            }
-            ImGui::Separator();
-            close = ImGui::MenuItem("Close view", nullptr, false, current != nullptr);
-            detach = ImGui::MenuItem("Detach view", nullptr, false, current != nullptr);
-            ImGui::EndPopup();
-        }
-        return changed;
+    void rememberView(const std::string& name) {
+        if (name.empty()) return;
+        m_recentViews.erase(std::remove(m_recentViews.begin(), m_recentViews.end(), name), m_recentViews.end());
+        m_recentViews.push_back(name);
     }
 
     static std::string encodePaneName(const std::string& value) {
@@ -390,36 +375,11 @@ private:
         return decoded;
     }
 
-    void normalizeSplitWeights() {
-        float total = 0.0f;
-        for (float& weight : m_splitWeights) {
-            if (!std::isfinite(weight) || weight <= 0.0f)
-                weight = 0.0f;
-            total += weight;
-        }
-        if (total <= 0.0f) {
-            m_splitWeights.clear();
-            return;
-        }
-        for (float& weight : m_splitWeights)
-            weight /= total;
-    }
-
-    void ensureSplitWeights(std::size_t count) {
-        if (m_splitWeights.size() == count) {
-            normalizeSplitWeights();
-            if (!m_splitWeights.empty()) return;
-        }
-        m_splitWeights.assign(count, count ? 1.0f / static_cast<float>(count) : 0.0f);
-    }
-
     void ensureSplitPanes() {
-        constexpr std::size_t defaultPaneCount = 2;
-        if (m_splitPaneViews.empty())
-            m_splitPaneViews.resize(defaultPaneCount);
-        if (m_splitPaneViews.size() < defaultPaneCount)
-            m_splitPaneViews.resize(defaultPaneCount);
-        ensureSplitWeights(m_splitPaneViews.size());
+        if (m_splitViewsVertically && m_splitLayout.count() == 1)
+            m_splitLayout.split(0, true);
+        m_splitPaneViews.resize(m_splitLayout.count());
+        m_activeSplitPane = std::min(m_activeSplitPane, m_splitPaneViews.size() - 1);
     }
 
     BaseCustomGUI* findPaneGui(CustomGuiContainer* container, std::size_t pane) {
@@ -439,11 +399,6 @@ private:
         }
         m_splitPaneViews[pane].clear();
         return nullptr;
-    }
-
-    void drawGuiPicker(CustomGuiContainer* container, std::size_t pane) {
-        if (auto* selected = container->draw_available_gui(this))
-            m_splitPaneViews[pane] = selected->getName();
     }
 
     void adoptAttachedGuis(CustomGuiContainer* container) {
@@ -474,74 +429,28 @@ private:
     }
 
     void drawSplitPane(CustomGuiContainer* container, std::size_t pane,
-                       float width, float height,
-                       const std::vector<BaseCustomGUI::SPtr>& views,
-                       std::vector<std::pair<std::size_t, std::string>>& selections,
-                       std::set<BaseCustomGUI*>& toClose,
-                       std::set<BaseCustomGUI*>& toDetach) {
+                       float width, float height) {
         ImGui::PushID(static_cast<int>(pane));
+        const auto start = ImGui::GetCursorScreenPos();
+        m_paneRects[pane] = {start, start + ImVec2(width, height)};
         if (ImGui::BeginChild("##SplitPane", ImVec2(width, height), true,
                               ImGuiWindowFlags_NoSavedSettings)) {
             auto* gui = findPaneGui(container, pane);
-            if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows))
+            if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
                 m_activeSplitPane = pane;
-            const auto selectedName = m_splitPaneViews[pane];
-            const bool restoreSelection = m_splitTabSelections[pane] != selectedName;
-            const bool tabs = showViewTabs(container);
-            if (tabs && ImGui::BeginTabBar("##PaneTabs", ImGuiTabBarFlags_Reorderable
-                    | ImGuiTabBarFlags_TabListPopupButton
-                    | ImGuiTabBarFlags_FittingPolicyScroll)) {
-                for (const auto& entry : views) {
-                    auto* view = entry.get();
-                    if (view->getWindowId() != getId()) continue;
-                    bool open = true;
-                    // Keep the tab identity stable when Main context renames a view.
-                    const std::string label = view->getName() + "###View"
-                        + std::to_string(reinterpret_cast<std::uintptr_t>(view));
-                    const auto flags = restoreSelection && selectedName == view->getName()
-                        ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None;
-                    if (ImGui::BeginTabItem(label.c_str(), &open, flags)) {
-                        if (!restoreSelection && selectedName != view->getName())
-                            selections.emplace_back(pane, view->getName());
-                        if (ImGui::IsItemHovered()
-                            && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-                            toDetach.insert(view);
-                        ImGui::EndTabItem();
-                    }
-                    if (!open) toClose.insert(view);
-                }
-                if (ImGui::BeginTabItem("New view###Picker", nullptr,
-                        (restoreSelection && selectedName.empty()
-                            ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None)
-                        | ImGuiTabItemFlags_Trailing)) {
-                    if (!restoreSelection && !selectedName.empty())
-                        selections.emplace_back(pane, std::string());
-                    ImGui::EndTabItem();
-                }
-                std::string choice;
-                bool close = false, detach = false;
-                if (drawViewSelector(gui, views, choice, close, detach, true, true))
-                    selections.emplace_back(pane, choice);
-                if (close && gui) toClose.insert(gui);
-                if (detach && gui) toDetach.insert(gui);
-                ImGui::EndTabBar();
-                m_splitTabSelections[pane] = selectedName;
-            } else if (!tabs) {
-                m_splitTabSelections[pane] = "##Uninitialized";
-                std::string choice;
-                bool close = false, detach = false;
-                if (drawViewSelector(gui, views, choice, close, detach, true, false))
-                    selections.emplace_back(pane, choice);
-                if (close && gui) toClose.insert(gui);
-                if (detach && gui) toDetach.insert(gui);
-            }
             if (!gui) {
-                drawGuiPicker(container, pane);
-            } else if (!toClose.count(gui) && !toDetach.count(gui)) {
+                container->draw_default_gui(this);
+            } else {
                 gui->draw_from_window(this);
-                // Track renames performed by the view or Main context.
                 m_splitPaneViews[pane] = gui->getName();
             }
+            // Route selection requested during drawing to its originating pane.
+            if (!m_selectedTab.empty()) {
+                const auto selected = m_selectedTab;
+                m_selectedTab.clear();
+                selectViewPane(pane, selected);
+            }
+            if (pane == m_activeSplitPane) rememberView(m_splitPaneViews[pane]);
         }
         ImGui::EndChild();
         ImGui::PopID();
@@ -550,82 +459,73 @@ private:
     void drawSplitView(CustomGuiContainer* container) {
         ensureSplitPanes();
         adoptAttachedGuis(container);
-        // A newly created/restored tab bar must select this pane's saved view,
-        // including the empty catalogue, instead of ImGui's first-tab default.
-        m_splitTabSelections.resize(m_splitPaneViews.size(), "##Uninitialized");
-        const auto views = container->getCustomGui();
-        std::vector<std::pair<std::size_t, std::string>> selections;
-        std::set<BaseCustomGUI*> toClose, toDetach;
         if (!m_selectedTab.empty()) {
-            selections.emplace_back(std::min(m_activeSplitPane, m_splitPaneViews.size() - 1),
-                                    m_selectedTab);
+            const std::string selected = m_selectedTab;
             m_selectedTab.clear();
+            selectViewPane(std::min(m_activeSplitPane, m_splitPaneViews.size() - 1), selected);
         }
-        const ImVec2 available = ImGui::GetContentRegionAvail();
-        constexpr float splitterWidth = 7.0f;
-        constexpr float minimumPaneWidth = 90.0f;
-        const float totalPaneWidth = std::max(
-            1.0f, available.x
-                - splitterWidth * static_cast<float>(m_splitPaneViews.size() - 1));
-        std::vector<float> widths(m_splitPaneViews.size());
-        for (std::size_t i = 0; i < widths.size(); ++i)
-            widths[i] = totalPaneWidth * m_splitWeights[i];
+        std::size_t pane = 0;
+        drawSplitNode(container, m_splitLayout.root, ImGui::GetCursorScreenPos(),
+                      ImGui::GetContentRegionAvail(), pane);
+    }
 
-        for (std::size_t i = 0; i < widths.size(); ++i) {
-            drawSplitPane(container, i, widths[i], available.y,
-                          views, selections, toClose, toDetach);
-            if (i + 1 == widths.size())
-                continue;
+    void drawSplitNode(CustomGuiContainer* container, ViewSplitLayout::Node& node,
+                       ImVec2 position, ImVec2 size, std::size_t& pane) {
+        size.x = std::max(1.0f, size.x);
+        size.y = std::max(1.0f, size.y);
+        ImGui::SetCursorScreenPos(position);
+        if (node.leaf()) {
+            drawSplitPane(container, pane++, size.x, size.y);
+            return;
+        }
+        const bool horizontal = node.sideBySide;
+        const float extent = horizontal ? size.x : size.y;
+        const float separator = std::min(7.0f, extent * 0.1f);
+        const float available = std::max(1.0f, extent - separator);
+        const float minimum = std::min(90.0f, available * 0.4f);
+        float first = std::clamp(available * node.ratio, minimum, available - minimum);
+        const auto offset = [horizontal](float distance) {
+            return horizontal ? ImVec2(distance, 0) : ImVec2(0, distance);
+        };
+        ImGui::SetCursorScreenPos(position + offset(first));
+        ImGui::PushID(&node);
+        ImGui::InvisibleButton("##SplitSeparator", horizontal ? ImVec2(separator, size.y) : ImVec2(size.x, separator));
+        const bool dragging = ImGui::IsItemActive();
+        const bool hovered = ImGui::IsItemHovered();
+        if (hovered || dragging)
+            ImGui::SetMouseCursor(horizontal ? ImGuiMouseCursor_ResizeEW : ImGuiMouseCursor_ResizeNS);
+        if (dragging) {
+            const float delta = horizontal ? ImGui::GetIO().MouseDelta.x : ImGui::GetIO().MouseDelta.y;
+            first = std::clamp(first + delta, minimum, available - minimum);
+            node.ratio = first / available;
+        }
+        const ImU32 color = ImGui::GetColorU32(dragging ? ImGuiCol_SeparatorActive :
+                                              hovered ? ImGuiCol_SeparatorHovered : ImGuiCol_Separator);
+        const ImVec2 middle = position + offset(first + separator * 0.5f);
+        ImGui::GetWindowDrawList()->AddLine(middle,
+            middle + (horizontal ? ImVec2(0, size.y) : ImVec2(size.x, 0)), color, dragging ? 3.0f : 1.0f);
+        ImGui::PopID();
+        drawSplitNode(container, *node.first, position,
+                      horizontal ? ImVec2(first, size.y) : ImVec2(size.x, first), pane);
+        drawSplitNode(container, *node.second, position + offset(first + separator),
+                      horizontal ? ImVec2(available - first, size.y) : ImVec2(size.x, available - first), pane);
+    }
 
-            ImGui::SameLine(0.0f, 0.0f);
-            ImGui::PushID(static_cast<int>(i));
-            ImGui::InvisibleButton("##SplitSeparator",
-                                   ImVec2(splitterWidth, available.y));
-            const ImVec2 separatorMin = ImGui::GetItemRectMin();
-            const ImVec2 separatorMax = ImGui::GetItemRectMax();
-            const ImU32 separatorColor = ImGui::IsItemActive()
-                ? ImGui::GetColorU32(ImGuiCol_SeparatorActive)
-                : ImGui::IsItemHovered()
-                    ? ImGui::GetColorU32(ImGuiCol_SeparatorHovered)
-                    : ImGui::GetColorU32(ImGuiCol_Separator);
-            ImGui::GetWindowDrawList()->AddLine(
-                ImVec2((separatorMin.x + separatorMax.x) * 0.5f, separatorMin.y),
-                ImVec2((separatorMin.x + separatorMax.x) * 0.5f, separatorMax.y),
-                separatorColor, ImGui::IsItemActive() ? 3.0f : 1.0f);
-
-            if (ImGui::IsItemActive() && totalPaneWidth > 1.0f) {
-                const float minWidth = std::min(
-                    minimumPaneWidth, (widths[i] + widths[i + 1]) * 0.45f);
-                const float delta = std::clamp(
-                    ImGui::GetIO().MouseDelta.x,
-                    minWidth - widths[i], widths[i + 1] - minWidth);
-                m_splitWeights[i] += delta / totalPaneWidth;
-                m_splitWeights[i + 1] -= delta / totalPaneWidth;
-                normalizeSplitWeights();
-            }
-            ImGui::PopID();
-            ImGui::SameLine(0.0f, 0.0f);
+    void drawPaneOverlay() {
+        auto* draw = ImGui::GetForegroundDrawList();
+        if (m_splitViewsVertically && m_activeSplitPane < m_paneRects.size()) {
+            const auto& rect = m_paneRects[m_activeSplitPane];
+            draw->AddRect(rect.min, rect.max, ImGui::GetColorU32(ImGuiCol_HeaderActive), 0, 0, 1.5f);
         }
-        // Apply changes after all panes have drawn: a stateful GUI must never
-        // render twice in the same frame when a tab moves between panes.
-        for (const auto& [pane, name] : selections) {
-            auto other = name.empty() ? m_splitPaneViews.end()
-                : std::find(m_splitPaneViews.begin(), m_splitPaneViews.end(), name);
-            if (other != m_splitPaneViews.end())
-                std::swap(*other, m_splitPaneViews[pane]);
-            else
-                m_splitPaneViews[pane] = name;
-            m_activeSplitPane = pane;
-            m_splitPaneLayoutExplicit = true;
+        if (m_previewPane >= 0 && static_cast<std::size_t>(m_previewPane) < m_paneRects.size()) {
+            const auto& rect = m_paneRects[m_previewPane];
+            const ImVec2 middle = (rect.min + rect.max) * 0.5f;
+            const ImVec2 start = m_previewSideBySide ? ImVec2(middle.x, rect.min.y) : ImVec2(rect.min.x, middle.y);
+            draw->AddRectFilled(start, rect.max, IM_COL32(45, 160, 210, 55));
+            draw->AddLine(start, m_previewSideBySide ? ImVec2(middle.x, rect.max.y) : ImVec2(rect.max.x, middle.y),
+                          IM_COL32(65, 185, 240, 240), 3.0f);
         }
-        for (const auto& entry : views) {
-            auto* view = entry.get();
-            if (!toClose.count(view) && !toDetach.count(view)) continue;
-            for (auto& name : m_splitPaneViews)
-                if (name == view->getName()) name.clear();
-            view->setWindowId(0);
-            if (toDetach.count(view) && !toClose.count(view)) detachView(view);
-        }
+        m_previewPane = -1;
     }
 
     static void detachView(BaseCustomGUI* custom_gui) {
