@@ -234,7 +234,12 @@ void MenuBar::draw_split_view_button(MainWindow* window) {
                       pos + (sideBySide ? ImVec2(10, 15) : ImVec2(16, 10)), color, 1.4f);
         if (ImGui::IsItemHovered()) {
             ImGui::SetTooltip("%s\nRight-click: unsplit active view", sideBySide ? "Split active view: left / right" : "Split active view: top / bottom");
-            if (!clicked && !unsplit && canSplit) window->previewViewSplit(window->activeViewPane(), sideBySide);
+            // A quick pass over the toolbar must not flash the blue split guide.
+            // NoSharedDelay restarts the timer when moving between the two icons.
+            if (!clicked && !unsplit && canSplit &&
+                ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal |
+                                     ImGuiHoveredFlags_NoSharedDelay))
+                window->previewViewSplit(window->activeViewPane(), sideBySide);
         }
         ImGui::EndDisabled();
         if (unsplit) window->removeViewPane(window->activeViewPane());

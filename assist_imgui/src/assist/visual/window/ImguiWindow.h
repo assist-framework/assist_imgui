@@ -307,8 +307,11 @@ public:
 
                 bool open = true;
                 const bool select = m_selectedTab == custom_gui->getName();
-                if (ImGui::BeginTabItem((custom_gui->getName()).c_str(), &open,
-                        select ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None)) {
+                ImGui::BeginDisabled(!custom_gui->isAvailable());
+                const bool tab_open=ImGui::BeginTabItem((custom_gui->getName()).c_str(), &open,
+                        select ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None);
+                ImGui::EndDisabled();
+                if (tab_open) {
                     m_currentTab = custom_gui->getName();
 
                     if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
