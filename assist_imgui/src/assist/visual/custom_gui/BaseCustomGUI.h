@@ -45,10 +45,23 @@ public :
     virtual const char * description() const { return "No description provided"; }
     virtual bool isAvailable() const { return true; }
 
+    virtual void onDisplayChanged(bool) {}
+
+    void setDisplayed(bool displayed) {
+        if (m_displayed == displayed) return;
+        m_displayed = displayed;
+        onDisplayChanged(displayed);
+    }
+
+    int lastDrawFrame() const { return m_lastDrawFrame; }
+
     virtual void draw_from_window(MainWindow * mw) final {
+        m_lastDrawFrame = ImGui::GetFrameCount();
+        const bool available = isAvailable();
+        setDisplayed(available);
         ImGuiID id = ImGui::GetID(this);
         ImGui::BeginChild(id, ImVec2(0, 0),false );
-        if (isAvailable()) draw(mw);
+        if (available) draw(mw);
         else ImGui::TextDisabled("Complete the acquisition plane and stop a recorded movement in step 1 first.");
         testKeys();
         ImGui::EndChild();
@@ -67,6 +80,9 @@ public :
 
 protected:
     virtual void draw(MainWindow *) = 0;
+private:
+    bool m_displayed = false;
+    int m_lastDrawFrame = -1;
 };
 
 class CustomGuiContext;

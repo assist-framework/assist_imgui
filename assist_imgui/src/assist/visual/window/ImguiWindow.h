@@ -297,7 +297,10 @@ public:
             m_selectedTab.clear();
             gui.front()->draw_from_window(this);
         } else if (!gui.empty()) {
-            if (!ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable)) return;
+            if (!ImGui::BeginTabBar("MainTabBar",ImGuiTabBarFlags_Reorderable)) {
+                for (auto* view : gui) view->setDisplayed(false);
+                return;
+            }
 
             std::set<BaseCustomGUI*> toClose;
             BaseCustomGUI* doubleClickGui = NULL;
@@ -330,6 +333,7 @@ public:
             ImGui::EndTabBar();
 
             for (auto it=toClose.cbegin();it!=toClose.cend();it++) {
+                (*it)->setDisplayed(false);
                 (*it)->setWindowId(0);
             }
 
@@ -338,6 +342,8 @@ public:
             }
 
         }
+        for (auto* view : gui)
+            if (view->lastDrawFrame() != ImGui::GetFrameCount()) view->setDisplayed(false);
         if (!m_splitViewsVertically) rememberView(m_currentTab);
         drawPaneOverlay();
     }
