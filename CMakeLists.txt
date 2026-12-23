@@ -1,5 +1,5 @@
 add_assist_exlib(imgui)
-add_subdirectory(imgui-filebrowser)
+add_assist_exlib(imgui_filebrowser)
 
 add_assist_plugin(assist_imgui)
 add_assist_plugin(assist_pylib_imgui)
